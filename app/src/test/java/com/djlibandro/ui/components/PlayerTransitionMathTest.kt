@@ -89,4 +89,31 @@ class PlayerTransitionMathTest {
         assertEquals(0.5f, fullAlpha(0.575f), 0.001f)
         assertEquals(1f, fullAlpha(1f), 0.001f)
     }
+
+    @Test
+    fun testGradientFieldMath() {
+        // Test empty colors returns empty
+        assertEquals(emptyList<androidx.compose.ui.graphics.Color>(), ensureGradientColors(emptyList()))
+
+        // Test 1 color expanded to 3
+        val single = listOf(androidx.compose.ui.graphics.Color.Red)
+        val expanded = ensureGradientColors(single)
+        assertEquals(3, expanded.size)
+
+        // Test 10 colors capped to 8
+        val ten = List(10) { androidx.compose.ui.graphics.Color.Blue }
+        assertEquals(8, ensureGradientColors(ten).size)
+
+        // Test synchronous pixel compute output
+        val pts = listOf(
+            GradientPoint(0.2f, 0.2f, 0.5f, 0.5f),
+            GradientPoint(0.8f, 0.2f, 0.1f, 0.9f),
+            GradientPoint(0.5f, 0.8f, 0.9f, 0.1f)
+        )
+        val pixels = IntArray(32 * 56)
+        computeGradientPixels(32, 56, expanded, pts, pixels)
+        // Ensure first and last pixels have full alpha (0xFF000000)
+        assertEquals(0xFF000000.toInt(), pixels[0] and 0xFF000000.toInt())
+        assertEquals(0xFF000000.toInt(), pixels[32 * 56 - 1] and 0xFF000000.toInt())
+    }
 }

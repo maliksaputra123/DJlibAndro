@@ -133,13 +133,16 @@ fun ExpandablePlayer(
         if (isDragging) dragProgress else progressAnim.value
     }
 
-    // Dominant colors extraction
-    var dominantColors by remember(track.id) { mutableStateOf<List<Color>>(emptyList()) }
+    // Dominant colors extraction: retain previous colors across track changes to avoid pop (B6)
+    var dominantColors by remember { mutableStateOf<List<Color>>(emptyList()) }
     LaunchedEffect(track.id, track.artworkUrl) {
-        dominantColors = DominantColors.extractDominantColors(
+        val extracted = DominantColors.extractDominantColors(
             context = context,
             imageUrl = track.artworkUrl?.toThumbnailUrl() ?: track.artworkUrl
         )
+        if (extracted.isNotEmpty()) {
+            dominantColors = extracted
+        }
     }
 
     // System volume synchronization
@@ -290,11 +293,12 @@ fun ExpandablePlayer(
                             alpha = fullAlpha(currentProgress())
                         }
                 ) {
-                    // Background: GradientField
+                    // Background: GradientField (B6, B7)
+                    val isFullyExpanded = !isDragging && currentProgress() >= 0.999f && isOpen
                     GradientField(
                         colors = dominantColors,
                         isPlaying = playerState.isPlaying,
-                        isExpanded = currentProgress() > 0.7f,
+                        isExpanded = isFullyExpanded,
                         modifier = Modifier.fillMaxSize()
                     )
 
