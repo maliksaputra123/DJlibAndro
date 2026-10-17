@@ -210,31 +210,33 @@ fun ExpandablePlayer(
                                 val velocityY = velocityTracker.calculateVelocity().y
                                 val heightPx = size.height.toFloat()
                                 val shouldClose = shouldDismiss(totalDragY, velocityY, heightPx)
-                                isDragging = false
                                 coroutineScope.launch {
+                                    progressAnim.snapTo(dragProgress)
+                                    isDragging = false
                                     if (shouldClose) {
-                                        progressAnim.snapTo(dragProgress)
                                         progressAnim.animateTo(
                                             0f,
-                                            tween(PlayerAnimMillis, easing = FastOutSlowInEasing),
+                                            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 400f),
                                             initialVelocity = -velocityY / heightPx
                                         )
                                         isOpen = false
                                     } else {
-                                        progressAnim.snapTo(dragProgress)
                                         progressAnim.animateTo(
                                             1f,
-                                            tween(PlayerAnimMillis, easing = FastOutSlowInEasing),
+                                            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 400f),
                                             initialVelocity = -velocityY / heightPx
                                         )
                                     }
                                 }
                             },
                             onDragCancel = {
-                                isDragging = false
                                 coroutineScope.launch {
                                     progressAnim.snapTo(dragProgress)
-                                    progressAnim.animateTo(1f, tween(PlayerAnimMillis, easing = FastOutSlowInEasing))
+                                    isDragging = false
+                                    progressAnim.animateTo(
+                                        1f,
+                                        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 400f)
+                                    )
                                 }
                             },
                             onVerticalDrag = { change, dragAmount ->
@@ -341,7 +343,7 @@ fun ExpandablePlayer(
             if (currentProgress() < 1f) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .width(parentWidth - 24.dp)
                         .height(MiniPlayerHeight)
                         .graphicsLayer {
                             alpha = miniAlpha(currentProgress())

@@ -746,6 +746,16 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - Menjalankan `testDebugUnitTest`: **146/146 unit tests passing (100% Lolos)**.
     - Mengompilasi `assembleRelease`: Berhasil mengompilasi APK rilis teroptimasi R8 (`app-release.apk`, ukuran: 3.45 MB / 3.449.965 bytes).
     - Menjalankan `apksigner`: Lolos verifikasi **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
+  - **P9b: Perbaikan Transisi Player, Lebar Kapsul Card Box, Tombol Aksi Queue, dan HeaderPillWidth 108dp:**
+    - Di `ExpandablePlayer.kt`:
+      1. Menukar urutan pada `onDragEnd` dan `onDragCancel`: `snapTo(dragProgress)` dijalankan terlebih dahulu di dalam coroutine, baru `isDragging = false`, kemudian `animateTo(...)`. Menghilangkan frame yang membaca nilai lama `progressAnim.value`.
+      2. Mengganti animasi lepas drag dari `tween` menjadi `spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 400f)` dengan `initialVelocity = -velocityY / heightPx`, sehingga kecepatan lempar gestur jari berpengaruh nyata. Tap buka tetap mempertahankan `tween(PlayerAnimMillis, FastOutSlowInEasing)`.
+      3. Memperbaiki lebar isi kapsul MiniPlayer di dalam Card Box dari `.fillMaxWidth()` (yang mengambil constraint penuh `parentWidth`) menjadi `.width(parentWidth - 24.dp)`. Saat collapsed, kartu selebar `parentWidth - 24.dp` tidak lagi memotong 24dp tombol Next di sisi kanan, sedangkan isi layar penuh tetap selebar `parentWidth`.
+      4. Memverifikasi seluruh jalur penutupan player (`BackHandler`, tap grip `onCollapse`, dan drag dismiss `onDragEnd`), memastikan ketiganya secara konsisten menyetel `isOpen = false` tepat setelah animasi penutupan `animateTo(0f)` selesai.
+    - Di `QueueTrackRow.kt` & `PlayerTransitionMathTest.kt`:
+      5. Mengoreksi kalkulasi dan komentar pengujian `testQueueRowHeightReduction`: tombol lama 68dp (10+48+10) menjadi 40dp (`HeaderPillHeight`), satu baris tombol lama 80dp (68+12) menjadi 52dp (40+12). Selisih penghematan tinggi baris yang benar adalah 28dp (bukan 16dp dari salah perbandingan 68dp tombol vs 52dp baris).
+    - Di `InboxScreen.kt`, `Dimens.kt`, `tokens.md`, `DesignTokensTest.kt`:
+      6. Mengembalikan jarak ikon/spinner ke teks pada pil Scan (dan Date) menjadi 6dp. Berdasarkan perhitungan tipografi (spinner 14dp + jarak 6dp + teks "Scanning…" 13sp SemiBold ~66dp + padding horizontal 16dp = ~102dp), teks tidak muat aman dalam 100dp. Nilai konstanta `HeaderPillWidth` dinaikkan dari 100dp menjadi 108dp untuk Scan dan Date agar teks tidak terpotong pada berbagai skala font.
 - **File yang berubah:**
   - `app/build.gradle.kts`
   - `app/src/main/java/com/djlibandro/Navigation.kt`

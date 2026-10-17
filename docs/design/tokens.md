@@ -65,7 +65,7 @@ Referensi Utama: `apple-music.design.md` & `PRD.md` Bagian 12.
 | `HeaderToSubheaderGap` | `6.dp` | Jarak antara baris judul dengan baris filter/pills di bawahnya |
 | `HeaderTotalHeight` | `62.dp` | Total tinggi reserved baris header (12 + 44 + 6) |
 | `HeaderPillHeight` | `40.dp` | Tinggi seragam tombol pil: Scan, Date, Done, Not done, BackToTop |
-| `HeaderPillWidth` | `100.dp` | Lebar standar tombol pil header (Scan, Date) |
+| `HeaderPillWidth` | `108.dp` | Lebar standar tombol pil header (Scan, Date) agar teks Scanning… muat |
 | `ActionPillWidth` | `108.dp` | Lebar tombol aksi baris (Done, Not done di QueueTrackRow) |
 | `ActionPillGap` | `8.dp` | Jarak horizontal antar pil aksi Done dan Not done |
 | `MiniPlayerHeight` | `48.dp` | Tinggi kapsul Mini Player |

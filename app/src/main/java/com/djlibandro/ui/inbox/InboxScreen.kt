@@ -185,7 +185,7 @@ fun InboxScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = if (scanProgress.isScanning) "Scanning…" else "Scan",
                             color = TextPrimary,
@@ -288,7 +288,7 @@ fun InboxScreen(
                                 tint = if (isDateFiltered) MusicRed else TextSecondary,
                                 modifier = Modifier.size(16.dp)
                             )
-                            Spacer(modifier = Modifier.width(4.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "Date",
                                 color = if (isDateFiltered) MusicRed else TextPrimary,

@@ -119,18 +119,26 @@ class PlayerTransitionMathTest {
 
     @Test
     fun testQueueRowHeightReduction() {
-        // FIX-5 P6: Queue action buttons height reduced from old 48dp (with 10dp padding) to 40dp HeaderPillHeight (4dp top, 8dp bottom)
-        val oldButtonHeight = 48.dp
-        val oldVerticalPadding = 10.dp + 10.dp
-        val oldTotalRow = oldButtonHeight + oldVerticalPadding // 68.dp
+        // FIX-5 P6 / P9b: Tombol Queue lama 68dp (10+48+10 dp via padding + sizeIn) menjadi 40dp (HeaderPillHeight langsung).
+        // Satu baris tombol lama 80dp (68dp tombol + 4dp top + 8dp bottom) menjadi 52dp (40dp tombol + 4dp top + 8dp bottom).
+        // Selisih penghematan tinggi baris adalah 28dp (bukan 16dp dari salah perbandingan 68dp vs 52dp).
+        val oldButtonHeight = 10.dp + 48.dp + 10.dp // 68.dp
+        val oldRowPadding = 4.dp + 8.dp // 12.dp
+        val oldTotalRow = oldButtonHeight + oldRowPadding // 80.dp
 
         val newButtonHeight = com.djlibandro.ui.theme.HeaderPillHeight // 40.dp
-        val newVerticalPadding = 4.dp + 8.dp
-        val newTotalRow = newButtonHeight + newVerticalPadding // 52.dp
+        val newRowPadding = 4.dp + 8.dp // 12.dp
+        val newTotalRow = newButtonHeight + newRowPadding // 52.dp
 
-        val heightSaved = oldTotalRow - newTotalRow
-        assertEquals(16.dp, heightSaved)
+        val buttonHeightReduction = oldButtonHeight - newButtonHeight // 28.dp
+        val rowHeightReduction = oldTotalRow - newTotalRow // 28.dp
+
+        assertEquals(68.dp, oldButtonHeight)
         assertEquals(40.dp, newButtonHeight)
+        assertEquals(80.dp, oldTotalRow)
+        assertEquals(52.dp, newTotalRow)
+        assertEquals(28.dp, buttonHeightReduction)
+        assertEquals(28.dp, rowHeightReduction)
         assertEquals(108.dp, com.djlibandro.ui.theme.ActionPillWidth)
     }
 }

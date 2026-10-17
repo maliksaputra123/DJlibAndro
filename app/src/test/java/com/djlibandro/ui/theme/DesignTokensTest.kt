@@ -55,7 +55,7 @@ class DesignTokensTest {
     fun testDimensTokens() {
         assertEquals(48.dp, ScreenHeaderHeight)
         assertEquals(40.dp, HeaderPillHeight)
-        assertEquals(100.dp, HeaderPillWidth)
+        assertEquals(108.dp, HeaderPillWidth)
         assertEquals(108.dp, ActionPillWidth)
         assertEquals(8.dp, ActionPillGap)
         assertEquals(30.dp, TabBarFadeHeight)

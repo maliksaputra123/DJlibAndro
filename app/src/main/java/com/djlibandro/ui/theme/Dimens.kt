@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.dp
  */
 val ScreenHeaderHeight = 48.dp
 val HeaderPillHeight = 40.dp
-val HeaderPillWidth = 100.dp
+val HeaderPillWidth = 108.dp
 val ActionPillWidth = 108.dp
 val ActionPillGap = 8.dp
 val TabBarFadeHeight = 30.dp
