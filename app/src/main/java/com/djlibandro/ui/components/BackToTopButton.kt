@@ -10,9 +10,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.ui.theme.HeaderPillHeight
 import com.djlibandro.ui.theme.RadiusPill
 import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
@@ -42,11 +43,11 @@ fun BackToTopButton(
     ) {
         Box(
             modifier = Modifier
+                .height(HeaderPillHeight)
                 .clip(RadiusPill)
                 .background(SurfaceRaised)
                 .clickable(onClick = onClick)
-                .padding(horizontal = 14.dp, vertical = 8.dp)
-                .sizeIn(minHeight = 36.dp),
+                .padding(horizontal = 12.dp),
             contentAlignment = Alignment.Center
         ) {
             Row(
@@ -57,7 +58,7 @@ fun BackToTopButton(
                     imageVector = Icons.Default.KeyboardArrowUp,
                     contentDescription = "Back to top",
                     tint = TextPrimary,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Text(
                     text = "Top",
