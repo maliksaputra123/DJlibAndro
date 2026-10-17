@@ -46,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -258,21 +259,27 @@ fun ExpandablePlayer(
                     val p = currentProgress()
                     val cardHeightDp = lerp(MiniPlayerHeight, parentHeight, p)
                     val cardWidthDp = lerp(parentWidth - 24.dp, parentWidth, p)
-                    val bottomMarginDp = miniPlayerBottomMargin(bottomBarHeight, p)
 
                     val cardHeightPx = cardHeightDp.roundToPx()
                     val cardWidthPx = cardWidthDp.roundToPx()
-                    val bottomMarginPx = bottomMarginDp.roundToPx()
 
                     val placeable = measurable.measure(
-                        Constraints.fixed(cardWidthPx, cardHeightPx)
+                        Constraints(
+                            minWidth = 0,
+                            maxWidth = constraints.maxWidth,
+                            minHeight = 0,
+                            maxHeight = constraints.maxHeight
+                        )
                     )
 
-                    layout(constraints.maxWidth, constraints.maxHeight) {
-                        val x = (constraints.maxWidth - cardWidthPx) / 2
-                        val y = constraints.maxHeight - cardHeightPx - bottomMarginPx
-                        placeable.place(x, y)
+                    layout(cardWidthPx, cardHeightPx) {
+                        placeable.place(0, 0)
                     }
+                }
+                .offset {
+                    val p = currentProgress()
+                    val bottomMarginPx = miniPlayerBottomMargin(bottomBarHeight, p).roundToPx()
+                    IntOffset(0, -bottomMarginPx)
                 }
                 .graphicsLayer {
                     val p = currentProgress()
@@ -282,17 +289,6 @@ fun ExpandablePlayer(
                 .drawBehind {
                     val p = currentProgress()
                     drawRect(colorLerp(SurfaceRaised, SurfaceDark, p))
-                }
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    enabled = !isOpen
-                ) {
-                    coroutineScope.launch {
-                        isOpen = true
-                        progressAnim.snapTo(0f)
-                        progressAnim.animateTo(1f, tween(PlayerAnimMillis, easing = FastOutSlowInEasing))
-                    }
                 }
         ) {
             // Full screen content pre-composed once opened, persists until close finishes (B2, B3, B9)
@@ -305,7 +301,11 @@ fun ExpandablePlayer(
                         }
                 ) {
                     // Background: GradientField (B6, B7)
-                    val isFullyExpanded = !isDragging && currentProgress() >= 0.999f && isOpen
+                    val isFullyExpanded by remember {
+                        derivedStateOf {
+                            !isDragging && currentProgress() >= 0.999f && isOpen
+                        }
+                    }
                     GradientField(
                         colors = dominantColors,
                         isPlaying = playerState.isPlaying,
