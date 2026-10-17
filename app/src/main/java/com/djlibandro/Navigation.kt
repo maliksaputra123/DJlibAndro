@@ -14,13 +14,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.djlibandro.ui.components.AppBottomBar
 import com.djlibandro.ui.components.AppTab
-import com.djlibandro.ui.components.MiniPlayer
-import com.djlibandro.ui.components.NowPlayingSheet
+import com.djlibandro.ui.components.ExpandablePlayer
 import com.djlibandro.ui.inbox.InboxScreen
 import com.djlibandro.ui.inbox.InboxViewModel
 import com.djlibandro.ui.library.LibraryScreen
@@ -96,60 +96,55 @@ fun MainNavigation(
         )
     }
 
-    var isNowPlayingOpen by remember { mutableStateOf(false) }
-
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
         entryProvider = entryProvider {
             entry<HomeNavKey> {
-                Scaffold(
-                    bottomBar = {
-                        Column {
-                            if (playerState.currentTrack != null) {
-                                MiniPlayer(
-                                    playerState = playerState,
-                                    onTogglePlayPause = { container.audioPreviewPlayer.togglePlayPause() },
-                                    onNextClick = { container.audioPreviewPlayer.playNext() },
-                                    onExpandClick = { isNowPlayingOpen = true }
-                                )
-                            }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(BgBlack)
+                ) {
+                    Scaffold(
+                        bottomBar = {
                             AppBottomBar(
                                 selectedTab = selectedTab,
                                 onTabSelected = { selectedTab = it }
                             )
-                        }
-                    },
-                    containerColor = BgBlack
-                ) { innerPadding ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(bottom = innerPadding.calculateBottomPadding())
-                            .background(BgBlack)
-                    ) {
-                        when (selectedTab) {
-                            AppTab.INBOX -> InboxScreen(
-                                viewModel = inboxViewModel,
-                                onNavigateToSources = {
-                                    backStack.add(SourcesNavKey)
-                                }
-                            )
-                            AppTab.QUEUE -> QueueScreen(viewModel = queueViewModel)
-                            AppTab.LIBRARY -> LibraryScreen(viewModel = libraryViewModel)
+                        },
+                        containerColor = BgBlack
+                    ) { innerPadding ->
+                        val extraBottomPadding = if (playerState.currentTrack != null) 56.dp else 0.dp
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(bottom = innerPadding.calculateBottomPadding() + extraBottomPadding)
+                                .background(BgBlack)
+                        ) {
+                            when (selectedTab) {
+                                AppTab.INBOX -> InboxScreen(
+                                    viewModel = inboxViewModel,
+                                    onNavigateToSources = {
+                                        backStack.add(SourcesNavKey)
+                                    }
+                                )
+                                AppTab.QUEUE -> QueueScreen(viewModel = queueViewModel)
+                                AppTab.LIBRARY -> LibraryScreen(viewModel = libraryViewModel)
+                            }
                         }
                     }
-                }
 
-                if (isNowPlayingOpen && playerState.currentTrack != null) {
-                    NowPlayingSheet(
-                        playerState = playerState,
-                        onTogglePlayPause = { container.audioPreviewPlayer.togglePlayPause() },
-                        onNextClick = { container.audioPreviewPlayer.playNext() },
-                        onPreviousClick = { container.audioPreviewPlayer.playPrevious() },
-                        onSeekTo = { posMs -> container.audioPreviewPlayer.seekTo(posMs) },
-                        onDismiss = { isNowPlayingOpen = false }
-                    )
+                    if (playerState.currentTrack != null) {
+                        ExpandablePlayer(
+                            playerState = playerState,
+                            onTogglePlayPause = { container.audioPreviewPlayer.togglePlayPause() },
+                            onNextClick = { container.audioPreviewPlayer.playNext() },
+                            onPreviousClick = { container.audioPreviewPlayer.playPrevious() },
+                            onSeekTo = { posMs -> container.audioPreviewPlayer.seekTo(posMs) },
+                            bottomBarHeight = 56.dp
+                        )
+                    }
                 }
             }
 
