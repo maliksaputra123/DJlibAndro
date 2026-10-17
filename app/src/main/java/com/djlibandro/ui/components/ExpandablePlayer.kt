@@ -56,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.BlendMode
@@ -63,14 +64,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp as colorLerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -81,6 +85,7 @@ import com.djlibandro.data.soundcloud.toLargeArtworkUrl
 import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.player.PlayerState
 import com.djlibandro.ui.theme.MusicRed
+import com.djlibandro.ui.theme.PlayerAnimMillis
 import com.djlibandro.ui.theme.PlayerTranslucent
 import com.djlibandro.ui.theme.MiniPlayerGap
 import com.djlibandro.ui.theme.MiniPlayerHeight
@@ -118,12 +123,15 @@ fun ExpandablePlayer(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val config = LocalConfiguration.current
-    val screenHeightDp = config.screenHeightDp.dp
-    val screenWidthDp = config.screenWidthDp.dp
 
     val progressAnim = remember { Animatable(0f) }
-    val progress = progressAnim.value
+    var isDragging by remember { mutableStateOf(false) }
+    var dragProgress by remember { mutableFloatStateOf(0f) }
+    var isOpen by remember { mutableStateOf(false) }
+
+    val currentProgress: () -> Float = {
+        if (isDragging) dragProgress else progressAnim.value
+    }
 
     // Dominant colors extraction
     var dominantColors by remember(track.id) { mutableStateOf<List<Color>>(emptyList()) }
@@ -161,139 +169,141 @@ fun ExpandablePlayer(
         }
     }
 
-    // Handle back button to collapse player when open
-    BackHandler(enabled = progress > 0.05f) {
+    // Handle back button to collapse player when open (B1)
+    BackHandler(enabled = isOpen) {
         coroutineScope.launch {
-            progressAnim.animateTo(0f, tween(300, easing = FastOutSlowInEasing))
+            progressAnim.animateTo(0f, tween(PlayerAnimMillis, easing = FastOutSlowInEasing))
+            isOpen = false
         }
     }
 
-    // Interpolated values between collapsed and expanded
-    val horizontalMargin = lerp(12.dp, 0.dp, progress)
-    val bottomMargin = miniPlayerBottomMargin(bottomBarHeight, progress)
-    val cornerRadius = lerp(24.dp, 0.dp, progress)
-    val currentHeight = lerp(MiniPlayerHeight, screenHeightDp, progress)
-
-    // Gesture tracking for pull down dismiss
-    val screenHeightPx = with(density) { screenHeightDp.toPx() }
-
-    Box(
-        modifier = modifier.fillMaxSize(),
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .then(
+                if (isOpen) {
+                    Modifier.pointerInput(Unit) {
+                        val velocityTracker = VelocityTracker()
+                        var totalDragY = 0f
+                        detectVerticalDragGestures(
+                            onDragStart = {
+                                isDragging = true
+                                velocityTracker.resetTracking()
+                                totalDragY = 0f
+                            },
+                            onDragEnd = {
+                                val velocityY = velocityTracker.calculateVelocity().y
+                                val heightPx = size.height.toFloat()
+                                val shouldClose = shouldDismiss(totalDragY, velocityY, heightPx)
+                                isDragging = false
+                                coroutineScope.launch {
+                                    if (shouldClose) {
+                                        progressAnim.snapTo(dragProgress)
+                                        progressAnim.animateTo(
+                                            0f,
+                                            tween(PlayerAnimMillis, easing = FastOutSlowInEasing),
+                                            initialVelocity = -velocityY / heightPx
+                                        )
+                                        isOpen = false
+                                    } else {
+                                        progressAnim.snapTo(dragProgress)
+                                        progressAnim.animateTo(
+                                            1f,
+                                            tween(PlayerAnimMillis, easing = FastOutSlowInEasing),
+                                            initialVelocity = -velocityY / heightPx
+                                        )
+                                    }
+                                }
+                            },
+                            onDragCancel = {
+                                isDragging = false
+                                coroutineScope.launch {
+                                    progressAnim.snapTo(dragProgress)
+                                    progressAnim.animateTo(1f, tween(PlayerAnimMillis, easing = FastOutSlowInEasing))
+                                }
+                            },
+                            onVerticalDrag = { change, dragAmount ->
+                                change.consume()
+                                totalDragY = (totalDragY + dragAmount).coerceAtLeast(0f)
+                                velocityTracker.addPosition(change.uptimeMillis, change.position)
+                                dragProgress = dragToProgress(totalDragY, size.height.toFloat())
+                            }
+                        )
+                    }
+                } else Modifier
+            ),
         contentAlignment = Alignment.BottomCenter
     ) {
-        val cardModifier = if (progress >= 0.999f) {
-            Modifier.fillMaxSize()
-        } else {
-            Modifier
-                .padding(horizontal = horizontalMargin)
-                .padding(bottom = bottomMargin)
-                .fillMaxWidth()
-                .height(currentHeight)
-        }
+        val parentHeight = maxHeight
+        val parentWidth = maxWidth
 
+        // Card Box: sizes, positions, clips and colors during transition without recomposition (B3, B4, B5)
         Box(
-            modifier = cardModifier
-                .clip(RoundedCornerShape(cornerRadius))
-                .background(if (progress > 0.05f) SurfaceDark else SurfaceRaised)
+            modifier = Modifier
+                .layout { measurable, constraints ->
+                    val p = currentProgress()
+                    val cardHeightDp = lerp(MiniPlayerHeight, parentHeight, p)
+                    val cardWidthDp = lerp(parentWidth - 24.dp, parentWidth, p)
+                    val bottomMarginDp = miniPlayerBottomMargin(bottomBarHeight, p)
+
+                    val cardHeightPx = cardHeightDp.roundToPx()
+                    val cardWidthPx = cardWidthDp.roundToPx()
+                    val bottomMarginPx = bottomMarginDp.roundToPx()
+
+                    val placeable = measurable.measure(
+                        Constraints.fixed(cardWidthPx, cardHeightPx)
+                    )
+
+                    layout(constraints.maxWidth, constraints.maxHeight) {
+                        val x = (constraints.maxWidth - cardWidthPx) / 2
+                        val y = constraints.maxHeight - cardHeightPx - bottomMarginPx
+                        placeable.place(x, y)
+                    }
+                }
+                .graphicsLayer {
+                    val p = currentProgress()
+                    clip = true
+                    shape = RoundedCornerShape(lerp(24.dp, 0.dp, p))
+                }
+                .drawBehind {
+                    val p = currentProgress()
+                    drawRect(colorLerp(SurfaceRaised, SurfaceDark, p))
+                }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                    enabled = progress <= 0.05f
+                    enabled = !isOpen
                 ) {
                     coroutineScope.launch {
-                        progressAnim.animateTo(1f, tween(300, easing = FastOutSlowInEasing))
+                        isOpen = true
+                        progressAnim.snapTo(0f)
+                        progressAnim.animateTo(1f, tween(PlayerAnimMillis, easing = FastOutSlowInEasing))
                     }
                 }
-                .then(
-                    if (progress > 0.5f) {
-                        Modifier.pointerInput(Unit) {
-                            val velocityTracker = VelocityTracker()
-                            var totalDragY = 0f
-                            detectVerticalDragGestures(
-                                onDragStart = {
-                                    velocityTracker.resetTracking()
-                                    totalDragY = 0f
-                                },
-                                onDragEnd = {
-                                    val velocity = velocityTracker.calculateVelocity().y
-                                    val velocityMetric = velocity / 5f
-                                    val shouldClose = (totalDragY + velocityMetric) > (screenHeightPx * 0.3f)
-                                    coroutineScope.launch {
-                                        if (shouldClose) {
-                                            progressAnim.animateTo(0f, tween(300, easing = FastOutSlowInEasing))
-                                        } else {
-                                            progressAnim.animateTo(1f, tween(300, easing = FastOutSlowInEasing))
-                                        }
-                                    }
-                                },
-                                onDragCancel = {
-                                    coroutineScope.launch {
-                                        progressAnim.animateTo(1f, tween(300, easing = FastOutSlowInEasing))
-                                    }
-                                },
-                                onVerticalDrag = { change, dragAmount ->
-                                    change.consume()
-                                    totalDragY = (totalDragY + dragAmount).coerceAtLeast(0f)
-                                    velocityTracker.addPosition(change.uptimeMillis, change.position)
-                                    val newProgress = (1f - totalDragY / screenHeightPx).coerceIn(0f, 1f)
-                                    coroutineScope.launch {
-                                        progressAnim.snapTo(newProgress)
-                                    }
-                                }
-                            )
-                        }
-                    } else Modifier
-                )
         ) {
-            // Background: GradientField when expanded
-            if (progress > 0.05f) {
-                GradientField(
-                    colors = dominantColors,
-                    isPlaying = playerState.isPlaying,
-                    isExpanded = progress > 0.7f,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .alpha(progress)
-                )
-            }
-
-            // MiniPlayer content (visible when collapsed)
-            if (progress < 0.95f) {
-                val miniAlpha = (1f - progress * 2.5f).coerceIn(0f, 1f)
+            // Full screen content pre-composed once opened, persists until close finishes (B2, B3, B9)
+            if (isOpen) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .alpha(miniAlpha)
+                        .size(parentWidth, parentHeight)
+                        .graphicsLayer {
+                            alpha = fullAlpha(currentProgress())
+                        }
                 ) {
-                    MiniPlayer(
-                        playerState = playerState,
-                        onTogglePlayPause = onTogglePlayPause,
-                        onNextClick = onNextClick,
-                        onExpandClick = {
-                            coroutineScope.launch {
-                                progressAnim.animateTo(1f, tween(300, easing = FastOutSlowInEasing))
-                            }
-                        },
+                    // Background: GradientField
+                    GradientField(
+                        colors = dominantColors,
+                        isPlaying = playerState.isPlaying,
+                        isExpanded = currentProgress() > 0.7f,
                         modifier = Modifier.fillMaxSize()
                     )
-                }
-            }
 
-            // RegularNowPlaying full screen content (visible when expanded)
-            if (progress > 0.05f) {
-                val fullAlpha = ((progress - 0.2f) / 0.8f).coerceIn(0f, 1f)
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .alpha(fullAlpha)
-                ) {
                     RegularNowPlayingContent(
                         playerState = playerState,
                         currentVolume = currentVolume,
                         maxVolume = maxVolume,
-                        screenHeightDp = screenHeightDp,
-                        screenWidthDp = screenWidthDp,
+                        screenHeightDp = parentHeight,
+                        screenWidthDp = parentWidth,
                         onTogglePlayPause = onTogglePlayPause,
                         onNextClick = onNextClick,
                         onPreviousClick = onPreviousClick,
@@ -304,9 +314,36 @@ fun ExpandablePlayer(
                         },
                         onCollapse = {
                             coroutineScope.launch {
-                                progressAnim.animateTo(0f, tween(300, easing = FastOutSlowInEasing))
+                                progressAnim.animateTo(0f, tween(PlayerAnimMillis, easing = FastOutSlowInEasing))
+                                isOpen = false
                             }
                         }
+                    )
+                }
+            }
+
+            // MiniPlayer content (visible when collapsed or in transition) (B2, B9)
+            if (currentProgress() < 1f) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(MiniPlayerHeight)
+                        .graphicsLayer {
+                            alpha = miniAlpha(currentProgress())
+                        }
+                ) {
+                    MiniPlayer(
+                        playerState = playerState,
+                        onTogglePlayPause = onTogglePlayPause,
+                        onNextClick = onNextClick,
+                        onExpandClick = {
+                            coroutineScope.launch {
+                                isOpen = true
+                                progressAnim.snapTo(0f)
+                                progressAnim.animateTo(1f, tween(PlayerAnimMillis, easing = FastOutSlowInEasing))
+                            }
+                        },
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
             }
@@ -596,4 +633,37 @@ private fun RegularNowPlayingContent(
 fun miniPlayerBottomMargin(bottomBarHeight: Dp, progress: Float): Dp {
     return lerp(bottomBarHeight - TabBarFadeHeight + MiniPlayerGap, 0.dp, progress)
 }
+
+/**
+ * Maps drag distance in pixels to progress (0f..1f).
+ * (1f - totalDragPx / screenHeightPx).coerceIn(0f, 1f)
+ */
+fun dragToProgress(totalDragPx: Float, screenHeightPx: Float): Float {
+    if (screenHeightPx <= 0f) return 1f
+    return (1f - totalDragPx / screenHeightPx).coerceIn(0f, 1f)
+}
+
+/**
+ * Determines whether the player should dismiss upon release.
+ * (totalDragPx + velocityPxPerSec / 5f) > (screenHeightPx * 0.3f)
+ */
+fun shouldDismiss(totalDragPx: Float, velocityPxPerSec: Float, screenHeightPx: Float): Boolean {
+    val velocityMetric = velocityPxPerSec / 5f
+    return (totalDragPx + velocityMetric) > (screenHeightPx * 0.3f)
+}
+
+/**
+ * Capsule alpha curve: 1 -> 0 completed at p = 0.35 (B9).
+ */
+fun miniAlpha(progress: Float): Float {
+    return ((0.35f - progress) / 0.35f).coerceIn(0f, 1f)
+}
+
+/**
+ * Full screen alpha curve: 0 -> 1 begins at p = 0.15 (B9).
+ */
+fun fullAlpha(progress: Float): Float {
+    return ((progress - 0.15f) / 0.85f).coerceIn(0f, 1f)
+}
+
 

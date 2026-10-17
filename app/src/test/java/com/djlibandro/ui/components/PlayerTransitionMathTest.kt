@@ -47,4 +47,46 @@ class PlayerTransitionMathTest {
         // 0 crates: New Crate right edge lurus persis dengan Date Added di 344dp (1032px)
         assertEquals(dateAddedRight, crateRowRightEdge(0))
     }
+
+    @Test
+    fun testDragToProgress() {
+        val screenHeightPx = 1000f
+        assertEquals(1f, dragToProgress(0f, screenHeightPx), 0.001f)
+        assertEquals(0.5f, dragToProgress(500f, screenHeightPx), 0.001f)
+        assertEquals(0f, dragToProgress(1000f, screenHeightPx), 0.001f)
+        assertEquals(0f, dragToProgress(1500f, screenHeightPx), 0.001f)
+        assertEquals(1f, dragToProgress(-100f, screenHeightPx), 0.001f)
+    }
+
+    @Test
+    fun testShouldDismiss() {
+        val screenHeightPx = 1000f // 30% threshold = 300px
+        // Small drag, 0 velocity -> false
+        assertEquals(false, shouldDismiss(100f, 0f, screenHeightPx))
+        // Large drag exceeding 300px -> true
+        assertEquals(true, shouldDismiss(350f, 0f, screenHeightPx))
+        // Small drag with fast downward fling (velocity = 2000px/s -> velocity/5 = 400px -> total 500px > 300px) -> true
+        assertEquals(true, shouldDismiss(100f, 2000f, screenHeightPx))
+        // Drag 350px with upward fling (velocity = -1000px/s -> velocity/5 = -200px -> total 150px < 300px) -> false
+        assertEquals(false, shouldDismiss(350f, -1000f, screenHeightPx))
+    }
+
+    @Test
+    fun testMiniAlphaCurve() {
+        // Kurva kapsul: 1 -> 0 selesai di p = 0.35
+        assertEquals(1f, miniAlpha(0f), 0.001f)
+        assertEquals(0.5f, miniAlpha(0.175f), 0.001f)
+        assertEquals(0f, miniAlpha(0.35f), 0.001f)
+        assertEquals(0f, miniAlpha(0.5f), 0.001f)
+        assertEquals(0f, miniAlpha(1f), 0.001f)
+    }
+
+    @Test
+    fun testFullAlphaCurve() {
+        // Kurva penuh: 0 -> 1 mulai di p = 0.15
+        assertEquals(0f, fullAlpha(0f), 0.001f)
+        assertEquals(0f, fullAlpha(0.15f), 0.001f)
+        assertEquals(0.5f, fullAlpha(0.575f), 0.001f)
+        assertEquals(1f, fullAlpha(1f), 0.001f)
+    }
 }
