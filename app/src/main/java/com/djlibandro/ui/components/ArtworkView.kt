@@ -40,11 +40,13 @@ fun ArtworkView(
     size: Dp? = null,
     cornerRadius: Dp = 5.dp,
     placeholderIcon: ImageVector = Icons.Default.MusicNote,
+    placeholderMemoryCacheKey: String? = null,
     contentDescription: String? = null,
     overlayContent: (@Composable BoxScope.() -> Unit)? = null
 ) {
     val shape = RoundedCornerShape(cornerRadius)
     val sizeModifier = if (size != null) Modifier.size(size) else Modifier
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     Box(
         modifier = modifier
@@ -55,8 +57,19 @@ fun ArtworkView(
         contentAlignment = Alignment.Center
     ) {
         if (!artworkUrl.isNullOrBlank()) {
+            val model = androidx.compose.runtime.remember(artworkUrl, placeholderMemoryCacheKey) {
+                coil.request.ImageRequest.Builder(context)
+                    .data(artworkUrl)
+                    .apply {
+                        if (!placeholderMemoryCacheKey.isNullOrBlank()) {
+                            placeholderMemoryCacheKey(placeholderMemoryCacheKey)
+                        }
+                    }
+                    .crossfade(true)
+                    .build()
+            }
             AsyncImage(
-                model = artworkUrl,
+                model = model,
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()

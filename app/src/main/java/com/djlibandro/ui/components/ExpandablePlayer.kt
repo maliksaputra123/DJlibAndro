@@ -145,6 +145,17 @@ fun ExpandablePlayer(
         }
     }
 
+    // Prefetch 500px large artwork for active track into Coil cache (B8)
+    LaunchedEffect(track.id, track.artworkUrl) {
+        val largeUrl = track.artworkUrl?.toLargeArtworkUrl()
+        if (!largeUrl.isNullOrBlank()) {
+            val request = coil.request.ImageRequest.Builder(context)
+                .data(largeUrl)
+                .build()
+            coil.Coil.imageLoader(context).enqueue(request)
+        }
+    }
+
     // System volume synchronization
     val audioManager = remember(context) { context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager }
     val maxVolume = remember(audioManager) { (audioManager?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 15).coerceAtLeast(1) }
@@ -435,6 +446,7 @@ private fun RegularNowPlayingContent(
 
             ArtworkView(
                 artworkUrl = track.artworkUrl?.toLargeArtworkUrl(),
+                placeholderMemoryCacheKey = track.artworkUrl?.toThumbnailUrl(),
                 size = effectiveSize,
                 cornerRadius = RadiusArtworkFull,
                 contentDescription = track.title,
