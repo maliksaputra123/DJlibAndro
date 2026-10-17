@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.ui.components.BackToTopButton
 import com.djlibandro.ui.components.EmptyState
+import com.djlibandro.ui.components.HeaderPill
 import com.djlibandro.ui.components.SegmentedControl
 import com.djlibandro.ui.components.TrackRow
 import com.djlibandro.ui.theme.BgBlack
@@ -140,13 +141,15 @@ fun InboxScreen(
                     Text(
                         text = selectedAccount?.title ?: "Inbox",
                         color = TextPrimary,
-                        fontSize = 28.sp,
+                        fontSize = if (selectedAccount != null) 22.sp else 28.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = (-0.5).sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+
+                Spacer(modifier = Modifier.width(8.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (selectedAccount == null) {
@@ -164,42 +167,32 @@ fun InboxScreen(
                     }
 
                     // Scan pill button
-                    Box(
-                        modifier = Modifier
-                            .clip(RadiusPill)
-                            .background(SurfaceRaised)
-                            .clickable(enabled = !scanProgress.isScanning) {
-                                viewModel.triggerScan()
-                            }
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
-                            .sizeIn(minHeight = 36.dp),
-                        contentAlignment = Alignment.Center
+                    HeaderPill(
+                        onClick = { viewModel.triggerScan() },
+                        enabled = !scanProgress.isScanning
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            if (scanProgress.isScanning) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(14.dp),
-                                    color = MusicRed,
-                                    strokeWidth = 2.dp
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Outlined.Sync,
-                                    contentDescription = null,
-                                    tint = MusicRed,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                            Text(
-                                text = if (scanProgress.isScanning) "Scanning…" else "Scan",
-                                color = TextPrimary,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold
+                        if (scanProgress.isScanning) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(14.dp),
+                                color = MusicRed,
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Outlined.Sync,
+                                contentDescription = null,
+                                tint = MusicRed,
+                                modifier = Modifier.size(16.dp)
                             )
                         }
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = if (scanProgress.isScanning) "Scanning…" else "Scan",
+                            color = TextPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
+                        )
                     }
                 }
             }
@@ -271,7 +264,7 @@ fun InboxScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                        .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     SegmentedControl(
@@ -285,32 +278,24 @@ fun InboxScreen(
                     if (!currentAccount.isPlaylist) {
                         Spacer(modifier = Modifier.width(8.dp))
                         val isDateFiltered = dateFilter !is DateFilter.All
-                        Box(
-                            modifier = Modifier
-                                .clip(RadiusPill)
-                                .background(if (isDateFiltered) MusicRed.copy(alpha = 0.2f) else SurfaceRaised)
-                                .clickable { showDateBottomSheet = true }
-                                .padding(horizontal = 12.dp, vertical = 8.dp)
-                                .sizeIn(minHeight = 36.dp),
-                            contentAlignment = Alignment.Center
+                        HeaderPill(
+                            onClick = { showDateBottomSheet = true },
+                            backgroundColor = if (isDateFiltered) MusicRed.copy(alpha = 0.2f) else SurfaceRaised
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.DateRange,
-                                    contentDescription = "Date Filter",
-                                    tint = if (isDateFiltered) MusicRed else TextSecondary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = "Date",
-                                    color = if (isDateFiltered) MusicRed else TextPrimary,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Outlined.DateRange,
+                                contentDescription = "Date Filter",
+                                tint = if (isDateFiltered) MusicRed else TextSecondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Date",
+                                color = if (isDateFiltered) MusicRed else TextPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
