@@ -630,3 +630,36 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   4. **Filter Tanggal (Paket 7):** Bottom sheet filter tanggal (`Today`, `7 days`, `30 days`, `Custom range`) tersaring presisi berdasarkan waktu like/repost akun.
   5. **Kebenaran Link (Paket 3):** Tautan `soundcloud.com` tampil di dropdown unduhan dan divalidasi; filter `Has link` tidak lagi menghitung tautan dead.
 - **Hasil:** 5 skenario verifikasi manual **Lolos 100%** di perangkat fisik. Target FIX 2 tercapai tuntas.
+
+### Sesi 17 — 17 Oktober 2026 (Pengerjaan FIX 4: UI/UX Apple Music & Sim-Radio Alexey Vorobyov, minSdk 27 Kompatibel Samsung J7 Prime Android 8.1 Oreo)
+- **Dikerjakan:**
+  - **U0 (Baseline):** Uji 130 unit tests (100% lolos), verifikasi commit acuan dari dua repo MIT karya Alexey Vorobyov (`AppleMusicStylePlayer` commit `ef83185` dan `Sim-Radio-SwiftUI` commit `ad7e50a`).
+  - **U1 (Token & Komponen Bersama):**
+    - Menambahkan token warna Sim-Radio di `Color.kt`: `ArtworkBackground` (#272729), `ArtworkBorder` (0x33FFFFFF), `ButtonBackground` (#1C1C1F), `StrokeGray` (#464549), `RowPressed` (#3A3A3C), `PlayerVeil` (0x66666666), `PlayerTranslucent` (0xD0C8C8C8). Menyelaraskan `TextSecondary` (#8D8D93) dan `TextTertiary` (#808080).
+    - Menambahkan token shape di `Shape.kt`: `RadiusMiniPlayer` (24dp), `RadiusArtworkRow` (5dp), `RadiusArtworkMini` (5dp), `RadiusArtworkFull` (10dp).
+    - Membuat composable `ArtworkView.kt` bersama (48dp row / 30dp mini / scalable full player, border 0.5dp 20% white, placeholder MusicNote).
+    - Membuat composable `AppleMusicButton.kt` berbentuk kapsul tinggi 48dp dengan teks aksen dan efek tekan alpha 0.65.
+    - Menyesuaikan `EmptyState.kt` (ikon 48dp `StrokeGray`, judul 22sp semibold, subtitle 17sp `TextTertiary`).
+    - Memperbarui `DesignTokensTest.kt` secara terarah untuk menguji nilai token baru.
+  - **U2 (Tab Bar & Mini Player Kapsul):**
+    - `AppBottomBar.kt`: Label 10sp, menghapus garis divider horizontal, menambahkan Box gradient top fade 30dp (`Transparent` -> `BgBlack`).
+    - Membuat `PlayerIconButton.kt`: Efek sentuh Sim-Radio (skala 0.9 label, skala 0.85 button) dan lingkaran pudar `PlayerTranslucent` alpha 0.3 tanpa ripple default Material.
+    - `MiniPlayer.kt`: Kapsul 48dp, radius 24dp, padding horizontal 12dp (internal 16dp start, 13dp end), artwork 30x30 radius 5dp, teks judul 13sp semibold dan artis 12sp regular, ikon play 16dp, forward 26dp.
+  - **U3–U5 (ExpandablePlayer, DominantColors, ElasticSliders, Layar Penuh):**
+    - Membuat `DominantColors.kt`: Algoritma quantisasi dan penggabungan warna CIE94 di Lab (thresholds 6 dan 18, max 6 warna dominan, filter frekuensi > 0.5%) dieksekusi di `Dispatchers.Default` dengan LRU cache.
+    - Membuat `GradientField.kt`: Medan gradien CPU resolusi rendah (32x56) menggunakan rumus bobot jarak `1/(0.05 + dist^2.5)` dinormalisasi dan dibesarkan via interpolasi bilinear kanvas, dibatasi ~25 fps dan animasi 20 detik hanya aktif saat lagu diputar dan player terbuka, dilapisi `PlayerVeil` (white 0.4 @ 0.4).
+    - Membuat `ElasticSliders.kt`: Slider scrubber durasi elastis (7dp -> 17dp saat disentuh) dengan format sisa waktu bertanda minus. Slider volume responsif terhubung dengan receiver volume fisik HP.
+    - Membuat `ExpandablePlayer.kt`: Satu kontainer lerp `progress: Animatable<Float>` (0..1) dari posisi kapsul ke layar penuh, gestur drag down dismiss (`detectVerticalDragGestures`), integrasi BackHandler hardware, animasi artwork mengecil (inset 48dp dan reduksi elevasi bayangan) saat lagu dijeda, serta marquee teks judul/artis dengan 32dp edge gradient fade mask.
+    - `Navigation.kt`: Menggantikan MiniPlayer dan NowPlayingSheet dengan `ExpandablePlayer`, menambahkan 56dp extra bottom padding saat lagu aktif.
+  - **U6 (Baris Daftar Lagu, Baris Akun Inbox, Indikator Putar):**
+    - Membuat `AudioActivityIndicator.kt`: 5 batang vertikal putih beranimasi di wadah 16x22dp; saat jeda/buffering batang diam membentuk titik minimum bulat.
+    - `InboxAccountsView.kt`: Format NavigationLink Sim-Radio (ikon aksen 22dp dalam wadah 36dp, judul 18sp semibold, subtitle 12sp `TextTertiary`, chevron `StrokeGray` 14dp, tinggi 52dp, pemisah hairline inset 60dp).
+    - `TrackRow.kt`, `LibraryTrackRow.kt`, `QueueTrackRow.kt`: Artwork 48x48 radius 5dp (`ArtworkView`), overlay `AudioActivityIndicator` saat lagu diputar, judul 16sp regular, artis 13sp `TextTertiary`, padding horizontal 20dp, pemisah hairline inset 60dp, dan efek tekan sekejap `RowPressed` (#3A3A3C).
+  - **U7 (Verifikasi Akhir, Rilis & Dokumen):**
+    - Bump versi di `app/build.gradle.kts`: `versionCode = 5`, `versionName = "1.0.4"`.
+    - Menjalankan `testDebugUnitTest`: **130/130 unit tests passing (100% Lolos)**.
+    - Mengompilasi release APK: `assembleRelease` sukses (file `app-release.apk` 3.43 MB, 3.433.584 bytes).
+    - Verifikasi tanda tangan: `apksigner verify --verbose --min-sdk-version 27` (Lolos APK Signature Scheme v2).
+    - Memperbarui `ACUAN.md` dan `docs/LOG-SESI.md`.
+- **Hasil:** FIX 4 **Lolos 100% (130/130 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.4 3.43 MB Ready)**.
+

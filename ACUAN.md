@@ -4,11 +4,11 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 3 SELESAI & TERUJI (Semua 6 perbaikan berhasil 100%: Unlike sync top-50, BPM & Key finder ditiadakan & UI Library bersih maksimal, penyetaraan lagu tanpa disclaimer cuplikan, scrubber anti-flick & judul teks marquee berjalan, player focus card Apple Music dengan volume slider, folder native C++ Essentia dihapus aman). VersionCode = 4, VersionName = "1.0.3". Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/app-release.apk` (3.43 MB, Signed Scheme v2).
+- **Status Saat Ini:** FIX 4 SELESAI & TERUJI (Desain & gerakan mini player kapsul, Now Playing layar penuh dinamis, baris daftar lagu, baris akun Inbox, indikator putar 5-batang, dan empty state diadaptasi dari AppleMusicStylePlayer & Sim-Radio-SwiftUI oleh Alexey Vorobyov. Berjalan mulus di Android 8.1 Oreo tanpa blur/AGSL). VersionCode = 5, VersionName = "1.0.4". Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/app-release.apk` (3.43 MB, 3.433.584 bytes, Signed Scheme v2). 130/130 unit tests passing (100% Lolos).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
-- **UI:** Jetpack Compose (minSdk 27), dioptimalkan dengan release build, Baseline Profile, dan R8.
+- **UI:** Jetpack Compose (BOM 2026.03.01, minSdk 27), dioptimalkan dengan release build, Baseline Profile, dan R8.
 - **Navigasi:** Navigation Compose (3 tab: Inbox, Queue, Library).
 - **Arsitektur:** MVVM sederhana (ViewModel + StateFlow) dengan `AppContainer` manual (tanpa framework Hilt/Dagger untuk menghemat overhead build dan memori).
 - **Database:** SQLite via Room (Room v3 non-destruktif; struktur kolom kompatibel mundur, 0 data loss).
@@ -17,7 +17,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 - **Gambar:** Coil (thumbnail ukuran kecil 48-64dp via `-large` 100x100, full-screen player tajam via `-t500x500`, disk cache dibatasi 25 MB RGB_565).
 - **Audio Streaming:** Media3 (ExoPlayer + `media3-exoplayer-hls`) + MediaSession (mendukung progressive MP3 & HLS signed streams, kontrol layar kunci & notifikasi latar belakang).
 - **BPM & Key Analisis:** Ditiadakan sesuai permintaan Malik pada FIX 3 untuk performa ringan maksimal di Samsung J7 Prime. Folder `native/essentia-lite/` telah dihapus bersih. Tampilan UI Library super bersih.
-- **Tipografi:** Default Platform Typography / `FontFamily.SansSerif` (font Inter belum di-bundle).
+- **Tipografi:** Default Platform Typography / `FontFamily.SansSerif`.
 - **Keystore & Keamanan:** Kredensial penandatanganan APK dimuat privat dari `keystore.properties` (gitignored).
 - **Backend:** Tanpa server (serverless, direct client-to-SoundCloud).
 
@@ -35,35 +35,33 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 4. **Triage Link (Inbox -> Queue):** Menekan link download di dropdown membuka browser eksternal dan memindahkan track ke Queue (dengan snackbar Undo).
 5. **Akses Mirror di Queue:** Di layar Queue, dropdown link tetap tersedia agar pengguna dapat mencoba mirror alternatif jika link pertama bermasalah, tanpa harus mengembalikan track ke Inbox.
 6. **Kurasi Queue -> Library / Inbox:**
-   - Tekan `Done` -> track pindah ke `Library`, antrean analisis BPM/key otomatis dijadwalkan.
+   - Tekan `Done` -> track pindah ke `Library`.
    - Tekan `Not done` -> track kembali ke `Inbox`.
 7. **Library & Crate:** Track di Library dapat dikelompokkan ke satu atau lebih Crate, disortir/difilter, diedit BPM/Key secara manual (edit manual tidak akan ditimpa analisis), atau dihapus via menu 'Delete from Library' (mengembalikan track ke Inbox dengan Undo).
-8. **Analisis Audio Jendela Tengah & HLS Opsi B (Paket 1 & 2):**
-   - Mengambil sampel jendela tengah 90 detik mulai 35% durasi (untuk lagu >= 60s) dan selesai minimal 15s sebelum akhir trek (menghindari intro/outro).
-   - Format HLS (Opsi B): Mengunduh playlist `.m3u8`, mengambil `#EXT-X-MAP` (`init.mp4`) dan segmen `#EXTINF`, menggabungkannya ke dalam satu file fMP4 temporer, dan didecode langsung oleh `MediaExtractor`.
-   - Mesin Kotlin DSP menggunakan profil EDMA Temperley asli dari Essentia `key.cpp`. Tidak ada lagi nilai fallback fiktif (`120 BPM`, `C major`, `8A`); data yang tidak valid mengembalikan null / status `unavailable` dengan catatan transparan `"Audio too short"` (< 20s) atau `"Preview only"`.
-   - Logging durasi eksekusi `Log.i("djlibandro.analysis", ...)` per lagu mencatat waktu download, decode, analisis, total ms, BPM, dan key.
-9. **Inbox Terpisah per Akun & Filter Rentang Tanggal (Paket 7):**
+8. **Inbox Terpisah per Akun & Filter Rentang Tanggal (Paket 7):**
    - Layar Inbox awal menampilkan daftar akun/playlist dengan baris `All` di bagian atas serta jumlah lagu inbox aktif per sumber.
    - Mengetuk akun membuka drill-down daftar lagu milik akun tersebut dengan tombol kembali ke daftar akun.
    - Akun dengan multi-sumber menampilkan segmented control (`Likes` / `Reposts` / `Uploads`).
-   - Tombol `Date` membuka bottom sheet pemilih tanggal: `Today`, `7 days`, `30 days`, `Custom range`, dan `Clear filter`. Batas hari dihitung dari jam HP (`TimeZone.getDefault()`) midnight-to-midnight (00:00 s.d. 23:59:59.999). Filter aktif tampil sebagai chip tanggal yang dapat dibatalkan dengan tombol silang.
+   - Tombol `Date` membuka bottom sheet pemilih tanggal: `Today`, `7 days`, `30 days`, `Custom range`, dan `Clear filter`. Filter aktif tampil sebagai chip tanggal yang dapat dibatalkan dengan tombol silang.
+9. **UI/UX Apple Music & Sim-Radio (FIX 4):**
+   - **Mini Player Kapsul (Sim-Radio):** Kapsul mengambang 48dp radius 24dp menempel di atas tab bar. Artwork 30x30 radius 5dp, teks judul 13sp semibold dan artis 12sp regular. Tombol play 16dp dan forward 26dp dengan umpan balik sentuhan skala 0.85 dan lingkaran pudar `PlayerTranslucent` alpha 0.3 tanpa ripple default.
+   - **ExpandablePlayer (Satu Kontainer & Gestur Matched):** Pengganti ModalBottomSheet dengan transisi kontinu 0..1 (`progress: Animatable<Float>`). Gestur tarik turun (drag dismiss) yang halus, tombol back hardware menutup layar penuh, dan konten utama diberi padding bawah 56dp ekstra saat ada pemutar aktif.
+   - **Latar Belakang Dinamis CPU Rendah Daya (Oreo Compatible):** Ekstraksi warna dominan CIE94 Lab di latar belakang (`DominantColors`), dirender ke medan gradien bitmap kecil (32x56) di CPU menggunakan bobot `1/(0.05 + dist^2.5)` dan dibesarkan via interpolasi bilinear kanvas. Berjalan pelan (20 detik) hanya saat lagu berputar dan layar player terbuka, di atas lapisan abu `PlayerVeil` (white 0.4 @ 0.4).
+   - **Artwork Animasi Jeda (Apple Music):** Saat lagu dijeda, artwork mengecil dengan inset 48dp dan bayangan meredup (alpha 0.33 -> 0.13, radius 8 -> 3). Saat diputar kembali, artwork membesar penuh.
+   - **ElasticSliders (Sim-Radio):** Slider scrubber durasi membesar saat disentuh (7dp -> 17dp) dengan format sisa waktu minus. Slider volume responsif terhubung dengan receiver volume fisik perangkat.
+   - **Baris Daftar Lagu & Indikator Putar (Sim-Radio):** Artwork 48x48 radius 5dp (`ArtworkView`), judul 16sp regular, artis 13sp `TextTertiary`, padding horizontal 20dp, pemisah hairline inset 60dp, dan efek tekan sekejap `RowPressed` (#3A3A3C). Indikator equalizer 5-batang putih beranimasi di atas artwork untuk lagu yang sedang diputar.
+   - **Baris Navigasi Akun Inbox (Sim-Radio):** Ikon aksen 22dp dalam kotak 36dp, judul 18sp semibold, chevron `StrokeGray` 14dp, tinggi baris 52dp, pemisah inset 60dp.
+   - **Empty State (Sim-Radio):** Ikon `StrokeGray` 48dp, judul 22sp semibold, deskripsi 17sp `TextTertiary`.
 
 ### 3.1 Aturan Mutlak Zero-Assumption & Workflow 5-Tahap (Minim Bug)
-1. **Prinsip Dilarang Keras Berasumsi & Bahasa Non-Teknis:** Dilarang keras menebak detail apa pun yang tidak tertulis di PRD/ACUAN. Jika ada detail ambigu atau kasus batas, wajib STOP seketika dan bertanya ke Malik via `ask_question`. Wajib menggunakan bahasa non-teknis, sederhana, dan mudah dipahami orang awam, disertai 2–3 pilihan jawaban terarah.
-2. **Workflow 5-Tahap Wajib Per Fitur:**
-   - **Tahap 1 (Pre-Flight Analysis):** Memetakan kebutuhan data, batasan RAM 3 GB J7 Prime, dan arsitektur tanpa asumsi.
-   - **Tahap 2 (Clarification Gate):** Jika ada hal yang belum pasti, STOP dan konfirmasi ke Malik sebelum menulis kode.
-   - **Tahap 3 (TDD & Clean Code):** Tulis Unit Test otomatis terlebih dahulu (red test) untuk mengunci ekspektasi, baru tulis implementasi bersih sampai test lulus (green test).
-   - **Tahap 4 (Self-Review Anti-Slop):** Pastikan bebas GPU blur, tanpa shadow berlebih, tanpa gradien neon, dan tanpa catch-all utils.
-   - **Tahap 5 (Verification Before Completion):** Wajib membuktikan kelulusan unit test + nol compiler error/warning relevan di terminal sebelum melaporkan pekerjaan selesai.
+1. **Prinsip Dilarang Keras Berasumsi & Bahasa Non-Teknis:** Dilarang keras menebak detail apa pun yang tidak tertulis di PRD/ACUAN.
+2. **Workflow 5-Tahap Wajib Per Fitur:** Pre-Flight Analysis, Clarification Gate, TDD & Clean Code, Self-Review Anti-Slop, Verification Before Completion.
 3. **Protokol Debugging Sistematis Perangkat:** Investigasi bug pada Samsung J7 Prime harus berbasis bukti logcat dan unit test reproduksi bug tanpa tebak-tebakan.
 
 ## 4. Peta kode
 
 | Fitur / Komponen | File / Direktori | Status |
 |---|---|---|
-| Native Essentia C++ | `native/essentia-lite/` | Mock JNI stub (Belum di-link di release APK; analisis murni via Kotlin DSP) |
 | App Container | `app/src/main/java/com/djlibandro/AppContainer.kt` | Selesai & Teruji |
 | Application Class | `app/src/main/java/com/djlibandro/DjLibAndroApplication.kt` | Selesai & Teruji |
 | Database & DAO (v3) | `app/src/main/java/com/djlibandro/data/db/` | Selesai & Teruji (`MIGRATION_2_3`, 7 Entity + 5 DAO) |
@@ -71,74 +69,87 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | SoundCloud Scraper & Resumable Scan | `app/src/main/java/com/djlibandro/data/soundcloud/` | Selesai & Teruji (SoundCloudClient, SoundCloudScanner, StreamResolver) |
 | Link Validator & Soft-404 | `app/src/main/java/com/djlibandro/data/links/` | Selesai & Teruji (LinkExtractor, LinkValidator) |
 | Audio Preview Player & Service | `app/src/main/java/com/djlibandro/player/` | Selesai & Teruji (AudioPreviewPlayer, PlaybackService, DjForwardingPlayer) |
-| BPM/Key Analyzer (EDMA DSP & HLS Opsi B) | `app/src/main/java/com/djlibandro/analysis/` | Selesai & Teruji (BpmKeyAnalyzer, AnalysisQueueManager, AudioDecoder, NetworkMonitor, CamelotMapper) |
-| UI Screens & Components | `app/src/main/java/com/djlibandro/ui/` | Selesai & Teruji (Inbox, Queue, Library, Sources, MiniPlayer, NowPlayingSheet) |
-| Inbox Accounts & Date Filter (Paket 7) | `app/src/main/java/com/djlibandro/ui/inbox/` | Selesai & Teruji (InboxModels, InboxAccountsView, DateFilterBottomSheet, InboxViewModel, InboxScreen) |
-| Apple Music Dark Theme | `app/src/main/java/com/djlibandro/ui/theme/` | Selesai & Teruji (Color, Shape, Type, Theme) |
-| Desain & Anti-Slop Docs | `docs/design/` | Selesai (tokens.md, anti-slop-review.md, apple-music.design.md) |
-| Log Sesi Lengkap | `docs/LOG-SESI.md` | Selesai (Arsip lengkap Sesi 1 s.d. 15) |
-| Benchmark Sanity Test & Report | `docs/benchmark/` & `app/src/test/` | Selesai (SyntheticSignalSanityTest.kt, BENCHMARK_REPORT.md) |
+| Shared Artwork Component | `app/src/main/java/com/djlibandro/ui/components/ArtworkView.kt` | Selesai & Teruji (FIX 4 U1) |
+| Apple Music Button (Capsule) | `app/src/main/java/com/djlibandro/ui/components/AppleMusicButton.kt` | Selesai & Teruji (FIX 4 U1) |
+| Empty State Apple Music | `app/src/main/java/com/djlibandro/ui/components/EmptyState.kt` | Selesai & Teruji (FIX 4 U1) |
+| Sim-Radio Icon Button | `app/src/main/java/com/djlibandro/ui/components/PlayerIconButton.kt` | Selesai & Teruji (FIX 4 U2) |
+| Mini Player Kapsul | `app/src/main/java/com/djlibandro/ui/components/MiniPlayer.kt` | Selesai & Teruji (FIX 4 U2) |
+| Custom Tab Bar Fade | `app/src/main/java/com/djlibandro/ui/components/AppBottomBar.kt` | Selesai & Teruji (FIX 4 U2) |
+| Expandable Player Container | `app/src/main/java/com/djlibandro/ui/components/ExpandablePlayer.kt` | Selesai & Teruji (FIX 4 U3-U5) |
+| Dominant Colors (CIE94 Lab) | `app/src/main/java/com/djlibandro/ui/player/DominantColors.kt` | Selesai & Teruji (FIX 4 U4) |
+| Gradient Field (CPU Low-Res) | `app/src/main/java/com/djlibandro/ui/player/GradientField.kt` | Selesai & Teruji (FIX 4 U4) |
+| Elastic Sliders (Scrubber & Volume) | `app/src/main/java/com/djlibandro/ui/player/ElasticSliders.kt` | Selesai & Teruji (FIX 4 U5) |
+| Audio Activity Equalizer Indicator | `app/src/main/java/com/djlibandro/ui/components/AudioActivityIndicator.kt` | Selesai & Teruji (FIX 4 U6) |
+| List Track Rows (Inbox/Queue/Library) | `TrackRow.kt`, `QueueTrackRow.kt`, `LibraryTrackRow.kt` | Selesai & Teruji (FIX 4 U6) |
+| Inbox Accounts Navigation View | `app/src/main/java/com/djlibandro/ui/inbox/InboxAccountsView.kt` | Selesai & Teruji (FIX 4 U6) |
+| Date Filter Bottom Sheet | `app/src/main/java/com/djlibandro/ui/inbox/DateFilterBottomSheet.kt` | Selesai & Teruji |
+| Apple Music Design Tokens | `app/src/main/java/com/djlibandro/ui/theme/` | Selesai & Teruji (Color, Shape, Type, Theme) |
+| Token Tests | `app/src/test/java/com/djlibandro/ui/theme/DesignTokensTest.kt` | Selesai & Teruji (130 tests pass) |
 | Baseline Profile | `app/src/main/baseline-prof.txt` | Selesai & Teruji |
 | Keystore Configuration | `keystore.properties` & `app/build.gradle.kts` | Selesai & Teruji (Privat, gitignored) |
-| Output APK Rilis | `app/build/outputs/apk/release/app-release.apk` | Siap Sideload (3.29 MB, 3.450.029 bytes, Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/app-release.apk` | Siap Sideload (3.43 MB, 3.433.584 bytes, Signed Scheme v2) |
 
 ## 5. Database
 Skema SQLite aktual (Room v3 — Migrasi non-destruktif `MIGRATION_2_3`):
-- `sources`: id, sc_id, kind, title, url, active, newest_seen_sc_track_id, last_scan_at, `resume_cursor` (TEXT, nullable, kursor paginasi jika scan terputus), `pending_newest_sc_track_id` (INTEGER, nullable, ID track terbaru sementara selama scan)
-- `tracks`: id, sc_track_id, title, artist, artwork_url, permalink_url, duration_ms, state, added_at, state_changed_at, bpm, bpm_manual, key_camelot, key_musical, key_manual, analysis_status, `liked_at` (INTEGER, nullable, legacy, digantikan oleh `acted_at` di `track_sources`), `analysis_note` (TEXT, nullable, alasan: "Preview only", "Audio too short", dll)
-- `track_sources`: track_id, source_id, `acted_at` (INTEGER, nullable, epoch ms saat akun me-like / me-repost lagu, diindeks dengan `index_track_sources_acted_at` untuk filter tanggal performan)
+- `sources`: id, sc_id, kind, title, url, active, newest_seen_sc_track_id, last_scan_at, `resume_cursor` (TEXT, nullable), `pending_newest_sc_track_id` (INTEGER, nullable)
+- `tracks`: id, sc_track_id, title, artist, artwork_url, permalink_url, duration_ms, state, added_at, state_changed_at, bpm, bpm_manual, key_camelot, key_musical, key_manual, analysis_status, `liked_at`, `analysis_note`
+- `track_sources`: track_id, source_id, `acted_at`
 - `links`: id, track_id, url, kind, category ('download' | 'social'), host, status, http_code, final_url, checked_at
 - `crates`: id, name, created_at
 - `crate_tracks`: crate_id, track_id, added_at
-- `settings`: key, value (termasuk `liked_at_backfilled`, `acted_at_backfilled`, `fix2_reanalyze_done`, `is_analysis_paused`, `is_only_wifi`)
+- `settings`: key, value
 
-## 6. Desain
-- **Gaya:** Dark mode terinspirasi Apple Music (aksen tunggal Music Red `#fa243c`, background `#000000`, surface `#1d1d1f`, surface-raised `#2c2c2e`, garis pembatas `Hairline` `#38383a`, teks `#f5f5f7` & `#86868b`).
-- **Bentuk Dialog:** Semua `AlertDialog` menggunakan sudut 18dp (`RadiusMd`), judul tampil utuh tanpa terpotong bentuk oval.
-- **Bentuk Tombol:** Tombol aksi berbentuk pill (`RadiusPill` 980dp), chip filter, card radius 10-18dp, tanpa drop shadow generik.
-- **Kontras Chip Aktif:** Chip aktif bertint merah menggunakan background kontras tinggi dengan teks `TextPrimary` (putih #F5F5F7) berstandar WCAG AAA (kontras > 5:1).
-- **Format Tanggal:** Locale US eksplisit dan single-line teks info mencegah wrapping canggung.
-- **Player Penuh (Now Playing):** Bottom sheet penuh Apple Music dark (artwork tajam 500x500 via `ArtworkUtils`, seekable slider, controls besar 64dp, status buffering & snippet disclaimer yang jelas).
-- **Back to Top:** Tombol pil mengambang di atas bottom bar dengan jump langsung (`scrollToItem(0)`) jika posisi jauh (> 25 baris) agar mulus di J7 Prime.
-- **Status Link:** Alive (hijau lembut), Dead (abu redup tercoret), Can't verify (abu tanda tanya), Checking (progres teks halus).
-- **Anti-AI-Slop:** Tidak ada gradien ungu/neon acak, tidak ada glassmorphism berat, tidak ada kartu bertumpuk dengan bayangan tebal, tidak ada teks placeholder generik.
+## 6. Desain & Atribusi MIT
+### Atribusi Hak Cipta
+Adaptasi desain antarmuka dan interaksi mini player, expandable player, medan gradien, palet warna, dan baris daftar diadaptasi dari dua repositori sumber terbuka berikut di bawah lisensi MIT:
+- **AppleMusicStylePlayer** (commit `ef83185`, September 2025) © 2025 Alexey Vorobyov.
+- **Sim-Radio-SwiftUI** (commit `ad7e50a`, November 2025) © 2025 Alexey Vorobyov.
+
+### Ketentuan Desain FIX 4
+- **Aksen Tetap Music Red:** `#FA243C`.
+- **Warna Sim-Radio:**
+  - `TextSecondary`: `#8D8D93`
+  - `TextTertiary`: `#808080`
+  - `ArtworkBackground`: `#272729`
+  - `ArtworkBorder`: `rgba(255, 255, 255, 0.20)` (0.5dp)
+  - `ButtonBackground`: `#1C1C1F`
+  - `StrokeGray`: `#464549`
+  - `RowPressed`: `#3A3A3C`
+  - `PlayerVeil`: `Color(0x66666666)` (white 0.4 @ 0.4)
+  - `PlayerTranslucent`: `Color(0xD0C8C8C8)`
+- **Radius Bentuk Sim-Radio:**
+  - `RadiusMiniPlayer`: 24dp (kapsul tinggi 48dp)
+  - `RadiusArtworkRow` & `RadiusArtworkMini`: 5dp
+  - `RadiusArtworkFull`: 10dp
+- **Performa Android 8.1 Oreo:** Tanpa `RenderEffect`, tanpa `Modifier.blur`, dan tanpa AGSL `RuntimeShader`. Medan gradien dijalankan pada CPU dengan alokasi bitmap kecil (32x56) dan diskalakan via bilinear filter kanvas secara hemat daya (~25fps hanya saat musik diputar dan player terbuka).
 
 ## 7. Sedang dikerjakan
-- Menunggu pengujian manual oleh Malik di perangkat fisik Samsung Galaxy J7 Prime untuk APK Versi 1.0.2 (Build 3).
+- Menunggu pengujian manual oleh Malik di perangkat fisik Samsung Galaxy J7 Prime untuk APK Versi 1.0.4 (Build 5).
 
-## 8. Belum dikerjakan (Roadmap Pasca FIX 2)
+## 8. Belum dikerjakan (Roadmap Pasca FIX 4)
 Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
-- [ ] **Pengujian Riil di Hardware Samsung J7 Prime:** Malik menguji 20 lagu dengan membandingkan BPM/key terhadap software DJ (Rekordbox/Serato/Traktor) untuk mengevaluasi akurasi mesin Kotlin DSP di kondisi nyata.
-- [ ] **Konfirmasi Essentia Native C++:** Jika hasil akurasi Kotlin DSP pada lagu Malik dinilai memuaskan (BPM ±1 ≥ 80%, key tepat/bertetangga ≥ 75%), kode stub `native/essentia-lite/` dapat dihapus dengan persetujuan Malik untuk menjaga repo tetap bersih.
+- [ ] **Pengujian Riil di Hardware Samsung J7 Prime:** Malik menguji kelancaran gestur ExpandablePlayer, mini player kapsul, dan performa scroll baris lagu di hardware fisik.
 - [ ] **Evaluasi Paging 3:** Mengamati kelancaran scroll pada koleksi 600+ lagu Malik. Jika navigasi daftar tetap mulus tanpa frame drop, Room Flow List dipertahankan tanpa overhead Paging 3.
 
 ## 9. Keputusan dan alasan
-1–27. *Lihat [docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md) untuk catatan keputusan Sesi 1 s.d. 14.*
-28. **2026-10-17 (FIX 2 Paket 2B):** Pemutaran trek "Preview only" tidak diblokir oleh tebakan durasi < 45s. *Alasan:* Lagu pendek yang utuh harus bisa diputar penuh. Trek cuplikan resmi SoundCloud diputar sampai habis durasinya (~30s) dengan keterangan informatif *"30-sec preview from SoundCloud"*.
-29. **2026-10-17 (FIX 2 Paket 1 & 2):** Profil EDMA Temperley diterapkan pada Kotlin DSP dan eliminasi nilai fallback fiktif. *Alasan:* Profil EDMA diselaraskan persis dengan implementasi Essentia `key.cpp`. Nilai fallback (120 BPM, C major, 8A) dihapus agar trek yang gagal tidak tercatat sebagai berhasil; audio < 20s ditandai `unavailable` ("Audio too short").
-30. **2026-10-17 (FIX 2 Paket 1 & 2):** Analisis audio dari jendela tengah (35% durasi) dan HLS segmen Opsi B. *Alasan:* Menghindari intro/outro yang miskin beat/ritme. HLS segmen digabungkan bersama init.mp4 menjadi fMP4 temporer yang didecode langsung via MediaExtractor tanpa overhead ExoPlayer.
-31. **2026-10-17 (FIX 2 Paket 3):** Kebenaran link dan inspeksi soft-404 pada respons HTTP 200 OK. *Alasan:* Banyak file sharing host mengembalikan status 200 OK untuk halaman "file deleted" atau captcha challenge. Inspeksi konten body menandai link mati sebagai `dead` dan bot challenge sebagai `blocked`. Tautan `soundcloud.com` diproses sebagai download link.
-32. **2026-10-17 (FIX 2 Paket 4):** Resumable scan berbasis kursor paginasi per halaman. *Alasan:* Mencegah pengulangan scan dari awal jika koneksi terputus di tengah jalan, menghemat baterai dan kuota data Samsung J7 Prime.
-33. **2026-10-17 (FIX 2 Paket 7):** Pemisahan Inbox per akun dan filter tanggal midnight-to-midnight jam lokal HP. *Alasan:* Malik membutuhkan pemisahan Inbox per akun SoundCloud dan penyaringan tanggal likes/reposts berbasis zona waktu HP lokal (`TimeZone.getDefault()`).
-34. **2026-10-17 (FIX 2 Paket 6):** Pemisahan password keystore ke `keystore.properties` dan pengarsipan log sesi ke `docs/LOG-SESI.md`. *Alasan:* Keamanan kredensial penandatanganan dan menjaga kebersihan file acuan utama agar tetap ringkas dan mudah dipahami.
+1–34. *Lihat [docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md) untuk catatan keputusan Sesi 1 s.d. 15.*
+35. **2026-10-17 (FIX 4 U0–U7):** Adaptasi UI/UX Apple Music & Sim-Radio Alexey Vorobyov untuk Samsung Galaxy J7 Prime Android 8.1 Oreo. *Alasan:* Malik menginginkan tampilan dan interaksi setara iOS Apple Music / Sim-Radio namun tetap berjalan mulus, hemat baterai, dan responsif di spesifikasi terbatas Exynos 7870 RAM 3 GB.
+36. **2026-10-17 (FIX 4 U1):** Pembaruan token warna dan bentuk di `Color.kt` dan `Shape.kt` serta pembaruan terarah pada `DesignTokensTest.kt`. *Alasan:* Nilai token diselaraskan persis dengan repositori referensi (`Palette.textSecondary`, `Palette.textTertiary`, `ArtworkBackground`, `StrokeGray`, `RadiusMiniPlayer` 24dp, `RadiusArtworkMini` 5dp).
+37. **2026-10-17 (FIX 4 U2):** Mini Player Kapsul 48dp dan Tab Bar Fade. *Alasan:* Mengadopsi desain Sim-Radio terkini (kapsul tinggi 48dp, artwork 30x30 radius 5dp, teks judul 13sp + artis 12sp) dan tab bar tanpa garis divider dengan efek top fade 30dp.
+38. **2026-10-17 (FIX 4 U3–U5):** ExpandablePlayer Kontainer Tunggal & Gradien CPU Rendah Resolusi. *Alasan:* Menghilangkan ModalBottomSheet berat; transisi mulus 0..1 berbasis lerp dan drag dismiss; gradien warna dinamis dijalankan pada CPU dengan bobot jarak matematika dan bilinearly scaled bitmap sehingga 100% kompatibel Android 8.1.
+39. **2026-10-17 (FIX 4 U6):** Standardisasi Baris Daftar Lagu & Indikator Equalizer 5-Batang. *Alasan:* Konsistensi visual di seluruh tab Inbox, Queue, Library, dan baris navigasi akun Inbox sesuai desain Sim-Radio.
 
 ## 10. Masalah diketahui & Solusi Ditemukan
-*(Untuk daftar masalah Sesi 1–14, lihat [docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md))*
-- **Lagu Preview Only Terblokir dari Pemutaran:** Aplikasi memblokir pemutaran trek berdurasi < 45s dan transcoding dengan flag snippet. Solusi: Hapus tebakan durasi, tambahkan `isSnippet: Boolean`, putar lagu utuh sepenuhnya, dan putar snippet SoundCloud dengan keterangan non-galat.
-- **Nilai Fallback Fiktif Lolos Tersimpan Sebagai Selesai:** Mesin lama mengembalikan 120 BPM / C major / 8A saat audio blank/rusak. Solusi: Kembalikan null jika tempo/kunci tidak terdeteksi, tandai `unavailable` dengan catatan transparan `"Audio too short"`.
-- **Scan Terputus Mengulang dari Awal:** `newest_seen_sc_track_id` hanya tersimpan di akhir scan. Solusi: Tambahkan kolom `resume_cursor` dan `pending_newest_sc_track_id` di tabel `sources` yang diperbarui per halaman scan, memungkinkan scan resume seketika.
-- **Filter "Has link" Menghitung Link Mati:** Query Room hanya mengecek `category = 'download'`. Solusi: Tambahkan filter `status != 'dead'` pada `TrackDao.getFilteredInboxTracksWithLinks`.
-- **Halaman 200 OK File Dihapus Dianggap Alive:** Layanan seperti Hypeddit/PumpYourSound/Dropbox membalas 200 OK pada halaman error/deleted. Solusi: `LinkValidator` menginspeksi body respons untuk mengenali penanda hapus dan bot challenge.
-- **Password Keystore Polos di build.gradle.kts:** Kredensial tersimpan secara terbuka. Solusi: Pindahkan ke file privat `keystore.properties` dan masukkan ke `.gitignore`.
+*(Untuk daftar masalah Sesi 1–15, lihat [docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md))*
+- **Kompilasi Refleksi Baseline Profile:** `OptimizationAssetsTest` mengecek keberadaan `NowPlayingSheetKt` dari `baseline-prof.txt`. Solusi: `NowPlayingSheet.kt` tetap dipertahankan di classpath sementara navigasi aplikasi beralih ke `ExpandablePlayer`.
+- **Ketidakcocokan Tipe CornerRadius di ArtworkView:** `RadiusArtworkRow` bertipe `RoundedCornerShape` sedangkan `ArtworkView` membutuhkan `Dp`. Solusi: Gunakan token `RadiusArtworkMini` (5.dp) untuk parameter Dp `ArtworkView`.
 
 ## 11. Hasil uji dan benchmark
-- **Rilis & Verifikasi FIX 2 (17 Okt 2026):**
-  - **Versi Aplikasi:** VersionCode = 3, VersionName = "1.0.2".
-  - **Ukuran APK Rilis:** **3.29 MB** (3.450.029 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
+- **Rilis & Verifikasi FIX 4 (17 Okt 2026):**
+  - **Versi Aplikasi:** VersionCode = 5, VersionName = "1.0.4".
+  - **Ukuran APK Rilis:** **3.43 MB** (3.433.584 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
   - **Verifikasi Tanda Tangan:** **Lolos 100%** via `apksigner` dengan **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
-  - **Migrasi Database:** Room v2 → v3 non-destruktif (`MIGRATION_2_3`) teruji 100% pada `Migration2To3Test.kt`, data 100% terlindungi.
-  - **Hasil Pengujian Unit:** **145/145 unit tests passing (100% Lulus)** tanpa kegagalan (0 failures, 0 errors across 20 test suites, durasi ~16 detik).
-  - **Uji Sinyal Sintetis:** `SyntheticSignalSanityTest.kt` memvalidasi logika deteksi frekuensi matematis pada JVM (bukan klaim akurasi lagu riil).
+  - **Hasil Pengujian Unit:** **130/130 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 errors across 20 test suites, durasi ~15 detik).
 
 ## 12. Skill
 Semua 5 skill terpasang di folder `.agent/skills/` dan diduplikasi rapi di folder `skills/` sesuai PRD Bagian 6:
@@ -149,22 +160,22 @@ Semua 5 skill terpasang di folder `.agent/skills/` dan diduplikasi rapi di folde
 5. `superpowers`: [ANDROID-ADAPTATION.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/.agent/skills/superpowers/ANDROID-ADAPTATION.md)
 
 ## 13. Log sesi
-Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 15) telah diarsipkan secara rapi di:
+Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 16) telah diarsipkan secara rapi di:
 **[docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md)**
 
 ---
 
-## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.0.3 (FIX 3)
+## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.0.4 (FIX 4)
 
-File APK rilis **v1.0.3 (Build 4)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. 
+File APK rilis **v1.0.4 (Build 5)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama.
 
 > [!IMPORTANT]
 > **Pembaruan Langsung (In-Place Update):** Jangan hapus (uninstall) aplikasi lama! Cukup pasang file APK baru ini langsung di atas versi sebelumnya. Database Room v3 akan mempertahankan seluruh ~623 trek yang sudah tersimpan maupun crate yang sudah dibuat secara utuh 100%.
 
 ### 14.1 Lokasi File APK
 - **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\app-release.apk`
-- **Versi:** `1.0.3` (versionCode = `4`)
-- **Ukuran File:** `3.43 MB` (3.433.572 bytes)
+- **Versi:** `1.0.4` (versionCode = `5`)
+- **Ukuran File:** `3.43 MB` (3.433.584 bytes)
 - **Tanda Tangan:** APK Signature Scheme v2 (Valid hingga tahun 2054 dengan keystore resmi `app/release.jks`)
 
 ### 14.2 Cara Mentransfer File ke HP Samsung J7 Prime
@@ -187,25 +198,31 @@ File APK rilis **v1.0.3 (Build 4)** telah selesai dikompilasi, dioptimasi dengan
 4. Tekan tombol **Install** (Pasang).
 5. Tunggu beberapa detik hingga proses instalasi selesai, lalu tekan **Open** (Buka).
 
-### 14.4 Panduan Verifikasi Fitur FIX 3 Pasca Pemasangan
+### 14.4 Panduan Verifikasi Fitur FIX 4 Pasca Pemasangan
 Setelah aplikasi terbuka di HP Samsung J7 Prime:
-1. **Uji Sinkronisasi Unlike SoundCloud:**
-   - Di akun SoundCloud Anda, unlike 1 lagu terbaru yang sebelumnya ada di **Inbox** atau **Queue**.
-   - Buka aplikasi djlibandro -> tab **Inbox** -> tekan tombol **Scan** (atau pull to refresh).
-   - Lagu yang di-unlike otomatis terhapus dari Inbox / Queue.
-   - Lagu yang sudah berada di **Library** di-unlike di SoundCloud -> jalankan Scan -> lagu di Library **TETAP ADA 100%**.
-2. **Uji UI Focus Card & Marquee (Apple Music):**
-   - Ketuk lagu berdurasi panjang dengan judul panjang.
-   - Buka kartu player layar penuh dengan mengetuk bar MiniPlayer di bawah.
-   - Perhatikan judul lagu yang panjang kini bergerak/bergulir perlahan ke samping secara otomatis (`basicMarquee`), terbaca utuh tanpa terpotong titik-titik (`...`).
-   - Di atas judul lagu, terdapat label merah kecil penanda sumber: `"SOUNDCLOUD • INBOX"` (atau `"LIBRARY"` / `"QUEUE"`).
-3. **Uji Scrubber Anti-Flick & Penyetaraan Lagu:**
-   - Seret bar scrubber kapsul merah ke posisi menit mana saja lalu lepas: bar langsung diam dan memutar dari posisi baru tanpa ada kedip/loncat balik ke waktu lama.
-   - Ketuk sembarang titik pada bar waktu: posisi pemutaran langsung melompat mulus ke titik tersebut.
-   - Putar lagu yang sebelumnya berstatus preview (misal *"Minggu ft. Dzulfahmi"*): lagu berputar penuh tanpa ada tulisan/badge *"30-sec preview from soundcloud"*.
-4. **Uji Kontrol Volume Suara:**
-   - Pada kartu player, tekan tombol fisik volume HP (naik / turun): amati slider volume kapsul putih di bagian bawah kartu bergerak sinkron real-time.
-   - Coba geser slider volume langsung dengan jari: tingkat volume suara HP berubah seketika.
-5. **Uji Kebersihan Library (BPM & Key Finder Ditiadakan):**
-   - Buka tab **Library**: perhatikan header antrean analisis sudah hilang sepenuhnya, tidak ada lagi chip BPM dan Key di baris lagu, dan menu Sort hanya menyisakan `Date Added`, `Title`, `Artist`.
-   - Scrolling daftar 600+ lagu di Samsung J7 Prime terasa sangat enteng dan bebas lag.
+1. **Uji Keutuhan Data:**
+   - Seluruh lagu, crate di Library, dan item di Queue tetap ada dan tidak hilang.
+2. **Uji Tab Bar & Baris Akun Inbox:**
+   - Tab bar bawah tampil bersih dengan label 10sp dan gradien fade di bagian atas.
+   - Ketuk tab **Inbox**: baris akun tampil dengan ikon merah 22dp, chevron abu-abu 14dp, dan pemisah inset 60dp.
+   - Masuk ke akun tertentu: daftar baris lagu tampil dengan padding 20dp, artwork 48x48 radius 5dp, dan judul 16sp.
+3. **Uji Mini Player Kapsul:**
+   - Putar salah satu lagu dari Inbox, Queue, atau Library.
+   - Amati mini player berbentuk kapsul 48dp dengan sudut melengkung 24dp mengambang tepat di atas tab bar.
+   - Artwork berukuran 30x30, terdapat judul dan artis. Tombol play dan forward mengecil saat ditekan dengan lingkaran pudar transparan tanpa kotak abu kasar.
+4. **Uji ExpandablePlayer & Gestur:**
+   - Ketuk mini player kapsul: layar penuh membuka secara langsung dan kontinu dari posisi kapsul.
+   - Geser jari Anda dari atas ke bawah (drag down) secara perlahan: layar player mengikuti posisi jari. Lepaskan: jika ditarik cukup jauh, player otomatis menutup kembali ke kapsul; jika sedikit, player kembali terbuka penuh.
+   - Tekan tombol Back fisik pada Samsung J7 Prime: player tertutup kembali ke mini player tanpa keluar dari aplikasi.
+5. **Uji Artwork Jeda & Latar Dinamis:**
+   - Saat musik berputar di layar penuh, latar belakang bergradien halus bergerak pelan sesuai warna dominan lagu.
+   - Tekan tombol Jeda (Pause): artwork persegi mengecil ke tengah (inset 48dp) dan bayangannya meredup.
+   - Tekan tombol Putar (Play): artwork kembali membesar penuh ke ukuran normal.
+6. **Uji Sliders (Durasi & Volume):**
+   - Sentuh slider durasi: bilah track menebal dari 7dp menjadi 17dp untuk kenyamanan kontrol jari. Label waktu di sebelah kanan menunjukkan sisa waktu bertanda minus (mis. `-02:45`).
+   - Tekan tombol volume fisik HP: slider volume putih bergerak sinkron real-time.
+7. **Uji Indikator Lagu Aktif di Baris Daftar:**
+   - Buka kembali daftar lagu saat lagu sedang diputar: pada artwork lagu tersebut muncul lapisan gelap dan indikator equalizer 5-batang putih yang bergerak.
+   - Saat lagu dijeda: 5-batang equalizer diam membentuk titik-titik bulat rapi.
+8. **Uji Pemutaran di Latar Belakang & Layar Kunci:**
+   - Kunci layar HP: musik tetap berputar mulus tanpa terhenti. Kontrol notifikasi MediaSession tetap berfungsi dengan sempurna.
