@@ -1,3 +1,4 @@
+// Adapted from AppleMusicStylePlayer (MIT License, © 2025 Alexey Vorobyov)
 package com.djlibandro.ui.components
 
 import androidx.compose.foundation.background
@@ -17,18 +18,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.LibraryMusic
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.ui.theme.BgBlack
-import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.TextSecondary
 
@@ -42,8 +43,12 @@ enum class AppTab(
 }
 
 /**
- * Three-tab bottom navigation bar styled after Apple Music.
- * Minimum touch target of 48dp on each tab.
+ * Three-tab bottom navigation bar styled after AppleMusicStylePlayer CustomTabView:
+ * - 30dp gradient fade at top (Transparent -> BgBlack)
+ * - No horizontal divider line
+ * - 24dp icons, 10sp label
+ * - Active: MusicRed, Inactive: TextSecondary
+ * - Minimum touch target of 48dp on each tab
  */
 @Composable
 fun AppBottomBar(
@@ -54,18 +59,24 @@ fun AppBottomBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(BgBlack)
             .navigationBarsPadding()
     ) {
-        // Thin hairline top border (no drop shadow)
-        HorizontalDivider(
-            color = Hairline,
-            thickness = 0.5.dp
+        // Fade 30dp at top of bar (adapted from CustomTabView.swift)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(30.dp)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, BgBlack)
+                    )
+                )
         )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(BgBlack)
                 .height(56.dp),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
@@ -99,7 +110,7 @@ fun AppBottomBar(
                         Text(
                             text = tab.title,
                             color = tint,
-                            fontSize = 11.sp,
+                            fontSize = 10.sp,
                             modifier = Modifier.padding(top = 2.dp)
                         )
                     }

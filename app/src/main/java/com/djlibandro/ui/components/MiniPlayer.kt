@@ -1,7 +1,9 @@
+// Adapted from Sim-Radio-SwiftUI (MIT License, © 2025 Alexey Vorobyov)
 package com.djlibandro.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,37 +12,46 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.player.PlayerState
 import com.djlibandro.ui.theme.MusicRed
-import com.djlibandro.ui.theme.SurfaceDark
+import com.djlibandro.ui.theme.RadiusArtworkMini
+import com.djlibandro.ui.theme.RadiusMiniPlayer
 import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
 
+/**
+ * Capsule Mini Player following Sim-Radio CompactNowPlaying.swift:
+ * - Height: 48.dp, Corner radius: 24.dp (RadiusMiniPlayer)
+ * - Horizontal margin: 12.dp, internal padding: start 16.dp, end 13.dp
+ * - Background: SurfaceRaised (#2C2C2E)
+ * - Artwork: 30x30, radius 5.dp (RadiusArtworkMini)
+ * - Title: 13.sp SemiBold (or errorMessage in MusicRed)
+ * - Subtitle: 12.sp Normal (TextSecondary)
+ * - Distance between artwork and text: 8.dp
+ * - Play/Pause: 16.dp rounded icon, minimum 48dp touch target
+ * - Forward: 26.dp rounded icon, minimum 48dp touch target
+ * - Button press feedback: scale 0.9/0.85 + PlayerTranslucent circle fade
+ * - Tap anywhere on capsule -> onExpandClick
+ */
 @Composable
 fun MiniPlayer(
     playerState: PlayerState,
@@ -51,132 +62,106 @@ fun MiniPlayer(
 ) {
     val track = playerState.currentTrack ?: return
 
-    val progress = if (playerState.durationMs > 0) {
-        (playerState.currentPositionMs.toFloat() / playerState.durationMs.toFloat()).coerceIn(0f, 1f)
-    } else {
-        0f
-    }
-
-    Column(
+    Row(
         modifier = modifier
+            .padding(horizontal = 12.dp)
             .fillMaxWidth()
-            .background(SurfaceDark)
+            .height(48.dp)
+            .clip(RadiusMiniPlayer)
+            .background(SurfaceRaised)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = onExpandClick != null
+            ) {
+                onExpandClick?.invoke()
+            }
+            .padding(start = 16.dp, end = 13.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        // Top 2dp thin progress indicator
-        LinearProgressIndicator(
-            progress = { progress },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(2.dp),
-            color = MusicRed,
-            trackColor = SurfaceRaised,
+        // Artwork 30x30 radius 5
+        ArtworkView(
+            artworkUrl = track.artworkUrl?.toThumbnailUrl(),
+            size = 30.dp,
+            cornerRadius = RadiusArtworkMini,
+            contentDescription = track.title
         )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(enabled = onExpandClick != null) { onExpandClick?.invoke() }
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Spacer(modifier = Modifier.width(8.dp))
+
+        // Title (13sp semibold) & Artist (12sp normal)
+        Column(
+            modifier = Modifier.weight(1f)
         ) {
-            // Artwork
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(SurfaceRaised),
-                contentAlignment = Alignment.Center
-            ) {
-                if (!track.artworkUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = track.artworkUrl.toThumbnailUrl(),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(42.dp)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.MusicNote,
-                        contentDescription = null,
-                        tint = TextSecondary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            // Title & Artist / Error
-            Column(modifier = Modifier.weight(1f)) {
-                if (playerState.errorMessage != null) {
-                    Text(
-                        text = playerState.errorMessage,
-                        color = MusicRed,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                } else {
-                    Text(
-                        text = track.title,
-                        color = TextPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
+            if (playerState.errorMessage != null) {
                 Text(
-                    text = track.artist,
-                    color = TextSecondary,
-                    fontSize = 12.sp,
+                    text = playerState.errorMessage,
+                    color = MusicRed,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            } else {
+                Text(
+                    text = track.title,
+                    color = TextPrimary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = track.artist,
+                color = TextSecondary,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Normal,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
 
-            // Play / Pause button
-            if (playerState.isBuffering) {
-                Box(
-                    modifier = Modifier.size(48.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        color = MusicRed,
-                        strokeWidth = 2.dp
-                    )
-                }
-            } else {
-                IconButton(
-                    onClick = onTogglePlayPause,
-                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                ) {
-                    Icon(
-                        imageVector = if (playerState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (playerState.isPlaying) "Pause" else "Play",
-                        tint = TextPrimary,
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
-            }
+        Spacer(modifier = Modifier.width(4.dp))
 
-            // Next button
-            IconButton(
-                onClick = onNextClick,
-                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+        // Play / Pause button (icon 16dp, touch target 48dp)
+        if (playerState.isBuffering) {
+            Box(
+                modifier = Modifier.size(48.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.SkipNext,
-                    contentDescription = "Next",
-                    tint = TextPrimary,
-                    modifier = Modifier.size(26.dp)
+                CircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
+                    color = MusicRed,
+                    strokeWidth = 2.dp
                 )
             }
+        } else {
+            PlayerIconButton(
+                onClick = onTogglePlayPause,
+                size = 48.dp
+            ) {
+                Icon(
+                    imageVector = if (playerState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = if (playerState.isPlaying) "Pause" else "Play",
+                    tint = TextPrimary,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+
+        // Forward button (icon 26dp, touch target 48dp)
+        PlayerIconButton(
+            onClick = onNextClick,
+            size = 48.dp
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.FastForward,
+                contentDescription = "Next",
+                tint = TextPrimary,
+                modifier = Modifier.size(26.dp)
+            )
         }
     }
 }
