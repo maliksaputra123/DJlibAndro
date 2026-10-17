@@ -51,11 +51,24 @@ class PlayerTransitionMathTest {
     @Test
     fun testDragToProgress() {
         val screenHeightPx = 1000f
+
+        // FIX-5 P9c: Dari posisi penuh (startProgress = 1f)
+        assertEquals(1f, dragToProgress(1f, 0f, screenHeightPx), 0.001f)
+        assertEquals(0.5f, dragToProgress(1f, 500f, screenHeightPx), 0.001f)
+        assertEquals(0f, dragToProgress(1f, 1000f, screenHeightPx), 0.001f)
+        assertEquals(0f, dragToProgress(1f, 1500f, screenHeightPx), 0.001f)
+        assertEquals(1f, dragToProgress(1f, -100f, screenHeightPx), 0.001f)
+
+        // Ditangkap di tengah transisi (startProgress = 0.6f) - tidak ada lompat
+        assertEquals(0.6f, dragToProgress(0.6f, 0f, screenHeightPx), 0.001f)
+        assertEquals(0.4f, dragToProgress(0.6f, 200f, screenHeightPx), 0.001f)
+        assertEquals(0.8f, dragToProgress(0.6f, -200f, screenHeightPx), 0.001f)
+        assertEquals(1f, dragToProgress(0.6f, -500f, screenHeightPx), 0.001f)
+        assertEquals(0f, dragToProgress(0.6f, 800f, screenHeightPx), 0.001f)
+
+        // Overload 2 parameter (fallback startProgress = 1f)
         assertEquals(1f, dragToProgress(0f, screenHeightPx), 0.001f)
         assertEquals(0.5f, dragToProgress(500f, screenHeightPx), 0.001f)
-        assertEquals(0f, dragToProgress(1000f, screenHeightPx), 0.001f)
-        assertEquals(0f, dragToProgress(1500f, screenHeightPx), 0.001f)
-        assertEquals(1f, dragToProgress(-100f, screenHeightPx), 0.001f)
     }
 
     @Test

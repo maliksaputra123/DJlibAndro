@@ -53,6 +53,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -200,11 +201,18 @@ fun ExpandablePlayer(
                     Modifier.pointerInput(Unit) {
                         val velocityTracker = VelocityTracker()
                         var totalDragY = 0f
+                        var startProgress = 1f
                         detectVerticalDragGestures(
                             onDragStart = {
+                                val currentVal = currentProgress()
+                                startProgress = currentVal
+                                dragProgress = currentVal
                                 isDragging = true
                                 velocityTracker.resetTracking()
                                 totalDragY = 0f
+                                coroutineScope.launch {
+                                    progressAnim.snapTo(currentVal)
+                                }
                             },
                             onDragEnd = {
                                 val velocityY = velocityTracker.calculateVelocity().y
@@ -241,9 +249,9 @@ fun ExpandablePlayer(
                             },
                             onVerticalDrag = { change, dragAmount ->
                                 change.consume()
-                                totalDragY = (totalDragY + dragAmount).coerceAtLeast(0f)
+                                totalDragY += dragAmount
                                 velocityTracker.addPosition(change.uptimeMillis, change.position)
-                                dragProgress = dragToProgress(totalDragY, size.height.toFloat())
+                                dragProgress = dragToProgress(startProgress, totalDragY, size.height.toFloat())
                             }
                         )
                     }
@@ -340,7 +348,10 @@ fun ExpandablePlayer(
             }
 
             // MiniPlayer content (visible when collapsed or in transition) (B2, B9)
-            if (currentProgress() < 1f) {
+            val showCapsule by remember {
+                derivedStateOf { currentProgress() < 1f }
+            }
+            if (showCapsule) {
                 Box(
                     modifier = Modifier
                         .width(parentWidth - 24.dp)
@@ -356,7 +367,7 @@ fun ExpandablePlayer(
                         onExpandClick = {
                             coroutineScope.launch {
                                 isOpen = true
-                                progressAnim.snapTo(0f)
+                                withFrameNanos { }
                                 progressAnim.animateTo(1f, tween(PlayerAnimMillis, easing = FastOutSlowInEasing))
                             }
                         },
@@ -653,13 +664,16 @@ fun miniPlayerBottomMargin(bottomBarHeight: Dp, progress: Float): Dp {
 }
 
 /**
- * Maps drag distance in pixels to progress (0f..1f).
- * (1f - totalDragPx / screenHeightPx).coerceIn(0f, 1f)
+ * Maps drag distance in pixels to progress (0f..1f) starting from startProgress (FIX-5 P9c).
+ * (startProgress - totalDragPx / screenHeightPx).coerceIn(0f, 1f)
  */
-fun dragToProgress(totalDragPx: Float, screenHeightPx: Float): Float {
-    if (screenHeightPx <= 0f) return 1f
-    return (1f - totalDragPx / screenHeightPx).coerceIn(0f, 1f)
+fun dragToProgress(startProgress: Float, totalDragPx: Float, screenHeightPx: Float): Float {
+    if (screenHeightPx <= 0f) return startProgress.coerceIn(0f, 1f)
+    return (startProgress - totalDragPx / screenHeightPx).coerceIn(0f, 1f)
 }
+
+fun dragToProgress(totalDragPx: Float, screenHeightPx: Float): Float =
+    dragToProgress(1f, totalDragPx, screenHeightPx)
 
 /**
  * Determines whether the player should dismiss upon release.

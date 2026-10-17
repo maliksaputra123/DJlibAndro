@@ -755,7 +755,13 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - Di `QueueTrackRow.kt` & `PlayerTransitionMathTest.kt`:
       5. Mengoreksi kalkulasi dan komentar pengujian `testQueueRowHeightReduction`: tombol lama 68dp (10+48+10) menjadi 40dp (`HeaderPillHeight`), satu baris tombol lama 80dp (68+12) menjadi 52dp (40+12). Selisih penghematan tinggi baris yang benar adalah 28dp (bukan 16dp dari salah perbandingan 68dp tombol vs 52dp baris).
     - Di `InboxScreen.kt`, `Dimens.kt`, `tokens.md`, `DesignTokensTest.kt`:
-      6. Mengembalikan jarak ikon/spinner ke teks pada pil Scan (dan Date) menjadi 6dp. Berdasarkan perhitungan tipografi (spinner 14dp + jarak 6dp + teks "Scanning…" 13sp SemiBold ~66dp + padding horizontal 16dp = ~102dp), teks tidak muat aman dalam 100dp. Nilai konstanta `HeaderPillWidth` dinaikkan dari 100dp menjadi 108dp untuk Scan dan Date agar teks tidak terpotong pada berbagai skala font.
+  - **P9c: Hilangkan Baca Progress di Komposisi dan Lompat saat Tangkap (Belum terverifikasi di HP):**
+    - Di `ExpandablePlayer.kt`:
+      1. Menghilangkan pembacaan `if (currentProgress() < 1f)` langsung di badan composable dengan membungkusnya dalam `val showCapsule by remember { derivedStateOf { currentProgress() < 1f } }`. Memastikan seluruh pembacaan progress berada di fase layout (`Modifier.layout`), draw (`graphicsLayer`, `drawBehind`), offset lambda, atau `derivedStateOf`.
+      2. Pada `onExpandClick`: setelah `isOpen = true`, menunggu satu frame render via `withFrameNanos { }` sebelum `animateTo(1f)` berjalan, sehingga konten layar penuh selesai dikomposisi dan siap sebelum animasi gerak dimulai; serta menghapus `snapTo(0f)` redundan.
+      3. Pada `onDragStart`: menangkap `startProgress = currentProgress()` pada saat sentuhan terjadi, membatalkan animasi berjalan via `coroutineScope.launch { progressAnim.snapTo(startProgress) }`, dan menghitung `dragProgress = dragToProgress(startProgress, totalDragY, screenHeight)` sehingga tidak terjadi loncatan ke 1f saat menangkap player di tengah animasi.
+    - Di `PlayerTransitionMathTest.kt`:
+      - Memperbarui pengujian unit `testDragToProgress` untuk memverifikasi akurasi matematis transisi saat dimulai dari posisi penuh (`startProgress = 1f`) maupun saat ditangkap di tengah animasi (`startProgress = 0.6f`).
 - **File yang berubah:**
   - `app/build.gradle.kts`
   - `app/src/main/java/com/djlibandro/Navigation.kt`
@@ -775,6 +781,6 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `docs/design/tokens.md`
   - `ACUAN.md`
   - `docs/LOG-SESI.md`
-- **Hasil:** FIX 5 Selesai & Terverifikasi Bebas Bug (146/146 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.5 3.45 MB Ready).
+- **Hasil:** FIX 5 Selesai & Terverifikasi Bebas Bug (146/146 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.5 3.45 MB Ready, belum terverifikasi di HP).
 
 
