@@ -56,6 +56,7 @@ import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.ui.components.BackToTopButton
 import com.djlibandro.ui.components.EmptyState
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.HeaderPillHeight
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.RadiusPill
 import com.djlibandro.ui.theme.ScreenHeaderHeight
@@ -141,11 +142,11 @@ fun LibraryScreen(
                     Box {
                         Box(
                             modifier = Modifier
+                                .height(HeaderPillHeight)
                                 .clip(RadiusPill)
                                 .background(SurfaceRaised)
                                 .clickable { isSortMenuExpanded = true }
-                                .padding(horizontal = 12.dp, vertical = 8.dp)
-                                .sizeIn(minHeight = 36.dp),
+                                .padding(horizontal = 12.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Row(

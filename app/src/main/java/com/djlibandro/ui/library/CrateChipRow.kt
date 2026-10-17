@@ -5,11 +5,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -48,91 +50,96 @@ fun CrateChipRow(
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+        BoxWithConstraints(
+            modifier = Modifier.weight(1f)
         ) {
-            // "All" Chip
-            val isAllSelected = selectedCrateId == null
-            Box(
+            val rightPadding = if (crates.isEmpty()) 16.dp else 4.dp
+            Row(
                 modifier = Modifier
-                    .clip(RadiusPill)
-                    .background(if (isAllSelected) MusicRed else SurfaceRaised)
-                    .clickable { onSelectCrate(null) }
-                    .padding(horizontal = 14.dp, vertical = 7.dp)
-                    .sizeIn(minHeight = 40.dp),
-                contentAlignment = Alignment.Center
+                    .horizontalScroll(rememberScrollState())
+                    .widthIn(min = maxWidth)
+                    .padding(start = 16.dp, end = rightPadding),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "All",
-                    color = if (isAllSelected) TextPrimary else TextSecondary,
-                    fontSize = 13.sp,
-                    fontWeight = if (isAllSelected) FontWeight.SemiBold else FontWeight.Medium
-                )
-            }
-
-            // Each Crate Chip
-            crates.forEach { crate ->
-                val isSelected = selectedCrateId == crate.id
+                // "All" Chip
+                val isAllSelected = selectedCrateId == null
                 Box(
                     modifier = Modifier
                         .clip(RadiusPill)
-                        .background(if (isSelected) MusicRed else SurfaceRaised)
-                        .clickable { onSelectCrate(if (isSelected) null else crate.id) }
+                        .background(if (isAllSelected) MusicRed else SurfaceRaised)
+                        .clickable { onSelectCrate(null) }
                         .padding(horizontal = 14.dp, vertical = 7.dp)
+                        .sizeIn(minHeight = 40.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "All",
+                        color = if (isAllSelected) TextPrimary else TextSecondary,
+                        fontSize = 13.sp,
+                        fontWeight = if (isAllSelected) FontWeight.SemiBold else FontWeight.Medium
+                    )
+                }
+
+                // Each Crate Chip
+                crates.forEach { crate ->
+                    val isSelected = selectedCrateId == crate.id
+                    Box(
+                        modifier = Modifier
+                            .clip(RadiusPill)
+                            .background(if (isSelected) MusicRed else SurfaceRaised)
+                            .clickable { onSelectCrate(if (isSelected) null else crate.id) }
+                            .padding(horizontal = 14.dp, vertical = 7.dp)
+                            .sizeIn(minHeight = 40.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Folder,
+                                contentDescription = null,
+                                tint = if (isSelected) TextPrimary else TextSecondary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = crate.name,
+                                color = if (isSelected) TextPrimary else TextPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                            )
+                        }
+                    }
+                }
+
+                // "+ Crate" Chip
+                Box(
+                    modifier = Modifier
+                        .clip(RadiusPill)
+                        .background(SurfaceDark)
+                        .clickable(onClick = onCreateCrateClick)
+                        .padding(horizontal = 12.dp, vertical = 7.dp)
                         .sizeIn(minHeight = 40.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Folder,
-                            contentDescription = null,
-                            tint = if (isSelected) TextPrimary else TextSecondary,
-                            modifier = Modifier.size(14.dp)
+                            imageVector = Icons.Outlined.Add,
+                            contentDescription = "New Crate",
+                            tint = MusicRed,
+                            modifier = Modifier.size(15.dp)
                         )
                         Text(
-                            text = crate.name,
-                            color = if (isSelected) TextPrimary else TextPrimary,
+                            text = "New Crate",
+                            color = TextPrimary,
                             fontSize = 13.sp,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                            fontWeight = FontWeight.Medium
                         )
                     }
-                }
-            }
-
-            // "+ Crate" Chip
-            Box(
-                modifier = Modifier
-                    .clip(RadiusPill)
-                    .background(SurfaceDark)
-                    .clickable(onClick = onCreateCrateClick)
-                    .padding(horizontal = 12.dp, vertical = 7.dp)
-                    .sizeIn(minHeight = 40.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Add,
-                        contentDescription = "New Crate",
-                        tint = MusicRed,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Text(
-                        text = "New Crate",
-                        color = TextPrimary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium
-                    )
                 }
             }
         }
