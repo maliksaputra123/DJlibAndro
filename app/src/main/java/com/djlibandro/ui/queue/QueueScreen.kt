@@ -1,0 +1,187 @@
+package com.djlibandro.ui.queue
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.QueueMusic
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.djlibandro.ui.components.BackToTopButton
+import com.djlibandro.ui.components.EmptyState
+import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.TextPrimary
+import kotlinx.coroutines.launch
+
+@Composable
+fun QueueScreen(
+    viewModel: QueueViewModel,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    val tracks by viewModel.tracks.collectAsState()
+    val playerState by viewModel.playerState.collectAsState()
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = BgBlack,
+        modifier = modifier
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .statusBarsPadding()
+        ) {
+            // Header
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Queue",
+                    color = TextPrimary,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = (-0.5).sp
+                )
+            }
+
+            if (tracks.isEmpty()) {
+                EmptyState(
+                    title = "Queue is empty",
+                    subtitle = "Tracks will appear here when you tap a download link in your inbox.",
+                    icon = Icons.AutoMirrored.Outlined.QueueMusic,
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                val listState = rememberLazyListState()
+                val showBackToTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 10 } }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .weight(1f)
+                ) {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(
+                            items = tracks,
+                            key = { it.track.id },
+                            contentType = { "queue_track_row" }
+                        ) { trackWithLinks ->
+                            val track = trackWithLinks.track
+                            val isPlaying = playerState.isPlaying && playerState.currentTrack?.id == track.id
+
+                            QueueTrackRow(
+                                trackWithLinks = trackWithLinks,
+                                isPlaying = isPlaying,
+                                onPlayPreviewClick = { viewModel.playPreview(track) },
+                                onDoneClick = {
+                                    val trackId = track.id
+                                    viewModel.markDone(trackId)
+                                    coroutineScope.launch {
+                                        val result = snackbarHostState.showSnackbar(
+                                            message = "Moved to Library",
+                                            actionLabel = "Undo",
+                                            duration = SnackbarDuration.Short
+                                        )
+                                        if (result == SnackbarResult.ActionPerformed) {
+                                            viewModel.undoMove(trackId)
+                                        }
+                                    }
+                                },
+                                onNotDoneClick = {
+                                    val trackId = track.id
+                                    viewModel.markNotDone(trackId)
+                                    coroutineScope.launch {
+                                        val result = snackbarHostState.showSnackbar(
+                                            message = "Moved back to Inbox",
+                                            actionLabel = "Undo",
+                                            duration = SnackbarDuration.Short
+                                        )
+                                        if (result == SnackbarResult.ActionPerformed) {
+                                            viewModel.undoMove(trackId)
+                                        }
+                                    }
+                                },
+                                onDownloadLinkClick = { link ->
+                                    try {
+                                        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(link.url)).apply {
+                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        }
+                                        context.startActivity(browserIntent)
+                                    } catch (_: Exception) {}
+                                },
+                                onSocialLinkClick = { link ->
+                                    try {
+                                        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(link.url)).apply {
+                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        }
+                                        context.startActivity(browserIntent)
+                                    } catch (_: Exception) {}
+                                },
+                                onExpandedChange = { expanded ->
+                                    if (expanded) {
+                                        viewModel.onTrackExpanded(trackWithLinks)
+                                    }
+                                }
+                            )
+                        }
+                    }
+
+                    BackToTopButton(
+                        visible = showBackToTop,
+                        onClick = {
+                            coroutineScope.launch {
+                                if (listState.firstVisibleItemIndex > 25) {
+                                    listState.scrollToItem(0)
+                                } else {
+                                    listState.animateScrollToItem(0)
+                                }
+                            }
+                        },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 12.dp)
+                    )
+                }
+            }
+        }
+    }
+}

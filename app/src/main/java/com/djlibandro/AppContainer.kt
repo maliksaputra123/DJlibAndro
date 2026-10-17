@@ -1,0 +1,64 @@
+package com.djlibandro
+
+import android.content.Context
+import com.djlibandro.data.db.AppDatabase
+import com.djlibandro.data.links.LinkExtractor
+import com.djlibandro.data.links.LinkValidator
+import com.djlibandro.data.repo.DjRepository
+import com.djlibandro.data.soundcloud.SoundCloudClient
+import com.djlibandro.data.soundcloud.SoundCloudScanner
+import com.djlibandro.data.soundcloud.StreamResolver
+import com.djlibandro.player.AudioPreviewPlayer
+
+/**
+ * Manual Dependency Injection container to eliminate Dagger/Hilt overhead on J7 Prime.
+ */
+interface AppContainer {
+    val database: AppDatabase
+    val repository: DjRepository
+    val soundCloudClient: SoundCloudClient
+    val linkExtractor: LinkExtractor
+    val linkValidator: LinkValidator
+    val soundCloudScanner: SoundCloudScanner
+    val streamResolver: StreamResolver
+    val audioPreviewPlayer: AudioPreviewPlayer
+}
+
+class DefaultAppContainer(private val context: Context) : AppContainer {
+    override val database: AppDatabase by lazy {
+        AppDatabase.getInstance(context)
+    }
+
+    override val repository: DjRepository by lazy {
+        DjRepository(database)
+    }
+
+    override val soundCloudClient: SoundCloudClient by lazy {
+        SoundCloudClient()
+    }
+
+    override val linkExtractor: LinkExtractor by lazy {
+        LinkExtractor()
+    }
+
+    override val linkValidator: LinkValidator by lazy {
+        LinkValidator()
+    }
+
+    override val soundCloudScanner: SoundCloudScanner by lazy {
+        SoundCloudScanner(
+            repository = repository,
+            soundCloudClient = soundCloudClient,
+            linkExtractor = linkExtractor,
+            linkValidator = linkValidator
+        )
+    }
+
+    override val streamResolver: StreamResolver by lazy {
+        StreamResolver(soundCloudClient)
+    }
+
+    override val audioPreviewPlayer: AudioPreviewPlayer by lazy {
+        AudioPreviewPlayer(context)
+    }
+}

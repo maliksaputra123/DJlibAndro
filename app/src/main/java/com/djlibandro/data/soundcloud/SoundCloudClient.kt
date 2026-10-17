@@ -1,0 +1,229 @@
+package com.djlibandro.data.soundcloud
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.IOException
+import java.net.URLEncoder
+import java.util.concurrent.TimeUnit
+import java.util.regex.Pattern
+
+class SoundCloudClient(
+    private val client: OkHttpClient = defaultClient(),
+    initialClientId: String? = null
+) {
+
+    companion object {
+        const val USER_AGENT =
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        private const val API_V2_BASE = "https://api-v2.soundcloud.com"
+        // Known fallback client_id tested in M0 if scraping is temporarily unavailable
+        private const val FALLBACK_CLIENT_ID = "V7f0p2q7JD4voO1Esqg6bwwtNYcYAtLC"
+
+        fun defaultClient(): OkHttpClient {
+            return OkHttpClient.Builder()
+                .connectTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(15, TimeUnit.SECONDS)
+                .followRedirects(true)
+                .build()
+        }
+    }
+
+    private val mutex = Mutex()
+    private var cachedClientId: String? = initialClientId
+
+    suspend fun getClientId(): String = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            cachedClientId?.takeIf { it.isNotBlank() }?.let { return@withLock it }
+            val extracted = extractClientIdFromWeb() ?: FALLBACK_CLIENT_ID
+            cachedClientId = extracted
+            extracted
+        }
+    }
+
+    suspend fun invalidateClientId() {
+        mutex.withLock {
+            cachedClientId = null
+        }
+    }
+
+    /**
+     * Resolves a public SoundCloud URL (profile, playlist, or track) via /resolve endpoint.
+     */
+    suspend fun resolve(url: String): SoundCloudResolveDto = withContext(Dispatchers.IO) {
+        val encodedUrl = URLEncoder.encode(url, "UTF-8")
+        val clientId = getClientId()
+        val requestUrl = "$API_V2_BASE/resolve?url=$encodedUrl&client_id=$clientId"
+
+        executeWithClientIdRetry(requestUrl) { responseBody ->
+            soundCloudJson.decodeFromString<SoundCloudResolveDto>(responseBody)
+        }
+    }
+
+    /**
+     * Fetches a paginated collection (likes, reposts, or tracks) from a given endpoint or next_href.
+     */
+    suspend fun getCollection(endpointOrNextHref: String): SoundCloudCollectionDto = withContext(Dispatchers.IO) {
+        val clientId = getClientId()
+        val finalUrl = if (endpointOrNextHref.startsWith("http")) {
+            if (endpointOrNextHref.contains("client_id=")) {
+                endpointOrNextHref
+            } else {
+                val sep = if (endpointOrNextHref.contains("?")) "&" else "?"
+                "$endpointOrNextHref${sep}client_id=$clientId"
+            }
+        } else {
+            val sep = if (endpointOrNextHref.contains("?")) "&" else "?"
+            "$API_V2_BASE$endpointOrNextHref${sep}client_id=$clientId"
+        }
+
+        executeWithClientIdRetry(finalUrl) { responseBody ->
+            soundCloudJson.decodeFromString<SoundCloudCollectionDto>(responseBody)
+        }
+    }
+
+    /**
+     * Fetches a playlist and its tracks.
+     */
+    suspend fun getPlaylist(playlistId: Long): SoundCloudPlaylistDto = withContext(Dispatchers.IO) {
+        val clientId = getClientId()
+        val requestUrl = "$API_V2_BASE/playlists/$playlistId?client_id=$clientId"
+
+        executeWithClientIdRetry(requestUrl) { responseBody ->
+            soundCloudJson.decodeFromString<SoundCloudPlaylistDto>(responseBody)
+        }
+    }
+
+    /**
+     * Fetches track metadata directly by track ID.
+     */
+    suspend fun getTrack(trackId: Long): SoundCloudTrackDto = withContext(Dispatchers.IO) {
+        val clientId = getClientId()
+        val requestUrl = "$API_V2_BASE/tracks/$trackId?client_id=$clientId"
+
+        executeWithClientIdRetry(requestUrl) { responseBody ->
+            soundCloudJson.decodeFromString<SoundCloudTrackDto>(responseBody)
+        }
+    }
+
+    /**
+     * Resolves direct media streaming URL from a transcoding endpoint.
+     */
+    suspend fun getStreamUrl(transcodingUrl: String, trackAuth: String? = null): String? = withContext(Dispatchers.IO) {
+        val clientId = getClientId()
+        val sep = if (transcodingUrl.contains("?")) "&" else "?"
+        var requestUrl = "$transcodingUrl${sep}client_id=$clientId"
+        if (!trackAuth.isNullOrBlank()) {
+            requestUrl += "&track_authorization=$trackAuth"
+        }
+
+        executeWithClientIdRetry(requestUrl) { responseBody ->
+            val streamDto = soundCloudJson.decodeFromString<SoundCloudStreamResponseDto>(responseBody)
+            streamDto.url
+        }
+    }
+
+    private suspend fun <T> executeWithClientIdRetry(
+        url: String,
+        parser: (String) -> T
+    ): T {
+        var currentUrl = url
+        var request = buildRequest(currentUrl)
+
+        val firstResponse = try {
+            client.newCall(request).execute()
+        } catch (e: Exception) {
+            throw IOException("SoundCloud network request failed: ${e.message}", e)
+        }
+
+        if (firstResponse.code == 401) {
+            firstResponse.close()
+            // Client ID expired, refresh and retry once
+            invalidateClientId()
+            val newClientId = getClientId()
+            currentUrl = if (currentUrl.contains("client_id=")) {
+                currentUrl.replace(Regex("client_id=[a-zA-Z0-9_-]+"), "client_id=$newClientId")
+            } else {
+                val sep = if (currentUrl.contains("?")) "&" else "?"
+                "$currentUrl${sep}client_id=$newClientId"
+            }
+            request = buildRequest(currentUrl)
+
+            client.newCall(request).execute().use { retryResponse ->
+                if (!retryResponse.isSuccessful) {
+                    throw IOException("SoundCloud API error: HTTP ${retryResponse.code}")
+                }
+                val body = retryResponse.body?.string() ?: ""
+                return parser(body)
+            }
+        }
+
+        firstResponse.use { response ->
+            if (!response.isSuccessful) {
+                throw IOException("SoundCloud API error: HTTP ${response.code}")
+            }
+            val body = response.body?.string() ?: ""
+            return parser(body)
+        }
+    }
+
+    private fun buildRequest(url: String): Request {
+        return Request.Builder()
+            .url(url)
+            .header("User-Agent", USER_AGENT)
+            .header("Accept", "application/json, text/javascript, */*; q=0.01")
+            .build()
+    }
+
+    private fun extractClientIdFromWeb(): String? {
+        try {
+            val homeRequest = Request.Builder()
+                .url("https://soundcloud.com")
+                .header("User-Agent", USER_AGENT)
+                .build()
+
+            val homeHtml = client.newCall(homeRequest).execute().use { resp ->
+                if (!resp.isSuccessful) return null
+                resp.body?.string() ?: ""
+            }
+
+            val scriptMatcher = Pattern.compile("<script[^>]+src=[\"'](https://[^\"']+\\.js)[\"']").matcher(homeHtml)
+            val scriptUrls = mutableListOf<String>()
+            while (scriptMatcher.find()) {
+                scriptMatcher.group(1)?.let { scriptUrls.add(it) }
+            }
+
+            // Inspect scripts in reverse order (app bundles are at the end)
+            for (scriptUrl in scriptUrls.asReversed().take(10)) {
+                try {
+                    val scriptReq = Request.Builder()
+                        .url(scriptUrl)
+                        .header("User-Agent", USER_AGENT)
+                        .build()
+
+                    val jsText = client.newCall(scriptReq).execute().use { it.body?.string() ?: "" }
+
+                    val regex32 = Pattern.compile("client_id[:=][\"']([a-zA-Z0-9]{32})[\"']")
+                    val m32 = regex32.matcher(jsText)
+                    if (m32.find()) {
+                        return m32.group(1)
+                    }
+
+                    val regexAny = Pattern.compile("client_id[\"']?\\s*[:=]\\s*[\"']([a-zA-Z0-9]{20,})[\"']")
+                    val mAny = regexAny.matcher(jsText)
+                    if (mAny.find()) {
+                        return mAny.group(1)
+                    }
+                } catch (_: Exception) {
+                    continue
+                }
+            }
+        } catch (_: Exception) {
+            // Web scraping failed, will fallback to known client ID
+        }
+        return null
+    }
+}

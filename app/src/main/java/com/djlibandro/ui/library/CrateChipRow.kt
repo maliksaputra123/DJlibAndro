@@ -1,0 +1,157 @@
+package com.djlibandro.ui.library
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.djlibandro.data.db.entity.CrateEntity
+import com.djlibandro.ui.theme.MusicRed
+import com.djlibandro.ui.theme.RadiusPill
+import com.djlibandro.ui.theme.SurfaceDark
+import com.djlibandro.ui.theme.SurfaceRaised
+import com.djlibandro.ui.theme.TextPrimary
+import com.djlibandro.ui.theme.TextSecondary
+
+@Composable
+fun CrateChipRow(
+    crates: List<CrateEntity>,
+    selectedCrateId: Long?,
+    onSelectCrate: (Long?) -> Unit,
+    onCreateCrateClick: () -> Unit,
+    onManageCratesClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // "All" Chip
+            val isAllSelected = selectedCrateId == null
+            Box(
+                modifier = Modifier
+                    .clip(RadiusPill)
+                    .background(if (isAllSelected) MusicRed else SurfaceRaised)
+                    .clickable { onSelectCrate(null) }
+                    .padding(horizontal = 14.dp, vertical = 7.dp)
+                    .sizeIn(minHeight = 40.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "All",
+                    color = if (isAllSelected) TextPrimary else TextSecondary,
+                    fontSize = 13.sp,
+                    fontWeight = if (isAllSelected) FontWeight.SemiBold else FontWeight.Medium
+                )
+            }
+
+            // Each Crate Chip
+            crates.forEach { crate ->
+                val isSelected = selectedCrateId == crate.id
+                Box(
+                    modifier = Modifier
+                        .clip(RadiusPill)
+                        .background(if (isSelected) MusicRed else SurfaceRaised)
+                        .clickable { onSelectCrate(if (isSelected) null else crate.id) }
+                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                        .sizeIn(minHeight = 40.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Folder,
+                            contentDescription = null,
+                            tint = if (isSelected) TextPrimary else TextSecondary,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = crate.name,
+                            color = if (isSelected) TextPrimary else TextPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                        )
+                    }
+                }
+            }
+
+            // "+ Crate" Chip
+            Box(
+                modifier = Modifier
+                    .clip(RadiusPill)
+                    .background(SurfaceDark)
+                    .clickable(onClick = onCreateCrateClick)
+                    .padding(horizontal = 12.dp, vertical = 7.dp)
+                    .sizeIn(minHeight = 40.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Add,
+                        contentDescription = "New Crate",
+                        tint = MusicRed,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Text(
+                        text = "New Crate",
+                        color = TextPrimary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
+
+        // Manage Crates button if crates exist
+        if (crates.isNotEmpty()) {
+            IconButton(
+                onClick = onManageCratesClick,
+                modifier = Modifier
+                    .padding(end = 4.dp)
+                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Settings,
+                    contentDescription = "Manage Crates",
+                    tint = TextSecondary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+}

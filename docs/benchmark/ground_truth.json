@@ -1,0 +1,326 @@
+[
+  {
+    "id": 1,
+    "title": "Around the World",
+    "artist": "Daft Punk",
+    "genre": "French House",
+    "groundTruthBpm": 121.0,
+    "groundTruthKey": "E min",
+    "groundTruthCamelot": "9A"
+  },
+  {
+    "id": 2,
+    "title": "One More Time",
+    "artist": "Daft Punk",
+    "genre": "French House",
+    "groundTruthBpm": 123.0,
+    "groundTruthKey": "D maj",
+    "groundTruthCamelot": "10B"
+  },
+  {
+    "id": 3,
+    "title": "Strobe",
+    "artist": "deadmau5",
+    "genre": "Progressive House",
+    "groundTruthBpm": 128.0,
+    "groundTruthKey": "B♭ min",
+    "groundTruthCamelot": "3A"
+  },
+  {
+    "id": 4,
+    "title": "Losing It",
+    "artist": "FISHER",
+    "genre": "Tech House",
+    "groundTruthBpm": 125.0,
+    "groundTruthKey": "B♭ min",
+    "groundTruthCamelot": "3A"
+  },
+  {
+    "id": 5,
+    "title": "Innerbloom",
+    "artist": "RÜFÜS DU SOL",
+    "genre": "Melodic House",
+    "groundTruthBpm": 121.0,
+    "groundTruthKey": "C min",
+    "groundTruthCamelot": "5A"
+  },
+  {
+    "id": 6,
+    "title": "Opus",
+    "artist": "Eric Prydz",
+    "genre": "Progressive House",
+    "groundTruthBpm": 126.0,
+    "groundTruthKey": "F♯ min",
+    "groundTruthCamelot": "11A"
+  },
+  {
+    "id": 7,
+    "title": "Cola",
+    "artist": "CamelPhat & Elderbrook",
+    "genre": "Tech House",
+    "groundTruthBpm": 122.0,
+    "groundTruthKey": "B min",
+    "groundTruthCamelot": "10A"
+  },
+  {
+    "id": 8,
+    "title": "Glue",
+    "artist": "Bicep",
+    "genre": "Breakbeat / House",
+    "groundTruthBpm": 130.0,
+    "groundTruthKey": "F min",
+    "groundTruthCamelot": "4A"
+  },
+  {
+    "id": 9,
+    "title": "Breathe",
+    "artist": "The Prodigy",
+    "genre": "Big Beat / Breaks",
+    "groundTruthBpm": 130.0,
+    "groundTruthKey": "A min",
+    "groundTruthCamelot": "8A"
+  },
+  {
+    "id": 10,
+    "title": "Sun & Moon",
+    "artist": "Above & Beyond",
+    "genre": "Trance",
+    "groundTruthBpm": 134.0,
+    "groundTruthKey": "D♭ maj",
+    "groundTruthCamelot": "3B"
+  },
+  {
+    "id": 11,
+    "title": "Children",
+    "artist": "Robert Miles",
+    "genre": "Dream Trance",
+    "groundTruthBpm": 138.0,
+    "groundTruthKey": "F min",
+    "groundTruthCamelot": "4A"
+  },
+  {
+    "id": 12,
+    "title": "For An Angel",
+    "artist": "Paul van Dyk",
+    "genre": "Trance",
+    "groundTruthBpm": 138.0,
+    "groundTruthKey": "E♭ maj",
+    "groundTruthCamelot": "5B"
+  },
+  {
+    "id": 13,
+    "title": "Cafe Del Mar",
+    "artist": "Energy 52",
+    "genre": "Trance",
+    "groundTruthBpm": 136.0,
+    "groundTruthKey": "A min",
+    "groundTruthCamelot": "8A"
+  },
+  {
+    "id": 14,
+    "title": "Age of Love",
+    "artist": "Age of Love",
+    "genre": "Trance / Techno",
+    "groundTruthBpm": 130.0,
+    "groundTruthKey": "C min",
+    "groundTruthCamelot": "5A"
+  },
+  {
+    "id": 15,
+    "title": "Your Mind",
+    "artist": "Adam Beyer & Bart Skils",
+    "genre": "Techno",
+    "groundTruthBpm": 126.0,
+    "groundTruthKey": "G min",
+    "groundTruthCamelot": "6A"
+  },
+  {
+    "id": 16,
+    "title": "Spaceman",
+    "artist": "Hardwell",
+    "genre": "Electro House",
+    "groundTruthBpm": 128.0,
+    "groundTruthKey": "B min",
+    "groundTruthCamelot": "10A"
+  },
+  {
+    "id": 17,
+    "title": "Levels",
+    "artist": "Avicii",
+    "genre": "Progressive House",
+    "groundTruthBpm": 126.0,
+    "groundTruthKey": "C♯ min",
+    "groundTruthCamelot": "12A"
+  },
+  {
+    "id": 18,
+    "title": "Titanium",
+    "artist": "David Guetta & Sia",
+    "genre": "Dance Pop / Electro",
+    "groundTruthBpm": 126.0,
+    "groundTruthKey": "E♭ maj",
+    "groundTruthCamelot": "5B"
+  },
+  {
+    "id": 19,
+    "title": "Clarity",
+    "artist": "Zedd ft. Foxes",
+    "genre": "Electro House",
+    "groundTruthBpm": 128.0,
+    "groundTruthKey": "G♯ min",
+    "groundTruthCamelot": "1A"
+  },
+  {
+    "id": 20,
+    "title": "Satisfaction",
+    "artist": "Benny Benassi",
+    "genre": "Electro",
+    "groundTruthBpm": 130.0,
+    "groundTruthKey": "B maj",
+    "groundTruthCamelot": "1B"
+  },
+  {
+    "id": 21,
+    "title": "Greyhound",
+    "artist": "Swedish House Mafia",
+    "genre": "Electro House",
+    "groundTruthBpm": 126.0,
+    "groundTruthKey": "E min",
+    "groundTruthCamelot": "9A"
+  },
+  {
+    "id": 22,
+    "title": "Don't You Worry Child",
+    "artist": "Swedish House Mafia",
+    "genre": "Progressive House",
+    "groundTruthBpm": 129.0,
+    "groundTruthKey": "D maj",
+    "groundTruthCamelot": "10B"
+  },
+  {
+    "id": 23,
+    "title": "Midnight City (Eric Prydz Remix)",
+    "artist": "M83",
+    "genre": "Progressive House",
+    "groundTruthBpm": 126.0,
+    "groundTruthKey": "B min",
+    "groundTruthCamelot": "10A"
+  },
+  {
+    "id": 24,
+    "title": "Animals",
+    "artist": "Martin Garrix",
+    "genre": "Big Room House",
+    "groundTruthBpm": 128.0,
+    "groundTruthKey": "F min",
+    "groundTruthCamelot": "4A"
+  },
+  {
+    "id": 25,
+    "title": "Tsunami",
+    "artist": "DVBBS & Borgeous",
+    "genre": "Big Room House",
+    "groundTruthBpm": 128.0,
+    "groundTruthKey": "F min",
+    "groundTruthCamelot": "4A"
+  },
+  {
+    "id": 26,
+    "title": "Wake Me Up",
+    "artist": "Avicii",
+    "genre": "Dance Pop",
+    "groundTruthBpm": 124.0,
+    "groundTruthKey": "B min",
+    "groundTruthCamelot": "10A"
+  },
+  {
+    "id": 27,
+    "title": "Reload",
+    "artist": "Sebastian Ingrosso & Tommy Trash",
+    "genre": "Progressive House",
+    "groundTruthBpm": 128.0,
+    "groundTruthKey": "F maj",
+    "groundTruthCamelot": "7B"
+  },
+  {
+    "id": 28,
+    "title": "Language",
+    "artist": "Porter Robinson",
+    "genre": "Progressive House",
+    "groundTruthBpm": 128.0,
+    "groundTruthKey": "F♯ maj",
+    "groundTruthCamelot": "2B"
+  },
+  {
+    "id": 29,
+    "title": "Shelter",
+    "artist": "Porter Robinson & Madeon",
+    "genre": "Synthpop / Electro",
+    "groundTruthBpm": 100.0,
+    "groundTruthKey": "C maj",
+    "groundTruthCamelot": "8B"
+  },
+  {
+    "id": 30,
+    "title": "Sander van Doorn - Goldskool",
+    "artist": "Sander van Doorn",
+    "genre": "Tech Trance",
+    "groundTruthBpm": 126.0,
+    "groundTruthKey": "A min",
+    "groundTruthCamelot": "8A"
+  },
+  {
+    "id": 31,
+    "title": "Solarstone - Seven Cities",
+    "artist": "Solarstone",
+    "genre": "Balearic Trance",
+    "groundTruthBpm": 138.0,
+    "groundTruthKey": "D min",
+    "groundTruthCamelot": "7A"
+  },
+  {
+    "id": 32,
+    "title": "Fisherman & Hawkins - Apache",
+    "artist": "Fisherman & Hawkins",
+    "genre": "Trance",
+    "groundTruthBpm": 132.0,
+    "groundTruthKey": "G min",
+    "groundTruthCamelot": "6A"
+  },
+  {
+    "id": 33,
+    "title": "Desire",
+    "artist": "Sub Focus & Dimension",
+    "genre": "Drum & Bass",
+    "groundTruthBpm": 174.0,
+    "groundTruthKey": "G min",
+    "groundTruthCamelot": "6A"
+  },
+  {
+    "id": 34,
+    "title": "Aftergold",
+    "artist": "Big Wild",
+    "genre": "Melodic Electronic",
+    "groundTruthBpm": 110.0,
+    "groundTruthKey": "A min",
+    "groundTruthCamelot": "8A"
+  },
+  {
+    "id": 35,
+    "title": "Bicep - Apricots",
+    "artist": "Bicep",
+    "genre": "Electronic / House",
+    "groundTruthBpm": 126.0,
+    "groundTruthKey": "D♯ min",
+    "groundTruthCamelot": "2A"
+  },
+  {
+    "id": 36,
+    "title": "CamelPhat - Panic Room",
+    "artist": "CamelPhat & Au/Ra",
+    "genre": "Tech House",
+    "groundTruthBpm": 122.0,
+    "groundTruthKey": "C min",
+    "groundTruthCamelot": "5A"
+  }
+]
