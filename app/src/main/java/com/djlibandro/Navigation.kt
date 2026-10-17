@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -124,15 +125,14 @@ fun MainNavigation(
                         },
                         containerColor = BgBlack
                     ) { innerPadding ->
-                        val extraBottomPadding = if (playerState.currentTrack != null) {
-                            MiniPlayerHeight + MiniPlayerGap - TabBarFadeHeight
-                        } else {
-                            0.dp
-                        }
+                        val bottomPadding = listBottomPadding(
+                            bottomBarHeight = innerPadding.calculateBottomPadding(),
+                            hasTrack = playerState.currentTrack != null
+                        )
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(bottom = innerPadding.calculateBottomPadding() + extraBottomPadding)
+                                .padding(bottom = bottomPadding)
                                 .background(BgBlack)
                         ) {
                             when (selectedTab) {
@@ -172,3 +172,18 @@ fun MainNavigation(
         }
     )
 }
+
+/**
+ * Pure function to calculate bottom padding for screen lists.
+ * Formula: bottomBarHeight + (if hasTrack: MiniPlayerHeight + MiniPlayerGap - TabBarFadeHeight else 0.dp)
+ * When bottomBar is 86.dp and a track is playing: 86.dp + (48.dp + 6.dp - 30.dp) = 86.dp + 24.dp = 110.dp.
+ */
+fun listBottomPadding(bottomBarHeight: Dp, hasTrack: Boolean): Dp {
+    val extra = if (hasTrack) {
+        MiniPlayerHeight + MiniPlayerGap - TabBarFadeHeight
+    } else {
+        0.dp
+    }
+    return bottomBarHeight + extra
+}
+
