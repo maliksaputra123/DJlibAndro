@@ -116,4 +116,22 @@ class PlayerTransitionMathTest {
         assertEquals(0xFF000000.toInt(), pixels[0] and 0xFF000000.toInt())
         assertEquals(0xFF000000.toInt(), pixels[32 * 56 - 1] and 0xFF000000.toInt())
     }
+
+    @Test
+    fun testQueueRowHeightReduction() {
+        // FIX-5 P6: Queue action buttons height reduced from old 48dp (with 10dp padding) to 40dp HeaderPillHeight (4dp top, 8dp bottom)
+        val oldButtonHeight = 48.dp
+        val oldVerticalPadding = 10.dp + 10.dp
+        val oldTotalRow = oldButtonHeight + oldVerticalPadding // 68.dp
+
+        val newButtonHeight = com.djlibandro.ui.theme.HeaderPillHeight // 40.dp
+        val newVerticalPadding = 4.dp + 8.dp
+        val newTotalRow = newButtonHeight + newVerticalPadding // 52.dp
+
+        val heightSaved = oldTotalRow - newTotalRow
+        assertEquals(16.dp, heightSaved)
+        assertEquals(40.dp, newButtonHeight)
+        assertEquals(108.dp, com.djlibandro.ui.theme.ActionPillWidth)
+    }
 }
+

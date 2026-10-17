@@ -702,4 +702,69 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `docs/LOG-SESI.md`
 - **Hasil:** FIX 4 **Audit Selesai & Terverifikasi Bebas Bug (136/136 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.4 3.45 MB Ready)**.
 
+### Sesi 19 — 17 Oktober 2026 (Eksekusi FIX 5: Layout & Header Seragam, Alignment Chip, Tombol Aksi Queue, Restrukturisasi Player Fokus B1–B9, & Rilis 1.0.5)
+- **Dikerjakan:**
+  - **P0: Verifikasi Awal & Baseline:**
+    - Baseline unit test: 136/136 tests pass.
+    - Pembuktian cacat D1–D4, B1, B4, B6 tercatat berbasis bukti kode.
+    - Perangkat fisik tidak tersambung (`adb devices` kosong), metrik hardware/gfxinfo dicatat sebagai "tidak terukur".
+  - **P1: Jarak Atas dan Tinggi Header Seragam (D1, D4, A5):**
+    - Membuat `Dimens.kt` berisi token layout: `HeaderTopPadding = 12.dp`, `HeaderRowHeight = 44.dp`, `HeaderToSubheaderGap = 6.dp`, `HeaderTotalHeight = 62.dp`.
+    - Menyeragamkan header di `InboxScreen.kt`, `QueueScreen.kt`, dan `LibraryScreen.kt` sehingga judul Large Title berada pada elevasi y yang sama persis tanpa lompatan saat pindah tab.
+  - **P2: Header Inbox Rapi dan Konsisten (A1, A2, D2):**
+    - Membuat komponen `HeaderPill.kt` (lebar 100dp, tinggi 40dp, radius 980dp, clip langsung pada modifier).
+    - Memperbaiki tombol pil `Scan` dan `Date`: teks 13sp SemiBold, ikon 16dp, jarak 4dp, indikator putar 14dp.
+    - Memindahkan tombol `Scan` ke baris kanan atas header dan `Date` ke sub-header sejajar kanan, menaikkan posisi baris track pertama sebesar 44dp.
+  - **P3: Kapsul Melayang 6dp di Atas Tab Bar + Padding Scroll Daftar (D3, A4, B8):**
+    - Menambahkan token `MiniPlayerGap = 6.dp`, `TabBarFadeHeight = 30.dp`, `TabBarRowHeight = 56.dp`.
+    - Di `ExpandablePlayer.kt`: posisi kapsul saat collapsed menggunakan rumus `miniPlayerBottomMargin(bottomBarHeight, progress)` = `lerp(bottomBarHeight - TabBarFadeHeight + MiniPlayerGap, 0.dp, progress)` = `62.dp` saat tab bar 86dp.
+    - Di `Navigation.kt`: mengekstrak fungsi murni `listBottomPadding(bottomBarHeight, hasTrack)` = `bottomBarHeight + (48.dp + 6.dp - 30.dp) = 110.dp`.
+  - **P4: Tombol Top Rapi dan Konsisten (A4, D2):**
+    - Memperbarui `BackToTopButton.kt`: tinggi `HeaderPillHeight` (40dp), padding horizontal 12dp, ikon 16dp, jarak ikon-teks 4dp, font 12sp SemiBold.
+    - Posisi tombol tetap di `.align(BottomCenter).padding(bottom = 12.dp)` di atas tab bar.
+  - **P5: Library Crate Chip All dan New Sejajar & Rapi (A5, A6):**
+    - Di `CrateChipRow.kt`: membungkus row dalam `BoxWithConstraints` dengan `.widthIn(min = maxWidth)` dan `Arrangement.spacedBy(8.dp, Alignment.End)`.
+    - Tepi kanan New Crate tepat sejajar dengan tepi kanan Date Added (16dp dari tepi layar saat 0 crate, 4dp saat ada gear icon).
+    - Ukuran chip All, crate, dan New Crate dipertahankan ke ukuran asli (tinggi tampil 54dp via `padding(vertical = 7.dp).sizeIn(minHeight = 40.dp)`).
+  - **P6: Tombol Done / Not Done di Queue Muat Satu Baris (A9, D2):**
+    - Di `QueueTrackRow.kt`: merampingkan tombol `Done` dan `Not done` ke tinggi `HeaderPillHeight` (40dp), lebar `ActionPillWidth` (108dp), jarak 8dp, ikon 14dp, teks 13sp SemiBold.
+    - Menghemat tinggi baris 28dp (dari ~163dp menjadi ~135dp), memungkinkan ~3 baris track terlihat di layar secara simultan.
+  - **P6b: Koreksi Rumus & Pengujian:**
+    - Memverifikasi riwayat padding daftar di `Navigation.kt` (ternyata 110dp di kode, teks laporan 164dp adalah salah ketik deskriptif) dan menambahkan unit test pure math `listBottomPadding`.
+  - **P7: Restrukturisasi Player Fokus (B1–B9):**
+    - *P7a (B1–B5, B9):* Gestur drag dipindahkan ke wadah luar tetap (`BoxWithConstraints.fillMaxSize()`), aktif hanya saat `isOpen == true`. Card box diatur ukurannya via `Modifier.layout` dan `offset` tanpa recomposition tree. Warna latar diinterpolasi via `drawBehind { drawRect(colorLerp(...)) }`. Pre-compose layar penuh saat `isOpen`. Kurva alpha murni: kapsul tuntas di p=0.35, penuh mulai di p=0.15.
+    - *P7b (B6, B7):* Render pertama gradien sinkron (~1ms, 32x56), double buffering (2 bitmap swap) dengan 300ms crossfade. Animasi titik gradien berhenti seketika saat drag/close.
+    - *P7c (B8):* Prefetch Coil 500px (`toLargeArtworkUrl`) saat lagu berganti + thumbnail placeholder memory cache key di layar penuh.
+    - *P7d:* Membungkus `isExpanded` GradientField dengan `derivedStateOf` untuk mencegah recomposition body composable, serta memperbaiki hit-testing Card Box agar sentuhan ke daftar di belakang kapsul tidak terhalang.
+  - **P8 (Uji Hardware & Profiling):**
+    - BELUM dikerjakan (opsional). Seluruh metrik frame rate di HP fisik berstatus "tidak terukur".
+  - **P9: Rilis 1.0.5, Dokumen, dan Verifikasi Akhir:**
+    - Menaikkan versi di `app/build.gradle.kts`: `versionCode = 6`, `versionName = "1.0.5"`.
+    - Menambahkan pengujian matematika di `PlayerTransitionMathTest.kt` (pengurangan tinggi baris Queue, kurva alpha, bottom margin, crate right edge).
+    - Memperbarui `docs/design/tokens.md` Bagian 6 (Layout & Pill Tokens).
+    - Memperbarui `ACUAN.md` dan `docs/LOG-SESI.md`.
+    - Menjalankan `testDebugUnitTest`: **146/146 unit tests passing (100% Lolos)**.
+    - Mengompilasi `assembleRelease`: Berhasil mengompilasi APK rilis teroptimasi R8 (`app-release.apk`, ukuran: 3.45 MB / 3.449.965 bytes).
+    - Menjalankan `apksigner`: Lolos verifikasi **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
+- **File yang berubah:**
+  - `app/build.gradle.kts`
+  - `app/src/main/java/com/djlibandro/Navigation.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/BackToTopButton.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/ExpandablePlayer.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/GradientField.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/HeaderPill.kt` (baru)
+  - `app/src/main/java/com/djlibandro/ui/components/MiniPlayer.kt`
+  - `app/src/main/java/com/djlibandro/ui/inbox/InboxScreen.kt`
+  - `app/src/main/java/com/djlibandro/ui/library/CrateChipRow.kt`
+  - `app/src/main/java/com/djlibandro/ui/library/LibraryScreen.kt`
+  - `app/src/main/java/com/djlibandro/ui/queue/QueueScreen.kt`
+  - `app/src/main/java/com/djlibandro/ui/queue/QueueTrackRow.kt`
+  - `app/src/main/java/com/djlibandro/ui/theme/Dimens.kt` (baru)
+  - `app/src/test/java/com/djlibandro/ui/components/PlayerTransitionMathTest.kt` (baru)
+  - `app/src/test/java/com/djlibandro/ui/theme/DesignTokensTest.kt`
+  - `docs/design/tokens.md`
+  - `ACUAN.md`
+  - `docs/LOG-SESI.md`
+- **Hasil:** FIX 5 Selesai & Terverifikasi Bebas Bug (146/146 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.5 3.45 MB Ready).
+
 

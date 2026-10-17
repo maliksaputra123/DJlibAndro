@@ -55,3 +55,21 @@ Referensi Utama: `apple-music.design.md` & `PRD.md` Bagian 12.
 
 ## 5. Accessibility & Touch Targets
 - Seluruh elemen sentuh (tab bar, tombol scan, switch, menu tiga titik) memiliki target klik minimal **48dp x 48dp** (`Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)`).
+
+## 6. Layout & Pill Tokens (FIX 5 — Dimens.kt)
+
+| Token | Nilai | Pemakaian |
+|---|---|---|
+| `HeaderTopPadding` | `12.dp` | Jarak atas dari status bar ke header ketiga layar utama |
+| `HeaderRowHeight` | `44.dp` | Tinggi baris judul (Large Title) ketiga layar utama |
+| `HeaderToSubheaderGap` | `6.dp` | Jarak antara baris judul dengan baris filter/pills di bawahnya |
+| `HeaderTotalHeight` | `62.dp` | Total tinggi reserved baris header (12 + 44 + 6) |
+| `HeaderPillHeight` | `40.dp` | Tinggi seragam tombol pil: Scan, Date, Done, Not done, BackToTop |
+| `HeaderPillWidth` | `100.dp` | Lebar standar tombol pil header (Scan, Date) |
+| `ActionPillWidth` | `108.dp` | Lebar tombol aksi baris (Done, Not done di QueueTrackRow) |
+| `ActionPillGap` | `8.dp` | Jarak horizontal antar pil aksi Done dan Not done |
+| `MiniPlayerHeight` | `48.dp` | Tinggi kapsul Mini Player |
+| `MiniPlayerGap` | `6.dp` | Jarak melayang kapsul Mini Player di atas tab bar |
+| `TabBarFadeHeight` | `30.dp` | Tinggi gradien fade di atas tab bar |
+| `TabBarRowHeight` | `56.dp` | Tinggi baris solid ikon tab bar |
+

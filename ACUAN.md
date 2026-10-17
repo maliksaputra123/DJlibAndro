@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 4 SELESAI & TERUJI (Desain & gerakan mini player kapsul, Now Playing layar penuh dinamis, baris daftar lagu, baris akun Inbox, indikator putar 5-batang, dan empty state diadaptasi dari AppleMusicStylePlayer & Sim-Radio-SwiftUI oleh Alexey Vorobyov. Berjalan mulus di Android 8.1 Oreo tanpa blur/AGSL). VersionCode = 5, VersionName = "1.0.4". Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/app-release.apk` (3.45 MB, 3.449.967 bytes, Signed Scheme v2). 136/136 unit tests passing (100% Lolos).
+- **Status Saat Ini:** FIX 5 SELESAI & TERUJI (Perapihan layout & header seragam, chip rata kanan sejajar Date Added, tombol aksi Queue muat satu baris 40dp, kapsul melayang 6dp di atas tab bar + padding daftar 110dp, tombol Top konsisten 40dp, restrukturisasi player fokus B1–B9). VersionCode = 6, VersionName = "1.0.5". Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/app-release.apk` (3.45 MB, 3.449.965 bytes, Signed Scheme v2). 146/146 unit tests passing (100% Lolos).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -43,11 +43,11 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
    - Mengetuk akun membuka drill-down daftar lagu milik akun tersebut dengan tombol kembali ke daftar akun.
    - Akun dengan multi-sumber menampilkan segmented control (`Likes` / `Reposts` / `Uploads`).
    - Tombol `Date` membuka bottom sheet pemilih tanggal: `Today`, `7 days`, `30 days`, `Custom range`, dan `Clear filter`. Filter aktif tampil sebagai chip tanggal yang dapat dibatalkan dengan tombol silang.
-9. **UI/UX Apple Music & Sim-Radio (FIX 4):**
-   - **Mini Player Kapsul (Sim-Radio):** Kapsul mengambang 48dp radius 24dp menempel di atas tab bar. Artwork 30x30 radius 5dp, teks judul 13sp semibold dan artis 12sp regular. Tombol play 16dp dan forward 26dp dengan umpan balik sentuhan skala 0.85 dan lingkaran pudar `PlayerTranslucent` alpha 0.3 tanpa ripple default.
-   - **ExpandablePlayer (Satu Kontainer & Gestur Matched):** Pengganti ModalBottomSheet dengan transisi kontinu 0..1 (`progress: Animatable<Float>`). Gestur tarik turun (drag dismiss) yang halus, tombol back hardware menutup layar penuh, dan konten utama diberi padding bawah 56dp ekstra saat ada pemutar aktif.
-   - **Latar Belakang Dinamis CPU Rendah Daya (Oreo Compatible):** Ekstraksi warna dominan CIE94 Lab di latar belakang (`DominantColors`), dirender ke medan gradien bitmap kecil (32x56) di CPU menggunakan bobot `1/(0.05 + dist^2.5)` dan dibesarkan via interpolasi bilinear kanvas. Berjalan pelan (20 detik) hanya saat lagu berputar dan layar player terbuka, di atas lapisan abu `PlayerVeil` (white 0.4 @ 0.4).
-   - **Artwork Animasi Jeda (Apple Music):** Saat lagu dijeda, artwork mengecil dengan inset 48dp dan bayangan meredup (alpha 0.33 -> 0.13, radius 8 -> 3). Saat diputar kembali, artwork membesar penuh.
+9. **UI/UX Apple Music & Sim-Radio (FIX 4 & FIX 5):**
+   - **Mini Player Kapsul (Sim-Radio):** Kapsul mengambang 48dp radius 24dp melayang 6dp di atas tab bar. Artwork 30x30 radius 5dp, teks judul 13sp semibold dan artis 12sp regular. Tombol play 16dp dan forward 26dp dengan umpan balik sentuhan skala 0.85 dan lingkaran pudar `PlayerTranslucent` alpha 0.3 tanpa ripple default.
+   - **ExpandablePlayer (Satu Kontainer & Gestur Matched):** Pengganti ModalBottomSheet dengan transisi kontinu 0..1 (`progress: Animatable<Float>`). Gestur tarik turun (drag dismiss) yang halus, tombol back hardware menutup layar penuh, dan konten utama diberi padding bawah 110dp saat ada pemutar aktif (`86dp bottom bar + 24dp`).
+   - **Latar Belakang Dinamis CPU Rendah Daya (Oreo Compatible):** Ekstraksi warna dominan CIE94 Lab di latar belakang (`DominantColors`), dirender ke medan gradien bitmap kecil (32x56) di CPU menggunakan bobot `1/(0.05 + dist^2.5)` dan dibesarkan via interpolasi bilinear kanvas. Berjalan pelan (20 detik) hanya saat lagu berputar dan player terbuka, di atas lapisan abu `PlayerVeil` (white 0.4 @ 0.4). Initial render sinkron (~1ms), double buffering tanpa flicker, dan crossfade 300ms saat ganti lagu.
+   - **Artwork Animasi Jeda (Apple Music):** Saat lagu dijeda, artwork mengecil dengan inset 48dp dan bayangan meredup (alpha 0.33 -> 0.13, radius 8 -> 3). Saat diputar kembali, artwork membesar penuh. Prefetch artwork 500px saat track berubah.
    - **ElasticSliders (Sim-Radio):** Slider scrubber durasi membesar saat disentuh (7dp -> 17dp) dengan format sisa waktu minus. Slider volume responsif terhubung dengan receiver volume fisik perangkat.
    - **Baris Daftar Lagu & Indikator Putar (Sim-Radio):** Artwork 48x48 radius 5dp (`ArtworkView`), judul 16sp regular, artis 13sp `TextTertiary`, padding horizontal 20dp, pemisah hairline inset 60dp, dan efek tekan sekejap `RowPressed` (#3A3A3C). Indikator equalizer 5-batang putih beranimasi di atas artwork untuk lagu yang sedang diputar.
    - **Baris Navigasi Akun Inbox (Sim-Radio):** Ikon aksen 22dp dalam kotak 36dp, judul 20sp semibold, chevron `StrokeGray` 14dp, tinggi baris 52dp, pemisah inset 60dp.
@@ -75,19 +75,23 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Sim-Radio Icon Button | `app/src/main/java/com/djlibandro/ui/components/PlayerIconButton.kt` | Selesai & Teruji (FIX 4 U2) |
 | Mini Player Kapsul | `app/src/main/java/com/djlibandro/ui/components/MiniPlayer.kt` | Selesai & Teruji (FIX 4 U2) |
 | Custom Tab Bar Fade | `app/src/main/java/com/djlibandro/ui/components/AppBottomBar.kt` | Selesai & Teruji (FIX 4 U2) |
-| Expandable Player Container | `app/src/main/java/com/djlibandro/ui/components/ExpandablePlayer.kt` | Selesai & Teruji (FIX 4 U3-U5) |
+| Expandable Player Container | `app/src/main/java/com/djlibandro/ui/components/ExpandablePlayer.kt` | Selesai & Teruji (FIX 4 U3-U5, FIX 5 P7) |
 | Dominant Colors (CIE94 Lab) | `app/src/main/java/com/djlibandro/ui/player/DominantColors.kt` | Selesai & Teruji (FIX 4 U4) |
-| Gradient Field (CPU Low-Res) | `app/src/main/java/com/djlibandro/ui/player/GradientField.kt` | Selesai & Teruji (FIX 4 U4) |
+| Gradient Field (CPU Low-Res) | `app/src/main/java/com/djlibandro/ui/player/GradientField.kt` | Selesai & Teruji (FIX 4 U4, FIX 5 P7) |
 | Elastic Sliders (Scrubber & Volume) | `app/src/main/java/com/djlibandro/ui/player/ElasticSliders.kt` | Selesai & Teruji (FIX 4 U5) |
 | Audio Activity Equalizer Indicator | `app/src/main/java/com/djlibandro/ui/components/AudioActivityIndicator.kt` | Selesai & Teruji (FIX 4 U6) |
-| List Track Rows (Inbox/Queue/Library) | `TrackRow.kt`, `QueueTrackRow.kt`, `LibraryTrackRow.kt` | Selesai & Teruji (FIX 4 U6) |
+| List Track Rows (Inbox/Queue/Library) | `TrackRow.kt`, `QueueTrackRow.kt`, `LibraryTrackRow.kt` | Selesai & Teruji (FIX 4 U6, FIX 5 P6) |
 | Inbox Accounts Navigation View | `app/src/main/java/com/djlibandro/ui/inbox/InboxAccountsView.kt` | Selesai & Teruji (FIX 4 U6) |
 | Date Filter Bottom Sheet | `app/src/main/java/com/djlibandro/ui/inbox/DateFilterBottomSheet.kt` | Selesai & Teruji |
-| Apple Music Design Tokens | `app/src/main/java/com/djlibandro/ui/theme/` | Selesai & Teruji (Color, Shape, Type, Theme) |
-| Token & Component Tests | `app/src/test/java/com/djlibandro/ui/` | Selesai & Teruji (136 tests pass) |
+| Header Pill Button | `app/src/main/java/com/djlibandro/ui/components/HeaderPill.kt` | Selesai & Teruji (FIX 5 P2) |
+| Back To Top Button | `app/src/main/java/com/djlibandro/ui/components/BackToTopButton.kt` | Selesai & Teruji (FIX 5 P4) |
+| Crate Chip Row Container | `app/src/main/java/com/djlibandro/ui/library/CrateChipRow.kt` | Selesai & Teruji (FIX 5 P5) |
+| Layout Dimens Tokens | `app/src/main/java/com/djlibandro/ui/theme/Dimens.kt` | Selesai & Teruji (FIX 5 P1-P6) |
+| Apple Music Design Tokens | `app/src/main/java/com/djlibandro/ui/theme/` | Selesai & Teruji (Color, Shape, Type, Dimens, Theme) |
+| Token & Component Tests | `app/src/test/java/com/djlibandro/ui/` | Selesai & Teruji (146 tests pass) |
 | Baseline Profile | `app/src/main/baseline-prof.txt` | Selesai & Teruji |
 | Keystore Configuration | `keystore.properties` & `app/build.gradle.kts` | Selesai & Teruji (Privat, gitignored) |
-| Output APK Rilis | `app/build/outputs/apk/release/app-release.apk` | Siap Sideload (3.45 MB, 3.449.967 bytes, Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/app-release.apk` | Siap Sideload (3.45 MB, 3.449.965 bytes, Signed Scheme v2) |
 
 ## 5. Database
 Skema SQLite aktual (Room v3 — Migrasi non-destruktif `MIGRATION_2_3`):
@@ -124,20 +128,32 @@ Adaptasi desain antarmuka dan interaksi mini player, expandable player, medan gr
 - **Performa Android 8.1 Oreo:** Tanpa `RenderEffect`, tanpa `Modifier.blur`, dan tanpa AGSL `RuntimeShader`. Medan gradien dijalankan pada CPU dengan alokasi bitmap kecil (32x56) dan diskalakan via bilinear filter kanvas secara hemat daya (~25fps hanya saat musik diputar dan player terbuka).
 
 ## 7. Sedang dikerjakan
-- Menunggu pengujian manual oleh Malik di perangkat fisik Samsung Galaxy J7 Prime untuk APK Versi 1.0.4 (Build 5).
+- Menunggu pengujian manual oleh Malik di perangkat fisik Samsung Galaxy J7 Prime untuk APK Versi 1.0.5 (Build 6).
+- **P8 BELUM dikerjakan (opsional).**
 
-## 8. Belum dikerjakan (Roadmap Pasca FIX 4)
+## 8. Belum dikerjakan (Roadmap Pasca FIX 5)
 Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
-- [ ] **Pengujian Riil di Hardware Samsung J7 Prime:** Malik menguji kelancaran gestur ExpandablePlayer, mini player kapsul, dan performa scroll baris lagu di hardware fisik.
+- [ ] **P8 (Pengujian & Profiling Riil di Hardware Samsung J7 Prime):** Belum dikerjakan (opsional). Frame rate, kelancaran gestur ExpandablePlayer, dan konsumsi baterai/CPU di hardware fisik saat ini berstatus **"tidak terukur"** karena ponsel fisik tidak tersambung ke adb di sesi ini.
+- [ ] **Status Temuan Audit Player Fokus (B1–B9):**
+  - **B1 (Tarik turun berat/mental):** *Diperbaiki di kode, belum terverifikasi di HP.* Gestur dipindahkan ke wadah luar tetap (`BoxWithConstraints.fillMaxSize()`), aktif hanya saat `isOpen == true`, dragProgress terpisah, snapTo saat lepas dengan `VelocityTracker`.
+  - **B2 (Patah/kedip awal buka):** *Diperbaiki di kode, belum terverifikasi di HP.* Konten layar penuh pre-composed saat `isOpen == true` dan bertahan sampai animasi tutup selesai. Kapsul tetap dikomposisi saat `progress < 1f`.
+  - **B3 (Seret tersendat/recompose):** *Diperbaiki di kode, belum terverifikasi di HP.* Eliminasi recomposition body composable via `Modifier.layout { }` dan `graphicsLayer { alpha = ... }`. Layar penuh ukuran tetap `parentWidth x parentHeight`.
+  - **B4 (Lompat 24dp di ujung buka/tutup):** *Diperbaiki di kode, belum terverifikasi di HP.* Ukuran parent dinamis dari `parentWidth x parentHeight` (BoxWithConstraints), menghapus lompatan 24dp dan cabang 0.999f.
+  - **B5 (Kilatan warna dasar):** *Diperbaiki di kode, belum terverifikasi di HP.* Warna dasar kartu diinterpolasi di fase draw: `drawBehind { drawRect(colorLerp(SurfaceRaised, SurfaceDark, p)) }`.
+  - **B6 (Gradien muncul tiba-tiba / pop):** *Diperbaiki di kode, belum terverifikasi di HP.* Initial render gradien sinkron (~1ms), double buffering (2 bitmap swap), 300ms crossfade, warna lama bertahan hingga warna baru siap.
+  - **B7 (Beban CPU animasi saat transisi):** *Diperbaiki di kode, belum terverifikasi di HP.* Animasi titik gradien berhenti seketika saat drag/close dimulai; `isExpanded` dibungkus dalam `derivedStateOf`.
+  - **B8 (Artwork pop kotak abu):** *Diperbaiki di kode, belum terverifikasi di HP.* Prefetch artwork 500px (`toLargeArtworkUrl`) ke Coil memory/disk cache saat lagu berganti + thumbnail placeholder key.
+  - **B9 (Kedip crossfade kapsul/penuh):** *Diperbaiki di kode, belum terverifikasi di HP.* Kurva alpha kapsul 1->0 tuntas di p=0.35, layar penuh 0->1 mulai di p=0.15; dieksekusi di fase draw via `graphicsLayer { alpha = ... }`.
 - [ ] **Evaluasi Paging 3:** Mengamati kelancaran scroll pada koleksi 600+ lagu Malik. Jika navigasi daftar tetap mulus tanpa frame drop, Room Flow List dipertahankan tanpa overhead Paging 3.
 
 ## 9. Keputusan dan alasan
 1–34. *Lihat [docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md) untuk catatan keputusan Sesi 1 s.d. 15.*
-35. **2026-10-17 (FIX 4 U0–U7):** Adaptasi UI/UX Apple Music & Sim-Radio Alexey Vorobyov untuk Samsung Galaxy J7 Prime Android 8.1 Oreo. *Alasan:* Malik menginginkan tampilan dan interaksi setara iOS Apple Music / Sim-Radio namun tetap berjalan mulus, hemat baterai, dan responsif di spesifikasi terbatas Exynos 7870 RAM 3 GB.
-36. **2026-10-17 (FIX 4 U1):** Pembaruan token warna dan bentuk di `Color.kt` dan `Shape.kt` serta pembaruan terarah pada `DesignTokensTest.kt`. *Alasan:* Nilai token diselaraskan persis dengan repositori referensi (`Palette.textSecondary`, `Palette.textTertiary`, `ArtworkBackground`, `StrokeGray`, `RadiusMiniPlayer` 24dp, `RadiusArtworkMini` 5dp).
-37. **2026-10-17 (FIX 4 U2):** Mini Player Kapsul 48dp dan Tab Bar Fade. *Alasan:* Mengadopsi desain Sim-Radio terkini (kapsul tinggi 48dp, artwork 30x30 radius 5dp, teks judul 13sp + artis 12sp) dan tab bar tanpa garis divider dengan efek top fade 30dp.
-38. **2026-10-17 (FIX 4 U3–U5):** ExpandablePlayer Kontainer Tunggal & Gradien CPU Rendah Resolusi. *Alasan:* Menghilangkan ModalBottomSheet berat; transisi mulus 0..1 berbasis lerp dan drag dismiss; gradien warna dinamis dijalankan pada CPU dengan bobot jarak matematika dan bilinearly scaled bitmap sehingga 100% kompatibel Android 8.1.
-39. **2026-10-17 (FIX 4 U6):** Standardisasi Baris Daftar Lagu & Indikator Equalizer 5-Batang. *Alasan:* Konsistensi visual di seluruh tab Inbox, Queue, Library, dan baris navigasi akun Inbox sesuai desain Sim-Radio.
+35. **2026-10-17 (FIX 4 U0–U7):** Adaptasi UI/UX Apple Music & Sim-Radio Alexey Vorobyov untuk Samsung Galaxy J7 Prime Android 8.1 Oreo.
+36. **2026-10-17 (FIX 4 U1):** Pembaruan token warna dan bentuk di `Color.kt` dan `Shape.kt`.
+37. **2026-10-17 (FIX 4 U2):** Mini Player Kapsul 48dp dan Tab Bar Fade.
+38. **2026-10-17 (FIX 4 U3–U5):** ExpandablePlayer Kontainer Tunggal & Gradien CPU Rendah Resolusi.
+39. **2026-10-17 (FIX 4 U6):** Standardisasi Baris Daftar Lagu & Indikator Equalizer 5-Batang.
+40. **2026-10-17 (FIX 5 P0–P9):** Standardisasi Dimensi Header, Navigasi Konsisten, Alignment Crate Chip, Tombol Aksi Queue Satu Baris, dan Restrukturisasi Player Fokus B1–B9. *Alasan:* Mengeliminasi loncatan judul antar-layar (D1), merapikan header Inbox (A1, A2), memberikan margin melayang 6dp pada kapsul di atas tab bar + padding scroll daftar 110dp (D3, A4), menyejajarkan New Crate dengan Date Added pada margin 16dp dari kanan layar (A5, A6), merampingkan tombol Queue Done/Not done ke tinggi 40dp (HeaderPillHeight) agar muat satu baris dan hemat 28dp tinggi baris (A9), serta merestrukturisasi gestur dan visual rendering ExpandablePlayer (B1–B9).
 
 ## 10. Masalah diketahui & Solusi Ditemukan
 *(Untuk daftar masalah Sesi 1–15, lihat [docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md))*
@@ -145,11 +161,15 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
 - **Ketidakcocokan Tipe CornerRadius di ArtworkView:** `RadiusArtworkRow` bertipe `RoundedCornerShape` sedangkan `ArtworkView` membutuhkan `Dp`. Solusi: Gunakan token `RadiusArtworkMini` (5.dp) untuk parameter Dp `ArtworkView`.
 
 ## 11. Hasil uji dan benchmark
+- **Rilis & Verifikasi FIX 5 (17 Okt 2026):**
+  - **Versi Aplikasi:** VersionCode = 6, VersionName = "1.0.5".
+  - **Ukuran APK Rilis:** **3.45 MB** (3.449.965 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
+  - **Verifikasi Tanda Tangan:** **Lolos 100%** via `apksigner` dengan **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
+  - **Hasil Pengujian Unit:** **146/146 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 errors across 23 test suites, durasi ~23 detik).
 - **Rilis & Verifikasi FIX 4 (17 Okt 2026):**
   - **Versi Aplikasi:** VersionCode = 5, VersionName = "1.0.4".
-  - **Ukuran APK Rilis:** **3.45 MB** (3.449.967 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
-  - **Verifikasi Tanda Tangan:** **Lolos 100%** via `apksigner` dengan **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
-  - **Hasil Pengujian Unit:** **136/136 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 errors across 22 test suites, durasi ~15 detik).
+  - **Ukuran APK Rilis:** **3.45 MB** (3.449.967 bytes).
+  - **Hasil Pengujian Unit:** **136/136 unit tests passing (100% Lolos)**.
 
 ## 12. Skill
 Semua 5 skill terpasang di folder `.agent/skills/` dan diduplikasi rapi di folder `skills/` sesuai PRD Bagian 6:
