@@ -1,11 +1,15 @@
+// Adapted from Sim-Radio-SwiftUI MediaItemView.swift (MIT License, © 2025 Alexey Vorobyov)
 package com.djlibandro.ui.library
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -13,10 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Delete
@@ -35,20 +37,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.soundcloud.toThumbnailUrl
+import com.djlibandro.ui.components.ArtworkView
+import com.djlibandro.ui.components.AudioActivityIndicator
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.MusicRed
+import com.djlibandro.ui.theme.RadiusArtworkMini
+import com.djlibandro.ui.theme.RowPressed
 import com.djlibandro.ui.theme.SurfaceDark
 import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
+import com.djlibandro.ui.theme.TextTertiary
 
 @Composable
 fun LibraryTrackRow(
@@ -61,39 +68,42 @@ fun LibraryTrackRow(
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val rowBg = if (isPressed) RowPressed else BgBlack
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(BgBlack)
+            .background(rowBg)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = onPlayClick
+                )
+                .padding(horizontal = 20.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Artwork
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(SurfaceDark),
-                contentAlignment = Alignment.Center
+            // Artwork thumbnail 48x48 radius 5 with AudioActivityIndicator when playing
+            ArtworkView(
+                artworkUrl = track.artworkUrl?.toThumbnailUrl(),
+                size = 48.dp,
+                cornerRadius = RadiusArtworkMini,
+                contentDescription = track.title
             ) {
-                if (!track.artworkUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = track.artworkUrl.toThumbnailUrl(),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(52.dp)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.MusicNote,
-                        contentDescription = null,
-                        tint = TextSecondary,
-                        modifier = Modifier.size(24.dp)
-                    )
+                if (isPlaying) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.4f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AudioActivityIndicator(isPlaying = true)
+                    }
                 }
             }
 
@@ -104,19 +114,19 @@ fun LibraryTrackRow(
                 Text(
                     text = track.title,
                     color = TextPrimary,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    letterSpacing = (-0.3).sp
+                    overflow = TextOverflow.Ellipsis
                 )
 
                 Spacer(modifier = Modifier.height(2.dp))
 
                 Text(
                     text = track.artist,
-                    color = TextSecondary,
+                    color = TextTertiary,
                     fontSize = 13.sp,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -193,9 +203,9 @@ fun LibraryTrackRow(
         }
 
         HorizontalDivider(
-            color = SurfaceDark,
+            color = Hairline,
             thickness = 0.5.dp,
-            modifier = Modifier.padding(start = 76.dp)
+            modifier = Modifier.padding(start = 60.dp)
         )
     }
 }

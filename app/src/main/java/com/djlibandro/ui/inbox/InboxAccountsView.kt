@@ -1,8 +1,7 @@
+// Adapted from Sim-Radio-SwiftUI NavigationLink.swift (MIT License, © 2025 Alexey Vorobyov)
 package com.djlibandro.ui.inbox
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,20 +14,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowForwardIos
+import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.AllInclusive
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.automirrored.outlined.QueueMusic
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,12 +32,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.MusicRed
-import com.djlibandro.ui.theme.RadiusPill
-import com.djlibandro.ui.theme.SurfaceDark
-import com.djlibandro.ui.theme.SurfaceRaised
+import com.djlibandro.ui.theme.StrokeGray
 import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
+import com.djlibandro.ui.theme.TextTertiary
 
+/**
+ * Top-level Inbox account list styled after Sim-Radio NavigationLink:
+ * - Leading icon: 22.dp accent (MusicRed) inside 36.dp container
+ * - Title: 20.sp, subtitle: 13.sp TextTertiary
+ * - Chevron: 14.dp, StrokeGray (#464549)
+ * - Row height: 52.dp, spacing: 11.dp, separator inset: 60.dp
+ * - Preserves totalInboxCount, accounts, and tap actions
+ */
 @Composable
 fun InboxAccountsView(
     totalInboxCount: Int,
@@ -63,7 +66,7 @@ fun InboxAccountsView(
                 onClick = onSelectAll
             )
             HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(start = 60.dp),
                 thickness = 0.5.dp,
                 color = Hairline
             )
@@ -78,7 +81,7 @@ fun InboxAccountsView(
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
-                    modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)
+                    modifier = Modifier.padding(start = 20.dp, top = 20.dp, bottom = 8.dp)
                 )
             }
 
@@ -97,7 +100,7 @@ fun InboxAccountsView(
                     onClick = { onSelectAccount(account) }
                 )
                 HorizontalDivider(
-                    modifier = Modifier.padding(start = 68.dp, end = 16.dp),
+                    modifier = Modifier.padding(start = 60.dp),
                     thickness = 0.5.dp,
                     color = Hairline
                 )
@@ -117,27 +120,25 @@ private fun AccountRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .height(52.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Leading Icon with circular container
+        // Leading Icon 22dp in 36dp container
         Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(SurfaceRaised),
+            modifier = Modifier.width(36.dp),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MusicRed,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(22.dp)
             )
         }
 
-        Spacer(modifier = Modifier.width(14.dp))
+        Spacer(modifier = Modifier.width(11.dp))
 
         // Titles
         Column(
@@ -146,47 +147,41 @@ private fun AccountRow(
             Text(
                 text = title,
                 color = TextPrimary,
-                fontSize = 15.sp,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                color = TextSecondary,
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (subtitle.isNotBlank()) {
+                Text(
+                    text = subtitle,
+                    color = TextTertiary,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
 
         Spacer(modifier = Modifier.width(8.dp))
 
         // Count badge
-        Box(
-            modifier = Modifier
-                .clip(RadiusPill)
-                .background(SurfaceDark)
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-            contentAlignment = Alignment.Center
-        ) {
+        if (count > 0) {
             Text(
                 text = count.toString(),
-                color = if (count > 0) TextPrimary else TextSecondary,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold
+                color = TextSecondary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Normal,
+                modifier = Modifier.padding(end = 4.dp)
             )
         }
 
-        Spacer(modifier = Modifier.width(6.dp))
-
-        // Chevron
+        // Chevron 14dp StrokeGray
         Icon(
-            imageVector = Icons.AutoMirrored.Outlined.ArrowForwardIos,
+            imageVector = Icons.Rounded.ChevronRight,
             contentDescription = null,
-            tint = TextSecondary,
-            modifier = Modifier.size(12.dp)
+            tint = StrokeGray,
+            modifier = Modifier.size(14.dp)
         )
     }
 }
