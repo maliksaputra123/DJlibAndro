@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 4 SELESAI & TERUJI (Desain & gerakan mini player kapsul, Now Playing layar penuh dinamis, baris daftar lagu, baris akun Inbox, indikator putar 5-batang, dan empty state diadaptasi dari AppleMusicStylePlayer & Sim-Radio-SwiftUI oleh Alexey Vorobyov. Berjalan mulus di Android 8.1 Oreo tanpa blur/AGSL). VersionCode = 5, VersionName = "1.0.4". Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/app-release.apk` (3.43 MB, 3.433.584 bytes, Signed Scheme v2). 130/130 unit tests passing (100% Lolos).
+- **Status Saat Ini:** FIX 4 SELESAI & TERUJI (Desain & gerakan mini player kapsul, Now Playing layar penuh dinamis, baris daftar lagu, baris akun Inbox, indikator putar 5-batang, dan empty state diadaptasi dari AppleMusicStylePlayer & Sim-Radio-SwiftUI oleh Alexey Vorobyov. Berjalan mulus di Android 8.1 Oreo tanpa blur/AGSL). VersionCode = 5, VersionName = "1.0.4". Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/app-release.apk` (3.45 MB, 3.449.967 bytes, Signed Scheme v2). 136/136 unit tests passing (100% Lolos).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -50,7 +50,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
    - **Artwork Animasi Jeda (Apple Music):** Saat lagu dijeda, artwork mengecil dengan inset 48dp dan bayangan meredup (alpha 0.33 -> 0.13, radius 8 -> 3). Saat diputar kembali, artwork membesar penuh.
    - **ElasticSliders (Sim-Radio):** Slider scrubber durasi membesar saat disentuh (7dp -> 17dp) dengan format sisa waktu minus. Slider volume responsif terhubung dengan receiver volume fisik perangkat.
    - **Baris Daftar Lagu & Indikator Putar (Sim-Radio):** Artwork 48x48 radius 5dp (`ArtworkView`), judul 16sp regular, artis 13sp `TextTertiary`, padding horizontal 20dp, pemisah hairline inset 60dp, dan efek tekan sekejap `RowPressed` (#3A3A3C). Indikator equalizer 5-batang putih beranimasi di atas artwork untuk lagu yang sedang diputar.
-   - **Baris Navigasi Akun Inbox (Sim-Radio):** Ikon aksen 22dp dalam kotak 36dp, judul 18sp semibold, chevron `StrokeGray` 14dp, tinggi baris 52dp, pemisah inset 60dp.
+   - **Baris Navigasi Akun Inbox (Sim-Radio):** Ikon aksen 22dp dalam kotak 36dp, judul 20sp semibold, chevron `StrokeGray` 14dp, tinggi baris 52dp, pemisah inset 60dp.
    - **Empty State (Sim-Radio):** Ikon `StrokeGray` 48dp, judul 22sp semibold, deskripsi 17sp `TextTertiary`.
 
 ### 3.1 Aturan Mutlak Zero-Assumption & Workflow 5-Tahap (Minim Bug)
@@ -84,10 +84,10 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Inbox Accounts Navigation View | `app/src/main/java/com/djlibandro/ui/inbox/InboxAccountsView.kt` | Selesai & Teruji (FIX 4 U6) |
 | Date Filter Bottom Sheet | `app/src/main/java/com/djlibandro/ui/inbox/DateFilterBottomSheet.kt` | Selesai & Teruji |
 | Apple Music Design Tokens | `app/src/main/java/com/djlibandro/ui/theme/` | Selesai & Teruji (Color, Shape, Type, Theme) |
-| Token Tests | `app/src/test/java/com/djlibandro/ui/theme/DesignTokensTest.kt` | Selesai & Teruji (130 tests pass) |
+| Token & Component Tests | `app/src/test/java/com/djlibandro/ui/` | Selesai & Teruji (136 tests pass) |
 | Baseline Profile | `app/src/main/baseline-prof.txt` | Selesai & Teruji |
 | Keystore Configuration | `keystore.properties` & `app/build.gradle.kts` | Selesai & Teruji (Privat, gitignored) |
-| Output APK Rilis | `app/build/outputs/apk/release/app-release.apk` | Siap Sideload (3.43 MB, 3.433.584 bytes, Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/app-release.apk` | Siap Sideload (3.45 MB, 3.449.967 bytes, Signed Scheme v2) |
 
 ## 5. Database
 Skema SQLite aktual (Room v3 — Migrasi non-destruktif `MIGRATION_2_3`):
@@ -147,9 +147,9 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
 ## 11. Hasil uji dan benchmark
 - **Rilis & Verifikasi FIX 4 (17 Okt 2026):**
   - **Versi Aplikasi:** VersionCode = 5, VersionName = "1.0.4".
-  - **Ukuran APK Rilis:** **3.43 MB** (3.433.584 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
+  - **Ukuran APK Rilis:** **3.45 MB** (3.449.967 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
   - **Verifikasi Tanda Tangan:** **Lolos 100%** via `apksigner` dengan **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
-  - **Hasil Pengujian Unit:** **130/130 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 errors across 20 test suites, durasi ~15 detik).
+  - **Hasil Pengujian Unit:** **136/136 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 errors across 22 test suites, durasi ~15 detik).
 
 ## 12. Skill
 Semua 5 skill terpasang di folder `.agent/skills/` dan diduplikasi rapi di folder `skills/` sesuai PRD Bagian 6:
@@ -160,7 +160,7 @@ Semua 5 skill terpasang di folder `.agent/skills/` dan diduplikasi rapi di folde
 5. `superpowers`: [ANDROID-ADAPTATION.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/.agent/skills/superpowers/ANDROID-ADAPTATION.md)
 
 ## 13. Log sesi
-Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 16) telah diarsipkan secara rapi di:
+Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 18) telah diarsipkan secara rapi di:
 **[docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md)**
 
 ---
@@ -175,7 +175,7 @@ File APK rilis **v1.0.4 (Build 5)** telah selesai dikompilasi, dioptimasi dengan
 ### 14.1 Lokasi File APK
 - **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\app-release.apk`
 - **Versi:** `1.0.4` (versionCode = `5`)
-- **Ukuran File:** `3.43 MB` (3.433.584 bytes)
+- **Ukuran File:** `3.45 MB` (3.449.967 bytes)
 - **Tanda Tangan:** APK Signature Scheme v2 (Valid hingga tahun 2054 dengan keystore resmi `app/release.jks`)
 
 ### 14.2 Cara Mentransfer File ke HP Samsung J7 Prime

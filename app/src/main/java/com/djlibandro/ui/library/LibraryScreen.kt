@@ -264,11 +264,13 @@ fun LibraryScreen(
                             key = { it.id },
                             contentType = { "library_track_row" }
                         ) { track ->
-                            val isPlaying = playerState.isPlaying && playerState.currentTrack?.id == track.id
+                            val isCurrent = playerState.currentTrack?.id == track.id
+                            val isPlaying = playerState.isPlaying && isCurrent
 
                             LibraryTrackRow(
                                 track = track,
                                 isPlaying = isPlaying,
+                                isActive = isCurrent,
                                 onPlayClick = { viewModel.playPreview(track) },
                                 onAddToCrateClick = { trackForCrates = track },
                                 onDeleteFromLibraryClick = {

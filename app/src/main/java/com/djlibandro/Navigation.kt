@@ -106,6 +106,7 @@ fun MainNavigation(
                         .fillMaxSize()
                         .background(BgBlack)
                 ) {
+                    var bottomBarPadding by remember { mutableStateOf(86.dp) }
                     Scaffold(
                         bottomBar = {
                             AppBottomBar(
@@ -115,6 +116,7 @@ fun MainNavigation(
                         },
                         containerColor = BgBlack
                     ) { innerPadding ->
+                        bottomBarPadding = innerPadding.calculateBottomPadding()
                         val extraBottomPadding = if (playerState.currentTrack != null) 56.dp else 0.dp
                         Box(
                             modifier = Modifier
@@ -142,7 +144,7 @@ fun MainNavigation(
                             onNextClick = { container.audioPreviewPlayer.playNext() },
                             onPreviousClick = { container.audioPreviewPlayer.playPrevious() },
                             onSeekTo = { posMs -> container.audioPreviewPlayer.seekTo(posMs) },
-                            bottomBarHeight = 56.dp
+                            bottomBarHeight = bottomBarPadding
                         )
                     }
                 }

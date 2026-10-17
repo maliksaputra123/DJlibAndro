@@ -106,11 +106,13 @@ fun QueueScreen(
                             contentType = { "queue_track_row" }
                         ) { trackWithLinks ->
                             val track = trackWithLinks.track
-                            val isPlaying = playerState.isPlaying && playerState.currentTrack?.id == track.id
+                            val isCurrent = playerState.currentTrack?.id == track.id
+                            val isPlaying = playerState.isPlaying && isCurrent
 
                             QueueTrackRow(
                                 trackWithLinks = trackWithLinks,
                                 isPlaying = isPlaying,
+                                isActive = isCurrent,
                                 onPlayPreviewClick = { viewModel.playPreview(track) },
                                 onDoneClick = {
                                     val trackId = track.id

@@ -119,7 +119,7 @@ object DominantColors {
                 result.add(colorCount.copy())
             }
         }
-        return result
+        return result.take(maxCount).sortedByDescending { it.count }
     }
 
     suspend fun extractDominantColors(

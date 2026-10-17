@@ -397,12 +397,13 @@ fun InboxScreen(
                                     key = { it.track.id },
                                     contentType = { "track_row" }
                                 ) { trackWithLinks ->
-                                    val isPlaying = playerState.isPlaying &&
-                                            playerState.currentTrack?.id == trackWithLinks.track.id
+                                    val isCurrent = playerState.currentTrack?.id == trackWithLinks.track.id
+                                    val isPlaying = playerState.isPlaying && isCurrent
 
                                     TrackRow(
                                         trackWithLinks = trackWithLinks,
                                         isPlaying = isPlaying,
+                                        isActive = isCurrent,
                                         onPlayPreviewClick = {
                                             viewModel.playPreview(trackWithLinks.track)
                                         },

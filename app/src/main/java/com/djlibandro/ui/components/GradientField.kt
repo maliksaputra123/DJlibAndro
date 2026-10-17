@@ -21,15 +21,16 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.djlibandro.ui.theme.PlayerVeil
 import com.djlibandro.ui.theme.SurfaceRaised
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 import java.util.Random
-import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
  * CPU low-resolution multicolor gradient field ported from Sim-Radio MulticolorGradientShader.metal:
  * - Computes weights 1.0 / (bias + dist^power) with bias=0.05, power=2.5 per color point
- * - Renders to 32x56 bitmap and scales up via Canvas bilinear filtering
+ * - Renders to 32x56 bitmap on Dispatchers.Default and scales up via Canvas bilinear filtering
  * - Points animate linearly over 20 seconds, reshuffled every 18 seconds
  * - Animates only when isPlaying == true and isExpanded == true; otherwise stationary
  * - Throttled to ~25 fps to preserve battery and CPU on Samsung Galaxy J7 Prime
@@ -88,8 +89,8 @@ fun GradientField(
         }
     }
 
-    // Render gradient pixels into bitmap
-    fun computePixels() {
+    // Render gradient pixels into bitmap on Dispatchers.Default
+    suspend fun computePixels() = withContext(Dispatchers.Default) {
         val aspect = height.toFloat() / width.toFloat()
         val pointCount = activeColors.size
         val ptsX = FloatArray(pointCount)
@@ -120,8 +121,10 @@ fun GradientField(
                 for (i in 0 until pointCount) {
                     val dx = px - ptsX[i]
                     val dy = py - ptsY[i]
-                    val dist = sqrt(dx * dx + dy * dy)
-                    val weight = 1.0f / (0.05f + dist.pow(2.5f))
+                    val d2 = dx * dx + dy * dy
+                    val dist = sqrt(d2)
+                    // dist^2.5 = d2 * sqrt(dist)
+                    val weight = 1.0f / (0.05f + (d2 * sqrt(dist)))
                     totalWeight += weight
                     rAcc += ptsR[i] * weight
                     gAcc += ptsG[i] * weight
@@ -186,9 +189,11 @@ fun GradientField(
         }
     }
 
+    val imageBitmap = remember { bitmap.asImageBitmap() }
+
     Box(modifier = modifier.fillMaxSize()) {
-        val imageBitmap = remember(frameTrigger) { bitmap.asImageBitmap() }
         Canvas(modifier = Modifier.fillMaxSize()) {
+            val trigger = frameTrigger // Triggers draw phase without recomposing Box
             drawImage(
                 image = imageBitmap,
                 dstOffset = IntOffset.Zero,

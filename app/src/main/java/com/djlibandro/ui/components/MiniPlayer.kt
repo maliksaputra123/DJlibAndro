@@ -62,13 +62,21 @@ fun MiniPlayer(
 ) {
     val track = playerState.currentTrack ?: return
 
-    Row(
-        modifier = modifier
+    val baseModifier = if (modifier == Modifier) {
+        Modifier
             .padding(horizontal = 12.dp)
             .fillMaxWidth()
             .height(48.dp)
             .clip(RadiusMiniPlayer)
             .background(SurfaceRaised)
+    } else {
+        modifier
+            .fillMaxWidth()
+            .height(48.dp)
+    }
+
+    Row(
+        modifier = baseModifier
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

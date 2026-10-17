@@ -79,6 +79,7 @@ fun QueueTrackRow(
     onDownloadLinkClick: (LinkEntity) -> Unit,
     onSocialLinkClick: (LinkEntity) -> Unit,
     modifier: Modifier = Modifier,
+    isActive: Boolean = isPlaying,
     onExpandedChange: ((Boolean) -> Unit)? = null
 ) {
     var isExpanded by remember(trackWithLinks.track.id) { mutableStateOf(false) }
@@ -114,21 +115,21 @@ fun QueueTrackRow(
                 .padding(horizontal = 20.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Artwork thumbnail 48x48 radius 5 with AudioActivityIndicator when playing
+            // Artwork thumbnail 48x48 radius 5 with AudioActivityIndicator when active
             ArtworkView(
                 artworkUrl = track.artworkUrl?.toThumbnailUrl(),
                 size = 48.dp,
                 cornerRadius = RadiusArtworkMini,
                 contentDescription = track.title
             ) {
-                if (isPlaying) {
+                if (isActive) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(Color.Black.copy(alpha = 0.4f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        AudioActivityIndicator(isPlaying = true)
+                        AudioActivityIndicator(isPlaying = isPlaying)
                     }
                 }
             }

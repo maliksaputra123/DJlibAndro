@@ -147,7 +147,7 @@ private fun AccountRow(
             Text(
                 text = title,
                 color = TextPrimary,
-                fontSize = 18.sp,
+                fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

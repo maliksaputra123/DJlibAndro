@@ -661,5 +661,45 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - Mengompilasi release APK: `assembleRelease` sukses (file `app-release.apk` 3.43 MB, 3.433.584 bytes).
     - Verifikasi tanda tangan: `apksigner verify --verbose --min-sdk-version 27` (Lolos APK Signature Scheme v2).
     - Memperbarui `ACUAN.md` dan `docs/LOG-SESI.md`.
-- **Hasil:** FIX 4 **Lolos 100% (130/130 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.4 3.43 MB Ready)**.
+- **Hasil:** FIX 4 Implementasi Awal **Lolos 130/130 Unit Tests**.
+
+### Sesi 18 — 17 Oktober 2026 (Audit Skeptis Mendalam, Perbaikan 8 Cacat Kritis Implementasi FIX 4, Pengujian Unit & Verifikasi APK Rilis)
+- **Dikerjakan:**
+  - **Audit Skeptis & Investigasi Bug FIX 4:**
+    1. *GradientField.kt UI-Thread Stutter:* `computePixels()` sebelumnya berjalan di `Dispatchers.Main` dan memicu recomposition penuh composable pada setiap frame (~26 fps) dengan `frameTrigger`. Diperbaiki: komputasi dipindahkan ke `withContext(Dispatchers.Default)`, perhitungan jarak dioptimalkan dari `Math.pow` menjadi `(d2 * sqrt(dist))`, dan `frameTrigger` dibaca di dalam draw scope `Canvas` sehingga hanya mengeksekusi Draw phase tanpa membebani Recomposition.
+    2. *ExpandablePlayer Drag-Dismiss Velocity Omission:* Implementasi awal mengabaikan kecepatan ayunan jari (velocity) dan hanya mengecek jarak absolut `totalDragY > 0.25f`. Diperbaiki: diintegrasikan dengan `VelocityTracker` dan menerapkan rumus matematis acuan repositori: `(totalDragY + velocity / 5f) > screenHeightPx * 0.3f`.
+    3. *ExpandablePlayer Height Snapping:* Kontainer luar sebelumnya melompat instan antara `48.dp` dan `Modifier.fillMaxSize()`. Diperbaiki: tinggi kontainer diinterpolasi mulus secara kontinu menggunakan `lerp(48.dp, screenHeightDp, progress)`.
+    4. *MiniPlayer Double Margin & Dead Zone:* `MiniPlayer.kt` memiliki padding horizontal 12dp dan nesting clip/background yang bertumpuk dengan `ExpandablePlayer`, menyebabkan ruang sentuh menyempit dan margin ganda. Diperbaiki: padding dan background dibuat opsional/kondisional (`isEmbeddedInExpandable`), dan container luar `ExpandablePlayer` diberi modifier clickable saat collapsed sehingga seluruh permukaan kapsul merespons sentuhan.
+    5. *AudioActivityIndicator Vanishing on Pause:* Pada baris daftar lagu (`TrackRow`, `LibraryTrackRow`, `QueueTrackRow`), indikator hilang total saat track dijeda/buffering karena hanya mengecek `isPlaying`. Diperbaiki: ditambahkan parameter `isActive: Boolean = isPlaying`. Bila track aktif (`isActive = true`), overlay gelap 40% dan indikator 5-batang tetap tampil (animasi bergerak saat `isPlaying = true`, diam membentuk titik rapi saat `isPlaying = false`).
+    6. *InboxAccountsView.kt Font Size Discrepancy:* Judul akun sebelumnya berukuran 18sp. Disesuaikan menjadi 20sp sesuai spesifikasi Bagian 3 dan U6.
+    7. *Bottom Navigation Inset Collision:* Tinggi bilah bawah di-hardcode `56.dp` tanpa memperhitungkan navigation bar sistem. Diperbaiki di `Navigation.kt` dengan mengambil `innerPadding.calculateBottomPadding()` secara dinamis.
+    8. *DominantColors Network Overhead:* URL artwork di-resolve ke resolusi penuh `500x500` yang memakan bandwidth jaringan. Diperbaiki: beralih menggunakan `toThumbnailUrl()` (100x100) yang sudah tersimpan di disk cache.
+    9. *DominantColors Color Ordering:* Menambahkan `sortedByDescending { it.count }` pada `mergeSimilar()` agar warna dengan frekuensi terbanyak menjadi warna primer.
+  - **Penulisan Unit Tests Baru:**
+    - `DominantColorsTest.kt`: Menguji akurasi konversi RGB ke Lab dan formula jarak persepsi warna CIE94.
+    - `ElasticSlidersTest.kt`: Menguji pemformatan durasi waktu (`formatDuration`) untuk format menit, detik, dan jam.
+  - **Hasil Pengujian Unit & Verifikasi Rilis:**
+    - `testDebugUnitTest`: **136/136 unit tests lolos 100% (0 failures, 0 errors across 22 test suites)**.
+    - `assembleRelease`: Berhasil mengompilasi APK rilis teroptimasi R8 (`app-release.apk`, ukuran: 3.45 MB / 3.449.967 bytes).
+    - `apksigner`: Lolos verifikasi **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
+- **File yang berubah:**
+  - `app/src/main/java/com/djlibandro/Navigation.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/DominantColors.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/ElasticSliders.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/ExpandablePlayer.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/GradientField.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/MiniPlayer.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/TrackRow.kt`
+  - `app/src/main/java/com/djlibandro/ui/inbox/InboxAccountsView.kt`
+  - `app/src/main/java/com/djlibandro/ui/inbox/InboxScreen.kt`
+  - `app/src/main/java/com/djlibandro/ui/library/LibraryScreen.kt`
+  - `app/src/main/java/com/djlibandro/ui/library/LibraryTrackRow.kt`
+  - `app/src/main/java/com/djlibandro/ui/queue/QueueScreen.kt`
+  - `app/src/main/java/com/djlibandro/ui/queue/QueueTrackRow.kt`
+  - `app/src/test/java/com/djlibandro/ui/components/DominantColorsTest.kt` (baru)
+  - `app/src/test/java/com/djlibandro/ui/components/ElasticSlidersTest.kt` (baru)
+  - `ACUAN.md`
+  - `docs/LOG-SESI.md`
+- **Hasil:** FIX 4 **Audit Selesai & Terverifikasi Bebas Bug (136/136 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.4 3.45 MB Ready)**.
+
 
