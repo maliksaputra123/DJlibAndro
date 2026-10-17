@@ -52,8 +52,11 @@ import com.djlibandro.data.db.entity.TrackWithLinks
 import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.ui.components.ArtworkView
 import com.djlibandro.ui.components.AudioActivityIndicator
+import com.djlibandro.ui.theme.ActionPillGap
+import com.djlibandro.ui.theme.ActionPillWidth
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.Hairline
+import com.djlibandro.ui.theme.HeaderPillHeight
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.RadiusArtworkMini
 import com.djlibandro.ui.theme.RadiusPill
@@ -195,20 +198,19 @@ fun QueueTrackRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 60.dp, end = 20.dp, top = 4.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(ActionPillGap)
         ) {
             // Done Button (moves to Library)
             Box(
                 modifier = Modifier
-                    .weight(1f)
+                    .width(ActionPillWidth)
+                    .height(HeaderPillHeight)
                     .clip(RadiusPill)
                     .background(Color(0xFF30D158).copy(alpha = if (actionTriggered) 0.08f else 0.18f))
                     .clickable(enabled = !actionTriggered) {
                         actionTriggered = true
                         onDoneClick()
-                    }
-                    .padding(vertical = 10.dp)
-                    .sizeIn(minHeight = 48.dp),
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 Row(
@@ -219,13 +221,14 @@ fun QueueTrackRow(
                         imageVector = Icons.Outlined.Check,
                         contentDescription = null,
                         tint = if (actionTriggered) StatusAliveColor.copy(alpha = 0.5f) else StatusAliveColor,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = "Done",
                         color = if (actionTriggered) StatusAliveColor.copy(alpha = 0.5f) else StatusAliveColor,
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
                     )
                 }
             }
@@ -233,15 +236,14 @@ fun QueueTrackRow(
             // Not Done Button (moves back to Inbox)
             Box(
                 modifier = Modifier
-                    .weight(1f)
+                    .width(ActionPillWidth)
+                    .height(HeaderPillHeight)
                     .clip(RadiusPill)
                     .background(if (actionTriggered) SurfaceDark else SurfaceRaised)
                     .clickable(enabled = !actionTriggered) {
                         actionTriggered = true
                         onNotDoneClick()
-                    }
-                    .padding(vertical = 10.dp)
-                    .sizeIn(minHeight = 48.dp),
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 Row(
@@ -252,13 +254,14 @@ fun QueueTrackRow(
                         imageVector = Icons.Outlined.Inbox,
                         contentDescription = null,
                         tint = if (actionTriggered) TextSecondary.copy(alpha = 0.5f) else TextSecondary,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = "Not done",
                         color = if (actionTriggered) TextPrimary.copy(alpha = 0.5f) else TextPrimary,
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
                     )
                 }
             }

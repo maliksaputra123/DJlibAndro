@@ -50,4 +50,18 @@ class DesignTokensTest {
         assertEquals(5.dp, RadiusArtworkMini)
         assertEquals(10.dp, RadiusArtworkFull)
     }
+
+    @Test
+    fun testDimensTokens() {
+        assertEquals(48.dp, ScreenHeaderHeight)
+        assertEquals(40.dp, HeaderPillHeight)
+        assertEquals(100.dp, HeaderPillWidth)
+        assertEquals(108.dp, ActionPillWidth)
+        assertEquals(8.dp, ActionPillGap)
+        assertEquals(30.dp, TabBarFadeHeight)
+        assertEquals(56.dp, TabBarRowHeight)
+        assertEquals(48.dp, MiniPlayerHeight)
+        assertEquals(6.dp, MiniPlayerGap)
+        assertEquals(300, PlayerAnimMillis)
+    }
 }
