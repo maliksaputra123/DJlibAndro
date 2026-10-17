@@ -15,7 +15,16 @@ class DesignTokensTest {
         assertEquals(Color(0xFF2C2C2E), SurfaceRaised)
         assertEquals(Color(0xFFFA243C), MusicRed)
         assertEquals(Color(0xFFF5F5F7), TextPrimary)
-        assertEquals(Color(0xFF86868B), TextSecondary)
+        // Updated for FIX-4 (Sim-Radio Palette.textSecondary dark)
+        assertEquals(Color(0xFF8D8D93), TextSecondary)
+        assertEquals(Color(0xFF808080), TextTertiary)
+        assertEquals(Color(0xFF272729), ArtworkBackground)
+        assertEquals(Color(0x33FFFFFF), ArtworkBorder)
+        assertEquals(Color(0xFF1C1C1F), ButtonBackground)
+        assertEquals(Color(0xFF464549), StrokeGray)
+        assertEquals(Color(0xFF3A3A3C), RowPressed)
+        assertEquals(Color(0x66666666), PlayerVeil)
+        assertEquals(Color(0xD0C8C8C8), PlayerTranslucent)
     }
 
     @Test
@@ -36,5 +45,9 @@ class DesignTokensTest {
         assertEquals(18f, RadiusMd.topStart.toPx(size, density), 0.01f)
         assertEquals(30f, RadiusLg.topStart.toPx(size, density), 0.01f)
         assertEquals(980f, RadiusPill.topStart.toPx(size, density), 0.01f)
+        assertEquals(24f, RadiusMiniPlayer.topStart.toPx(size, density), 0.01f)
+        assertEquals(5f, RadiusArtworkRow.topStart.toPx(size, density), 0.01f)
+        assertEquals(5.dp, RadiusArtworkMini)
+        assertEquals(10.dp, RadiusArtworkFull)
     }
 }

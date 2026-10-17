@@ -12,6 +12,10 @@ val RadiusSm = RoundedCornerShape(10.dp)
 val RadiusMd = RoundedCornerShape(18.dp)
 val RadiusLg = RoundedCornerShape(30.dp)
 val RadiusPill = RoundedCornerShape(980.dp)
+val RadiusMiniPlayer = RoundedCornerShape(24.dp)
+val RadiusArtworkRow = RoundedCornerShape(5.dp)
+val RadiusArtworkMini = 5.dp
+val RadiusArtworkFull = 10.dp
 
 val DjlibandroShapes = Shapes(
     extraSmall = RadiusSm,

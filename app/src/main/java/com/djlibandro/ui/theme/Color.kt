@@ -15,8 +15,17 @@ val HairlineSubtle = Color(0x33FFFFFF)
 
 // Typography
 val TextPrimary = Color(0xFFF5F5F7)
-val TextSecondary = Color(0xFF86868B)
-val TextTertiary = Color(0xFF6E6E73)
+val TextSecondary = Color(0xFF8D8D93)   // repo: Palette.textSecondary (dark)
+val TextTertiary = Color(0xFF808080)    // repo: Palette.textTertiary (dark)
+
+// Repo Sim-Radio Palette tokens
+val ArtworkBackground = Color(0xFF272729)
+val ArtworkBorder = Color(0x33FFFFFF)
+val ButtonBackground = Color(0xFF1C1C1F)
+val StrokeGray = Color(0xFF464549)      // repo: Palette.stroke (dark)
+val RowPressed = Color(0xFF3A3A3C)      // abu sistem iOS (systemGray4 dark)
+val PlayerVeil = Color(0x66666666)      // white 0.4 @ 0.4 (Sim-Radio)
+val PlayerTranslucent = Color(0xD0C8C8C8) // white 0.784 @ 0.816
 
 // Brand Accent
 val MusicRed = Color(0xFFFA243C)

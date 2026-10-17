@@ -1,34 +1,33 @@
+// Adapted from Sim-Radio-SwiftUI (MIT License, © 2025 Alexey Vorobyov)
 package com.djlibandro.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.djlibandro.ui.theme.MusicRed
-import com.djlibandro.ui.theme.RadiusPill
+import com.djlibandro.ui.theme.StrokeGray
 import com.djlibandro.ui.theme.TextPrimary
-import com.djlibandro.ui.theme.TextSecondary
+import com.djlibandro.ui.theme.TextTertiary
 
 /**
- * Functional empty state component (Anti-AI-slop: concise, informative, no generic illustrations).
+ * Functional empty state component following Sim-Radio EmptyScreenView:
+ * - Icon: 48.dp, StrokeGray
+ * - Title: 22.sp, SemiBold, TextPrimary, top spacing 16.dp
+ * - Description: 17.sp, Regular, TextTertiary (#808080), top spacing 8.dp
+ * - Center aligned
  */
 @Composable
 fun EmptyState(
@@ -50,7 +49,7 @@ fun EmptyState(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = TextSecondary,
+                tint = StrokeGray,
                 modifier = Modifier.size(48.dp)
             )
             Spacer(modifier = Modifier.height(16.dp))
@@ -59,40 +58,29 @@ fun EmptyState(
         Text(
             text = title,
             color = TextPrimary,
-            fontSize = 18.sp,
+            fontSize = 22.sp,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         Text(
             text = subtitle,
-            color = TextSecondary,
-            fontSize = 14.sp,
+            color = TextTertiary,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Normal,
             textAlign = TextAlign.Center,
-            lineHeight = 20.sp
+            lineHeight = 22.sp
         )
 
         if (!actionText.isNullOrBlank() && onActionClick != null) {
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Box(
-                modifier = Modifier
-                    .clip(RadiusPill)
-                    .background(MusicRed)
-                    .sizeIn(minWidth = 140.dp, minHeight = 48.dp)
-                    .clickable { onActionClick() }
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = actionText,
-                    color = TextPrimary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+            Spacer(modifier = Modifier.height(24.dp))
+            AppleMusicButton(
+                text = actionText,
+                onClick = onActionClick,
+                modifier = Modifier.padding(horizontal = 32.dp)
+            )
         }
     }
 }
