@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.MusicRed
+import com.djlibandro.ui.theme.TabBarFadeHeight
+import com.djlibandro.ui.theme.TabBarRowHeight
 import com.djlibandro.ui.theme.TextSecondary
 
 enum class AppTab(
@@ -65,7 +67,7 @@ fun AppBottomBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(30.dp)
+                .height(TabBarFadeHeight)
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(Color.Transparent, BgBlack)
@@ -77,7 +79,7 @@ fun AppBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(BgBlack)
-                .height(56.dp),
+                .height(TabBarRowHeight),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {

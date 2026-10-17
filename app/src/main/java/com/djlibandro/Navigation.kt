@@ -3,7 +3,10 @@ package com.djlibandro
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -28,6 +31,10 @@ import com.djlibandro.ui.queue.QueueScreen
 import com.djlibandro.ui.sources.SourcesScreen
 import com.djlibandro.ui.sources.SourcesViewModel
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.MiniPlayerGap
+import com.djlibandro.ui.theme.MiniPlayerHeight
+import com.djlibandro.ui.theme.TabBarFadeHeight
+import com.djlibandro.ui.theme.TabBarRowHeight
 
 @Composable
 fun MainNavigation(
@@ -101,12 +108,13 @@ fun MainNavigation(
         onBack = { backStack.removeLastOrNull() },
         entryProvider = entryProvider {
             entry<HomeNavKey> {
+                val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                val bottomBarHeight = TabBarFadeHeight + TabBarRowHeight + navBarInset
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(BgBlack)
                 ) {
-                    var bottomBarPadding by remember { mutableStateOf(86.dp) }
                     Scaffold(
                         bottomBar = {
                             AppBottomBar(
@@ -116,8 +124,11 @@ fun MainNavigation(
                         },
                         containerColor = BgBlack
                     ) { innerPadding ->
-                        bottomBarPadding = innerPadding.calculateBottomPadding()
-                        val extraBottomPadding = if (playerState.currentTrack != null) 56.dp else 0.dp
+                        val extraBottomPadding = if (playerState.currentTrack != null) {
+                            MiniPlayerHeight + MiniPlayerGap - TabBarFadeHeight
+                        } else {
+                            0.dp
+                        }
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -144,7 +155,7 @@ fun MainNavigation(
                             onNextClick = { container.audioPreviewPlayer.playNext() },
                             onPreviousClick = { container.audioPreviewPlayer.playPrevious() },
                             onSeekTo = { posMs -> container.audioPreviewPlayer.seekTo(posMs) },
-                            bottomBarHeight = bottomBarPadding
+                            bottomBarHeight = bottomBarHeight
                         )
                     }
                 }

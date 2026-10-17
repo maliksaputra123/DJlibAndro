@@ -82,10 +82,13 @@ import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.player.PlayerState
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.PlayerTranslucent
+import com.djlibandro.ui.theme.MiniPlayerGap
+import com.djlibandro.ui.theme.MiniPlayerHeight
 import com.djlibandro.ui.theme.RadiusArtworkFull
 import com.djlibandro.ui.theme.RadiusPill
 import com.djlibandro.ui.theme.SurfaceDark
 import com.djlibandro.ui.theme.SurfaceRaised
+import com.djlibandro.ui.theme.TabBarFadeHeight
 import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
 import kotlinx.coroutines.launch
@@ -167,9 +170,9 @@ fun ExpandablePlayer(
 
     // Interpolated values between collapsed and expanded
     val horizontalMargin = lerp(12.dp, 0.dp, progress)
-    val bottomMargin = lerp(bottomBarHeight + 8.dp, 0.dp, progress)
+    val bottomMargin = miniPlayerBottomMargin(bottomBarHeight, progress)
     val cornerRadius = lerp(24.dp, 0.dp, progress)
-    val currentHeight = lerp(48.dp, screenHeightDp, progress)
+    val currentHeight = lerp(MiniPlayerHeight, screenHeightDp, progress)
 
     // Gesture tracking for pull down dismiss
     val screenHeightPx = with(density) { screenHeightDp.toPx() }
@@ -585,3 +588,12 @@ private fun RegularNowPlayingContent(
         }
     }
 }
+
+/**
+ * Calculates bottom margin for mini player capsule (FIX-5 P3).
+ * lerp(bottomBarHeight - TabBarFadeHeight + MiniPlayerGap, 0.dp, progress)
+ */
+fun miniPlayerBottomMargin(bottomBarHeight: Dp, progress: Float): Dp {
+    return lerp(bottomBarHeight - TabBarFadeHeight + MiniPlayerGap, 0.dp, progress)
+}
+
