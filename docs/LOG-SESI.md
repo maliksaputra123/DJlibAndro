@@ -822,4 +822,22 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `docs/LOG-SESI.md`
 - **Hasil:** FIX 5 P12 Selesai & Teruji (146/146 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.7 Build 8 Ready, status gfxinfo tidak terukur).
 
+### Sesi 20 — 18 Oktober 2026 (P13: Kapsul Mini Player Kembali 48dp — Perbaikan Regresi Tata Letak P12)
+- **Dikerjakan:**
+  - **Identifikasi Regresi P12 dari Screenshot J7 Build 8:**
+    - Kapsul mini player melebar ke bawah dari y=1590px hingga dasar layar (≥110dp) menutupi tab bar, dan tepi kanan keluar layar 12dp.
+    - Akar masalah: Rantai modifier Card Box di `ExpandablePlayer.kt` memiliki urutan `.layout{}` paling luar yang membungkus `.offset{}`, `.graphicsLayer{ clip }`, dan `.drawBehind{}`. Pada P12, Box konten layar penuh `Modifier.size(parentWidth, parentHeight)` selalu disusun walau `!isOpen`. Akibatnya, ukuran isi internal Card Box menjadi selebar dan setinggi layar (`parentWidth` × `parentHeight`), sehingga `drawBehind` mengisi `SurfaceRaised` berukuran layar penuh dari tepi atas kapsul (menutupi tab bar) dan keluar 12dp di sisi kanan karena posisi kapsul ber-offset margin kiri 12dp.
+  - **Perbaikan Bedah (Surgical):**
+    - **1. Ukuran Isi Layar Penuh Saat Tertutup:** Menambahkan `.layout { measurable, constraints -> val placeable = measurable.measure(constraints); if (isOpen) layout(placeable.width, placeable.height) { placeable.place(0, 0) } else layout(0, 0) { placeable.place(0, 0) } }` pada Box layar penuh. Pre-komposisi tetap berjalan dan pohon layout tetap diukur, namun saat `!isOpen` node melaporkan ukuran 0×0 ke Card Box. Ukuran Card Box kembali murni ditentukan oleh MiniPlayer (`parentWidth - 24.dp` × 48dp) seperti pada build 7, dan hit-test mati total pada node 0×0.
+    - **2. Perbaikan Target Nilai Animasi Artwork:** Mengembalikan `targetValue = if (!isPlaying) 48.dp else 0.dp` dan `3.dp else 10.dp` (menghapus syarat redundan `|| !isOpen` yang memicu animasi perbesaran artwork saat transisi buka). `frozenPlayerState` telah membekukan status saat player tertutup.
+  - **Kenaikan Versi ke 1.0.8 Build 9:**
+    - `app/build.gradle.kts`: `versionCode = 9`, `versionName = "1.0.8"`.
+    - Menghasilkan APK rilis: `djlibandro-v1.0.8-build9-release.apk` (Signed Scheme v2).
+- **File yang berubah:**
+  - `app/build.gradle.kts`
+  - `app/src/main/java/com/djlibandro/ui/components/ExpandablePlayer.kt`
+  - `ACUAN.md`
+  - `docs/LOG-SESI.md`
+- **Hasil:** FIX 5 P13 Selesai & Teruji (146/146 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.8 Build 9 Ready; tata letak kapsul belum diverifikasi di perangkat fisik, menunggu screenshot Malik).
+
 

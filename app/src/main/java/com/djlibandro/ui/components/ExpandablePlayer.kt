@@ -315,6 +315,12 @@ fun ExpandablePlayer(
 
             Box(
                 modifier = Modifier
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        // Tertutup: ikut disusun, tapi tidak menambah ukuran isi Card Box
+                        if (isOpen) layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                        else layout(0, 0) { placeable.place(0, 0) }
+                    }
                     .size(parentWidth, parentHeight)
                     .graphicsLayer {
                         alpha = if (isOpen) fullAlpha(currentProgress()) else 0f
@@ -418,14 +424,14 @@ private fun RegularNowPlayingContent(
     val duration = (if (playerState.durationMs > 0) playerState.durationMs else track.durationMs).coerceAtLeast(0L)
     val position = playerState.currentPositionMs.coerceIn(0L, duration)
 
-    // Paused artwork animation: inset 48dp on all sides, reduced shadow (only runs when open)
+    // Paused artwork animation: inset 48dp on all sides, reduced shadow
     val artworkInset by animateDpAsState(
-        targetValue = if (!isPlaying || !isOpen) 48.dp else 0.dp,
+        targetValue = if (!isPlaying) 48.dp else 0.dp,
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "artworkInset"
     )
     val shadowElevation by animateDpAsState(
-        targetValue = if (!isPlaying || !isOpen) 3.dp else 10.dp,
+        targetValue = if (!isPlaying) 3.dp else 10.dp,
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "shadowElevation"
     )
