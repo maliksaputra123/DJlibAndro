@@ -118,6 +118,9 @@ fun computeGradientPixels(
     }
 }
 
+fun gradientCrossfadeAlphas(fade: Float): Pair<Float, Float> =
+    Pair(1f, fade.coerceIn(0f, 1f))
+
 /**
  * CPU low-resolution multicolor gradient field ported from Sim-Radio MulticolorGradientShader.metal:
  * - Computes weights 1.0 / (bias + dist^power) with bias=0.05, power=2.5 per color point
@@ -164,16 +167,21 @@ fun GradientField(
     var isFrontActive by remember { mutableStateOf(true) }
     val crossfadeAnim = remember { Animatable(1f) }
     var frameTrigger by remember { mutableIntStateOf(0) }
+    var hasInitialized by remember { mutableStateOf(false) }
 
-    // Synchronous initial render: first frame is NEVER blank (B6)
+    // Synchronous initial render: both buffers get initial pixels, eliminating blank buffer pop (F7-P1)
     remember(activeColors) {
         computeGradientPixels(width, height, activeColors, points, scratchPixels)
-        val target = if (isFrontActive) backBitmap else frontBitmap
-        target.setPixels(scratchPixels, 0, width, 0, 0, width, height)
+        frontBitmap.setPixels(scratchPixels, 0, width, 0, 0, width, height)
+        backBitmap.setPixels(scratchPixels, 0, width, 0, 0, width, height)
     }
 
-    // Crossfade between track colors on change (B6)
+    // Crossfade between track colors on change: skip first execution (F7-P1)
     LaunchedEffect(activeColors) {
+        if (!hasInitialized) {
+            hasInitialized = true
+            return@LaunchedEffect
+        }
         // Swap active buffer
         isFrontActive = !isFrontActive
         crossfadeAnim.snapTo(0f)
@@ -236,22 +244,23 @@ fun GradientField(
             val dstSize = IntSize(size.width.toInt(), size.height.toInt())
 
             if (fade < 1f) {
-                // Crossfading between previous and current buffer
+                // Crossfading: old bitmap remains 100% opaque, new bitmap rises on top (F7-P1)
                 val oldBmp = if (isFrontActive) backImageBitmap else frontImageBitmap
                 val newBmp = if (isFrontActive) frontImageBitmap else backImageBitmap
+                val (oldAlpha, newAlpha) = gradientCrossfadeAlphas(fade)
 
                 drawImage(
                     image = oldBmp,
                     dstOffset = IntOffset.Zero,
                     dstSize = dstSize,
-                    alpha = 1f - fade,
+                    alpha = oldAlpha,
                     filterQuality = FilterQuality.Low
                 )
                 drawImage(
                     image = newBmp,
                     dstOffset = IntOffset.Zero,
                     dstSize = dstSize,
-                    alpha = fade,
+                    alpha = newAlpha,
                     filterQuality = FilterQuality.Low
                 )
             } else {

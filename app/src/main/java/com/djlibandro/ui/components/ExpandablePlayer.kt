@@ -391,6 +391,13 @@ fun ExpandablePlayer(
                     layout(w, h) { pl.place(0, 0) }
                 }
         ) {
+            // (0) Alas opak kartu pemutar (F7-P1a): menjamin tidak pernah tembus ke daftar di belakang kartu
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(SurfaceDark)
+            )
+
             // (1) GradientField: fillMaxSize, graphicsLayer { alpha = playerFullContentAlpha; ModulateAlpha }
             GradientField(
                 colors = dominantColors,
