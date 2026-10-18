@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.player.PlayerState
 import com.djlibandro.ui.theme.MusicRed
-import com.djlibandro.ui.theme.RadiusArtworkMini
+import com.djlibandro.ui.theme.MiniArtworkSize
 import com.djlibandro.ui.theme.RadiusMiniPlayer
 import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
@@ -87,13 +87,8 @@ fun MiniPlayer(
             .padding(start = 16.dp, end = 13.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Artwork 30x30 radius 5
-        ArtworkView(
-            artworkUrl = track.artworkUrl?.toThumbnailUrl(),
-            size = 30.dp,
-            cornerRadius = RadiusArtworkMini,
-            contentDescription = track.title
-        )
+        // Fixed slot for morphing artwork (MiniArtworkSize = 36.dp)
+        Spacer(modifier = Modifier.size(MiniArtworkSize))
 
         Spacer(modifier = Modifier.width(8.dp))
 

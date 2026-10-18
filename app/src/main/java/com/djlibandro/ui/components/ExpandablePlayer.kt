@@ -33,8 +33,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FastForward
@@ -94,6 +96,8 @@ import com.djlibandro.ui.theme.PlayerDragCornerDp
 import com.djlibandro.ui.theme.PlayerSpringDampingRatio
 import com.djlibandro.ui.theme.PlayerSpringStiffness
 import com.djlibandro.ui.theme.PlayerTranslucent
+import com.djlibandro.ui.theme.MiniArtworkRadius
+import com.djlibandro.ui.theme.MiniArtworkSize
 import com.djlibandro.ui.theme.MiniPlayerGap
 import com.djlibandro.ui.theme.MiniPlayerHeight
 import com.djlibandro.ui.theme.RadiusArtworkFull
@@ -161,6 +165,19 @@ fun ExpandablePlayer(
             coil.Coil.imageLoader(context).enqueue(request)
         }
     }
+
+    // Artwork inset & shadow elevation: depends only on isPlaying (without isOpen)
+    val isPlaying = playerState.isPlaying
+    val artworkInset by animateDpAsState(
+        targetValue = if (!isPlaying) 48.dp else 0.dp,
+        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        label = "artworkInset"
+    )
+    val shadowElevation by animateDpAsState(
+        targetValue = if (!isPlaying) 3.dp else 10.dp,
+        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        label = "shadowElevation"
+    )
 
     // System volume synchronization
     val audioManager = remember(context) { context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager }
@@ -231,6 +248,26 @@ fun ExpandablePlayer(
         val miniCornerPx = with(density) { 24.dp.toPx() }
         val dragCornerPx = with(density) { PlayerDragCornerDp.toPx() }
         val rampPx = with(density) { 48.dp.toPx() }
+
+        val isSmallScreen = parentHeight < 700.dp
+        val statusTopPx = WindowInsets.statusBars.getTop(density).toFloat()
+
+        val miniArtX = with(density) { (12.dp + 16.dp).toPx() }
+        val miniArtSize = with(density) { MiniArtworkSize.toPx() }
+        val miniBottomMarginPx0 = with(density) { miniPlayerBottomMargin(bottomBarHeight, 0f).toPx() }
+        val topKapsulPx = hPx - miniBottomMarginPx0 - miniHeightPx
+        val miniArtY = topKapsulPx + with(density) { ((48.dp - MiniArtworkSize) / 2).toPx() }
+        val miniRect = PlayerArtworkRect(miniArtX, miniArtY, miniArtSize, miniArtSize)
+
+        val miniRadiusPx = with(density) { MiniArtworkRadius.toPx() }
+        val fullRadiusPx = with(density) { RadiusArtworkFull.toPx() }
+
+        val baseFull = fullArtworkRect(
+            screenW = wPx,
+            statusTopPx = statusTopPx,
+            density = density.density,
+            isSmallScreen = isSmallScreen
+        )
 
         fun frame(): PlayerFrame {
             val p = progress.value
@@ -385,6 +422,40 @@ fun ExpandablePlayer(
                 )
             }
 
+            // Lapisan Artwork Terbang (antara lapisan 2 dan 3, koordinat layar)
+            Box(
+                modifier = Modifier
+                    .layout { m, c ->
+                        val f = frame()
+                        val pl = m.measure(Constraints.fixed(wPx.roundToInt(), hPx.roundToInt()))
+                        layout(c.maxWidth, c.maxHeight) {
+                            pl.place(-f.left.roundToInt(), -f.top.roundToInt())
+                        }
+                    }
+            ) {
+                MorphingArtwork(
+                    url = track.artworkUrl?.toLargeArtworkUrl() ?: track.artworkUrl,
+                    placeholderKey = track.artworkUrl?.toThumbnailUrl(),
+                    rect = {
+                        val p = progress.value
+                        val insetPx = with(density) { artworkInset.toPx() }
+                        val full = PlayerArtworkRect(
+                            x = baseFull.x + insetPx,
+                            y = baseFull.y + insetPx,
+                            width = baseFull.width - insetPx * 2f,
+                            height = baseFull.height - insetPx * 2f
+                        )
+                        playerArtworkRect(p, miniRect, full)
+                    },
+                    radius = {
+                        lerpF(miniRadiusPx, fullRadiusPx, progress.value)
+                    },
+                    shadowElevation = {
+                        lerpF(0f, with(density) { shadowElevation.toPx() }, progress.value)
+                    }
+                )
+            }
+
             // (3) Lapisan kapsul: lebar (parentWidth − 24.dp) × 48dp, di (0,0) kartu
             Box(
                 modifier = Modifier
@@ -453,18 +524,6 @@ private fun RegularNowPlayingContent(
     val duration = (if (playerState.durationMs > 0) playerState.durationMs else track.durationMs).coerceAtLeast(0L)
     val position = playerState.currentPositionMs.coerceIn(0L, duration)
 
-    // Paused artwork animation: inset 48dp on all sides, reduced shadow
-    val artworkInset by animateDpAsState(
-        targetValue = if (!isPlaying) 48.dp else 0.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
-        label = "artworkInset"
-    )
-    val shadowElevation by animateDpAsState(
-        targetValue = if (!isPlaying) 3.dp else 10.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
-        label = "shadowElevation"
-    )
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -488,32 +547,15 @@ private fun RegularNowPlayingContent(
                 )
         )
 
-        // Artwork Container
-        val artworkPaddingVertical = if (isSmallScreen) 10.dp else 24.dp
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = artworkPaddingVertical),
-            contentAlignment = Alignment.Center
-        ) {
-            val baseArtworkWidth = screenWidthDp - 50.dp
-            val effectiveSize = (baseArtworkWidth - artworkInset * 2).coerceAtLeast(120.dp)
-
-            ArtworkView(
-                artworkUrl = track.artworkUrl?.toLargeArtworkUrl(),
-                placeholderMemoryCacheKey = track.artworkUrl?.toThumbnailUrl(),
-                size = effectiveSize,
-                cornerRadius = RadiusArtworkFull,
-                contentDescription = track.title,
-                modifier = Modifier
-                    .shadow(
-                        elevation = shadowElevation,
-                        shape = RoundedCornerShape(RadiusArtworkFull),
-                        ambientColor = Color.Black.copy(alpha = if (isPlaying) 0.33f else 0.13f),
-                        spotColor = Color.Black.copy(alpha = if (isPlaying) 0.33f else 0.13f)
-                    )
+        // Fixed slot for morphing artwork (stays constant size even when paused)
+        val artworkPaddingVertical = if (isSmallScreen) ArtworkPaddingVerticalSmallDp.dp else ArtworkPaddingVerticalNormalDp.dp
+        val baseArtworkWidth = screenWidthDp - 50.dp
+        Spacer(
+            modifier = Modifier.size(
+                width = baseArtworkWidth,
+                height = baseArtworkWidth + artworkPaddingVertical * 2
             )
-        }
+        )
 
         // Upper block (track title, artist, duration slider)
         Column(
