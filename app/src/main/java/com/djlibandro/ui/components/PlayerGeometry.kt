@@ -1,5 +1,7 @@
 package com.djlibandro.ui.components
 
+import androidx.compose.ui.graphics.Color
+
 /**
  * Pure Float/pixel geometry functions for ExpandablePlayer transitions.
  * Pure Kotlin without Compose runtime dependencies so it can be verified in standard JVM tests.
@@ -90,3 +92,88 @@ fun fullArtworkRect(
     val y = statusTopPx + gripTotalTopPx + artVertPadPx
     return PlayerArtworkRect(x = x, y = y, width = size, height = size)
 }
+
+// Background tone capping for player gradient (F6-A5)
+const val PlayerBackgroundMaxLightness = 0.50f
+
+fun playerBackgroundTone(c: Color): Color {
+    val r = c.red
+    val g = c.green
+    val b = c.blue
+    val max = maxOf(r, g, b)
+    val min = minOf(r, g, b)
+    val delta = max - min
+    val l = (max + min) / 2f
+
+    if (l <= PlayerBackgroundMaxLightness) {
+        return c
+    }
+
+    val s = if (delta < 1e-5f) 0f else {
+        if (l <= 0.5f) delta / (max + min) else delta / (2f - max - min)
+    }
+
+    var h = 0f
+    if (delta >= 1e-5f) {
+        h = when (max) {
+            r -> ((g - b) / delta + (if (g < b) 6f else 0f)) * 60f
+            g -> ((b - r) / delta + 2f) * 60f
+            else -> ((r - g) / delta + 4f) * 60f
+        }
+    }
+
+    // In 8-bit sRGB Color, 127/255 (~0.498039f) guarantees lightness <= 0.50f after quantization
+    val cappedL = 127f / 255f
+    return hslToColor(h, s, cappedL, c.alpha)
+}
+
+fun hslToColor(h: Float, s: Float, l: Float, a: Float = 1f): Color {
+    val clampedL = l.coerceIn(0f, 1f)
+    if (s <= 1e-5f) {
+        return Color(clampedL, clampedL, clampedL, a)
+    }
+    val q = if (clampedL < 0.5f) clampedL * (1f + s) else clampedL + s - clampedL * s
+    val p = 2f * clampedL - q
+    val normalizedH = ((h % 360f) + 360f) % 360f
+    val hk = normalizedH / 360f
+
+    fun hueToRgb(t: Float): Float {
+        var tc = t
+        if (tc < 0f) tc += 1f
+        if (tc > 1f) tc -= 1f
+        return when {
+            tc < 1f / 6f -> p + (q - p) * 6f * tc
+            tc < 1f / 2f -> q
+            tc < 2f / 3f -> p + (q - p) * (2f / 3f - tc) * 6f
+            else -> p
+        }
+    }
+
+    val r = hueToRgb(hk + 1f / 3f).coerceIn(0f, 1f)
+    val g = hueToRgb(hk).coerceIn(0f, 1f)
+    val b = hueToRgb(hk - 1f / 3f).coerceIn(0f, 1f)
+    return Color(r, g, b, a)
+}
+
+fun colorToHsl(c: Color): Triple<Float, Float, Float> {
+    val r = c.red
+    val g = c.green
+    val b = c.blue
+    val max = maxOf(r, g, b)
+    val min = minOf(r, g, b)
+    val delta = max - min
+    val l = (max + min) / 2f
+    val s = if (delta < 1e-5f) 0f else {
+        if (l <= 0.5f) delta / (max + min) else delta / (2f - max - min)
+    }
+    var h = 0f
+    if (delta >= 1e-5f) {
+        h = when (max) {
+            r -> ((g - b) / delta + (if (g < b) 6f else 0f)) * 60f
+            g -> ((b - r) / delta + 2f) * 60f
+            else -> ((r - g) / delta + 4f) * 60f
+        }
+    }
+    return Triple(h, s, l)
+}
+

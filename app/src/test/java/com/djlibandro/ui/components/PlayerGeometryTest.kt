@@ -1,7 +1,9 @@
 package com.djlibandro.ui.components
 
+import androidx.compose.ui.graphics.Color
 import com.djlibandro.ui.theme.PlayerSpringStiffness
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.PI
 import kotlin.math.pow
@@ -127,5 +129,47 @@ class PlayerGeometryTest {
         assertEquals(72f, playerCardCorner(0f, 144f, dragCornerPx, rampPx), 0.01f)
         assertEquals(72f, playerCardCorner(0f, 300f, dragCornerPx, rampPx), 0.01f) // capped at dragCornerPx
         assertEquals(50f, playerCardCorner(50f, 20f, dragCornerPx, rampPx), 0.01f) // maxOf preserves frameCorner
+    }
+
+    @Test
+    fun testPlayerBackgroundToneWhiteCappedTo50PercentLightness() {
+        val white = Color.White
+        val toned = playerBackgroundTone(white)
+        val (_, _, l) = colorToHsl(toned)
+        assertTrue("Lightness must be <= 0.50f, was $l", l <= 0.5001f)
+        assertEquals(0.50f, l, 0.01f)
+    }
+
+    @Test
+    fun testPlayerBackgroundToneDarkColorUnchanged() {
+        val dark = Color(0.15f, 0.20f, 0.25f, 1f)
+        val toned = playerBackgroundTone(dark)
+        assertEquals(dark.red, toned.red, 0.001f)
+        assertEquals(dark.green, toned.green, 0.001f)
+        assertEquals(dark.blue, toned.blue, 0.001f)
+        assertEquals(dark.alpha, toned.alpha, 0.001f)
+    }
+
+    @Test
+    fun testPlayerBackgroundTonePreservesHueWithinOneDegree() {
+        val brightColors = listOf(
+            Color(1.0f, 0.8f, 0.2f),  // bright yellow-orange
+            Color(0.3f, 0.9f, 0.95f), // bright cyan
+            Color(0.95f, 0.4f, 0.8f), // bright magenta-pink
+            Color(0.6f, 0.95f, 0.5f)  // bright lime
+        )
+
+        for (c in brightColors) {
+            val (hOrig, _, lOrig) = colorToHsl(c)
+            assertTrue("Test input must have lightness > 0.50f", lOrig > 0.50f)
+
+            val toned = playerBackgroundTone(c)
+            val (hToned, _, lToned) = colorToHsl(toned)
+
+            assertEquals(0.50f, lToned, 0.01f)
+            val diff = kotlin.math.abs(hOrig - hToned)
+            val hueDiff = if (diff > 180f) 360f - diff else diff
+            assertEquals("Hue must be preserved within 1 degree for $c", 0f, hueDiff, 1.0f)
+        }
     }
 }

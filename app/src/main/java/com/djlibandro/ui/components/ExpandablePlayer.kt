@@ -151,7 +151,7 @@ fun ExpandablePlayer(
             imageUrl = track.artworkUrl?.toThumbnailUrl() ?: track.artworkUrl
         )
         if (extracted.isNotEmpty()) {
-            dominantColors = extracted
+            dominantColors = extracted.map(::playerBackgroundTone)
         }
     }
 
