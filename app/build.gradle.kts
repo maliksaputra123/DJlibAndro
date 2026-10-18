@@ -23,8 +23,8 @@ android {
         applicationId = "com.djlibandro"
         minSdk = 27
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.0.6"
+        versionCode = 8
+        versionName = "1.0.7"
 
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")

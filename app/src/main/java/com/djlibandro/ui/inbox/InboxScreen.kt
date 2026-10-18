@@ -62,6 +62,7 @@ import com.djlibandro.ui.components.HeaderPill
 import com.djlibandro.ui.components.SegmentedControl
 import com.djlibandro.ui.components.TrackRow
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.HeaderPillHeight
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.RadiusPill
 import com.djlibandro.ui.theme.ScreenHeaderHeight
@@ -264,7 +265,8 @@ fun InboxScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                        .height(HeaderPillHeight),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     SegmentedControl(

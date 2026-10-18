@@ -54,7 +54,8 @@ fun ElasticPlaybackSlider(
     positionMs: Long,
     durationMs: Long,
     onSeekTo: (Long) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     val duration = durationMs.coerceAtLeast(0L)
     val safePos = positionMs.coerceIn(0L, duration.coerceAtLeast(1L))
@@ -80,7 +81,8 @@ fun ElasticPlaybackSlider(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(24.dp)
-                .pointerInput(duration) {
+                .pointerInput(duration, enabled) {
+                    if (!enabled) return@pointerInput
                     detectTapGestures { offset ->
                         if (duration > 0) {
                             val f = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
@@ -88,7 +90,8 @@ fun ElasticPlaybackSlider(
                         }
                     }
                 }
-                .pointerInput(duration) {
+                .pointerInput(duration, enabled) {
+                    if (!enabled) return@pointerInput
                     detectDragGestures(
                         onDragStart = { offset ->
                             isDragging = true
@@ -171,7 +174,8 @@ fun ElasticVolumeSlider(
     currentVolume: Float,
     maxVolume: Int,
     onVolumeChange: (Float) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     val maxVol = maxVolume.coerceAtLeast(1).toFloat()
     var isDragging by remember { mutableStateOf(false) }
@@ -207,13 +211,15 @@ fun ElasticVolumeSlider(
                 .weight(1f)
                 .padding(horizontal = 12.dp)
                 .height(30.dp)
-                .pointerInput(maxVol) {
+                .pointerInput(maxVol, enabled) {
+                    if (!enabled) return@pointerInput
                     detectTapGestures { offset ->
                         val f = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
                         onVolumeChange(f * maxVol)
                     }
                 }
-                .pointerInput(maxVol) {
+                .pointerInput(maxVol, enabled) {
+                    if (!enabled) return@pointerInput
                     detectDragGestures(
                         onDragStart = { offset ->
                             isDragging = true

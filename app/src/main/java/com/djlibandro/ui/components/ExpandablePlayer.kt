@@ -301,50 +301,55 @@ fun ExpandablePlayer(
                     drawRect(colorLerp(SurfaceRaised, SurfaceDark, p))
                 }
         ) {
-            // Full screen content pre-composed once opened, persists until close finishes (B2, B3, B9)
-            if (isOpen) {
-                Box(
-                    modifier = Modifier
-                        .size(parentWidth, parentHeight)
-                        .graphicsLayer {
-                            alpha = fullAlpha(currentProgress())
-                        }
-                ) {
-                    // Background: GradientField (B6, B7)
-                    val isFullyExpanded by remember {
-                        derivedStateOf {
-                            !isDragging && currentProgress() >= 0.999f && isOpen
+            // Full screen content pre-composed early when track is present (FIX-5 P12)
+            // When !isOpen: alpha = 0, no hit-test, GradientField idle, no marquee
+            val isFullyExpanded by remember {
+                derivedStateOf {
+                    !isDragging && currentProgress() >= 0.999f && isOpen
+                }
+            }
+            val frozenPlayerState = remember(track.id, isOpen) {
+                if (!isOpen) playerState.copy(currentPositionMs = 0L) else null
+            }
+            val effectivePlayerState = if (isOpen) playerState else (frozenPlayerState ?: playerState)
+
+            Box(
+                modifier = Modifier
+                    .size(parentWidth, parentHeight)
+                    .graphicsLayer {
+                        alpha = if (isOpen) fullAlpha(currentProgress()) else 0f
+                    }
+            ) {
+                // Background: GradientField (B6, B7)
+                GradientField(
+                    colors = dominantColors,
+                    isPlaying = playerState.isPlaying,
+                    isExpanded = isFullyExpanded,
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                RegularNowPlayingContent(
+                    playerState = effectivePlayerState,
+                    currentVolume = currentVolume,
+                    maxVolume = maxVolume,
+                    screenHeightDp = parentHeight,
+                    screenWidthDp = parentWidth,
+                    isOpen = isOpen,
+                    onTogglePlayPause = onTogglePlayPause,
+                    onNextClick = onNextClick,
+                    onPreviousClick = onPreviousClick,
+                    onSeekTo = onSeekTo,
+                    onVolumeChange = { vol ->
+                        audioManager?.setStreamVolume(AudioManager.STREAM_MUSIC, vol.toInt(), 0)
+                        currentVolume = vol
+                    },
+                    onCollapse = {
+                        coroutineScope.launch {
+                            progressAnim.animateTo(0f, tween(PlayerAnimMillis, easing = FastOutSlowInEasing))
+                            isOpen = false
                         }
                     }
-                    GradientField(
-                        colors = dominantColors,
-                        isPlaying = playerState.isPlaying,
-                        isExpanded = isFullyExpanded,
-                        modifier = Modifier.fillMaxSize()
-                    )
-
-                    RegularNowPlayingContent(
-                        playerState = playerState,
-                        currentVolume = currentVolume,
-                        maxVolume = maxVolume,
-                        screenHeightDp = parentHeight,
-                        screenWidthDp = parentWidth,
-                        onTogglePlayPause = onTogglePlayPause,
-                        onNextClick = onNextClick,
-                        onPreviousClick = onPreviousClick,
-                        onSeekTo = onSeekTo,
-                        onVolumeChange = { vol ->
-                            audioManager?.setStreamVolume(AudioManager.STREAM_MUSIC, vol.toInt(), 0)
-                            currentVolume = vol
-                        },
-                        onCollapse = {
-                            coroutineScope.launch {
-                                progressAnim.animateTo(0f, tween(PlayerAnimMillis, easing = FastOutSlowInEasing))
-                                isOpen = false
-                            }
-                        }
-                    )
-                }
+                )
             }
 
             // MiniPlayer content (visible when collapsed or in transition) (B2, B9)
@@ -398,6 +403,7 @@ private fun RegularNowPlayingContent(
     maxVolume: Int,
     screenHeightDp: Dp,
     screenWidthDp: Dp,
+    isOpen: Boolean,
     onTogglePlayPause: () -> Unit,
     onNextClick: () -> Unit,
     onPreviousClick: () -> Unit,
@@ -412,14 +418,14 @@ private fun RegularNowPlayingContent(
     val duration = (if (playerState.durationMs > 0) playerState.durationMs else track.durationMs).coerceAtLeast(0L)
     val position = playerState.currentPositionMs.coerceIn(0L, duration)
 
-    // Paused artwork animation: inset 48dp on all sides, reduced shadow
+    // Paused artwork animation: inset 48dp on all sides, reduced shadow (only runs when open)
     val artworkInset by animateDpAsState(
-        targetValue = if (!isPlaying) 48.dp else 0.dp,
+        targetValue = if (!isPlaying || !isOpen) 48.dp else 0.dp,
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "artworkInset"
     )
     val shadowElevation by animateDpAsState(
-        targetValue = if (!isPlaying) 3.dp else 10.dp,
+        targetValue = if (!isPlaying || !isOpen) 3.dp else 10.dp,
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "shadowElevation"
     )
@@ -442,6 +448,7 @@ private fun RegularNowPlayingContent(
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
+                    enabled = isOpen,
                     onClick = onCollapse
                 )
         )
@@ -505,7 +512,7 @@ private fun RegularNowPlayingContent(
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
-                    modifier = Modifier.basicMarquee()
+                    modifier = if (isOpen) Modifier.basicMarquee() else Modifier
                 )
             }
 
@@ -538,7 +545,7 @@ private fun RegularNowPlayingContent(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Normal,
                     maxLines = 1,
-                    modifier = Modifier.basicMarquee()
+                    modifier = if (isOpen) Modifier.basicMarquee() else Modifier
                 )
             }
 
@@ -566,7 +573,8 @@ private fun RegularNowPlayingContent(
             ElasticPlaybackSlider(
                 positionMs = position,
                 durationMs = duration,
-                onSeekTo = onSeekTo
+                onSeekTo = onSeekTo,
+                enabled = isOpen
             )
         }
 
@@ -584,6 +592,7 @@ private fun RegularNowPlayingContent(
             // Previous
             PlayerIconButton(
                 onClick = onPreviousClick,
+                enabled = isOpen,
                 size = 54.dp
             ) {
                 Icon(
@@ -611,6 +620,7 @@ private fun RegularNowPlayingContent(
             } else {
                 PlayerIconButton(
                     onClick = onTogglePlayPause,
+                    enabled = isOpen,
                     size = 54.dp
                 ) {
                     Icon(
@@ -627,6 +637,7 @@ private fun RegularNowPlayingContent(
             // Next
             PlayerIconButton(
                 onClick = onNextClick,
+                enabled = isOpen,
                 size = 54.dp
             ) {
                 Icon(
@@ -649,7 +660,8 @@ private fun RegularNowPlayingContent(
             ElasticVolumeSlider(
                 currentVolume = currentVolume,
                 maxVolume = maxVolume,
-                onVolumeChange = onVolumeChange
+                onVolumeChange = onVolumeChange,
+                enabled = isOpen
             )
         }
     }

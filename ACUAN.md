@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 5 SELESAI & TERUJI (Perapihan layout & header seragam, chip rata kanan sejajar Date Added, tombol aksi Queue muat satu baris 40dp, kapsul melayang 6dp di atas tab bar + padding daftar 110dp, tombol Top konsisten 40dp, restrukturisasi player fokus B1–B9, perbaikan transisi P9b/P9c, nama file APK memuat versi). VersionCode = 7, VersionName = "1.0.6" (Build 7 memuat P9b dan P9c, kode player berubah sejak build 6). Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.0.6-build7-release.apk` (3.45 MB, 3.449.972 bytes, Signed Scheme v2). 146/146 unit tests passing (100% Lolos).
+- **Status Saat Ini:** FIX 5 SELESAI & TERUJI (Perapihan layout & header seragam, chip rata kanan sejajar Date Added, tombol aksi Queue muat satu baris 40dp, kapsul melayang 6dp di atas tab bar + padding daftar 110dp, tombol Top konsisten 40dp, restrukturisasi player fokus B1–B9, perbaikan transisi P9b/P9c, nama file APK memuat versi, perbaikan Date 40dp dan pre-komposisi buka pertama player P12). VersionCode = 8, VersionName = "1.0.7" (Build 8 memuat P12, kode player dioptimasi sejak build 7). Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.0.7-build8-release.apk` (Signed Scheme v2). 146/146 unit tests passing (100% Lolos).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -92,7 +92,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Token & Component Tests | `app/src/test/java/com/djlibandro/ui/` | Selesai & Teruji (146 tests pass) |
 | Baseline Profile | `app/src/main/baseline-prof.txt` | Selesai & Teruji |
 | Keystore Configuration | `keystore.properties` & `app/build.gradle.kts` | Selesai & Teruji (Privat, gitignored) |
-| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.0.6-build7-release.apk` | Siap Sideload (3.45 MB, 3.449.972 bytes, Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.0.7-build8-release.apk` | Siap Sideload (Signed Scheme v2) |
 
 ## 5. Database
 Skema SQLite aktual (Room v3 — Migrasi non-destruktif `MIGRATION_2_3`):
@@ -129,7 +129,7 @@ Adaptasi desain antarmuka dan interaksi mini player, expandable player, medan gr
 - **Performa Android 8.1 Oreo:** Tanpa `RenderEffect`, tanpa `Modifier.blur`, dan tanpa AGSL `RuntimeShader`. Medan gradien dijalankan pada CPU dengan alokasi bitmap kecil (32x56) dan diskalakan via bilinear filter kanvas secara hemat daya (~25fps hanya saat musik diputar dan player terbuka).
 
 ## 7. Sedang dikerjakan
-- Menunggu pengujian manual oleh Malik di perangkat fisik Samsung Galaxy J7 Prime untuk APK Versi 1.0.6 (Build 7).
+- Menunggu pengujian manual oleh Malik di perangkat fisik Samsung Galaxy J7 Prime untuk APK Versi 1.0.7 (Build 8).
 - **P8 BELUM dikerjakan (opsional).**
 
 ## 8. Belum dikerjakan (Roadmap Pasca FIX 5)
@@ -194,17 +194,16 @@ Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 1
 
 ---
 
-## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.0.6 (Build 7)
+## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.0.7 (Build 8)
 
-File APK rilis **v1.0.6 (Build 7)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.0.6 ini memuat perbaikan transisi player P9b dan P9c (kode player telah diperbarui sejak build 6).
+File APK rilis **v1.0.7 (Build 8)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.0.7 ini memuat perbaikan Date pill 40dp dan pre-komposisi buka pertama player P12.
 
 > [!IMPORTANT]
 > **Pembaruan Langsung (In-Place Update):** Jangan hapus (uninstall) aplikasi lama! Cukup pasang file APK baru ini langsung di atas versi sebelumnya. Database Room v3 akan mempertahankan seluruh ~623 trek yang sudah tersimpan maupun crate yang sudah dibuat secara utuh 100%.
 
 ### 14.1 Lokasi File APK
-- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.0.6-build7-release.apk`
-- **Versi:** `1.0.6` (versionCode = `7`)
-- **Ukuran File:** `3.45 MB` (3.449.972 bytes)
+- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.0.7-build8-release.apk`
+- **Versi:** `1.0.7` (versionCode = `8`)
 - **Tanda Tangan:** APK Signature Scheme v2 (Valid hingga tahun 2054 dengan keystore resmi `app/release.jks`)
 
 ### 14.2 Cara Mentransfer File ke HP Samsung J7 Prime
@@ -212,18 +211,18 @@ File APK rilis **v1.0.6 (Build 7)** telah selesai dikompilasi, dioptimasi dengan
    - Hubungkan HP Samsung Galaxy J7 Prime ke laptop dengan kabel USB.
    - Pada layar HP, pilih **Transferring files (MTP)**.
    - Buka File Explorer di laptop, masuk ke penyimpanan HP (*Samsung Galaxy J7 Prime* -> *Phone* -> folder *Download*).
-   - Salin file `djlibandro-v1.0.6-build7-release.apk` ke folder *Download* tersebut.
+   - Salin file `djlibandro-v1.0.7-build8-release.apk` ke folder *Download* tersebut.
 2. **Alternatif Server Lokal (Wi-Fi Satu Jaringan):**
    - Di terminal laptop, jalankan:
      ```powershell
      python -m http.server 8000 --directory "D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release"
      ```
-   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.0.6-build7-release.apk` untuk mengunduh seketika.
+   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.0.7-build8-release.apk` untuk mengunduh seketika.
 
 ### 14.3 Melakukan Pemasangan Update (In-Place Update)
 1. Buka aplikasi **My Files** (File Saya) bawaan Samsung di HP J7 Prime.
 2. Buka folder **Internal Storage** -> **Download**.
-3. Ketuk file `djlibandro-v1.0.6-build7-release.apk`.
+3. Ketuk file `djlibandro-v1.0.7-build8-release.apk`.
 4. Tekan tombol **Install** (Pasang).
 5. Tunggu beberapa detik hingga proses instalasi selesai, lalu tekan **Open** (Buka).
 

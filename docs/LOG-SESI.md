@@ -794,4 +794,32 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `docs/LOG-SESI.md`
 - **Hasil:** FIX 5 Selesai & Terverifikasi Bebas Bug (146/146 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.6 Build 7 3.45 MB Ready, memuat P9b & P9c dengan kode player diperbarui sejak build 6, belum terverifikasi di HP).
 
+### Sesi 19 — 18 Oktober 2026 (P12: Date Pill 40dp dan Pre-komposisi Buka Pertama Player dari Rekaman Layar J7)
+- **Dikerjakan:**
+  - **Item 1: Pil Date di InboxScreen Tepat 40dp:**
+    - Pada rekaman layar J7 Prime (build 7), pil Date terukur ±36dp sedangkan pil Scan 40dp.
+    - Ditemukan penyebabnya: Baris filter `Row` sebelumnya hanya memiliki padding vertikal tanpa constraint tinggi tetap, sehingga tinggi baris ditentukan oleh pembungkus anaknya.
+    - Perbaikan: Menetapkan `.height(HeaderPillHeight)` (40.dp) pada `Row` baris filter dengan `verticalAlignment = Alignment.CenterVertically`. `HeaderPill` Date mengisi penuh 40dp, sedangkan `SegmentedControl` tetap 36dp dan sejajar di tengah secara vertikal.
+  - **Item 2: Eliminasi Macet Buka Pertama Player (JIT Compilation & Pre-komposisi Awal):**
+    - **a. Baseline Profile:** Menambahkan entri class player journey ke `app/src/main/baseline-prof.txt` (`ExpandablePlayerKt`, `GradientFieldKt`, `GradientPoint`, `DominantColors`, `DominantColors$Lab`, `ElasticSlidersKt`, `ArtworkViewKt`, `AudioActivityIndicatorKt`, `HeaderPillKt`, `BackToTopButtonKt`, `PlayerIconButtonKt`, `AppleMusicButtonKt`). Menambahkan verifikasi di `OptimizationAssetsTest.kt` untuk memastikan seluruh class terdeteksi di classpath dan di-AOT compile saat instalasi.
+    - **b. Pre-komposisi Isi Layar Penuh Lebih Awal:** Mengubah logika di `ExpandablePlayer.kt` agar `Box` layar penuh dan `RegularNowPlayingContent` dikomposisi sejak trek mulai diputar (`track != null`), tanpa menunggu `isOpen = true`.
+      - Saat tertutup (`!isOpen`): `alpha = 0f` di dalam `graphicsLayer` lambda (tanpa memicu rekomposisi berulang).
+      - Tanpa hit-test: Mengoper `enabled = isOpen` ke seluruh kontrol interaktif (`PlayerIconButton`, `ElasticPlaybackSlider`, `ElasticVolumeSlider`, dan grip `clickable`).
+      - GradientField tidak beranimasi: `isExpanded` disetel `false` saat `!isOpen`, sehingga loop frame `GradientField` tetap idle.
+      - Animasi teks berjalan ditiadakan saat tertutup: `basicMarquee()` hanya dipasang saat `isOpen == true`, dan animasi artwork `artworkInset` / `shadowElevation` tidak berjalan saat tertutup.
+      - Freeze state position: Membekukan `playerState.copy(currentPositionMs = 0L)` saat player tertutup agar update posisi pemutaran setiap 500ms tidak memicu rekomposisi latar belakang. Rekomposisi saat scroll daftar tetap nol.
+    - **c. Pengukuran dumpsys gfxinfo:** Ponsel fisik J7 Prime tidak tersambung ke `adb devices` pada sesi ini, sehingga pengukuran frame rate berstatus **"tidak terukur"**.
+  - **Item 3: Kenaikan Versi ke 1.0.7 Build 8:**
+    - Menaikkan versi di `app/build.gradle.kts`: `versionCode = 8`, `versionName = "1.0.7"`.
+- **File yang berubah:**
+  - `app/build.gradle.kts`
+  - `app/src/main/baseline-prof.txt`
+  - `app/src/main/java/com/djlibandro/ui/components/ElasticSliders.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/ExpandablePlayer.kt`
+  - `app/src/main/java/com/djlibandro/ui/inbox/InboxScreen.kt`
+  - `app/src/test/java/com/djlibandro/optimization/OptimizationAssetsTest.kt`
+  - `ACUAN.md`
+  - `docs/LOG-SESI.md`
+- **Hasil:** FIX 5 P12 Selesai & Teruji (146/146 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.7 Build 8 Ready, status gfxinfo tidak terukur).
+
 

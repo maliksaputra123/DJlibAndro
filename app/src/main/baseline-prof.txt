@@ -28,6 +28,20 @@ Lcom/djlibandro/ui/components/TrackRowKt;
 Lcom/djlibandro/ui/components/MiniPlayerKt;
 Lcom/djlibandro/ui/components/NowPlayingSheetKt;
 
+# Expandable Player & Full Screen Journey
+Lcom/djlibandro/ui/components/ExpandablePlayerKt;
+Lcom/djlibandro/ui/components/GradientFieldKt;
+Lcom/djlibandro/ui/components/GradientPoint;
+Lcom/djlibandro/ui/components/DominantColors;
+Lcom/djlibandro/ui/components/DominantColors$Lab;
+Lcom/djlibandro/ui/components/ElasticSlidersKt;
+Lcom/djlibandro/ui/components/ArtworkViewKt;
+Lcom/djlibandro/ui/components/AudioActivityIndicatorKt;
+Lcom/djlibandro/ui/components/HeaderPillKt;
+Lcom/djlibandro/ui/components/BackToTopButtonKt;
+Lcom/djlibandro/ui/components/PlayerIconButtonKt;
+Lcom/djlibandro/ui/components/AppleMusicButtonKt;
+
 # Inbox, Queue, Library screens & ViewModels
 Lcom/djlibandro/ui/inbox/InboxScreenKt;
 Lcom/djlibandro/ui/inbox/InboxViewModel;
