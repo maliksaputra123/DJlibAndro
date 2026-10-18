@@ -210,6 +210,17 @@ fun ExpandablePlayer(
     BackHandler(enabled = isOpen) {
         coroutineScope.launch {
             isOpen = false
+            if (dragY.floatValue != 0f) {
+                launch {
+                    animate(
+                        initialValue = dragY.floatValue,
+                        targetValue = 0f,
+                        animationSpec = playerSpring()
+                    ) { v, _ ->
+                        dragY.floatValue = v
+                    }
+                }
+            }
             progress.animateTo(0f, playerSpring())
         }
     }
@@ -228,6 +239,9 @@ fun ExpandablePlayer(
     }
     val isGradientExpanded by remember {
         derivedStateOf { isSettled }
+    }
+    val isDragEnabled by remember {
+        derivedStateOf { isOpen && progress.value >= 0.99f }
     }
 
     var fullReady by remember { mutableStateOf(false) }
@@ -303,7 +317,7 @@ fun ExpandablePlayer(
                     drawRect(colorLerp(SurfaceRaised, SurfaceDark, progress.value))
                 }
                 .then(
-                    if (isOpen && progress.value >= 0.99f) {
+                    if (isDragEnabled) {
                         Modifier.pointerInput(Unit) {
                             val velocityTracker = VelocityTracker()
                             detectVerticalDragGestures(
@@ -424,6 +438,17 @@ fun ExpandablePlayer(
                         onCollapse = {
                             coroutineScope.launch {
                                 isOpen = false
+                                if (dragY.floatValue != 0f) {
+                                    launch {
+                                        animate(
+                                            initialValue = dragY.floatValue,
+                                            targetValue = 0f,
+                                            animationSpec = playerSpring()
+                                        ) { v, _ ->
+                                            dragY.floatValue = v
+                                        }
+                                    }
+                                }
                                 progress.animateTo(0f, playerSpring())
                             }
                         }
@@ -481,12 +506,12 @@ fun ExpandablePlayer(
                     onNextClick = onNextClick,
                     onExpandClick = if (!isOpen) {
                         {
+                            isOpen = true
                             coroutineScope.launch {
                                 if (!fullReady) {
                                     fullReady = true
                                     withFrameNanos { }
                                 }
-                                isOpen = true
                                 progress.animateTo(1f, playerSpring())
                             }
                         }
@@ -542,14 +567,14 @@ private fun RegularNowPlayingContent(
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 25.dp),
+            .padding(horizontal = PlayerContentHorizontalPaddingDp.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Drag Grip (40x5 capsule, white 40%)
         Box(
             modifier = Modifier
-                .padding(top = 10.dp, bottom = 6.dp)
-                .size(width = 40.dp, height = 5.dp)
+                .padding(top = DragGripPaddingTopDp.dp, bottom = DragGripPaddingBottomDp.dp)
+                .size(width = 40.dp, height = DragGripHeightDp.dp)
                 .clip(RadiusPill)
                 .background(Color.White.copy(alpha = 0.4f))
                 .clickable(
@@ -562,7 +587,7 @@ private fun RegularNowPlayingContent(
 
         // Fixed slot for morphing artwork (stays constant size even when paused)
         val artworkPaddingVertical = if (isSmallScreen) ArtworkPaddingVerticalSmallDp.dp else ArtworkPaddingVerticalNormalDp.dp
-        val baseArtworkWidth = screenWidthDp - 50.dp
+        val baseArtworkWidth = screenWidthDp - (PlayerContentHorizontalPaddingDp * 2).dp
         Spacer(
             modifier = Modifier.size(
                 width = baseArtworkWidth,

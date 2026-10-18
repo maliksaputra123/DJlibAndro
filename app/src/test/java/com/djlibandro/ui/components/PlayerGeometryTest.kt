@@ -172,4 +172,39 @@ class PlayerGeometryTest {
             assertEquals("Hue must be preserved within 1 degree for $c", 0f, hueDiff, 1.0f)
         }
     }
+
+    @Test
+    fun testFullArtworkRectCalculation() {
+        val screenW = 1080f
+        val statusTopPx = 72f // 24dp * 3
+        val density = 3f
+
+        // Normal screen (isSmallScreen = false -> 24dp vertical padding)
+        val normalRect = fullArtworkRect(
+            screenW = screenW,
+            statusTopPx = statusTopPx,
+            density = density,
+            isSmallScreen = false
+        )
+        // horizPadPx = 25 * 3 = 75f
+        assertEquals(75f, normalRect.x, 0.01f)
+        // grip = (10 + 5 + 6) * 3 = 63f; artVert = 24 * 3 = 72f; total y = 72 + 63 + 72 = 207f
+        assertEquals(207f, normalRect.y, 0.01f)
+        // size = 1080 - 150 = 930f
+        assertEquals(930f, normalRect.width, 0.01f)
+        assertEquals(930f, normalRect.height, 0.01f)
+
+        // Small screen (isSmallScreen = true -> 10dp vertical padding)
+        val smallRect = fullArtworkRect(
+            screenW = screenW,
+            statusTopPx = statusTopPx,
+            density = density,
+            isSmallScreen = true
+        )
+        assertEquals(75f, smallRect.x, 0.01f)
+        // grip = 63f; artVert = 10 * 3 = 30f; total y = 72 + 63 + 30 = 165f
+        assertEquals(165f, smallRect.y, 0.01f)
+        assertEquals(930f, smallRect.width, 0.01f)
+        assertEquals(930f, smallRect.height, 0.01f)
+    }
 }
