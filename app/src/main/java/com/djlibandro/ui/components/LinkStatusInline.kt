@@ -1,0 +1,154 @@
+package com.djlibandro.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.djlibandro.data.db.entity.LinkEntity
+
+// Status colors unchanged from FIX-5 / FIX-6 specs
+val LinkStatusAliveColor = Color(0xFF30D158)
+val LinkStatusDeadColor = Color(0xFF636366)
+val LinkStatusUnverifiedColor = Color(0xFF8E8E93)
+val LinkStatusCheckingColor = Color(0xFF0A84FF)
+val LinkStatusNoneColor = Color(0xFF636366)
+
+fun resolveLinkStatusColor(state: String): Color {
+    return when (state.lowercase()) {
+        "alive" -> LinkStatusAliveColor
+        "dead" -> LinkStatusDeadColor
+        "unverified", "blocked", "error" -> LinkStatusUnverifiedColor
+        "checking", "unchecked" -> LinkStatusCheckingColor
+        else -> LinkStatusNoneColor
+    }
+}
+
+fun resolveLinkStatusText(state: String, count: Int): String {
+    return when (state.lowercase()) {
+        "checking", "unchecked" -> "Checking…"
+        "unverified", "blocked", "error" -> "Can't verify"
+        "dead" -> if (count == 1) "1 link" else "$count links"
+        "alive" -> if (count == 1) "1 link" else "$count links"
+        else -> if (count == 0) "No link" else if (count == 1) "1 link" else "$count links"
+    }
+}
+
+/**
+ * Compact inline link status indicator (FIX-6 B1, B2).
+ * Dot 6dp + 12sp status-colored text + 12dp chevron if expandable.
+ * Minimum touch target: 32dp width, without increasing the track row height.
+ */
+@Composable
+fun LinkStatusInline(
+    state: String,
+    count: Int,
+    onClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    isExpanded: Boolean = false,
+    text: String? = null
+) {
+    val statusColor = resolveLinkStatusColor(state)
+    val label = text ?: resolveLinkStatusText(state, count)
+    val canOpen = count > 0 && onClick != null
+
+    Box(
+        modifier = modifier
+            .defaultMinSize(minWidth = 32.dp)
+            .clickable(
+                enabled = canOpen,
+                onClick = { onClick?.invoke() },
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // 6dp status dot
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(statusColor)
+            )
+
+            Spacer(Modifier.width(4.dp))
+
+            // 12sp status text
+            Text(
+                text = label,
+                color = statusColor,
+                fontSize = 12.sp,
+                maxLines = 1
+            )
+
+            // 12dp chevron if can be opened
+            if (count > 0) {
+                Spacer(Modifier.width(2.dp))
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowDown,
+                    contentDescription = if (isExpanded) "Collapse links" else "Expand links",
+                    tint = statusColor,
+                    modifier = Modifier
+                        .size(12.dp)
+                        .graphicsLayer {
+                            rotationZ = if (isExpanded) 180f else 0f
+                        }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Convenience helper to compute state and count from a list of LinkEntity.
+ */
+fun resolveLinkStateAndCount(links: List<LinkEntity>): Pair<String, Int> {
+    if (links.isEmpty()) return Pair("none", 0)
+    val hasChecking = links.any { it.status == "unchecked" }
+    val aliveCount = links.count { it.status == "alive" }
+    val allCantVerify = links.all { it.status == "blocked" || it.status == "error" }
+    val allDead = links.all { it.status == "dead" }
+    return when {
+        hasChecking -> Pair("checking", links.size)
+        aliveCount > 0 -> Pair("alive", links.size)
+        allCantVerify -> Pair("unverified", links.size)
+        allDead -> Pair("dead", links.size)
+        else -> Pair("none", links.size)
+    }
+}
+
+@Composable
+fun LinkStatusInline(
+    links: List<LinkEntity>,
+    onClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    isExpanded: Boolean = false
+) {
+    val (state, count) = resolveLinkStateAndCount(links)
+    LinkStatusInline(
+        state = state,
+        count = count,
+        onClick = onClick,
+        modifier = modifier,
+        isExpanded = isExpanded
+    )
+}
