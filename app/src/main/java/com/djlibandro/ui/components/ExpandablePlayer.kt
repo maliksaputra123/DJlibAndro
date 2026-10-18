@@ -335,7 +335,7 @@ fun ExpandablePlayer(
                                 },
                                 onDragEnd = {
                                     val vY = velocityTracker.calculateVelocity().y
-                                    val dismiss = shouldDismiss(dragY.floatValue, vY, hPx)
+                                    val dismiss = shouldDismissPlayer(dragY.floatValue, vY, hPx)
                                     dragAnimJob = coroutineScope.launch {
                                         if (dismiss) {
                                             isOpen = false

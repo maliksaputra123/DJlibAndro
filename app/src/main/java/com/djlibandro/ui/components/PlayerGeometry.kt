@@ -44,6 +44,12 @@ private fun smooth(x: Float): Float {
     return t * t * (3f - 2f * t)
 }
 
+const val PlayerDismissFraction = 0.15f
+
+fun shouldDismissPlayer(dragY: Float, vPxPerSec: Float, hPx: Float): Boolean {
+    return dragY > 0f && dragY + vPxPerSec / 5f > hPx * PlayerDismissFraction
+}
+
 // Artwork layout constants (shared between PlayerGeometry and RegularNowPlayingContent)
 const val DragGripPaddingTopDp = 10f
 const val DragGripHeightDp = 5f
