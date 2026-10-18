@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.data.db.entity.LinkEntity
 import com.djlibandro.data.db.entity.TrackWithLinks
+import com.djlibandro.ui.theme.ActiveRowTint
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.HairlineThickness
@@ -104,7 +105,7 @@ fun TrackRow(
 
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val rowBg = if (isPressed) RowPressed else BgBlack
+    val rowBg = if (isPressed) RowPressed else if (isActive) ActiveRowTint else Color.Transparent
 
     Column(
         modifier = modifier
@@ -149,6 +150,7 @@ fun TrackRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = track.title,
+                    color = if (isActive) MusicRed else TextPrimary,
                     style = RowTitle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

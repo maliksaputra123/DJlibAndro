@@ -30,6 +30,7 @@ val PlayerTranslucent = Color(0xD0C8C8C8) // white 0.784 @ 0.816
 // Brand Accent
 val MusicRed = Color(0xFFFA243C)
 val MusicRedDeep = Color(0xFFD6143A)
+val ActiveRowTint = Color(0x1AFA243C) // MusicRed 10%, estimasi (F7-P5)
 
 // Status Link Indicators (Never use red as link status to avoid collision with accent)
 val LinkAlive = Color(0xFF30D158)        // Soft green

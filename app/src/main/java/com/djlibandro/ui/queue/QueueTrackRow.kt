@@ -55,6 +55,7 @@ import com.djlibandro.ui.components.AudioActivityIndicator
 import com.djlibandro.ui.components.LinkStatusInline
 import com.djlibandro.ui.theme.ActionPillGap
 import com.djlibandro.ui.theme.ActionPillWidth
+import com.djlibandro.ui.theme.ActiveRowTint
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.HairlineThickness
@@ -106,7 +107,7 @@ fun QueueTrackRow(
 
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val rowBg = if (isPressed) RowPressed else BgBlack
+    val rowBg = if (isPressed) RowPressed else if (isActive) ActiveRowTint else Color.Transparent
 
     Column(
         modifier = modifier
@@ -152,6 +153,7 @@ fun QueueTrackRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = track.title,
+                    color = if (isActive) MusicRed else TextPrimary,
                     style = RowTitle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
