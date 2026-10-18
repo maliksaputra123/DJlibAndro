@@ -52,15 +52,24 @@ import com.djlibandro.data.db.entity.TrackWithLinks
 import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.ui.components.ArtworkView
 import com.djlibandro.ui.components.AudioActivityIndicator
+import com.djlibandro.ui.components.LinkStatusInline
 import com.djlibandro.ui.theme.ActionPillGap
 import com.djlibandro.ui.theme.ActionPillWidth
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.Hairline
+import com.djlibandro.ui.theme.HairlineThickness
 import com.djlibandro.ui.theme.HeaderPillHeight
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.RadiusArtworkMini
 import com.djlibandro.ui.theme.RadiusPill
+import com.djlibandro.ui.theme.RowArtworkGap
+import com.djlibandro.ui.theme.RowArtworkRadius
+import com.djlibandro.ui.theme.RowArtworkSize
+import com.djlibandro.ui.theme.RowHorizontalPadding
 import com.djlibandro.ui.theme.RowPressed
+import com.djlibandro.ui.theme.RowSubtitle
+import com.djlibandro.ui.theme.RowTitle
+import com.djlibandro.ui.theme.RowVerticalPadding
 import com.djlibandro.ui.theme.SurfaceDark
 import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
@@ -115,14 +124,14 @@ fun QueueTrackRow(
                     isExpanded = !isExpanded
                     onExpandedChange?.invoke(isExpanded)
                 }
-                .padding(horizontal = 20.dp, vertical = 4.dp),
+                .padding(horizontal = RowHorizontalPadding, vertical = RowVerticalPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Artwork thumbnail 48x48 radius 5 with AudioActivityIndicator when active
+            // Artwork thumbnail 48x48 radius 6 with AudioActivityIndicator when active
             ArtworkView(
                 artworkUrl = track.artworkUrl?.toThumbnailUrl(),
-                size = 48.dp,
-                cornerRadius = RadiusArtworkMini,
+                size = RowArtworkSize,
+                cornerRadius = RowArtworkRadius,
                 contentDescription = track.title
             ) {
                 if (isActive) {
@@ -137,76 +146,80 @@ fun QueueTrackRow(
                 }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(RowArtworkGap))
 
-            // Title, artist, badge
+            // Title, artist, inline link status
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = track.title,
-                    color = TextPrimary,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Normal,
+                    style = RowTitle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
                 Spacer(modifier = Modifier.height(2.dp))
 
-                Text(
-                    text = track.artist,
-                    color = TextTertiary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Normal,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = track.artist,
+                        style = RowSubtitle,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = " · ",
+                        style = RowSubtitle
+                    )
 
-                LinkSummaryBadge(downloadLinks)
+                    LinkStatusInline(
+                        links = downloadLinks,
+                        isExpanded = isExpanded,
+                        onClick = {
+                            isExpanded = !isExpanded
+                            onExpandedChange?.invoke(isExpanded)
+                        }
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Play / Pause preview button (min 48dp touch target)
+            // Play / Pause preview button (min 48dp touch target, plain 22dp icon)
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onPlayPreviewClick),
+                    .clickable(
+                        onClick = onPlayPreviewClick,
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ),
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(if (isPlaying) MusicRed else SurfaceRaised),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (isPlaying) "Pause Preview" else "Play Preview",
-                        tint = TextPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                Icon(
+                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription = if (isPlaying) "Pause Preview" else "Play Preview",
+                    tint = if (isPlaying) MusicRed else TextSecondary,
+                    modifier = Modifier.size(22.dp)
+                )
             }
         }
 
-        // Action Buttons Row: Done & Not Done
+        // Action Buttons Row: Done & Not Done (both SurfaceRaised background)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 60.dp, end = 20.dp, top = 4.dp, bottom = 8.dp),
+                .padding(start = 76.dp, end = RowHorizontalPadding, top = 4.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(ActionPillGap)
         ) {
-            // Done Button (moves to Library)
+            // Done Button (moves to Library, SurfaceRaised, MusicRed)
             Box(
                 modifier = Modifier
                     .width(ActionPillWidth)
                     .height(HeaderPillHeight)
                     .clip(RadiusPill)
-                    .background(Color(0xFF30D158).copy(alpha = if (actionTriggered) 0.08f else 0.18f))
+                    .background(SurfaceRaised)
                     .clickable(enabled = !actionTriggered) {
                         actionTriggered = true
                         onDoneClick()
@@ -220,12 +233,12 @@ fun QueueTrackRow(
                     Icon(
                         imageVector = Icons.Outlined.Check,
                         contentDescription = null,
-                        tint = if (actionTriggered) StatusAliveColor.copy(alpha = 0.5f) else StatusAliveColor,
+                        tint = if (actionTriggered) MusicRed.copy(alpha = 0.5f) else MusicRed,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = "Done",
-                        color = if (actionTriggered) StatusAliveColor.copy(alpha = 0.5f) else StatusAliveColor,
+                        color = if (actionTriggered) MusicRed.copy(alpha = 0.5f) else MusicRed,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
@@ -233,13 +246,13 @@ fun QueueTrackRow(
                 }
             }
 
-            // Not Done Button (moves back to Inbox)
+            // Not Done Button (moves back to Inbox, SurfaceRaised, TextSecondary)
             Box(
                 modifier = Modifier
                     .width(ActionPillWidth)
                     .height(HeaderPillHeight)
                     .clip(RadiusPill)
-                    .background(if (actionTriggered) SurfaceDark else SurfaceRaised)
+                    .background(SurfaceRaised)
                     .clickable(enabled = !actionTriggered) {
                         actionTriggered = true
                         onNotDoneClick()
@@ -258,7 +271,7 @@ fun QueueTrackRow(
                     )
                     Text(
                         text = "Not done",
-                        color = if (actionTriggered) TextPrimary.copy(alpha = 0.5f) else TextPrimary,
+                        color = if (actionTriggered) TextSecondary.copy(alpha = 0.5f) else TextSecondary,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
@@ -338,44 +351,9 @@ fun QueueTrackRow(
 
         HorizontalDivider(
             color = Hairline,
-            thickness = 0.5.dp,
-            modifier = Modifier.padding(start = 60.dp)
+            thickness = HairlineThickness,
+            modifier = Modifier.padding(start = 76.dp)
         )
-    }
-}
-
-@Composable
-private fun LinkSummaryBadge(links: List<LinkEntity>) {
-    if (links.isEmpty()) {
-        Box(
-            modifier = Modifier
-                .clip(RadiusPill)
-                .background(SurfaceRaised)
-                .padding(horizontal = 6.dp, vertical = 2.dp)
-        ) {
-            Text(text = "No link", color = TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Medium)
-        }
-        return
-    }
-
-    val hasChecking = links.any { it.status == "unchecked" }
-    val aliveCount = links.count { it.status == "alive" }
-    val allCantVerify = links.isNotEmpty() && links.all { it.status == "blocked" || it.status == "error" }
-
-    val (bg, textColor, text) = when {
-        hasChecking -> Triple(SurfaceRaised, StatusCheckingColor, "Checking…")
-        aliveCount > 0 -> Triple(StatusAliveColor.copy(alpha = 0.15f), StatusAliveColor, if (links.size == 1) "1 link" else "${links.size} links")
-        allCantVerify -> Triple(SurfaceRaised, StatusBlockedColor, "Can't verify")
-        else -> Triple(SurfaceRaised, TextSecondary, "${links.size} links")
-    }
-
-    Box(
-        modifier = Modifier
-            .clip(RadiusPill)
-            .background(bg)
-            .padding(horizontal = 6.dp, vertical = 2.dp)
-    ) {
-        Text(text = text, color = textColor, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

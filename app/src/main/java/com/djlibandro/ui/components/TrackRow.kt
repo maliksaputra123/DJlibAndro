@@ -58,10 +58,18 @@ import com.djlibandro.data.db.entity.LinkEntity
 import com.djlibandro.data.db.entity.TrackWithLinks
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.Hairline
+import com.djlibandro.ui.theme.HairlineThickness
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.RadiusArtworkMini
 import com.djlibandro.ui.theme.RadiusPill
+import com.djlibandro.ui.theme.RowArtworkGap
+import com.djlibandro.ui.theme.RowArtworkRadius
+import com.djlibandro.ui.theme.RowArtworkSize
+import com.djlibandro.ui.theme.RowHorizontalPadding
 import com.djlibandro.ui.theme.RowPressed
+import com.djlibandro.ui.theme.RowSubtitle
+import com.djlibandro.ui.theme.RowTitle
+import com.djlibandro.ui.theme.RowVerticalPadding
 import com.djlibandro.ui.theme.SurfaceDark
 import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
@@ -113,14 +121,14 @@ fun TrackRow(
                     isExpanded = !isExpanded
                     onExpandedChange?.invoke(isExpanded)
                 }
-                .padding(horizontal = 20.dp, vertical = 4.dp),
+                .padding(horizontal = RowHorizontalPadding, vertical = RowVerticalPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Artwork thumbnail 48x48 radius 5 with AudioActivityIndicator when active
+            // Artwork thumbnail 48x48 radius 6 with AudioActivityIndicator when active
             ArtworkView(
                 artworkUrl = track.artworkUrl?.toThumbnailUrl(),
-                size = 48.dp,
-                cornerRadius = RadiusArtworkMini,
+                size = RowArtworkSize,
+                cornerRadius = RowArtworkRadius,
                 contentDescription = track.title
             ) {
                 if (isActive) {
@@ -135,81 +143,64 @@ fun TrackRow(
                 }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(RowArtworkGap))
 
-            // Title, artist, badges
+            // Title, artist, inline link status
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = track.title,
-                    color = TextPrimary,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Normal,
+                    style = RowTitle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
                 Spacer(modifier = Modifier.height(2.dp))
 
-                Text(
-                    text = track.artist,
-                    color = TextTertiary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Normal,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val displayArtist = if (!sourceTitle.isNullOrBlank()) "${track.artist} · $sourceTitle" else track.artist
+                    Text(
+                        text = displayArtist,
+                        style = RowSubtitle,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = " · ",
+                        style = RowSubtitle
+                    )
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    if (!sourceTitle.isNullOrBlank()) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RadiusPill)
-                                .background(SurfaceRaised)
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = sourceTitle,
-                                color = TextSecondary,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium
-                            )
+                    LinkStatusInline(
+                        links = downloadLinks,
+                        isExpanded = isExpanded,
+                        onClick = {
+                            isExpanded = !isExpanded
+                            onExpandedChange?.invoke(isExpanded)
                         }
-                    }
-
-                    // Link summary badge
-                    LinkSummaryBadge(downloadLinks)
+                    )
                 }
             }
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Play / Pause preview button (min 48dp touch target)
+            // Play / Pause preview button (min 48dp touch target, plain 22dp icon)
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onPlayPreviewClick),
+                    .clickable(
+                        onClick = onPlayPreviewClick,
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ),
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(if (isPlaying) MusicRed else SurfaceRaised),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (isPlaying) "Pause Preview" else "Play Preview",
-                        tint = TextPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                Icon(
+                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription = if (isPlaying) "Pause Preview" else "Play Preview",
+                    tint = if (isPlaying) MusicRed else TextSecondary,
+                    modifier = Modifier.size(22.dp)
+                )
             }
         }
 
@@ -278,68 +269,9 @@ fun TrackRow(
 
         HorizontalDivider(
             color = Hairline,
-            thickness = 0.5.dp,
-            modifier = Modifier.padding(start = 60.dp)
+            thickness = HairlineThickness,
+            modifier = Modifier.padding(start = 76.dp)
         )
-    }
-}
-
-@Composable
-private fun LinkSummaryBadge(links: List<LinkEntity>) {
-    if (links.isEmpty()) {
-        BadgeContainer(bg = SurfaceRaised) {
-            Text(text = "No link", color = TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Medium)
-        }
-        return
-    }
-
-    val hasChecking = links.any { it.status == "unchecked" }
-    val aliveCount = links.count { it.status == "alive" }
-    val allCantVerify = links.isNotEmpty() && links.all { it.status == "blocked" || it.status == "error" }
-
-    when {
-        hasChecking -> {
-            BadgeContainer(bg = SurfaceRaised) {
-                Text(text = "Checking…", color = StatusCheckingColor, fontSize = 10.sp, fontWeight = FontWeight.Medium)
-            }
-        }
-        aliveCount > 0 -> {
-            BadgeContainer(bg = StatusAliveColor.copy(alpha = 0.15f)) {
-                Text(
-                    text = if (links.size == 1) "1 link" else "${links.size} links",
-                    color = StatusAliveColor,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        }
-        allCantVerify -> {
-            BadgeContainer(bg = SurfaceRaised) {
-                Text(text = "Can't verify", color = StatusBlockedColor, fontSize = 10.sp, fontWeight = FontWeight.Medium)
-            }
-        }
-        else -> {
-            BadgeContainer(bg = SurfaceRaised) {
-                Text(
-                    text = "${links.size} links",
-                    color = TextSecondary,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun BadgeContainer(bg: Color, content: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier
-            .clip(RadiusPill)
-            .background(bg)
-            .padding(horizontal = 6.dp, vertical = 2.dp)
-    ) {
-        content()
     }
 }
 

@@ -48,9 +48,17 @@ import com.djlibandro.ui.components.ArtworkView
 import com.djlibandro.ui.components.AudioActivityIndicator
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.Hairline
+import com.djlibandro.ui.theme.HairlineThickness
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.RadiusArtworkMini
+import com.djlibandro.ui.theme.RowArtworkGap
+import com.djlibandro.ui.theme.RowArtworkRadius
+import com.djlibandro.ui.theme.RowArtworkSize
+import com.djlibandro.ui.theme.RowHorizontalPadding
 import com.djlibandro.ui.theme.RowPressed
+import com.djlibandro.ui.theme.RowSubtitle
+import com.djlibandro.ui.theme.RowTitle
+import com.djlibandro.ui.theme.RowVerticalPadding
 import com.djlibandro.ui.theme.SurfaceDark
 import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
@@ -86,14 +94,14 @@ fun LibraryTrackRow(
                     indication = null,
                     onClick = onPlayClick
                 )
-                .padding(horizontal = 20.dp, vertical = 4.dp),
+                .padding(horizontal = RowHorizontalPadding, vertical = RowVerticalPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Artwork thumbnail 48x48 radius 5 with AudioActivityIndicator when active
+            // Artwork thumbnail 48x48 radius 6 with AudioActivityIndicator when active
             ArtworkView(
                 artworkUrl = track.artworkUrl?.toThumbnailUrl(),
-                size = 48.dp,
-                cornerRadius = RadiusArtworkMini,
+                size = RowArtworkSize,
+                cornerRadius = RowArtworkRadius,
                 contentDescription = track.title
             ) {
                 if (isActive) {
@@ -108,15 +116,13 @@ fun LibraryTrackRow(
                 }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(RowArtworkGap))
 
             // Title & Artist
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = track.title,
-                    color = TextPrimary,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Normal,
+                    style = RowTitle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -125,9 +131,7 @@ fun LibraryTrackRow(
 
                 Text(
                     text = track.artist,
-                    color = TextTertiary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Normal,
+                    style = RowSubtitle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -135,28 +139,23 @@ fun LibraryTrackRow(
 
             Spacer(modifier = Modifier.width(6.dp))
 
-            // Play / Pause button
+            // Play / Pause button (plain 22dp icon, min 48dp touch area)
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onPlayClick),
+                    .clickable(
+                        onClick = onPlayClick,
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ),
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(if (isPlaying) MusicRed else SurfaceRaised),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (isPlaying) "Pause" else "Play",
-                        tint = TextPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                Icon(
+                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription = if (isPlaying) "Pause" else "Play",
+                    tint = if (isPlaying) MusicRed else TextSecondary,
+                    modifier = Modifier.size(22.dp)
+                )
             }
 
             // 3-dot overflow menu
@@ -205,8 +204,8 @@ fun LibraryTrackRow(
 
         HorizontalDivider(
             color = Hairline,
-            thickness = 0.5.dp,
-            modifier = Modifier.padding(start = 60.dp)
+            thickness = HairlineThickness,
+            modifier = Modifier.padding(start = 76.dp)
         )
     }
 }
