@@ -37,13 +37,18 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.djlibandro.data.db.entity.LinkEntity
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -131,6 +136,8 @@ fun ExpandablePlayer(
     onPreviousClick: () -> Unit,
     onSeekTo: (Long) -> Unit,
     bottomBarHeight: Dp = 86.dp, // 56dp bottom bar + navigation bar padding
+    downloadLinks: List<LinkEntity> = emptyList(),
+    onDownloadLinkClick: (LinkEntity) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val track = playerState.currentTrack ?: return
@@ -437,6 +444,8 @@ fun ExpandablePlayer(
                         onNextClick = onNextClick,
                         onPreviousClick = onPreviousClick,
                         onSeekTo = onSeekTo,
+                        downloadLinks = downloadLinks,
+                        onDownloadLinkClick = onDownloadLinkClick,
                         onVolumeChange = { vol ->
                             audioManager?.setStreamVolume(AudioManager.STREAM_MUSIC, vol.toInt(), 0)
                             currentVolume = vol
@@ -558,6 +567,8 @@ private fun RegularNowPlayingContent(
     onNextClick: () -> Unit,
     onPreviousClick: () -> Unit,
     onSeekTo: (Long) -> Unit,
+    downloadLinks: List<LinkEntity> = emptyList(),
+    onDownloadLinkClick: (LinkEntity) -> Unit = {},
     onVolumeChange: (Float) -> Unit,
     onCollapse: () -> Unit
 ) {
@@ -606,68 +617,148 @@ private fun RegularNowPlayingContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.Start
         ) {
-            // Marquee Title with 32dp edge gradient fade
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                    .drawWithContent {
-                        drawContent()
-                        val fadePx = 32.dp.toPx()
-                        if (size.width > fadePx * 2) {
-                            drawRect(
-                                brush = Brush.horizontalGradient(
-                                    0f to Color.Transparent,
-                                    (fadePx / size.width) to Color.Black,
-                                    (1f - fadePx / size.width) to Color.Black,
-                                    1f to Color.Transparent
+            val filteredLinks = remember(downloadLinks) { playerDownloadLinks(downloadLinks) }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    // Marquee Title with 32dp edge gradient fade
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                            .drawWithContent {
+                                drawContent()
+                                val fadePx = 32.dp.toPx()
+                                if (size.width > fadePx * 2) {
+                                    drawRect(
+                                        brush = Brush.horizontalGradient(
+                                            0f to Color.Transparent,
+                                            (fadePx / size.width) to Color.Black,
+                                            (1f - fadePx / size.width) to Color.Black,
+                                            1f to Color.Transparent
+                                        ),
+                                        blendMode = BlendMode.DstIn
+                                    )
+                                }
+                            }
+                    ) {
+                        Text(
+                            text = track.title,
+                            color = TextPrimary,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            modifier = if (isOpen) Modifier.basicMarquee() else Modifier
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    // Marquee Subtitle with 32dp edge gradient fade
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                            .drawWithContent {
+                                drawContent()
+                                val fadePx = 32.dp.toPx()
+                                if (size.width > fadePx * 2) {
+                                    drawRect(
+                                        brush = Brush.horizontalGradient(
+                                            0f to Color.Transparent,
+                                            (fadePx / size.width) to Color.Black,
+                                            (1f - fadePx / size.width) to Color.Black,
+                                            1f to Color.Transparent
+                                        ),
+                                        blendMode = BlendMode.DstIn
+                                    )
+                                }
+                            }
+                    ) {
+                        Text(
+                            text = track.artist,
+                            color = Color.White.copy(alpha = 0.60f),
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Normal,
+                            maxLines = 1,
+                            modifier = if (isOpen) Modifier.basicMarquee() else Modifier
+                        )
+                    }
+                }
+
+                if (filteredLinks.isNotEmpty()) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    var menuExpanded by remember { mutableStateOf(false) }
+
+                    Box {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.18f))
+                                .clickable(
+                                    enabled = isOpen,
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    onClick = {
+                                        if (filteredLinks.size == 1) {
+                                            onDownloadLinkClick(filteredLinks.first())
+                                        } else {
+                                            menuExpanded = true
+                                        }
+                                    }
                                 ),
-                                blendMode = BlendMode.DstIn
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Download,
+                                contentDescription = "Download",
+                                tint = Color.White,
+                                modifier = Modifier.size(22.dp)
                             )
                         }
-                    }
-            ) {
-                Text(
-                    text = track.title,
-                    color = TextPrimary,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    modifier = if (isOpen) Modifier.basicMarquee() else Modifier
-                )
-            }
 
-            Spacer(modifier = Modifier.height(4.dp))
-
-            // Marquee Subtitle with 32dp edge gradient fade
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                    .drawWithContent {
-                        drawContent()
-                        val fadePx = 32.dp.toPx()
-                        if (size.width > fadePx * 2) {
-                            drawRect(
-                                brush = Brush.horizontalGradient(
-                                    0f to Color.Transparent,
-                                    (fadePx / size.width) to Color.Black,
-                                    (1f - fadePx / size.width) to Color.Black,
-                                    1f to Color.Transparent
-                                ),
-                                blendMode = BlendMode.DstIn
-                            )
+                        if (filteredLinks.size >= 2) {
+                            DropdownMenu(
+                                expanded = menuExpanded,
+                                onDismissRequest = { menuExpanded = false },
+                                containerColor = SurfaceRaised
+                            ) {
+                                filteredLinks.forEach { link ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(6.dp)
+                                                        .clip(CircleShape)
+                                                        .background(
+                                                            if (link.status == "alive") Color(0xFF30D158) else Color(0xFF8E8E93)
+                                                        )
+                                                )
+                                                Text(
+                                                    text = link.host,
+                                                    fontSize = 15.sp,
+                                                    color = Color.White
+                                                )
+                                            }
+                                        },
+                                        onClick = {
+                                            menuExpanded = false
+                                            onDownloadLinkClick(link)
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
-            ) {
-                Text(
-                    text = track.artist,
-                    color = Color.White.copy(alpha = 0.60f),
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Normal,
-                    maxLines = 1,
-                    modifier = if (isOpen) Modifier.basicMarquee() else Modifier
-                )
+                }
             }
 
             // Error or 30-sec snippet disclaimer

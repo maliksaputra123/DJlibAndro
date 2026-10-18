@@ -1,5 +1,7 @@
 package com.djlibandro
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +26,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import com.djlibandro.ui.components.AppBottomBar
 import com.djlibandro.ui.components.AppTab
 import com.djlibandro.ui.components.ExpandablePlayer
@@ -40,6 +47,7 @@ import com.djlibandro.ui.theme.MiniPlayerHeight
 import com.djlibandro.ui.theme.TabBarFadeHeight
 import com.djlibandro.ui.theme.TabBarRowHeight
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Composable
 fun MainNavigation(
     container: AppContainer = (LocalContext.current.applicationContext as? DjLibAndroApplication)?.container
@@ -111,6 +119,13 @@ fun MainNavigation(
     val queueListState = rememberLazyListState()
     val libraryListState = rememberLazyListState()
 
+    val context = LocalContext.current
+    val downloadLinks by remember(container) {
+        container.audioPreviewPlayer.playerState
+            .map { it.currentTrack?.id }.distinctUntilChanged()
+            .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else container.repository.getDownloadLinksForTrack(id) }
+    }.collectAsState(initial = emptyList())
+
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
@@ -169,7 +184,16 @@ fun MainNavigation(
                             onNextClick = { container.audioPreviewPlayer.playNext() },
                             onPreviousClick = { container.audioPreviewPlayer.playPrevious() },
                             onSeekTo = { posMs -> container.audioPreviewPlayer.seekTo(posMs) },
-                            bottomBarHeight = bottomBarHeight
+                            bottomBarHeight = bottomBarHeight,
+                            downloadLinks = downloadLinks,
+                            onDownloadLinkClick = { link ->
+                                try {
+                                    val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(link.url)).apply {
+                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    }
+                                    context.startActivity(browserIntent)
+                                } catch (_: Exception) {}
+                            }
                         )
                     }
                 }

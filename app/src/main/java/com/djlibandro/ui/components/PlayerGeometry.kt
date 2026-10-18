@@ -1,6 +1,26 @@
 package com.djlibandro.ui.components
 
 import androidx.compose.ui.graphics.Color
+import com.djlibandro.data.db.entity.LinkEntity
+
+/**
+ * Filters out dead links, deduplicates by URL, and sorts links in order:
+ * alive -> unchecked -> blocked/error.
+ */
+fun playerDownloadLinks(links: List<LinkEntity>): List<LinkEntity> {
+    return links
+        .filter { it.status != "dead" }
+        .sortedWith(
+            compareBy { link ->
+                when (link.status) {
+                    "alive" -> 0
+                    "unchecked" -> 1
+                    else -> 2
+                }
+            }
+        )
+        .distinctBy { it.url }
+}
 
 /**
  * Pure Float/pixel geometry functions for ExpandablePlayer transitions.

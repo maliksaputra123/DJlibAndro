@@ -1,6 +1,7 @@
 package com.djlibandro.ui.components
 
 import androidx.compose.ui.graphics.Color
+import com.djlibandro.data.db.entity.LinkEntity
 import com.djlibandro.ui.theme.PlayerSpringStiffness
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -229,6 +230,48 @@ class PlayerGeometryTest {
 
         // (0, 5000) -> false (dragY must be > 0f)
         assertEquals(false, shouldDismissPlayer(0f, 5000f, h))
+    }
+
+    @Test
+    fun testPlayerDownloadLinks() {
+        // 1. Empty list
+        val emptyResult = playerDownloadLinks(emptyList())
+        assertTrue(emptyResult.isEmpty())
+
+        // 2. Dead links filtered out
+        val deadOnly = listOf(
+            LinkEntity(id = 1, trackId = 10, url = "https://dead.com", kind = "download_button", host = "dead.com", status = "dead")
+        )
+        assertTrue(playerDownloadLinks(deadOnly).isEmpty())
+
+        // 3. Ordering: alive -> unchecked -> blocked / error
+        val mixedLinks = listOf(
+            LinkEntity(id = 1, trackId = 10, url = "https://error.com", kind = "download_button", host = "error.com", status = "error"),
+            LinkEntity(id = 2, trackId = 10, url = "https://alive1.com", kind = "download_button", host = "alive1.com", status = "alive"),
+            LinkEntity(id = 3, trackId = 10, url = "https://blocked.com", kind = "download_button", host = "blocked.com", status = "blocked"),
+            LinkEntity(id = 4, trackId = 10, url = "https://unchecked.com", kind = "download_button", host = "unchecked.com", status = "unchecked"),
+            LinkEntity(id = 5, trackId = 10, url = "https://dead.com", kind = "download_button", host = "dead.com", status = "dead"),
+            LinkEntity(id = 6, trackId = 10, url = "https://alive2.com", kind = "download_button", host = "alive2.com", status = "alive")
+        )
+        val sortedResult = playerDownloadLinks(mixedLinks)
+        assertEquals(5, sortedResult.size) // dead removed
+        assertEquals("alive", sortedResult[0].status)
+        assertEquals("alive", sortedResult[1].status)
+        assertEquals("unchecked", sortedResult[2].status)
+        assertEquals("error", sortedResult[3].status)
+        assertEquals("blocked", sortedResult[4].status)
+
+        // 4. Duplicate URLs deduplicated
+        val duplicateLinks = listOf(
+            LinkEntity(id = 1, trackId = 10, url = "https://dup.com", kind = "download_button", host = "dup.com", status = "unchecked"),
+            LinkEntity(id = 2, trackId = 10, url = "https://dup.com", kind = "download_button", host = "dup.com", status = "alive"),
+            LinkEntity(id = 3, trackId = 10, url = "https://unique.com", kind = "download_button", host = "unique.com", status = "alive")
+        )
+        val deduplicated = playerDownloadLinks(duplicateLinks)
+        assertEquals(2, deduplicated.size)
+        assertEquals("https://dup.com", deduplicated[0].url)
+        assertEquals("alive", deduplicated[0].status) // alive priority preserved
+        assertEquals("https://unique.com", deduplicated[1].url)
     }
 }
 
