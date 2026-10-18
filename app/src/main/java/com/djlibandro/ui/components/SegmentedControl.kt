@@ -9,23 +9,30 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.djlibandro.ui.theme.RadiusPill
-import com.djlibandro.ui.theme.SurfaceDark
-import com.djlibandro.ui.theme.SurfaceRaised
-import com.djlibandro.ui.theme.TextPrimary
+import com.djlibandro.ui.theme.SegmentedHeight
+import com.djlibandro.ui.theme.SegmentedRadius
 import com.djlibandro.ui.theme.TextSecondary
 
+private val SegmentedTrackColor = Color(0xFF1C1C1E)
+private val SegmentedThumbColor = Color(0xFF636366)
+
 /**
- * Pill-shaped segmented control (e.g. All / Has link).
+ * Apple Music style segmented control (FIX-6 B4):
+ * - Height: SegmentedHeight (32dp)
+ * - Track: #1C1C1E, radius: SegmentedRadius (9dp), padding: 2dp
+ * - Thumb: #636366, radius: 7dp
+ * - Text: 13sp, selected white SemiBold, unselected TextSecondary Medium
  */
 @Composable
 fun SegmentedControl(
@@ -37,23 +44,23 @@ fun SegmentedControl(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(36.dp)
-            .clip(RadiusPill)
-            .background(SurfaceDark)
+            .height(SegmentedHeight)
+            .clip(RoundedCornerShape(SegmentedRadius))
+            .background(SegmentedTrackColor)
             .padding(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         items.forEachIndexed { index, title ->
             val isSelected = index == selectedIndex
-            val backgroundColor = if (isSelected) SurfaceRaised else SurfaceDark
-            val textColor = if (isSelected) TextPrimary else TextSecondary
-            val fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+            val backgroundColor = if (isSelected) SegmentedThumbColor else Color.Transparent
+            val textColor = if (isSelected) Color.White else TextSecondary
+            val fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
 
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clip(RadiusPill)
+                    .clip(RoundedCornerShape(7.dp))
                     .background(backgroundColor)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -73,3 +80,4 @@ fun SegmentedControl(
         }
     }
 }
+
