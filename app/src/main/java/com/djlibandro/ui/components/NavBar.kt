@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
@@ -76,12 +77,14 @@ fun NavBar(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.graphicsLayer {
                         alpha = titleAlpha().coerceIn(0f, 1f)
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
                     }
                 )
             } else if (titleContent != null) {
                 Box(
                     modifier = Modifier.graphicsLayer {
                         alpha = titleAlpha().coerceIn(0f, 1f)
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
                     }
                 ) {
                     titleContent()

@@ -93,8 +93,7 @@ fun LibraryScreen(
     val titleHeightPx = with(density) { LargeTitleRowHeight.toPx() }
     val libraryTitleAlpha = remember {
         derivedStateOf {
-            if (tracks.isEmpty()) 0f
-            else if (listState.firstVisibleItemIndex > 0) 1f
+            if (listState.firstVisibleItemIndex > 0) 1f
             else largeTitleCollapse(listState.firstVisibleItemScrollOffset.toFloat(), titleHeightPx)
         }
     }
@@ -121,7 +120,7 @@ fun LibraryScreen(
             // Header: Title, Search, and Sort in NavBar
             NavBar(
                 title = "Library",
-                titleAlpha = { libraryTitleAlpha.value },
+                titleAlpha = { if (tracks.isEmpty()) 0f else libraryTitleAlpha.value },
                 actions = {
                     // Search Button (24dp MusicRed)
                     IconButton(
@@ -212,17 +211,6 @@ fun LibraryScreen(
                 }
             }
 
-            // Crate Filter Chips
-            CrateChipRow(
-                crates = crates,
-                selectedCrateId = selectedCrateId,
-                onSelectCrate = { viewModel.selectCrate(it) },
-                onCreateCrateClick = { showCreateCrateDialog = true },
-                onManageCratesClick = { showManageCratesDialog = true }
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
             // Track list or Empty state
             if (tracks.isEmpty()) {
                 val hasFilter = searchQuery.isNotBlank() || selectedCrateId != null
@@ -232,6 +220,14 @@ fun LibraryScreen(
                         .weight(1f)
                 ) {
                     LargeTitle(title = "Library")
+                    CrateChipRow(
+                        crates = crates,
+                        selectedCrateId = selectedCrateId,
+                        onSelectCrate = { viewModel.selectCrate(it) },
+                        onCreateCrateClick = { showCreateCrateDialog = true },
+                        onManageCratesClick = { showManageCratesDialog = true }
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
                     EmptyState(
                         title = if (hasFilter) "No matching tracks" else "Library is empty",
                         subtitle = if (hasFilter) {
@@ -257,6 +253,16 @@ fun LibraryScreen(
                     ) {
                         item(key = "large_title") {
                             LargeTitle(title = "Library")
+                        }
+                        item(key = "crate_chips") {
+                            CrateChipRow(
+                                crates = crates,
+                                selectedCrateId = selectedCrateId,
+                                onSelectCrate = { viewModel.selectCrate(it) },
+                                onCreateCrateClick = { showCreateCrateDialog = true },
+                                onManageCratesClick = { showManageCratesDialog = true }
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
                         }
                         items(
                             items = tracks,

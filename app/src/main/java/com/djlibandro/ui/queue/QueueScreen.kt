@@ -64,8 +64,7 @@ fun QueueScreen(
     val titleHeightPx = with(density) { LargeTitleRowHeight.toPx() }
     val queueTitleAlpha = remember {
         derivedStateOf {
-            if (tracks.isEmpty()) 0f
-            else if (listState.firstVisibleItemIndex > 0) 1f
+            if (listState.firstVisibleItemIndex > 0) 1f
             else largeTitleCollapse(listState.firstVisibleItemScrollOffset.toFloat(), titleHeightPx)
         }
     }
@@ -84,7 +83,7 @@ fun QueueScreen(
         ) {
             NavBar(
                 title = "Queue",
-                titleAlpha = { queueTitleAlpha.value }
+                titleAlpha = { if (tracks.isEmpty()) 0f else queueTitleAlpha.value }
             )
 
             if (tracks.isEmpty()) {

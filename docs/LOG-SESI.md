@@ -954,5 +954,26 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `docs/LOG-SESI.md`
 - **Hasil:** FIX 6 Tahap B Selesai (165/165 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.1.0 Build 11 Ready; belum terverifikasi di HP / status FPS tidak terukur).
 
+### Sesi 23 — 19 Oktober 2026 (Audit Skeptis & Penguatan FIX 6 Tahap B: Eliminasi Stale Capture Scroll Alpha, Restorasi Hirarki Visual CrateChipRow, ModulateAlpha NavBar & Penambahan LinkStatusInlineTest)
+- **Dikerjakan:**
+  - **Audit Skeptis & Investigasi Cacat FIX-6 Tahap B:**
+    - Menemukan dan memperbaiki fatal functional bug *stale closure capture* pada `queueTitleAlpha` (`QueueScreen.kt`) dan `libraryTitleAlpha` (`LibraryScreen.kt`): `remember { derivedStateOf { if (tracks.isEmpty()) ... } }` tanpa keys menangkap referensi lokal immutable `tracks` pada komposisi awal (yang selalu bernilai kosong saat startup). Hal ini menyebabkan pembacaan `.isEmpty()` selalu bernilai true selamanya di dalam closure, sehingga `queueTitleAlpha` dan `libraryTitleAlpha` terkunci permanen pada nilai `0f` saat di-scroll (judul kecil dan garis hairline di NavBar tidak pernah muncul). Diperbaiki dengan membersihkan dependency state luar dari `derivedStateOf` dan mengevaluasi `tracks.isEmpty()` secara reaktif langsung pada parameter lambda `titleAlpha = { if (tracks.isEmpty()) 0f else ... }` di `NavBar`.
+    - Menemukan dan memperbaiki cacat hirarki visual pada `LibraryScreen.kt`: Pada commit F6-B3 sebelumnya, `CrateChipRow` ditaruh di atas `LargeTitle("Library")` sehingga chip kategori tampil di atas judul utama halaman, dan saat di-scroll judul besar tergulung di bawah baris chip. Diperbaiki dengan mengembalikan hirarki visual Apple Music: `LargeTitle("Library")` berada di paling atas (item 0 LazyColumn dan di atas EmptyState), diikuti `CrateChipRow` (item 1 LazyColumn dan tepat di bawah LargeTitle saat kosong), disusul daftar lagu `LibraryTrackRow`.
+    - Menemukan dan menegakkan kepatuhan Definition of Done (Bagian 7 FIX-6_PROMPT.md) pada `NavBar.kt`: Menambahkan `compositingStrategy = CompositingStrategy.ModulateAlpha` pada modifier `graphicsLayer` judul dan `titleContent` untuk mencegah alokasi tekstur offscreen GPU Mali-T830 saat judul ber-alpha 0..1.
+    - Menambahkan suite pengujian unit baru `LinkStatusInlineTest.kt` (3 unit test komprehensif menguji pemetaan warna `resolveLinkStatusColor`, label teks `resolveLinkStatusText`, dan status kombinasi `resolveLinkStateAndCount`).
+    - Menjalankan `./gradlew.bat testDebugUnitTest`: 168/168 unit test lulus 100% (0 failures, 0 errors across 23 test suites).
+    - Mengompilasi ulang APK rilis via `./gradlew.bat assembleRelease`: Sukses terkompilasi dalam 1m 15s.
+    - Verifikasi ulang `apksigner`: Lolos verifikasi APK Signature Scheme v2 (min-sdk 27).
+    - Verifikasi ulang `aapt2 dump badging`: `versionCode='11' versionName='1.1.0' minSdkVersion:'27' targetSdkVersion:'36'`.
+- **File yang berubah:**
+  - `app/src/main/java/com/djlibandro/ui/components/NavBar.kt` (tambah ModulateAlpha)
+  - `app/src/main/java/com/djlibandro/ui/queue/QueueScreen.kt` (eliminasi stale closure capture)
+  - `app/src/main/java/com/djlibandro/ui/library/LibraryScreen.kt` (eliminasi stale capture & perbaikan hirarki CrateChipRow)
+  - `app/src/test/java/com/djlibandro/ui/components/LinkStatusInlineTest.kt` (dibuat)
+  - `ACUAN.md` (diperbarui)
+  - `docs/LOG-SESI.md` (diperbarui)
+- **Hasil:** FIX 6 Tahap B Hardened & Audited (168/168 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.1.0 Build 11 Ready; belum terverifikasi di HP / status FPS tidak terukur).
+
+
 
 
