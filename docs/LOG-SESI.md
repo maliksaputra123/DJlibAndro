@@ -873,8 +873,8 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - Menambahkan entri `PlayerGeometryKt` dan `MorphingArtworkKt` ke `app/src/main/baseline-prof.txt` (diverifikasi oleh `OptimizationAssetsTest`).
   - **F6-A7 (Rilis Sementara 1.0.9 Build 10):**
     - Menaikkan versi di `app/build.gradle.kts`: `versionCode = 10`, `versionName = "1.0.9"`.
-    - Seluruh unit test (158/158 tes) lulus 100%.
-    - Menjalankan `./gradlew assembleRelease`: Berhasil menghasilkan APK `app/build/outputs/apk/release/djlibandro-v1.0.9-build10-release.apk` (3.449.974 bytes).
+    - Seluruh unit test (159/159 tes) lulus 100% mencakup testFullArtworkRectCalculation.
+    - Menjalankan `./gradlew assembleRelease`: Berhasil menghasilkan APK `app/build/outputs/apk/release/djlibandro-v1.0.9-build10-release.apk` (3.449.977 bytes).
     - Verifikasi `apksigner`: Lulus verifikasi APK Signature Scheme v2 (min-sdk 27).
     - Verifikasi `aapt2`: `versionCode='10' versionName='1.0.9'`.
     - Status HP fisik: `adb devices` tidak mendeteksi perangkat fisik -> status performa J7 Prime **"tidak terukur"** / **"belum terverifikasi di HP"**.
@@ -891,7 +891,7 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `app/src/test/java/com/djlibandro/ui/components/PlayerGeometryTest.kt`
   - `ACUAN.md`
   - `docs/LOG-SESI.md`
-- **Hasil:** FIX 6 Tahap A Selesai (158/158 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.9 Build 10 Ready; kedip dihilangkan secara struktural di kode, belum terverifikasi di HP / status FPS tidak terukur; BERHENTI DI CHECKPOINT A menunggu pengujian Malik di J7 Prime).
+- **Hasil:** FIX 6 Tahap A Selesai (159/159 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.9 Build 10 Ready; kedip dihilangkan secara struktural di kode, recomposition progress dieliminasi via derivedStateOf, double-tap race condition onExpandClick dicegah, belum terverifikasi di HP / status FPS tidak terukur; BERHENTI DI CHECKPOINT A menunggu pengujian Malik di J7 Prime).
 
 
 
