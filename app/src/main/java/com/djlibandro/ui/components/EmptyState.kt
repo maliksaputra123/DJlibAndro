@@ -16,18 +16,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.djlibandro.ui.theme.StrokeGray
 import com.djlibandro.ui.theme.TextPrimary
+import com.djlibandro.ui.theme.TextSecondary
 import com.djlibandro.ui.theme.TextTertiary
 
 /**
- * Functional empty state component following Sim-Radio EmptyScreenView:
- * - Icon: 48.dp, StrokeGray
- * - Title: 22.sp, SemiBold, TextPrimary, top spacing 16.dp
- * - Description: 17.sp, Regular, TextTertiary (#808080), top spacing 8.dp
- * - Center aligned
+ * Functional empty state component following Apple Music dark (FIX-6 B5):
+ * - Icon: 56.dp, TextTertiary
+ * - Title: 20.sp, Bold, TextPrimary, top spacing 16.dp
+ * - Description: 15.sp, Normal, TextSecondary, top spacing 8.dp
+ * - Center aligned, shifted up ~40dp
  */
 @Composable
 fun EmptyState(
@@ -41,7 +42,8 @@ fun EmptyState(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 32.dp),
+            .padding(horizontal = 24.dp, vertical = 32.dp)
+            .offset(y = (-40).dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -49,8 +51,8 @@ fun EmptyState(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = StrokeGray,
-                modifier = Modifier.size(48.dp)
+                tint = TextTertiary,
+                modifier = Modifier.size(56.dp)
             )
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -58,8 +60,8 @@ fun EmptyState(
         Text(
             text = title,
             color = TextPrimary,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
 
@@ -67,11 +69,11 @@ fun EmptyState(
 
         Text(
             text = subtitle,
-            color = TextTertiary,
-            fontSize = 17.sp,
+            color = TextSecondary,
+            fontSize = 15.sp,
             fontWeight = FontWeight.Normal,
             textAlign = TextAlign.Center,
-            lineHeight = 22.sp
+            lineHeight = 21.sp
         )
 
         if (!actionText.isNullOrBlank() && onActionClick != null) {
