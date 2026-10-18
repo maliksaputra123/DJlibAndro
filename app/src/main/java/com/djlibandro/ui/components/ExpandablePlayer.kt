@@ -155,13 +155,12 @@ fun ExpandablePlayer(
         }
     }
 
-    // Prefetch 500px large artwork for active track into Coil cache (B8)
+    // Prefetch 500px large artwork for active track into Coil cache (B8, F7-P3)
     LaunchedEffect(track.id, track.artworkUrl) {
         val largeUrl = track.artworkUrl?.toLargeArtworkUrl()
         if (!largeUrl.isNullOrBlank()) {
-            val request = coil.request.ImageRequest.Builder(context)
-                .data(largeUrl)
-                .build()
+            val thumbKey = track.artworkUrl.toThumbnailUrl()
+            val request = artworkLargeRequest(context, largeUrl, thumbKey)
             coil.Coil.imageLoader(context).enqueue(request)
         }
     }

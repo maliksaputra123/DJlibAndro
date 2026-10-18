@@ -109,4 +109,10 @@ class DesignTokensTest {
         val hairlineStart = RowHorizontalPadding + RowArtworkSize + RowArtworkGap
         assertEquals(76.dp, hairlineStart)
     }
+
+    @Test
+    fun testArtworkLargeRequestPx() {
+        assertEquals(500, com.djlibandro.ui.components.ArtworkLargeRequestPx)
+    }
 }
+

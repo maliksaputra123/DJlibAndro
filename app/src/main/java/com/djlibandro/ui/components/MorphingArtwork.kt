@@ -1,5 +1,6 @@
 package com.djlibandro.ui.components
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +27,16 @@ import coil.request.ImageRequest
 import com.djlibandro.ui.theme.ArtworkBackground
 import kotlin.math.roundToInt
 
+const val ArtworkLargeRequestPx = 500
+
+fun artworkLargeRequest(context: Context, largeUrl: String, thumbKey: String?): ImageRequest =
+    ImageRequest.Builder(context)
+        .data(largeUrl)
+        .size(ArtworkLargeRequestPx)
+        .apply { if (!thumbKey.isNullOrBlank()) placeholderMemoryCacheKey(thumbKey) }
+        .crossfade(120)
+        .build()
+
 /**
  * Single morphing artwork component adapting continuously between mini player capsule and full screen player.
  * Rect, corner radius, and shadow elevation are evaluated only in layout/draw lambdas without triggering recomposition per frame.
@@ -41,11 +52,11 @@ fun MorphingArtwork(
 ) {
     val context = LocalContext.current
     val imageRequest = remember(url, placeholderKey) {
-        ImageRequest.Builder(context)
-            .data(url)
-            .placeholderMemoryCacheKey(placeholderKey)
-            .crossfade(true)
-            .build()
+        if (!url.isNullOrBlank()) {
+            artworkLargeRequest(context, url, placeholderKey)
+        } else {
+            null
+        }
     }
 
     Box(
