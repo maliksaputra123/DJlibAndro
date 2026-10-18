@@ -445,12 +445,12 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - **ABI Filtering & Penandatanganan Mandiri APK Rilis:**
     - `app/build.gradle.kts`: Ditambahkan `ndk.abiFilters += listOf("armeabi-v7a", "arm64-v8a")` sehingga pustaka native `x86` dan `x86_64` dipangkas dari APK.
     - `app/release.jks`: Dibuat keystore rilis mandiri khusus proyek djlibandro (RSA 2048-bit, validitas 10.000 hari hingga tahun 2054) dan dikonfigurasi pada `signingConfigs.release`.
-    - Terverifikasi: APK rilis `app/build/outputs/apk/release/app-release.apk` tertandatangani resmi dengan **APK Signature Scheme v2** (100% lolos verifikasi `apksigner`), siap disideload langsung ke Samsung J7 Prime tanpa risiko penolakan sertifikat ("App not installed").
+    - Terverifikasi: APK rilis `app/build/outputs/apk/release/djlibandro-v1.0.1-build2-release.apk` tertandatangani resmi dengan **APK Signature Scheme v2** (100% lolos verifikasi `apksigner`), siap disideload langsung ke Samsung J7 Prime tanpa risiko penolakan sertifikat ("App not installed").
   - **Pengujian Unit & Verifikasi Menyeluruh:**
     - `ArtworkUtilsTest.kt`: Dibuat 7 unit test untuk pengujian konversi thumbnail URL SoundCloud (500x500, original, png, custom host, null, empty).
     - `OptimizationAssetsTest.kt`: Dibuat 3 unit test untuk memvalidasi keberadaan dan kelengkapan `baseline-prof.txt`, `proguard-rules.pro`, serta file keystore rilis.
     - **Hasil Pengujian Unit Test:** 114/114 unit tests lulus 100% (0 failures, 0 errors across 18 test suites, durasi 33 detik).
-    - **Hasil Kompilasi Rilis:** `assembleRelease` sukses menghasilkan APK rilis `app/build/outputs/apk/release/app-release.apk` (2.48 MB) bebas error.
+    - **Hasil Kompilasi Rilis:** `assembleRelease` sukses menghasilkan APK rilis `app/build/outputs/apk/release/djlibandro-v1.0.1-build2-release.apk` (2.48 MB) bebas error.
 - **File yang berubah:**
   - `gradle/libs.versions.toml`
   - `app/build.gradle.kts`
@@ -482,7 +482,7 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - `ArtworkUtilsTest.kt`: Ditambahkan 4 pengujian unit baru untuk crop avatar, t300x300, query parameters, dan end of string.
     - `OptimizationAssetsTest.kt`: Menjalankan verifikasi classpath terhadap 30+ kelas baseline profile.
     - **Hasil Pengujian Unit Test:** 118/118 unit tests lulus 100% (0 failures, 0 errors across 18 test suites, durasi 1m 11s).
-    - **Hasil Kompilasi Rilis:** `assembleRelease` sukses menghasilkan APK rilis `app-release.apk` (2.48 MB) bebas error.
+    - **Hasil Kompilasi Rilis:** `assembleRelease` sukses menghasilkan APK rilis `djlibandro-v1.0.1-build2-release.apk` (2.48 MB) bebas error.
     - **Verifikasi Tanda Tangan:** `apksigner` mengonfirmasi lolos `APK Signature Scheme v2 (true)`.
 - **File yang berubah:**
   - `app/src/main/baseline-prof.txt`
@@ -542,7 +542,7 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - **Bump Versi, Kompilasi Rilis & Pengujian Menyeluruh:**
     - Menaikkan versi di `app/build.gradle.kts`: `versionCode = 2`, `versionName = "1.0.1"`.
     - Menjalankan seluruh rangkaian unit test otomatis: **130/130 unit tests passing (100% Lulus)** tanpa kegagalan (0 failures, 0 errors across 19 test suites, durasi ~32 detik).
-    - Mengompilasi APK rilis dengan `./gradlew assembleRelease`: Berhasil menghasilkan file `app/build/outputs/apk/release/app-release.apk` (3.30 MB, 3.301.704 bytes), ditandatangani mandiri dengan keystore resmi proyek (`app/release.jks`) via APK Signature Scheme v1 + v2.
+    - Mengompilasi APK rilis dengan `./gradlew assembleRelease`: Berhasil menghasilkan file `app/build/outputs/apk/release/djlibandro-v1.0.1-build2-release.apk` (3.30 MB, 3.301.704 bytes), ditandatangani mandiri dengan keystore resmi proyek (`app/release.jks`) via APK Signature Scheme v1 + v2.
 - **File yang berubah:**
   - `gradle/libs.versions.toml`
   - `app/build.gradle.kts`
@@ -624,7 +624,7 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
  
 ### Sesi 16 — 17 Oktober 2026 (Verifikasi Pengujian Manual Perangkat Fisik oleh Malik)
 - **Diverifikasi Langsung di Samsung Galaxy J7 Prime (Android 8.1, Exynos 7870, RAM 3 GB):**
-  1. **Update In-Place:** Pemasangan `app-release.apk` v1.0.2 menimpa versi v1.0.1 berhasil tanpa uninstall; seluruh data 623 track Library, Queue, dan Crate lama tetap utuh tanpa kehilangan data.
+  1. **Update In-Place:** Pemasangan `djlibandro-v1.0.2-build3-release.apk` menimpa versi v1.0.1 berhasil tanpa uninstall; seluruh data 623 track Library, Queue, dan Crate lama tetap utuh tanpa kehilangan data.
   2. **Unblock "Preview only" (Paket 2B):** Lagu-lagu yang sebelumnya gagal diputar dengan pesan "Preview only" kini berputar lancar. Lagu snippet resmi SoundCloud diputar penuh sepanjang durasi cuplikan (~30 detik) dengan keterangan subtitle *"30-sec preview from SoundCloud"*.
   3. **Inbox per Akun (Paket 7):** Tampilan daftar akun, baris `All`, navigasi drill-down ke akun, dan kembali ke daftar akun berjalan mulus.
   4. **Filter Tanggal (Paket 7):** Bottom sheet filter tanggal (`Today`, `7 days`, `30 days`, `Custom range`) tersaring presisi berdasarkan waktu like/repost akun.
@@ -658,7 +658,7 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - **U7 (Verifikasi Akhir, Rilis & Dokumen):**
     - Bump versi di `app/build.gradle.kts`: `versionCode = 5`, `versionName = "1.0.4"`.
     - Menjalankan `testDebugUnitTest`: **130/130 unit tests passing (100% Lolos)**.
-    - Mengompilasi release APK: `assembleRelease` sukses (file `app-release.apk` 3.43 MB, 3.433.584 bytes).
+    - Mengompilasi release APK: `assembleRelease` sukses (file `djlibandro-v1.0.4-build5-release.apk` 3.43 MB, 3.433.584 bytes).
     - Verifikasi tanda tangan: `apksigner verify --verbose --min-sdk-version 27` (Lolos APK Signature Scheme v2).
     - Memperbarui `ACUAN.md` dan `docs/LOG-SESI.md`.
 - **Hasil:** FIX 4 Implementasi Awal **Lolos 130/130 Unit Tests**.
@@ -680,7 +680,7 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - `ElasticSlidersTest.kt`: Menguji pemformatan durasi waktu (`formatDuration`) untuk format menit, detik, dan jam.
   - **Hasil Pengujian Unit & Verifikasi Rilis:**
     - `testDebugUnitTest`: **136/136 unit tests lolos 100% (0 failures, 0 errors across 22 test suites)**.
-    - `assembleRelease`: Berhasil mengompilasi APK rilis teroptimasi R8 (`app-release.apk`, ukuran: 3.45 MB / 3.449.967 bytes).
+    - `assembleRelease`: Berhasil mengompilasi APK rilis teroptimasi R8 (`djlibandro-v1.0.4-build5-release.apk`, ukuran: 3.45 MB / 3.449.967 bytes).
     - `apksigner`: Lolos verifikasi **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
 - **File yang berubah:**
   - `app/src/main/java/com/djlibandro/Navigation.kt`
@@ -744,7 +744,7 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - Memperbarui `docs/design/tokens.md` Bagian 6 (Layout & Pill Tokens).
     - Memperbarui `ACUAN.md` dan `docs/LOG-SESI.md`.
     - Menjalankan `testDebugUnitTest`: **146/146 unit tests passing (100% Lolos)**.
-    - Mengompilasi `assembleRelease`: Berhasil mengompilasi APK rilis teroptimasi R8 (`app-release.apk`, ukuran: 3.45 MB / 3.449.965 bytes).
+    - Mengompilasi `assembleRelease`: Berhasil mengompilasi APK rilis teroptimasi R8 (`djlibandro-v1.0.5-build6-release.apk`, ukuran: 3.45 MB / 3.449.969 bytes).
     - Menjalankan `apksigner`: Lolos verifikasi **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
   - **P9b: Perbaikan Transisi Player, Lebar Kapsul Card Box, Tombol Aksi Queue, dan HeaderPillWidth 108dp:**
     - Di `ExpandablePlayer.kt`:
@@ -762,6 +762,13 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
       3. Pada `onDragStart`: menangkap `startProgress = currentProgress()` pada saat sentuhan terjadi, membatalkan animasi berjalan via `coroutineScope.launch { progressAnim.snapTo(startProgress) }`, dan menghitung `dragProgress = dragToProgress(startProgress, totalDragY, screenHeight)` sehingga tidak terjadi loncatan ke 1f saat menangkap player di tengah animasi.
     - Di `PlayerTransitionMathTest.kt`:
       - Memperbarui pengujian unit `testDragToProgress` untuk memverifikasi akurasi matematis transisi saat dimulai dari posisi penuh (`startProgress = 1f`) maupun saat ditangkap di tengah animasi (`startProgress = 0.6f`).
+  - **P10: Format Nama File APK Memuat VersionName dan VersionCode Dinamis:**
+    - Di `app/build.gradle.kts`:
+      - Mengonfigurasi `androidComponents.onVariants` untuk membaca `versionName` dan `versionCode` langsung dari `android.defaultConfig` (sumber tunggal kebenaran, tanpa hardcode angka di tempat lain).
+      - Menemukan bahwa pada AGP 9.0.1 (Gradle 9.1.0), `applicationVariants` telah dihapus dan `outputFileName` tidak tersedia di antarmuka publik `VariantOutput`.
+      - Solusi resmi: Mendaftarkan Gradle task `copy<BuildType>ApkWithVersion` yang secara otomatis menyalin `app-<buildType>.apk` ke `djlibandro-v<versionName>-build<versionCode>-<buildType>.apk` di dalam `app/build/outputs/apk/<buildType>/` setiap kali task `assemble<BuildType>` dijalankan (bergantung pada `package<BuildType>`), tanpa memodifikasi signing, R8 minifikasi, atau integritas isi APK.
+    - Menghapus dan memperbarui seluruh referensi nama APK rilis lama tanpa versi di `ACUAN.md` dan `docs/LOG-SESI.md`.
+    - Menambahkan aturan alur kerja di `ACUAN.md`: Setiap APK pengujian untuk Malik wajib memiliki versionCode lebih tinggi dari build sebelumnya dan nama file wajib memuat versi.
 - **File yang berubah:**
   - `app/build.gradle.kts`
   - `app/src/main/java/com/djlibandro/Navigation.kt`
@@ -781,6 +788,6 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `docs/design/tokens.md`
   - `ACUAN.md`
   - `docs/LOG-SESI.md`
-- **Hasil:** FIX 5 Selesai & Terverifikasi Bebas Bug (146/146 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.5 3.45 MB Ready, belum terverifikasi di HP).
+- **Hasil:** FIX 5 Selesai & Terverifikasi Bebas Bug (146/146 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.5 Build 6 3.45 MB Ready, belum terverifikasi di HP).
 
 

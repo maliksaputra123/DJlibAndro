@@ -1,3 +1,4 @@
+import java.io.File
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -71,6 +72,52 @@ android {
       resources {
         excludes += "/META-INF/{AL2.0,LGPL2.1}"
       }
+    }
+}
+
+abstract class CopyApkWithVersionTask : DefaultTask() {
+    @get:Internal
+    abstract val apkDir: org.gradle.api.file.DirectoryProperty
+
+    @get:Input
+    abstract val sourceFileName: org.gradle.api.provider.Property<String>
+
+    @get:Input
+    abstract val targetFileName: org.gradle.api.provider.Property<String>
+
+    @TaskAction
+    fun copy() {
+        val dir = apkDir.get().asFile
+        val src = File(dir, sourceFileName.get())
+        val dst = File(dir, targetFileName.get())
+        if (src.exists()) {
+            src.copyTo(dst, overwrite = true)
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val buildTypeName = variant.buildType ?: variant.name
+        val capBuildType = buildTypeName.replaceFirstChar { it.uppercase() }
+        val vName = android.defaultConfig.versionName
+        val vCode = android.defaultConfig.versionCode
+        val targetFileStr = "djlibandro-v$vName-build$vCode-$buildTypeName.apk"
+
+        val copyApkTask = tasks.register<CopyApkWithVersionTask>("copy${capBuildType}ApkWithVersion") {
+            description = "Copies $buildTypeName APK with version name and build number in file name"
+            group = "build"
+
+            apkDir.set(layout.buildDirectory.dir("outputs/apk/$buildTypeName"))
+            sourceFileName.set("app-$buildTypeName.apk")
+            targetFileName.set(targetFileStr)
+
+            dependsOn("package$capBuildType")
+        }
+
+        tasks.matching { it.name == "assemble$capBuildType" }.configureEach {
+            dependsOn(copyApkTask)
+        }
     }
 }
 
