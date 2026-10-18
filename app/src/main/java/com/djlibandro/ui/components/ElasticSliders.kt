@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.ui.theme.PlayerTranslucent
 import com.djlibandro.ui.theme.RadiusPill
+import com.djlibandro.ui.theme.TextSecondary
 import java.util.Locale
 
 /**
@@ -148,16 +149,16 @@ fun ElasticPlaybackSlider(
 
             Text(
                 text = formatDuration(elapsedMs),
-                color = PlayerTranslucent,
+                color = TextSecondary,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Normal
             )
 
             Text(
                 text = "-${formatDuration(remainingMs)}",
-                color = PlayerTranslucent,
+                color = TextSecondary,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Normal
             )
         }
     }

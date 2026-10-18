@@ -92,7 +92,7 @@ fun MiniPlayer(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        // Title (13sp semibold) & Artist (12sp normal)
+        // Title (15sp semibold) & Artist (13sp normal)
         Column(
             modifier = Modifier.weight(1f)
         ) {
@@ -100,7 +100,7 @@ fun MiniPlayer(
                 Text(
                     text = playerState.errorMessage,
                     color = MusicRed,
-                    fontSize = 13.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -109,7 +109,7 @@ fun MiniPlayer(
                 Text(
                     text = track.title,
                     color = TextPrimary,
-                    fontSize = 13.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -119,7 +119,7 @@ fun MiniPlayer(
             Text(
                 text = track.artist,
                 color = TextSecondary,
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Normal,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -128,42 +128,54 @@ fun MiniPlayer(
 
         Spacer(modifier = Modifier.width(4.dp))
 
-        // Play / Pause button (icon 16dp, touch target 48dp)
+        // Play / Pause button (plain 24dp icon, touch target 48dp)
         if (playerState.isBuffering) {
             Box(
                 modifier = Modifier.size(48.dp),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(20.dp),
                     color = MusicRed,
                     strokeWidth = 2.dp
                 )
             }
         } else {
-            PlayerIconButton(
-                onClick = onTogglePlayPause,
-                size = 48.dp
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onTogglePlayPause
+                    ),
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = if (playerState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                     contentDescription = if (playerState.isPlaying) "Pause" else "Play",
                     tint = TextPrimary,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }
 
-        // Forward button (icon 26dp, touch target 48dp)
-        PlayerIconButton(
-            onClick = onNextClick,
-            size = 48.dp
+        // Forward button (plain 24dp icon, touch target 48dp)
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onNextClick
+                ),
+            contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Rounded.FastForward,
                 contentDescription = "Next",
                 tint = TextPrimary,
-                modifier = Modifier.size(26.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
     }

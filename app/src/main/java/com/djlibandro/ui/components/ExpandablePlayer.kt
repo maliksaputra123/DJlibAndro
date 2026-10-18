@@ -656,8 +656,8 @@ private fun RegularNowPlayingContent(
             ) {
                 Text(
                     text = track.artist,
-                    color = PlayerTranslucent,
-                    fontSize = 16.sp,
+                    color = Color.White.copy(alpha = 0.60f),
+                    fontSize = 17.sp,
                     fontWeight = FontWeight.Normal,
                     maxLines = 1,
                     modifier = if (isOpen) Modifier.basicMarquee() else Modifier
@@ -695,7 +695,7 @@ private fun RegularNowPlayingContent(
 
         Spacer(modifier = Modifier.weight(1f))
 
-        // Center Buttons block (spacing: screenWidth * 0.14, icon 34dp)
+        // Center Buttons block (spacing: screenWidth * 0.14, icon prev/next 36dp, play/pause 56dp, white, no circle)
         val buttonSpacing = screenWidthDp * 0.14f
         Row(
             modifier = Modifier
@@ -705,16 +705,22 @@ private fun RegularNowPlayingContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Previous
-            PlayerIconButton(
-                onClick = onPreviousClick,
-                enabled = isOpen,
-                size = 54.dp
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        enabled = isOpen,
+                        onClick = onPreviousClick
+                    ),
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Rounded.FastRewind,
                     contentDescription = "Previous",
                     tint = Color.White,
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(36.dp)
                 )
             }
 
@@ -723,26 +729,32 @@ private fun RegularNowPlayingContent(
             // Play / Pause
             if (playerState.isBuffering) {
                 Box(
-                    modifier = Modifier.size(54.dp),
+                    modifier = Modifier.size(64.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(30.dp),
+                        modifier = Modifier.size(36.dp),
                         color = Color.White,
                         strokeWidth = 3.dp
                     )
                 }
             } else {
-                PlayerIconButton(
-                    onClick = onTogglePlayPause,
-                    enabled = isOpen,
-                    size = 54.dp
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            enabled = isOpen,
+                            onClick = onTogglePlayPause
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         contentDescription = if (isPlaying) "Pause" else "Play",
                         tint = Color.White,
-                        modifier = Modifier.size(34.dp)
+                        modifier = Modifier.size(56.dp)
                     )
                 }
             }
@@ -750,16 +762,22 @@ private fun RegularNowPlayingContent(
             Spacer(modifier = Modifier.width(buttonSpacing))
 
             // Next
-            PlayerIconButton(
-                onClick = onNextClick,
-                enabled = isOpen,
-                size = 54.dp
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        enabled = isOpen,
+                        onClick = onNextClick
+                    ),
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Rounded.FastForward,
                     contentDescription = "Next",
                     tint = Color.White,
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(36.dp)
                 )
             }
         }
