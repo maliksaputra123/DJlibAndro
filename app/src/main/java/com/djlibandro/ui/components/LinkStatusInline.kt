@@ -170,10 +170,8 @@ fun LinkStatusInline(
     nowMs: Long = System.currentTimeMillis()
 ) {
     val (state, count) = resolveLinkStateAndCount(links, nowMs)
-    val hasUncheckedOnly = links.isNotEmpty() && links.all {
-        linkDisplayState(it.status, it.checkedAt, nowMs) == LinkDisplayState.UNVERIFIED && it.status != "blocked" && it.status != "error"
-    }
-    val overrideText = if (hasUncheckedOnly) {
+    val allCantVerify = links.isNotEmpty() && links.all { it.status == "blocked" || it.status == "error" }
+    val overrideText = if (state == "unverified" && !allCantVerify) {
         if (count == 1) "1 link" else "$count links"
     } else null
 

@@ -1018,7 +1018,12 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - Kompilasi APK rilis: `./gradlew.bat assembleRelease` sukses menghasilkan `djlibandro-v1.1.1-build12-release.apk`.
     - Verifikasi APK Signature Scheme v2 dan verifikasi badging AAPT2.
     - Pembaruan dokumen `ACUAN.md` dan `docs/LOG-SESI.md`.
-- **Hasil:** FIX 7 Selesai (177/177 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.1.1 Build 12 Ready; belum terverifikasi di HP / status FPS tidak terukur).
+  - **Reviewer Hardening & Perbaikan Temuan Audit:**
+    - `GradientField.kt`: Memperbaiki `remember(activeColors)` yang sebelumnya menimpa kedua buffer secara sinkron pada setiap perpindahan trek (menghilangkan efek crossfade antar lagu). Sekarang hanya menginisialisasi kedua buffer pada komposisi awal (`!hasInitialized`), dan hanya mengisi buffer inaktif pada pembaruan warna trek berikutnya sehingga buffer aktif lama tetap utuh untuk crossfade.
+    - `LinkStatusInline.kt`: Memperbaiki logika `overrideText` agar trek dengan campuran link `unchecked` dan `dead` menampilkan "N links" (abu-abu `#8E8E93`), bukan fallback salah ke "Can't verify". Label "Can't verify" kini terisolasi hanya bila semua link berstatus `blocked`/`error`.
+    - `ExpandablePlayer.kt`: Mengikat state `menuExpanded` dropdown download ke `track.id` (`remember(track.id)`) agar menu otomatis tertutup saat trek berganti.
+    - `LinkDisplayStateTest.kt`: Menambahkan unit test untuk skenario campuran link `unchecked + dead` dan `unchecked + alive`.
+- **Hasil:** FIX 7 Selesai & Terverifikasi Kuat (177/177 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.1.1 Build 12 Ready; belum terverifikasi di HP / status FPS tidak terukur).
 
 
 

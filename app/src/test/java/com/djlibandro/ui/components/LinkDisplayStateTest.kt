@@ -56,5 +56,19 @@ class LinkDisplayStateTest {
             LinkEntity(id = 1, trackId = 1, host = "hypeddit.com", url = "https://hypeddit.com/1", kind = "download_button", category = "download", status = "unchecked", checkedAt = now - 35_000L)
         )
         assertEquals(Pair("unverified", 1), resolveLinkStateAndCount(expiredLinks, now))
+
+        // Mixed unchecked and dead links (must resolve to unverified with total count)
+        val mixedUncheckedAndDead = listOf(
+            LinkEntity(id = 1, trackId = 1, host = "hypeddit.com", url = "https://hypeddit.com/1", kind = "download_button", category = "download", status = "unchecked", checkedAt = null),
+            LinkEntity(id = 2, trackId = 1, host = "toneden.io", url = "https://toneden.io/2", kind = "download_button", category = "download", status = "dead", checkedAt = null)
+        )
+        assertEquals(Pair("unverified", 2), resolveLinkStateAndCount(mixedUncheckedAndDead, now))
+
+        // Mixed unchecked and alive links (alive takes precedence)
+        val mixedUncheckedAndAlive = listOf(
+            LinkEntity(id = 1, trackId = 1, host = "hypeddit.com", url = "https://hypeddit.com/1", kind = "download_button", category = "download", status = "unchecked", checkedAt = null),
+            LinkEntity(id = 2, trackId = 1, host = "toneden.io", url = "https://toneden.io/2", kind = "download_button", category = "download", status = "alive", checkedAt = null)
+        )
+        assertEquals(Pair("alive", 2), resolveLinkStateAndCount(mixedUncheckedAndAlive, now))
     }
 }

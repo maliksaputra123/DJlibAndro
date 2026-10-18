@@ -691,7 +691,7 @@ private fun RegularNowPlayingContent(
 
                 if (filteredLinks.isNotEmpty()) {
                     Spacer(modifier = Modifier.width(8.dp))
-                    var menuExpanded by remember { mutableStateOf(false) }
+                    var menuExpanded by remember(track.id) { mutableStateOf(false) }
 
                     Box {
                         Box(
