@@ -10,6 +10,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -102,6 +103,7 @@ import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TabBarFadeHeight
 import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -135,6 +137,7 @@ fun ExpandablePlayer(
     val progress = remember { Animatable(0f) }
     val dragY = remember { mutableFloatStateOf(0f) }
     var isOpen by remember { mutableStateOf(false) }
+    var dragAnimJob by remember { mutableStateOf<Job?>(null) }
 
     // Dominant colors extraction: retain previous colors across track changes to avoid pop (B6)
     var dominantColors by remember { mutableStateOf<List<Color>>(emptyList()) }
@@ -255,6 +258,73 @@ fun ExpandablePlayer(
                 .drawBehind {
                     drawRect(colorLerp(SurfaceRaised, SurfaceDark, progress.value))
                 }
+                .then(
+                    if (isOpen && progress.value >= 0.99f) {
+                        Modifier.pointerInput(Unit) {
+                            val velocityTracker = VelocityTracker()
+                            detectVerticalDragGestures(
+                                onDragStart = {
+                                    dragAnimJob?.cancel()
+                                    coroutineScope.launch {
+                                        progress.stop()
+                                    }
+                                    velocityTracker.resetTracking()
+                                },
+                                onVerticalDrag = { change, dragAmount ->
+                                    change.consume()
+                                    dragY.floatValue = (dragY.floatValue + dragAmount).coerceAtLeast(0f)
+                                    velocityTracker.addPosition(change.uptimeMillis, change.position)
+                                },
+                                onDragEnd = {
+                                    val vY = velocityTracker.calculateVelocity().y
+                                    val dismiss = shouldDismiss(dragY.floatValue, vY, hPx)
+                                    dragAnimJob = coroutineScope.launch {
+                                        if (dismiss) {
+                                            isOpen = false
+                                            launch {
+                                                animate(
+                                                    initialValue = dragY.floatValue,
+                                                    targetValue = 0f,
+                                                    initialVelocity = vY,
+                                                    animationSpec = playerSpring()
+                                                ) { v, _ ->
+                                                    dragY.floatValue = v
+                                                }
+                                            }
+                                            launch {
+                                                progress.animateTo(
+                                                    targetValue = 0f,
+                                                    animationSpec = playerSpring(),
+                                                    initialVelocity = -vY / hPx
+                                                )
+                                            }
+                                        } else {
+                                            animate(
+                                                initialValue = dragY.floatValue,
+                                                targetValue = 0f,
+                                                initialVelocity = vY,
+                                                animationSpec = playerSpring()
+                                            ) { v, _ ->
+                                                dragY.floatValue = v
+                                            }
+                                        }
+                                    }
+                                },
+                                onDragCancel = {
+                                    dragAnimJob = coroutineScope.launch {
+                                        animate(
+                                            initialValue = dragY.floatValue,
+                                            targetValue = 0f,
+                                            animationSpec = playerSpring()
+                                        ) { v, _ ->
+                                            dragY.floatValue = v
+                                        }
+                                    }
+                                }
+                            )
+                        }
+                    } else Modifier
+                )
                 .layout { m, _ ->
                     val f = frame()
                     val w = f.width.roundToInt()
