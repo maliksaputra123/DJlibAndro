@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 5 SELESAI & TERUJI (Perapihan layout & header seragam, chip rata kanan sejajar Date Added, tombol aksi Queue muat satu baris 40dp, kapsul melayang 6dp di atas tab bar + padding daftar 110dp, tombol Top konsisten 40dp, restrukturisasi player fokus B1–B9, nama file APK memuat versi). VersionCode = 6, VersionName = "1.0.5". Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.0.5-build6-release.apk` (3.45 MB, 3.449.969 bytes, Signed Scheme v2). 146/146 unit tests passing (100% Lolos).
+- **Status Saat Ini:** FIX 5 SELESAI & TERUJI (Perapihan layout & header seragam, chip rata kanan sejajar Date Added, tombol aksi Queue muat satu baris 40dp, kapsul melayang 6dp di atas tab bar + padding daftar 110dp, tombol Top konsisten 40dp, restrukturisasi player fokus B1–B9, perbaikan transisi P9b/P9c, nama file APK memuat versi). VersionCode = 7, VersionName = "1.0.6" (Build 7 memuat P9b dan P9c, kode player berubah sejak build 6). Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.0.6-build7-release.apk` (3.45 MB, 3.449.972 bytes, Signed Scheme v2). 146/146 unit tests passing (100% Lolos).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -92,7 +92,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Token & Component Tests | `app/src/test/java/com/djlibandro/ui/` | Selesai & Teruji (146 tests pass) |
 | Baseline Profile | `app/src/main/baseline-prof.txt` | Selesai & Teruji |
 | Keystore Configuration | `keystore.properties` & `app/build.gradle.kts` | Selesai & Teruji (Privat, gitignored) |
-| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.0.5-build6-release.apk` | Siap Sideload (3.45 MB, 3.449.969 bytes, Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.0.6-build7-release.apk` | Siap Sideload (3.45 MB, 3.449.972 bytes, Signed Scheme v2) |
 
 ## 5. Database
 Skema SQLite aktual (Room v3 — Migrasi non-destruktif `MIGRATION_2_3`):
@@ -129,7 +129,7 @@ Adaptasi desain antarmuka dan interaksi mini player, expandable player, medan gr
 - **Performa Android 8.1 Oreo:** Tanpa `RenderEffect`, tanpa `Modifier.blur`, dan tanpa AGSL `RuntimeShader`. Medan gradien dijalankan pada CPU dengan alokasi bitmap kecil (32x56) dan diskalakan via bilinear filter kanvas secara hemat daya (~25fps hanya saat musik diputar dan player terbuka).
 
 ## 7. Sedang dikerjakan
-- Menunggu pengujian manual oleh Malik di perangkat fisik Samsung Galaxy J7 Prime untuk APK Versi 1.0.5 (Build 6).
+- Menunggu pengujian manual oleh Malik di perangkat fisik Samsung Galaxy J7 Prime untuk APK Versi 1.0.6 (Build 7).
 - **P8 BELUM dikerjakan (opsional).**
 
 ## 8. Belum dikerjakan (Roadmap Pasca FIX 5)
@@ -157,7 +157,7 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
 40. **2026-10-17 (FIX 5 P0–P9):** Standardisasi Dimensi Header, Navigasi Konsisten, Alignment Crate Chip, Tombol Aksi Queue Satu Baris, dan Restrukturisasi Player Fokus B1–B9. *Alasan:* Mengeliminasi loncatan judul antar-layar (D1), merapikan header Inbox (A1, A2), memberikan margin melayang 6dp pada kapsul di atas tab bar + padding scroll daftar 110dp (D3, A4), menyejajarkan New Crate dengan Date Added pada margin 16dp dari kanan layar (A5, A6), merampingkan tombol Queue Done/Not done ke tinggi 40dp (HeaderPillHeight) agar muat satu baris dan hemat 28dp tinggi baris (A9), serta merestrukturisasi gestur dan visual rendering ExpandablePlayer (B1–B9).
 41. **2026-10-17 (FIX 5 P9b):** Perbaikan Transisi Player, Lebar Kapsul Card Box, Tombol Aksi Queue, dan HeaderPillWidth 108dp. *Alasan:* Menghilangkan frame pembaca progressAnim.value lama dengan menjalankan snapTo(dragProgress) sebelum isDragging=false di dalam coroutine; mengganti animasi lepas drag dengan spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 400f) agar initialVelocity berpengaruh; memperbaiki batas lebar kapsul di dalam Card Box ke parentWidth - 24.dp agar tombol Next tidak terpotong (sementara layar penuh tetap parentWidth); memastikan seluruh jalur penutupan player (BackHandler, onCollapse, drag dismiss) mengatur isOpen=false setelah animasi selesai; mengoreksi testQueueRowHeightReduction ke selisih 28dp (80dp vs 52dp baris tombol, 68dp vs 40dp tombol); serta mengembalikan jarak ikon-teks pil Scan ke 6dp dan melebarkan HeaderPillWidth ke 108dp agar teks "Scanning…" muat tanpa terpotong.
 42. **2026-10-17 (FIX 5 P9c):** Eliminasi Pembacaan Progress di Komposisi dan Pencegahan Lompat saat Menangkap Gestur. *Alasan:* Mengganti pembacaan `if (currentProgress() < 1f)` di badan composable dengan `val showCapsule by remember { derivedStateOf { currentProgress() < 1f } }` sehingga tidak ada recomposition per frame animasi; menambahkan penundaan satu frame `withFrameNanos { }` pada `onExpandClick` setelah `isOpen = true` agar konten layar penuh terkomposisi sebelum animasi bergerak (dan menghapus `snapTo(0f)`); serta menyimpan `startProgress = currentProgress()` pada `onDragStart` dan memperbarui `dragToProgress(startProgress, totalDragY, screenHeight)` agar tidak terjadi lonjakan saat gestur drag menangkap player di tengah animasi transisi. Status: *Diperbaiki di kode, belum terverifikasi di HP.*
-43. **2026-10-18 (FIX 5 P10):** Format Nama File APK Memuat VersionName dan VersionCode Dinamis. *Alasan:* Malik perlu mengetahui build mana yang sedang dites. Format file ditetapkan menjadi `djlibandro-v<versionName>-build<versionCode>-<buildType>.apk` (contoh: `djlibandro-v1.0.5-build6-release.apk`). `versionName` dan `versionCode` dibaca langsung dari `android.defaultConfig` (satu sumber kebenaran). Di AGP 9.0.1, `applicationVariants` telah dihapus dan `outputFileName` tidak tersedia pada API publik `VariantOutput`. Oleh karena itu, diimplementasikan Gradle copy task `copy<BuildType>ApkWithVersion` di dalam `androidComponents.onVariants` yang menyalin APK ke `app/build/outputs/apk/<buildType>/` dengan nama bervariasi secara otomatis saat assemble dijalankan, tanpa mengubah signing, R8, atau integritas isi APK.
+43. **2026-10-18 (FIX 5 P10):** Format Nama File APK Memuat VersionName dan VersionCode Dinamis. *Alasan:* Malik perlu mengetahui build mana yang sedang dites. Format file ditetapkan menjadi `djlibandro-v<versionName>-build<versionCode>-<buildType>.apk` (contoh: `djlibandro-v1.0.6-build7-release.apk`). `versionName` dan `versionCode` dibaca langsung dari `android.defaultConfig` (satu sumber kebenaran). Di AGP 9.0.1, `applicationVariants` telah dihapus dan `outputFileName` tidak tersedia pada API publik `VariantOutput`. Oleh karena itu, diimplementasikan Gradle copy task `copy<BuildType>ApkWithVersion` di dalam `androidComponents.onVariants` yang menyalin APK ke `app/build/outputs/apk/<buildType>/` dengan nama bervariasi secara otomatis saat assemble dijalankan, tanpa mengubah signing, R8, atau integritas isi APK.
 
 ## 10. Masalah diketahui & Solusi Ditemukan
 *(Untuk daftar masalah Sesi 1–15, lihat [docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md))*
@@ -170,11 +170,11 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
 - **Lompatan Progress saat Gestur Menangkap Player di Tengah Gerak:** Gestur mengasumsikan start progress selalu 1f sehingga saat disentuh di tengah animasi nilai progress melompat ke 1f. Solusi: Tangkap `startProgress = currentProgress()` saat `onDragStart`, batalkan animasi dengan `snapTo`, dan hitung `dragProgress = dragToProgress(startProgress, totalDragY, height)`.
 
 ## 11. Hasil uji dan benchmark
-- **Rilis & Verifikasi FIX 5 (17 Okt 2026):**
-  - **Versi Aplikasi:** VersionCode = 6, VersionName = "1.0.5".
-  - **Ukuran APK Rilis:** **3.45 MB** (3.449.965 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
+- **Rilis & Verifikasi FIX 5 (18 Okt 2026):**
+  - **Versi Aplikasi:** VersionCode = 7, VersionName = "1.0.6" (Build 7, memuat perbaikan P9b & P9c, kode player berubah sejak build 6).
+  - **Ukuran APK Rilis:** **3.45 MB** (3.449.972 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
   - **Verifikasi Tanda Tangan:** **Lolos 100%** via `apksigner` dengan **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
-  - **Hasil Pengujian Unit:** **146/146 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 errors across 23 test suites, durasi ~23 detik).
+  - **Hasil Pengujian Unit:** **146/146 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 errors across 23 test suites, durasi ~20 detik).
 - **Rilis & Verifikasi FIX 4 (17 Okt 2026):**
   - **Versi Aplikasi:** VersionCode = 5, VersionName = "1.0.4".
   - **Ukuran APK Rilis:** **3.45 MB** (3.449.967 bytes).
@@ -194,17 +194,17 @@ Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 1
 
 ---
 
-## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.0.5 (Build 6)
+## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.0.6 (Build 7)
 
-File APK rilis **v1.0.5 (Build 6)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama.
+File APK rilis **v1.0.6 (Build 7)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.0.6 ini memuat perbaikan transisi player P9b dan P9c (kode player telah diperbarui sejak build 6).
 
 > [!IMPORTANT]
 > **Pembaruan Langsung (In-Place Update):** Jangan hapus (uninstall) aplikasi lama! Cukup pasang file APK baru ini langsung di atas versi sebelumnya. Database Room v3 akan mempertahankan seluruh ~623 trek yang sudah tersimpan maupun crate yang sudah dibuat secara utuh 100%.
 
 ### 14.1 Lokasi File APK
-- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.0.5-build6-release.apk`
-- **Versi:** `1.0.5` (versionCode = `6`)
-- **Ukuran File:** `3.45 MB` (3.449.969 bytes)
+- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.0.6-build7-release.apk`
+- **Versi:** `1.0.6` (versionCode = `7`)
+- **Ukuran File:** `3.45 MB` (3.449.972 bytes)
 - **Tanda Tangan:** APK Signature Scheme v2 (Valid hingga tahun 2054 dengan keystore resmi `app/release.jks`)
 
 ### 14.2 Cara Mentransfer File ke HP Samsung J7 Prime
@@ -212,18 +212,18 @@ File APK rilis **v1.0.5 (Build 6)** telah selesai dikompilasi, dioptimasi dengan
    - Hubungkan HP Samsung Galaxy J7 Prime ke laptop dengan kabel USB.
    - Pada layar HP, pilih **Transferring files (MTP)**.
    - Buka File Explorer di laptop, masuk ke penyimpanan HP (*Samsung Galaxy J7 Prime* -> *Phone* -> folder *Download*).
-   - Salin file `djlibandro-v1.0.5-build6-release.apk` ke folder *Download* tersebut.
+   - Salin file `djlibandro-v1.0.6-build7-release.apk` ke folder *Download* tersebut.
 2. **Alternatif Server Lokal (Wi-Fi Satu Jaringan):**
    - Di terminal laptop, jalankan:
      ```powershell
      python -m http.server 8000 --directory "D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release"
      ```
-   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.0.5-build6-release.apk` untuk mengunduh seketika.
+   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.0.6-build7-release.apk` untuk mengunduh seketika.
 
 ### 14.3 Melakukan Pemasangan Update (In-Place Update)
 1. Buka aplikasi **My Files** (File Saya) bawaan Samsung di HP J7 Prime.
 2. Buka folder **Internal Storage** -> **Download**.
-3. Ketuk file `djlibandro-v1.0.5-build6-release.apk`.
+3. Ketuk file `djlibandro-v1.0.6-build7-release.apk`.
 4. Tekan tombol **Install** (Pasang).
 5. Tunggu beberapa detik hingga proses instalasi selesai, lalu tekan **Open** (Buka).
 

@@ -702,7 +702,7 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `docs/LOG-SESI.md`
 - **Hasil:** FIX 4 **Audit Selesai & Terverifikasi Bebas Bug (136/136 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.4 3.45 MB Ready)**.
 
-### Sesi 19 — 17 Oktober 2026 (Eksekusi FIX 5: Layout & Header Seragam, Alignment Chip, Tombol Aksi Queue, Restrukturisasi Player Fokus B1–B9, & Rilis 1.0.5)
+### Sesi 19 — 17–18 Oktober 2026 (Eksekusi FIX 5: Layout & Header Seragam, Alignment Chip, Tombol Aksi Queue, Restrukturisasi Player Fokus B1–B9, & Rilis 1.0.6 Build 7)
 - **Dikerjakan:**
   - **P0: Verifikasi Awal & Baseline:**
     - Baseline unit test: 136/136 tests pass.
@@ -769,6 +769,10 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
       - Solusi resmi: Mendaftarkan Gradle task `copy<BuildType>ApkWithVersion` yang secara otomatis menyalin `app-<buildType>.apk` ke `djlibandro-v<versionName>-build<versionCode>-<buildType>.apk` di dalam `app/build/outputs/apk/<buildType>/` setiap kali task `assemble<BuildType>` dijalankan (bergantung pada `package<BuildType>`), tanpa memodifikasi signing, R8 minifikasi, atau integritas isi APK.
     - Menghapus dan memperbarui seluruh referensi nama APK rilis lama tanpa versi di `ACUAN.md` dan `docs/LOG-SESI.md`.
     - Menambahkan aturan alur kerja di `ACUAN.md`: Setiap APK pengujian untuk Malik wajib memiliki versionCode lebih tinggi dari build sebelumnya dan nama file wajib memuat versi.
+  - **P11: Rilis 1.0.6 Build 7 (Memuat P9b dan P9c):**
+    - Menaikkan versi di `app/build.gradle.kts`: `versionCode = 7`, `versionName = "1.0.6"`.
+    - Build 7 (1.0.6) merupakan build rilis resmi yang memuat penyempurnaan transisi player P9b (urutan snapTo sebelum isDragging=false, spring gesture release, lebar kapsul card box tepat parentWidth - 24.dp, penyetelan isOpen=false di seluruh jalur penutupan) dan P9c (eliminasi baca progress di komposisi via derivedStateOf, withFrameNanos sebelum animateTo, dan penangkapan startProgress saat drag di tengah transisi). Kode player telah diperbarui secara signifikan sejak build 6.
+    - Menghasilkan file APK rilis: `djlibandro-v1.0.6-build7-release.apk` (Signed Scheme v2).
 - **File yang berubah:**
   - `app/build.gradle.kts`
   - `app/src/main/java/com/djlibandro/Navigation.kt`
@@ -788,6 +792,6 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `docs/design/tokens.md`
   - `ACUAN.md`
   - `docs/LOG-SESI.md`
-- **Hasil:** FIX 5 Selesai & Terverifikasi Bebas Bug (146/146 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.5 Build 6 3.45 MB Ready, belum terverifikasi di HP).
+- **Hasil:** FIX 5 Selesai & Terverifikasi Bebas Bug (146/146 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.6 Build 7 3.45 MB Ready, memuat P9b & P9c dengan kode player diperbarui sejak build 6, belum terverifikasi di HP).
 
 
