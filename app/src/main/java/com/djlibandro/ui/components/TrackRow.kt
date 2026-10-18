@@ -320,8 +320,10 @@ private fun DownloadLinkRow(
 
         // Status badge
         Row(verticalAlignment = Alignment.CenterVertically) {
-            when (link.status) {
-                "alive" -> {
+            val nowMs = System.currentTimeMillis()
+            val displayState = linkDisplayState(link.status, link.checkedAt, nowMs)
+            when (displayState) {
+                LinkDisplayState.ALIVE -> {
                     Text(
                         text = "Alive",
                         color = StatusAliveColor,
@@ -329,7 +331,7 @@ private fun DownloadLinkRow(
                         fontWeight = FontWeight.SemiBold
                     )
                 }
-                "dead" -> {
+                LinkDisplayState.DEAD -> {
                     Text(
                         text = "Dead",
                         color = StatusDeadColor,
@@ -337,17 +339,18 @@ private fun DownloadLinkRow(
                         textDecoration = TextDecoration.LineThrough
                     )
                 }
-                "blocked", "error" -> {
-                    Text(
-                        text = "Can't verify",
-                        color = StatusBlockedColor,
-                        fontSize = 12.sp
-                    )
-                }
-                else -> {
+                LinkDisplayState.CHECKING -> {
                     Text(
                         text = "Checking…",
                         color = StatusCheckingColor,
+                        fontSize = 12.sp
+                    )
+                }
+                LinkDisplayState.UNVERIFIED -> {
+                    val label = if (link.status == "blocked" || link.status == "error") "Can't verify" else "Unverified"
+                    Text(
+                        text = label,
+                        color = StatusBlockedColor,
                         fontSize = 12.sp
                     )
                 }

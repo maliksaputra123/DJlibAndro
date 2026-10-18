@@ -25,6 +25,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.data.db.entity.LinkEntity
 
+enum class LinkDisplayState { ALIVE, DEAD, CHECKING, UNVERIFIED }
+const val LinkInFlightWindowMs = 30_000L
+
+fun linkDisplayState(status: String, checkedAt: Long?, nowMs: Long): LinkDisplayState = when (status) {
+    "alive" -> LinkDisplayState.ALIVE
+    "dead" -> LinkDisplayState.DEAD
+    "unchecked" -> if (checkedAt != null && nowMs - checkedAt in 0..LinkInFlightWindowMs) LinkDisplayState.CHECKING else LinkDisplayState.UNVERIFIED
+    else -> LinkDisplayState.UNVERIFIED     // blocked/error: pertahankan teks/warna yang ada sekarang untuk dua status ini
+}
+
 // Status colors unchanged from FIX-5 / FIX-6 specs
 val LinkStatusAliveColor = Color(0xFF30D158)
 val LinkStatusDeadColor = Color(0xFF636366)
@@ -136,19 +146,43 @@ fun resolveLinkStateAndCount(links: List<LinkEntity>): Pair<String, Int> {
     }
 }
 
+fun resolveLinkStateAndCount(links: List<LinkEntity>, nowMs: Long): Pair<String, Int> {
+    if (links.isEmpty()) return Pair("none", 0)
+    val hasChecking = links.any { linkDisplayState(it.status, it.checkedAt, nowMs) == LinkDisplayState.CHECKING }
+    val aliveCount = links.count { linkDisplayState(it.status, it.checkedAt, nowMs) == LinkDisplayState.ALIVE }
+    val allDead = links.all { linkDisplayState(it.status, it.checkedAt, nowMs) == LinkDisplayState.DEAD }
+    val allCantVerify = links.all { it.status == "blocked" || it.status == "error" }
+    return when {
+        hasChecking -> Pair("checking", links.size)
+        aliveCount > 0 -> Pair("alive", links.size)
+        allDead -> Pair("dead", links.size)
+        allCantVerify -> Pair("unverified", links.size)
+        else -> Pair("unverified", links.size)
+    }
+}
+
 @Composable
 fun LinkStatusInline(
     links: List<LinkEntity>,
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    isExpanded: Boolean = false
+    isExpanded: Boolean = false,
+    nowMs: Long = System.currentTimeMillis()
 ) {
-    val (state, count) = resolveLinkStateAndCount(links)
+    val (state, count) = resolveLinkStateAndCount(links, nowMs)
+    val hasUncheckedOnly = links.isNotEmpty() && links.all {
+        linkDisplayState(it.status, it.checkedAt, nowMs) == LinkDisplayState.UNVERIFIED && it.status != "blocked" && it.status != "error"
+    }
+    val overrideText = if (hasUncheckedOnly) {
+        if (count == 1) "1 link" else "$count links"
+    } else null
+
     LinkStatusInline(
         state = state,
         count = count,
         onClick = onClick,
         modifier = modifier,
-        isExpanded = isExpanded
+        isExpanded = isExpanded,
+        text = overrideText
     )
 }

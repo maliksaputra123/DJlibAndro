@@ -52,7 +52,9 @@ import com.djlibandro.data.db.entity.TrackWithLinks
 import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.ui.components.ArtworkView
 import com.djlibandro.ui.components.AudioActivityIndicator
+import com.djlibandro.ui.components.LinkDisplayState
 import com.djlibandro.ui.components.LinkStatusInline
+import com.djlibandro.ui.components.linkDisplayState
 import com.djlibandro.ui.theme.ActionPillGap
 import com.djlibandro.ui.theme.ActionPillWidth
 import com.djlibandro.ui.theme.ActiveRowTint
@@ -401,18 +403,23 @@ private fun QueueLinkItem(
         Spacer(modifier = Modifier.width(8.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val (statusText, statusColor) = when (link.status) {
-                "alive" -> Pair("Alive", StatusAliveColor)
-                "dead" -> Pair("Dead", StatusDeadColor)
-                "blocked", "error" -> Pair("Can't verify", StatusBlockedColor)
-                else -> Pair("Checking…", StatusCheckingColor)
+            val nowMs = System.currentTimeMillis()
+            val displayState = linkDisplayState(link.status, link.checkedAt, nowMs)
+            val (statusText, statusColor) = when (displayState) {
+                LinkDisplayState.ALIVE -> Pair("Alive", StatusAliveColor)
+                LinkDisplayState.DEAD -> Pair("Dead", StatusDeadColor)
+                LinkDisplayState.CHECKING -> Pair("Checking…", StatusCheckingColor)
+                LinkDisplayState.UNVERIFIED -> {
+                    val label = if (link.status == "blocked" || link.status == "error") "Can't verify" else "Unverified"
+                    Pair(label, StatusBlockedColor)
+                }
             }
 
             Text(
                 text = statusText,
                 color = statusColor,
                 fontSize = 12.sp,
-                fontWeight = if (link.status == "alive") FontWeight.SemiBold else FontWeight.Normal,
+                fontWeight = if (displayState == LinkDisplayState.ALIVE) FontWeight.SemiBold else FontWeight.Normal,
                 textDecoration = if (isDead) TextDecoration.LineThrough else TextDecoration.None
             )
 
