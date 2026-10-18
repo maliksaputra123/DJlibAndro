@@ -30,6 +30,8 @@ Lcom/djlibandro/ui/components/NowPlayingSheetKt;
 
 # Expandable Player & Full Screen Journey
 Lcom/djlibandro/ui/components/ExpandablePlayerKt;
+Lcom/djlibandro/ui/components/PlayerGeometryKt;
+Lcom/djlibandro/ui/components/MorphingArtworkKt;
 Lcom/djlibandro/ui/components/GradientFieldKt;
 Lcom/djlibandro/ui/components/GradientPoint;
 Lcom/djlibandro/ui/components/DominantColors;

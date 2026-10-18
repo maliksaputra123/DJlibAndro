@@ -230,6 +230,13 @@ fun ExpandablePlayer(
         derivedStateOf { isSettled }
     }
 
+    var fullReady by remember { mutableStateOf(false) }
+    LaunchedEffect(track.id) {
+        delay(600)
+        withFrameNanos { }
+        fullReady = true
+    }
+
     val frozenPlayerState = remember(track.id, isOpen) {
         if (!isOpen) playerState.copy(currentPositionMs = 0L) else null
     }
@@ -384,42 +391,44 @@ fun ExpandablePlayer(
             )
 
             // (2) Lapisan layar penuh: tetap di KOORDINAT LAYAR
-            Box(
-                modifier = Modifier
-                    .layout { m, c ->
-                        val f = frame()
-                        val pl = m.measure(Constraints.fixed(wPx.roundToInt(), hPx.roundToInt()))
-                        layout(c.maxWidth, c.maxHeight) {
-                            pl.place(-f.left.roundToInt(), -f.top.roundToInt())
+            if (fullReady || isOpen) {
+                Box(
+                    modifier = Modifier
+                        .layout { m, c ->
+                            val f = frame()
+                            val pl = m.measure(Constraints.fixed(wPx.roundToInt(), hPx.roundToInt()))
+                            layout(c.maxWidth, c.maxHeight) {
+                                pl.place(-f.left.roundToInt(), -f.top.roundToInt())
+                            }
                         }
-                    }
-                    .graphicsLayer {
-                        alpha = playerFullContentAlpha(progress.value)
-                        compositingStrategy = CompositingStrategy.ModulateAlpha
-                    }
-            ) {
-                RegularNowPlayingContent(
-                    playerState = effectivePlayerState,
-                    currentVolume = currentVolume,
-                    maxVolume = maxVolume,
-                    screenHeightDp = parentHeight,
-                    screenWidthDp = parentWidth,
-                    isOpen = isOpen,
-                    onTogglePlayPause = onTogglePlayPause,
-                    onNextClick = onNextClick,
-                    onPreviousClick = onPreviousClick,
-                    onSeekTo = onSeekTo,
-                    onVolumeChange = { vol ->
-                        audioManager?.setStreamVolume(AudioManager.STREAM_MUSIC, vol.toInt(), 0)
-                        currentVolume = vol
-                    },
-                    onCollapse = {
-                        coroutineScope.launch {
-                            isOpen = false
-                            progress.animateTo(0f, playerSpring())
+                        .graphicsLayer {
+                            alpha = playerFullContentAlpha(progress.value)
+                            compositingStrategy = CompositingStrategy.ModulateAlpha
                         }
-                    }
-                )
+                ) {
+                    RegularNowPlayingContent(
+                        playerState = effectivePlayerState,
+                        currentVolume = currentVolume,
+                        maxVolume = maxVolume,
+                        screenHeightDp = parentHeight,
+                        screenWidthDp = parentWidth,
+                        isOpen = isOpen,
+                        onTogglePlayPause = onTogglePlayPause,
+                        onNextClick = onNextClick,
+                        onPreviousClick = onPreviousClick,
+                        onSeekTo = onSeekTo,
+                        onVolumeChange = { vol ->
+                            audioManager?.setStreamVolume(AudioManager.STREAM_MUSIC, vol.toInt(), 0)
+                            currentVolume = vol
+                        },
+                        onCollapse = {
+                            coroutineScope.launch {
+                                isOpen = false
+                                progress.animateTo(0f, playerSpring())
+                            }
+                        }
+                    )
+                }
             }
 
             // Lapisan Artwork Terbang (antara lapisan 2 dan 3, koordinat layar)
@@ -473,6 +482,10 @@ fun ExpandablePlayer(
                     onExpandClick = if (!isOpen) {
                         {
                             coroutineScope.launch {
+                                if (!fullReady) {
+                                    fullReady = true
+                                    withFrameNanos { }
+                                }
                                 isOpen = true
                                 progress.animateTo(1f, playerSpring())
                             }
