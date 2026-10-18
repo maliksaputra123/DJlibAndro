@@ -37,8 +37,15 @@ import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
 import com.djlibandro.ui.theme.TextTertiary
 
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.djlibandro.ui.components.LargeTitle
+import com.djlibandro.ui.theme.HairlineThickness
+import com.djlibandro.ui.theme.SectionTitle
+
 /**
- * Top-level Inbox account list styled after Sim-Radio NavigationLink:
+ * Top-level Inbox account list styled after Apple Music / Sim-Radio (FIX-6 B3):
+ * - LargeTitle("Inbox") as first item
  * - Leading icon: 22.dp accent (MusicRed) inside 36.dp container
  * - Title: 20.sp, subtitle: 13.sp TextTertiary
  * - Chevron: 14.dp, StrokeGray (#464549)
@@ -51,11 +58,18 @@ fun InboxAccountsView(
     accounts: List<InboxAccountItem>,
     onSelectAll: () -> Unit,
     onSelectAccount: (InboxAccountItem) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState()
 ) {
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize()
     ) {
+        // Item 0: Large title
+        item(key = "large_title") {
+            LargeTitle(title = "Inbox")
+        }
+
         // Row 1: All sources (Combined Inbox)
         item {
             AccountRow(
@@ -67,7 +81,7 @@ fun InboxAccountsView(
             )
             HorizontalDivider(
                 modifier = Modifier.padding(start = 60.dp),
-                thickness = 0.5.dp,
+                thickness = HairlineThickness,
                 color = Hairline
             )
         }
@@ -76,12 +90,9 @@ fun InboxAccountsView(
         if (accounts.isNotEmpty()) {
             item {
                 Text(
-                    text = "ACCOUNTS & PLAYLISTS",
-                    color = TextSecondary,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                    modifier = Modifier.padding(start = 20.dp, top = 20.dp, bottom = 8.dp)
+                    text = "Accounts & Playlists",
+                    style = SectionTitle,
+                    modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)
                 )
             }
 
@@ -101,7 +112,7 @@ fun InboxAccountsView(
                 )
                 HorizontalDivider(
                     modifier = Modifier.padding(start = 60.dp),
-                    thickness = 0.5.dp,
+                    thickness = HairlineThickness,
                     color = Hairline
                 )
             }

@@ -23,8 +23,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.NavigateBefore
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Inbox
@@ -52,20 +53,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.ui.components.AppTextButton
 import com.djlibandro.ui.components.BackToTopButton
 import com.djlibandro.ui.components.EmptyState
-import com.djlibandro.ui.components.HeaderPill
+import com.djlibandro.ui.components.NavBar
 import com.djlibandro.ui.components.SegmentedControl
 import com.djlibandro.ui.components.TrackRow
+import com.djlibandro.ui.components.largeTitleCollapse
 import com.djlibandro.ui.theme.BgBlack
-import com.djlibandro.ui.theme.HeaderPillHeight
+import com.djlibandro.ui.theme.LargeTitleRowHeight
 import com.djlibandro.ui.theme.MusicRed
+import com.djlibandro.ui.theme.NavButton
+import com.djlibandro.ui.theme.NavTitle
 import com.djlibandro.ui.theme.RadiusPill
-import com.djlibandro.ui.theme.ScreenHeaderHeight
 import com.djlibandro.ui.theme.SurfaceDark
 import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
@@ -95,6 +100,16 @@ fun InboxScreen(
 
     var showDateBottomSheet by remember { mutableStateOf(false) }
 
+    val accountsListState = rememberLazyListState()
+    val density = LocalDensity.current
+    val titleHeightPx = with(density) { LargeTitleRowHeight.toPx() }
+    val accountsTitleAlpha = remember {
+        derivedStateOf {
+            if (accountsListState.firstVisibleItemIndex > 0) 1f
+            else largeTitleCollapse(accountsListState.firstVisibleItemScrollOffset.toFloat(), titleHeightPx)
+        }
+    }
+
     // Intercept back button when drilled into an account
     BackHandler(enabled = selectedAccount != null) {
         viewModel.selectAccount(null)
@@ -112,90 +127,60 @@ fun InboxScreen(
                 .padding(innerPadding)
                 .statusBarsPadding()
         ) {
-            // Header
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(ScreenHeaderHeight)
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f, fill = false)
-                ) {
-                    if (selectedAccount != null) {
-                        IconButton(
-                            onClick = { viewModel.selectAccount(null) },
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = "Back to accounts",
-                                tint = TextPrimary
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(4.dp))
-                    }
-
-                    Text(
-                        text = selectedAccount?.title ?: "Inbox",
-                        color = TextPrimary,
-                        fontSize = if (selectedAccount != null) 22.sp else 28.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = (-0.5).sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (selectedAccount == null) {
-                        // Manage sources button
+            val currentAccount = selectedAccount
+            if (currentAccount == null) {
+                // Top-level Inbox NavBar
+                NavBar(
+                    title = "Inbox",
+                    titleAlpha = { accountsTitleAlpha.value },
+                    actions = {
                         IconButton(
                             onClick = onNavigateToSources,
-                            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                            modifier = Modifier.size(44.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.ManageAccounts,
                                 contentDescription = "Sources",
-                                tint = TextPrimary
-                            )
-                        }
-                    }
-
-                    // Scan pill button
-                    HeaderPill(
-                        onClick = { viewModel.triggerScan() },
-                        enabled = !scanProgress.isScanning
-                    ) {
-                        if (scanProgress.isScanning) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(14.dp),
-                                color = MusicRed,
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Outlined.Sync,
-                                contentDescription = null,
                                 tint = MusicRed,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
+                        AppTextButton(
                             text = if (scanProgress.isScanning) "Scanning…" else "Scan",
-                            color = TextPrimary,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1
+                            enabled = !scanProgress.isScanning,
+                            isLoading = scanProgress.isScanning,
+                            onClick = { viewModel.triggerScan() }
                         )
                     }
-                }
+                )
+            } else {
+                // In-account NavBar: left chevron 24dp + Inbox (NavButton), center title (NavTitle, alpha 1), right Scan button
+                NavBar(
+                    navigationIcon = {
+                        AppTextButton(
+                            onClick = { viewModel.selectAccount(null) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.NavigateBefore,
+                                    contentDescription = "Back to accounts",
+                                    tint = MusicRed,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            },
+                            text = "Inbox"
+                        )
+                    },
+                    title = currentAccount.title,
+                    titleAlpha = { 1f },
+                    actions = {
+                        AppTextButton(
+                            text = if (scanProgress.isScanning) "Scanning…" else "Scan",
+                            enabled = !scanProgress.isScanning,
+                            isLoading = scanProgress.isScanning,
+                            onClick = { viewModel.triggerScan() }
+                        )
+                    }
+                )
             }
 
             // Scan progress banner if scanning
@@ -222,7 +207,6 @@ fun InboxScreen(
                 }
             }
 
-            val currentAccount = selectedAccount
             if (currentAccount == null) {
                 // View 1: Accounts list
                 InboxAccountsView(
@@ -234,6 +218,7 @@ fun InboxScreen(
                     onSelectAccount = { account ->
                         viewModel.selectAccount(account)
                     },
+                    listState = accountsListState,
                     modifier = Modifier.weight(1f)
                 )
             } else {
@@ -265,8 +250,7 @@ fun InboxScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp)
-                        .height(HeaderPillHeight),
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     SegmentedControl(
@@ -280,24 +264,31 @@ fun InboxScreen(
                     if (!currentAccount.isPlaylist) {
                         Spacer(modifier = Modifier.width(8.dp))
                         val isDateFiltered = dateFilter !is DateFilter.All
-                        HeaderPill(
-                            onClick = { showDateBottomSheet = true },
-                            backgroundColor = if (isDateFiltered) MusicRed.copy(alpha = 0.2f) else SurfaceRaised
+                        AppTextButton(
+                            onClick = { showDateBottomSheet = true }
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.DateRange,
                                 contentDescription = "Date Filter",
-                                tint = if (isDateFiltered) MusicRed else TextSecondary,
+                                tint = MusicRed,
                                 modifier = Modifier.size(16.dp)
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "Date",
-                                color = if (isDateFiltered) MusicRed else TextPrimary,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1
+                                color = MusicRed,
+                                fontSize = 14.sp,
+                                fontWeight = if (isDateFiltered) FontWeight.SemiBold else FontWeight.Normal
                             )
+                            if (isDateFiltered) {
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(MusicRed)
+                                )
+                            }
                         }
                     }
                 }

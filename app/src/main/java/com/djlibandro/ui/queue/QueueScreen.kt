@@ -33,13 +33,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.ui.components.BackToTopButton
 import com.djlibandro.ui.components.EmptyState
+import com.djlibandro.ui.components.LargeTitle
+import com.djlibandro.ui.components.NavBar
+import com.djlibandro.ui.components.largeTitleCollapse
 import com.djlibandro.ui.theme.BgBlack
-import com.djlibandro.ui.theme.ScreenHeaderHeight
+import com.djlibandro.ui.theme.LargeTitleRowHeight
 import com.djlibandro.ui.theme.TextPrimary
 import kotlinx.coroutines.launch
 
@@ -55,6 +59,17 @@ fun QueueScreen(
     val tracks by viewModel.tracks.collectAsState()
     val playerState by viewModel.playerState.collectAsState()
 
+    val listState = rememberLazyListState()
+    val density = LocalDensity.current
+    val titleHeightPx = with(density) { LargeTitleRowHeight.toPx() }
+    val queueTitleAlpha = remember {
+        derivedStateOf {
+            if (tracks.isEmpty()) 0f
+            else if (listState.firstVisibleItemIndex > 0) 1f
+            else largeTitleCollapse(listState.firstVisibleItemScrollOffset.toFloat(), titleHeightPx)
+        }
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -67,33 +82,26 @@ fun QueueScreen(
                 .padding(innerPadding)
                 .statusBarsPadding()
         ) {
-            // Header
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(ScreenHeaderHeight)
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Queue",
-                    color = TextPrimary,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = (-0.5).sp
-                )
-            }
+            NavBar(
+                title = "Queue",
+                titleAlpha = { queueTitleAlpha.value }
+            )
 
             if (tracks.isEmpty()) {
-                EmptyState(
-                    title = "Queue is empty",
-                    subtitle = "Tracks will appear here when you tap a download link in your inbox.",
-                    icon = Icons.AutoMirrored.Outlined.QueueMusic,
-                    modifier = Modifier.weight(1f)
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .weight(1f)
+                ) {
+                    LargeTitle(title = "Queue")
+                    EmptyState(
+                        title = "Queue is empty",
+                        subtitle = "Tracks will appear here when you tap a download link in your inbox.",
+                        icon = Icons.AutoMirrored.Outlined.QueueMusic,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             } else {
-                val listState = rememberLazyListState()
                 val showBackToTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 10 } }
 
                 Box(
@@ -105,6 +113,9 @@ fun QueueScreen(
                         state = listState,
                         modifier = Modifier.fillMaxSize()
                     ) {
+                        item(key = "large_title") {
+                            LargeTitle(title = "Queue")
+                        }
                         items(
                             items = tracks,
                             key = { it.track.id },

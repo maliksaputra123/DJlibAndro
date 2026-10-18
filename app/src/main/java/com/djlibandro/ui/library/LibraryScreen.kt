@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,11 +56,12 @@ import com.djlibandro.data.db.entity.CrateEntity
 import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.ui.components.BackToTopButton
 import com.djlibandro.ui.components.EmptyState
+import com.djlibandro.ui.components.LargeTitle
+import com.djlibandro.ui.components.NavBar
+import com.djlibandro.ui.components.largeTitleCollapse
 import com.djlibandro.ui.theme.BgBlack
-import com.djlibandro.ui.theme.HeaderPillHeight
+import com.djlibandro.ui.theme.LargeTitleRowHeight
 import com.djlibandro.ui.theme.MusicRed
-import com.djlibandro.ui.theme.RadiusPill
-import com.djlibandro.ui.theme.ScreenHeaderHeight
 import com.djlibandro.ui.theme.SurfaceDark
 import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
@@ -86,6 +88,17 @@ fun LibraryScreen(
     var isSearchExpanded by remember { mutableStateOf(false) }
     var isSortMenuExpanded by remember { mutableStateOf(false) }
 
+    val listState = rememberLazyListState()
+    val density = LocalDensity.current
+    val titleHeightPx = with(density) { LargeTitleRowHeight.toPx() }
+    val libraryTitleAlpha = remember {
+        derivedStateOf {
+            if (tracks.isEmpty()) 0f
+            else if (listState.firstVisibleItemIndex > 0) 1f
+            else largeTitleCollapse(listState.firstVisibleItemScrollOffset.toFloat(), titleHeightPx)
+        }
+    }
+
     // Dialog States
     var showCreateCrateDialog by remember { mutableStateOf(false) }
     var crateToRename by remember { mutableStateOf<CrateEntity?>(null) }
@@ -105,67 +118,39 @@ fun LibraryScreen(
                 .padding(innerPadding)
                 .statusBarsPadding()
         ) {
-            // Header: Title, Search, and Sort
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(ScreenHeaderHeight)
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Library",
-                    color = TextPrimary,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = (-0.5).sp
-                )
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Search Button
+            // Header: Title, Search, and Sort in NavBar
+            NavBar(
+                title = "Library",
+                titleAlpha = { libraryTitleAlpha.value },
+                actions = {
+                    // Search Button (24dp MusicRed)
                     IconButton(
                         onClick = {
                             isSearchExpanded = !isSearchExpanded
                             if (!isSearchExpanded) viewModel.setSearchQuery("")
                         },
-                        modifier = Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp)
+                        modifier = Modifier.size(44.dp)
                     ) {
                         Icon(
                             imageVector = if (isSearchExpanded) Icons.Default.Close else Icons.Default.Search,
                             contentDescription = "Search",
-                            tint = if (searchQuery.isNotEmpty()) MusicRed else TextPrimary
+                            tint = MusicRed,
+                            modifier = Modifier.size(24.dp)
                         )
                     }
 
-                    // Sort Order Pill
+                    // Sort Order Button (24dp MusicRed)
                     Box {
-                        Box(
-                            modifier = Modifier
-                                .height(HeaderPillHeight)
-                                .clip(RadiusPill)
-                                .background(SurfaceRaised)
-                                .clickable { isSortMenuExpanded = true }
-                                .padding(horizontal = 12.dp),
-                            contentAlignment = Alignment.Center
+                        IconButton(
+                            onClick = { isSortMenuExpanded = true },
+                            modifier = Modifier.size(44.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Outlined.Sort,
-                                    contentDescription = null,
-                                    tint = MusicRed,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = sortOrder.label,
-                                    color = TextPrimary,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.Sort,
+                                contentDescription = "Sort",
+                                tint = MusicRed,
+                                modifier = Modifier.size(24.dp)
+                            )
                         }
 
                         DropdownMenu(
@@ -191,7 +176,7 @@ fun LibraryScreen(
                         }
                     }
                 }
-            }
+            )
 
             // Search Bar (Expanded)
             AnimatedVisibility(visible = isSearchExpanded) {
@@ -241,18 +226,24 @@ fun LibraryScreen(
             // Track list or Empty state
             if (tracks.isEmpty()) {
                 val hasFilter = searchQuery.isNotBlank() || selectedCrateId != null
-                EmptyState(
-                    title = if (hasFilter) "No matching tracks" else "Library is empty",
-                    subtitle = if (hasFilter) {
-                        "No tracks match your current filter or search query."
-                    } else {
-                        "Mark tracks as Done in Queue to add them to your library."
-                    },
-                    icon = Icons.Outlined.LibraryMusic,
-                    modifier = Modifier.weight(1f)
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .weight(1f)
+                ) {
+                    LargeTitle(title = "Library")
+                    EmptyState(
+                        title = if (hasFilter) "No matching tracks" else "Library is empty",
+                        subtitle = if (hasFilter) {
+                            "No tracks match your current filter or search query."
+                        } else {
+                            "Mark tracks as Done in Queue to add them to your library."
+                        },
+                        icon = Icons.Outlined.LibraryMusic,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             } else {
-                val listState = rememberLazyListState()
                 val showBackToTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 10 } }
 
                 Box(
@@ -264,6 +255,9 @@ fun LibraryScreen(
                         state = listState,
                         modifier = Modifier.fillMaxSize()
                     ) {
+                        item(key = "large_title") {
+                            LargeTitle(title = "Library")
+                        }
                         items(
                             items = tracks,
                             key = { it.id },
