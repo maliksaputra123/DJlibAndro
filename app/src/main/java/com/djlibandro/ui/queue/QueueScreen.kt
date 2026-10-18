@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -50,6 +51,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun QueueScreen(
     viewModel: QueueViewModel,
+    listState: LazyListState = rememberLazyListState(),
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -59,7 +61,6 @@ fun QueueScreen(
     val tracks by viewModel.tracks.collectAsState()
     val playerState by viewModel.playerState.collectAsState()
 
-    val listState = rememberLazyListState()
     val density = LocalDensity.current
     val titleHeightPx = with(density) { LargeTitleRowHeight.toPx() }
     val queueTitleAlpha = remember {

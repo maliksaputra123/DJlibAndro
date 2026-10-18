@@ -21,8 +21,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import com.djlibandro.ui.components.ListStateStore
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.NavigateBefore
@@ -81,7 +83,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun InboxScreen(
     viewModel: InboxViewModel,
-    onNavigateToSources: () -> Unit,
+    onNavigateToSources: () -> Unit = {},
+    listStates: ListStateStore<Long?>? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -100,7 +103,7 @@ fun InboxScreen(
 
     var showDateBottomSheet by remember { mutableStateOf(false) }
 
-    val accountsListState = rememberLazyListState()
+    val accountsListState = remember(listStates) { listStates?.get(null) ?: LazyListState() }
     val density = LocalDensity.current
     val titleHeightPx = with(density) { LargeTitleRowHeight.toPx() }
     val accountsTitleAlpha = remember {
@@ -357,7 +360,8 @@ fun InboxScreen(
                         modifier = Modifier.weight(1f)
                     )
                 } else {
-                    val listState = rememberLazyListState()
+                    val sourceKey = selectedAccount?.scId
+                    val listState = remember(sourceKey, listStates) { listStates?.get(sourceKey) ?: LazyListState() }
                     val showBackToTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 10 } }
 
                     Box(

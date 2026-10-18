@@ -19,12 +19,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.djlibandro.ui.components.AppBottomBar
 import com.djlibandro.ui.components.AppTab
 import com.djlibandro.ui.components.ExpandablePlayer
+import com.djlibandro.ui.components.ListStateStore
 import com.djlibandro.ui.inbox.InboxScreen
 import com.djlibandro.ui.inbox.InboxViewModel
 import com.djlibandro.ui.library.LibraryScreen
@@ -104,6 +107,10 @@ fun MainNavigation(
         )
     }
 
+    val inboxListStates = remember { ListStateStore<Long?> { LazyListState() } }
+    val queueListState = rememberLazyListState()
+    val libraryListState = rememberLazyListState()
+
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
@@ -140,10 +147,17 @@ fun MainNavigation(
                                     viewModel = inboxViewModel,
                                     onNavigateToSources = {
                                         backStack.add(SourcesNavKey)
-                                    }
+                                    },
+                                    listStates = inboxListStates
                                 )
-                                AppTab.QUEUE -> QueueScreen(viewModel = queueViewModel)
-                                AppTab.LIBRARY -> LibraryScreen(viewModel = libraryViewModel)
+                                AppTab.QUEUE -> QueueScreen(
+                                    viewModel = queueViewModel,
+                                    listState = queueListState
+                                )
+                                AppTab.LIBRARY -> LibraryScreen(
+                                    viewModel = libraryViewModel,
+                                    listState = libraryListState
+                                )
                             }
                         }
                     }
