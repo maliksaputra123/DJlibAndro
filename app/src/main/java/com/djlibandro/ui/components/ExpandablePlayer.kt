@@ -53,6 +53,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,6 +89,9 @@ import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.player.PlayerState
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.PlayerAnimMillis
+import com.djlibandro.ui.theme.PlayerDragCornerDp
+import com.djlibandro.ui.theme.PlayerSpringDampingRatio
+import com.djlibandro.ui.theme.PlayerSpringStiffness
 import com.djlibandro.ui.theme.PlayerTranslucent
 import com.djlibandro.ui.theme.MiniPlayerGap
 import com.djlibandro.ui.theme.MiniPlayerHeight
@@ -98,6 +102,8 @@ import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TabBarFadeHeight
 import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -126,14 +132,9 @@ fun ExpandablePlayer(
     val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
 
-    val progressAnim = remember { Animatable(0f) }
-    var isDragging by remember { mutableStateOf(false) }
-    var dragProgress by remember { mutableFloatStateOf(0f) }
+    val progress = remember { Animatable(0f) }
+    val dragY = remember { mutableFloatStateOf(0f) }
     var isOpen by remember { mutableStateOf(false) }
-
-    val currentProgress: () -> Float = {
-        if (isDragging) dragProgress else progressAnim.value
-    }
 
     // Dominant colors extraction: retain previous colors across track changes to avoid pop (B6)
     var dominantColors by remember { mutableStateOf<List<Color>>(emptyList()) }
@@ -188,152 +189,108 @@ fun ExpandablePlayer(
     // Handle back button to collapse player when open (B1)
     BackHandler(enabled = isOpen) {
         coroutineScope.launch {
-            progressAnim.animateTo(0f, tween(PlayerAnimMillis, easing = FastOutSlowInEasing))
             isOpen = false
+            progress.animateTo(0f, playerSpring())
         }
     }
 
+    var isSettled by remember { mutableStateOf(false) }
+    LaunchedEffect(track.id) {
+        snapshotFlow { progress.value >= 0.999f && dragY.floatValue == 0f && isOpen }
+            .collectLatest { settledTarget ->
+                if (settledTarget) {
+                    delay(150)
+                    isSettled = true
+                } else {
+                    isSettled = false
+                }
+            }
+    }
+    val isGradientExpanded by remember {
+        derivedStateOf { isSettled }
+    }
+
+    val frozenPlayerState = remember(track.id, isOpen) {
+        if (!isOpen) playerState.copy(currentPositionMs = 0L) else null
+    }
+    val effectivePlayerState = if (isOpen) playerState else (frozenPlayerState ?: playerState)
+
     BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
-            .then(
-                if (isOpen) {
-                    Modifier.pointerInput(Unit) {
-                        val velocityTracker = VelocityTracker()
-                        var totalDragY = 0f
-                        var startProgress = 1f
-                        detectVerticalDragGestures(
-                            onDragStart = {
-                                val currentVal = currentProgress()
-                                startProgress = currentVal
-                                dragProgress = currentVal
-                                isDragging = true
-                                velocityTracker.resetTracking()
-                                totalDragY = 0f
-                                coroutineScope.launch {
-                                    progressAnim.snapTo(currentVal)
-                                }
-                            },
-                            onDragEnd = {
-                                val velocityY = velocityTracker.calculateVelocity().y
-                                val heightPx = size.height.toFloat()
-                                val shouldClose = shouldDismiss(totalDragY, velocityY, heightPx)
-                                coroutineScope.launch {
-                                    progressAnim.snapTo(dragProgress)
-                                    isDragging = false
-                                    if (shouldClose) {
-                                        progressAnim.animateTo(
-                                            0f,
-                                            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 400f),
-                                            initialVelocity = -velocityY / heightPx
-                                        )
-                                        isOpen = false
-                                    } else {
-                                        progressAnim.animateTo(
-                                            1f,
-                                            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 400f),
-                                            initialVelocity = -velocityY / heightPx
-                                        )
-                                    }
-                                }
-                            },
-                            onDragCancel = {
-                                coroutineScope.launch {
-                                    progressAnim.snapTo(dragProgress)
-                                    isDragging = false
-                                    progressAnim.animateTo(
-                                        1f,
-                                        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 400f)
-                                    )
-                                }
-                            },
-                            onVerticalDrag = { change, dragAmount ->
-                                change.consume()
-                                totalDragY += dragAmount
-                                velocityTracker.addPosition(change.uptimeMillis, change.position)
-                                dragProgress = dragToProgress(startProgress, totalDragY, size.height.toFloat())
-                            }
-                        )
-                    }
-                } else Modifier
-            ),
-        contentAlignment = Alignment.BottomCenter
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopStart
     ) {
         val parentHeight = maxHeight
         val parentWidth = maxWidth
+        val wPx = constraints.maxWidth.toFloat()
+        val hPx = constraints.maxHeight.toFloat()
+        val miniHeightPx = with(density) { MiniPlayerHeight.toPx() }
+        val miniSideMarginPx = with(density) { 12.dp.toPx() }
+        val miniCornerPx = with(density) { 24.dp.toPx() }
+        val dragCornerPx = with(density) { PlayerDragCornerDp.toPx() }
+        val rampPx = with(density) { 48.dp.toPx() }
 
-        // Card Box: sizes, positions, clips and colors during transition without recomposition (B3, B4, B5)
+        fun frame(): PlayerFrame {
+            val p = progress.value
+            val bottomMarginPx = with(density) { miniPlayerBottomMargin(bottomBarHeight, p).toPx() }
+            return playerFrame(
+                progress = p,
+                parentW = wPx,
+                parentH = hPx,
+                miniHeight = miniHeightPx,
+                miniSideMargin = miniSideMarginPx,
+                miniCorner = miniCornerPx,
+                bottomMargin = bottomMarginPx
+            )
+        }
+
         Box(
             modifier = Modifier
-                .layout { measurable, constraints ->
-                    val p = currentProgress()
-                    val cardHeightDp = lerp(MiniPlayerHeight, parentHeight, p)
-                    val cardWidthDp = lerp(parentWidth - 24.dp, parentWidth, p)
-
-                    val cardHeightPx = cardHeightDp.roundToPx()
-                    val cardWidthPx = cardWidthDp.roundToPx()
-
-                    val placeable = measurable.measure(
-                        Constraints(
-                            minWidth = 0,
-                            maxWidth = constraints.maxWidth,
-                            minHeight = 0,
-                            maxHeight = constraints.maxHeight
-                        )
-                    )
-
-                    layout(cardWidthPx, cardHeightPx) {
-                        placeable.place(0, 0)
-                    }
-                }
-                .offset {
-                    val p = currentProgress()
-                    val bottomMarginPx = miniPlayerBottomMargin(bottomBarHeight, p).roundToPx()
-                    IntOffset(0, -bottomMarginPx)
-                }
+                .offset { frame().let { IntOffset(it.left.roundToInt(), it.top.roundToInt()) } }
                 .graphicsLayer {
-                    val p = currentProgress()
+                    translationY = dragY.floatValue
+                    val f = frame()
+                    shape = RoundedCornerShape(playerCardCorner(f.cornerRadius, dragY.floatValue, dragCornerPx, rampPx))
                     clip = true
-                    shape = RoundedCornerShape(lerp(24.dp, 0.dp, p))
                 }
                 .drawBehind {
-                    val p = currentProgress()
-                    drawRect(colorLerp(SurfaceRaised, SurfaceDark, p))
+                    drawRect(colorLerp(SurfaceRaised, SurfaceDark, progress.value))
+                }
+                .layout { m, _ ->
+                    val f = frame()
+                    val w = f.width.roundToInt()
+                    val h = f.height.roundToInt()
+                    val pl = m.measure(Constraints.fixed(w, h))
+                    layout(w, h) { pl.place(0, 0) }
                 }
         ) {
-            // Full screen content pre-composed early when track is present (FIX-5 P12)
-            // When !isOpen: alpha = 0, no hit-test, GradientField idle, no marquee
-            val isFullyExpanded by remember {
-                derivedStateOf {
-                    !isDragging && currentProgress() >= 0.999f && isOpen
-                }
-            }
-            val frozenPlayerState = remember(track.id, isOpen) {
-                if (!isOpen) playerState.copy(currentPositionMs = 0L) else null
-            }
-            val effectivePlayerState = if (isOpen) playerState else (frozenPlayerState ?: playerState)
+            // (1) GradientField: fillMaxSize, graphicsLayer { alpha = playerFullContentAlpha; ModulateAlpha }
+            GradientField(
+                colors = dominantColors,
+                isPlaying = playerState.isPlaying,
+                isExpanded = isGradientExpanded,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = playerFullContentAlpha(progress.value)
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                    }
+            )
 
+            // (2) Lapisan layar penuh: tetap di KOORDINAT LAYAR
             Box(
                 modifier = Modifier
-                    .layout { measurable, constraints ->
-                        val placeable = measurable.measure(constraints)
-                        // Tertutup: ikut disusun, tapi tidak menambah ukuran isi Card Box
-                        if (isOpen) layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-                        else layout(0, 0) { placeable.place(0, 0) }
+                    .layout { m, c ->
+                        val f = frame()
+                        val pl = m.measure(Constraints.fixed(wPx.roundToInt(), hPx.roundToInt()))
+                        layout(c.maxWidth, c.maxHeight) {
+                            pl.place(-f.left.roundToInt(), -f.top.roundToInt())
+                        }
                     }
-                    .size(parentWidth, parentHeight)
                     .graphicsLayer {
-                        alpha = if (isOpen) fullAlpha(currentProgress()) else 0f
+                        alpha = playerFullContentAlpha(progress.value)
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
                     }
             ) {
-                // Background: GradientField (B6, B7)
-                GradientField(
-                    colors = dominantColors,
-                    isPlaying = playerState.isPlaying,
-                    isExpanded = isFullyExpanded,
-                    modifier = Modifier.fillMaxSize()
-                )
-
                 RegularNowPlayingContent(
                     playerState = effectivePlayerState,
                     currentVolume = currentVolume,
@@ -351,44 +308,46 @@ fun ExpandablePlayer(
                     },
                     onCollapse = {
                         coroutineScope.launch {
-                            progressAnim.animateTo(0f, tween(PlayerAnimMillis, easing = FastOutSlowInEasing))
                             isOpen = false
+                            progress.animateTo(0f, playerSpring())
                         }
                     }
                 )
             }
 
-            // MiniPlayer content (visible when collapsed or in transition) (B2, B9)
-            val showCapsule by remember {
-                derivedStateOf { currentProgress() < 1f }
-            }
-            if (showCapsule) {
-                Box(
-                    modifier = Modifier
-                        .width(parentWidth - 24.dp)
-                        .height(MiniPlayerHeight)
-                        .graphicsLayer {
-                            alpha = miniAlpha(currentProgress())
-                        }
-                ) {
-                    MiniPlayer(
-                        playerState = playerState,
-                        onTogglePlayPause = onTogglePlayPause,
-                        onNextClick = onNextClick,
-                        onExpandClick = {
+            // (3) Lapisan kapsul: lebar (parentWidth − 24.dp) × 48dp, di (0,0) kartu
+            Box(
+                modifier = Modifier
+                    .width(parentWidth - 24.dp)
+                    .height(MiniPlayerHeight)
+                    .graphicsLayer {
+                        alpha = playerMiniContentAlpha(progress.value)
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                    }
+            ) {
+                MiniPlayer(
+                    playerState = playerState,
+                    onTogglePlayPause = onTogglePlayPause,
+                    onNextClick = onNextClick,
+                    onExpandClick = if (!isOpen) {
+                        {
                             coroutineScope.launch {
                                 isOpen = true
-                                withFrameNanos { }
-                                progressAnim.animateTo(1f, tween(PlayerAnimMillis, easing = FastOutSlowInEasing))
+                                progress.animateTo(1f, playerSpring())
                             }
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
+                        }
+                    } else null,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }
 }
+
+private fun playerSpring() = spring<Float>(
+    dampingRatio = PlayerSpringDampingRatio,
+    stiffness = PlayerSpringStiffness
+)
 
 /**
  * Full-screen player content following Sim-Radio RegularNowPlaying.swift & PlayerControls.swift:
