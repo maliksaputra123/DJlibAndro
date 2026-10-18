@@ -2,6 +2,7 @@ package com.djlibandro.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -63,5 +64,38 @@ class DesignTokensTest {
         assertEquals(48.dp, MiniPlayerHeight)
         assertEquals(6.dp, MiniPlayerGap)
         assertEquals(300, PlayerAnimMillis)
+    }
+
+    @Test
+    fun testFix6DimensTokens() {
+        assertEquals(44.dp, NavBarHeight)
+        assertEquals(52.dp, LargeTitleRowHeight)
+        assertEquals(48.dp, RowArtworkSize)
+        assertEquals(6.dp, RowArtworkRadius)
+        assertEquals(7.dp, RowVerticalPadding)
+        assertEquals(16.dp, RowHorizontalPadding)
+        assertEquals(12.dp, RowArtworkGap)
+        assertEquals(0.5.dp, HairlineThickness)
+        assertEquals(32.dp, SegmentedHeight)
+        assertEquals(9.dp, SegmentedRadius)
+        assertEquals(44.dp, TextButtonMinHeight)
+        assertEquals(36.dp, MiniArtworkSize)
+        assertEquals(7.dp, MiniArtworkRadius)
+        assertEquals(438.65f, PlayerSpringStiffness, 0.001f)
+        assertEquals(1f, PlayerSpringDampingRatio, 0.001f)
+        assertEquals(24.dp, PlayerDragCornerDp)
+        val expectedStiffness = Math.pow((2 * Math.PI / 0.3), 2.0).toFloat()
+        assertEquals(expectedStiffness, PlayerSpringStiffness, 0.01f)
+    }
+
+    @Test
+    fun testFix6TypographyTokens() {
+        assertEquals(34.sp, LargeTitle.fontSize)
+        assertEquals(17.sp, NavTitle.fontSize)
+        assertEquals(20.sp, SectionTitle.fontSize)
+        assertEquals(16.sp, RowTitle.fontSize)
+        assertEquals(14.sp, RowSubtitle.fontSize)
+        assertEquals(17.sp, NavButton.fontSize)
+        assertEquals(MusicRed, NavButton.color)
     }
 }

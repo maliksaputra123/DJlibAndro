@@ -15,3 +15,21 @@ val TabBarRowHeight = 56.dp
 val MiniPlayerHeight = 48.dp
 val MiniPlayerGap = 6.dp
 const val PlayerAnimMillis = 300
+
+// FIX-6 Section 2 Tokens
+val NavBarHeight = 44.dp
+val LargeTitleRowHeight = 52.dp
+val RowArtworkSize = 48.dp
+val RowArtworkRadius = 6.dp
+val RowVerticalPadding = 7.dp
+val RowHorizontalPadding = 16.dp
+val RowArtworkGap = 12.dp
+val HairlineThickness = 0.5.dp
+val SegmentedHeight = 32.dp
+val SegmentedRadius = 9.dp
+val TextButtonMinHeight = 44.dp
+val MiniArtworkSize = 36.dp
+val MiniArtworkRadius = 7.dp
+const val PlayerSpringStiffness = 438.65f
+const val PlayerSpringDampingRatio = 1f
+val PlayerDragCornerDp = 24.dp

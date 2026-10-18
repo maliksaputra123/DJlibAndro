@@ -68,3 +68,50 @@ val DjlibandroTypography = Typography(
         color = TextSecondary
     )
 )
+
+// FIX-6 Section 2 Typography Tokens
+val LargeTitle = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.Bold,
+    fontSize = 34.sp,
+    lineHeight = 41.sp,
+    letterSpacing = (-0.4).sp,
+    color = TextPrimary
+)
+
+val NavTitle = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 17.sp,
+    letterSpacing = (-0.2).sp,
+    color = TextPrimary
+)
+
+val SectionTitle = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.Bold,
+    fontSize = 20.sp,
+    letterSpacing = (-0.2).sp,
+    color = TextPrimary
+)
+
+val RowTitle = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.Normal,
+    fontSize = 16.sp,
+    color = TextPrimary
+)
+
+val RowSubtitle = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.Normal,
+    fontSize = 14.sp,
+    color = TextSecondary
+)
+
+val NavButton = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.Normal,
+    fontSize = 17.sp,
+    color = MusicRed
+)
