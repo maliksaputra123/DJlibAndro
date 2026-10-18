@@ -893,5 +893,66 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `docs/LOG-SESI.md`
 - **Hasil:** FIX 6 Tahap A Selesai (159/159 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.9 Build 10 Ready; kedip dihilangkan secara struktural di kode, recomposition progress dieliminasi via derivedStateOf, double-tap race condition onExpandClick dicegah, belum terverifikasi di HP / status FPS tidak terukur; BERHENTI DI CHECKPOINT A menunggu pengujian Malik di J7 Prime).
 
+### Sesi 22 — 18 Oktober 2026 (FIX 6 Tahap B: Restyle Apple Music Gelap, Komponen Bersama, Baris Lagu Rapat 62dp, Header Layar Collapsible, SegmentedControl, EmptyState, MiniPlayer Polos & Rilis 1.1.0 Build 11)
+- **Dikerjakan:**
+  - **F6-B1 (Komponen Bersama):**
+    - Membuat `LargeTitle.kt`: Composable `LargeTitle` (tinggi `LargeTitleRowHeight = 52.dp`, gaya `LargeTitle`, padding start 16dp, bawah 6dp) dan fungsi murni JVM `largeTitleCollapse(offsetPx, titleHeightPx, startOffsetPx)`.
+    - Membuat `NavBar.kt`: Bar atas 44dp dengan slot navigasi kiri, judul tengah yang ber-alpha dinamis (0..1) via lambda `graphicsLayer`, slot aksi kanan, dan hairline bawah yang mengikuti alpha judul via `drawBehind` tanpa rekomposisi per frame.
+    - Membuat `AppTextButton.kt`: Tombol teks/ikon tanpa latar beraksen `MusicRed`, teks `NavButton`, area sentuh minimum 48dp x 44dp, dan slot spinner indikator 14dp saat scanning.
+    - Membuat `LinkStatusInline.kt`: Titik status 6dp + teks 12sp + chevron 12dp untuk baris lagu menggantikan pil status lama. Area sentuh min 32dp tanpa menambah tinggi baris.
+    - Menambahkan `LargeTitleTest.kt` (5 unit test mencakup kondisi top, in-progress, fully-collapsed, edge case).
+  - **F6-B2 (Baris Lagu Rapat 62dp):**
+    - `TrackRow.kt`: Padding horizontal 16dp, vertikal 7dp, artwork 48x48 radius 6dp, judul `RowTitle` (16sp), baris kedua `RowSubtitle` (14sp) + `" · "` + `LinkStatusInline`, tombol play polos 22dp tanpa lingkaran abu, pemisah hairline `HairlineThickness` mulai x = 76dp. Tinggi baris tepat 62dp.
+    - `QueueTrackRow.kt`: Mengadopsi struktur 62dp yang sama, tombol aksi `Done` (MusicRed) dan `Not done` (TextSecondary) keduanya berlatar `SurfaceRaised`.
+    - `LibraryTrackRow.kt`: Mengadopsi struktur 62dp yang sama, tombol play polos 22dp tanpa lingkaran abu, pemisah hairline mulai 76dp.
+  - **F6-B3 (Header Layar Collapsible):**
+    - `InboxScreen.kt` & `InboxAccountsView.kt`: Daftar akun menampilkan `NavBar` (kanan: ikon Sources 24dp + `AppTextButton "Scan"`), `LargeTitle("Inbox")` sebagai item pertama daftar, seksi judul `Accounts & Playlists`. Tampilan dalam akun: `NavBar` dengan back chevron 24dp + `Inbox` (`NavButton`), judul nama akun (`NavTitle`), tombol Scan dengan spinner 14dp; baris filter `SegmentedControl` + `AppTextButton` Date (ikon 16dp + titik merah 6dp saat aktif).
+    - `QueueScreen.kt`: `NavBar` dengan `LargeTitle("Queue")` sebagai item pertama (tetap tampil saat daftar kosong).
+    - `LibraryScreen.kt`: `NavBar` (kanan: ikon search 24dp + sort 24dp), `LargeTitle("Library")` sebagai item pertama. `CrateChipRow` dipertahankan.
+    - Judul kecil di `NavBar` muncul secara halus sesuai `largeTitleCollapse`.
+  - **F6-B4 (SegmentedControl Apple Music):**
+    - `SegmentedControl.kt`: Tinggi `SegmentedHeight` (32dp), track `#1C1C1E` radius `SegmentedRadius` (9dp), thumb `#636366` radius 7dp berjarak 2dp, teks 13sp terpilih putih SemiBold dan tidak terpilih `TextSecondary` Medium.
+  - **F6-B5 (EmptyState & Hairlines):**
+    - `EmptyState.kt`: Ikon 56dp `TextTertiary`, judul 20sp Bold, isi 15sp `TextSecondary`, rata tengah, naik 40dp via `offset(y = (-40).dp)`.
+    - Seluruh divider baris lagu menggunakan `HairlineThickness` (0.5dp).
+  - **F6-B6 (Gaya MiniPlayer & Layar Penuh):**
+    - `MiniPlayer.kt`: Ikon play/pause dan next 24dp polos tanpa lingkaran abu, judul 15sp, artis 13sp.
+    - `ExpandablePlayer.kt`: Artis layar penuh 17sp Normal putih 60%, tombol transport tanpa lingkaran abu (prev/next 36dp, play/pause 56dp, putih), waktu 12sp `TextSecondary`. Tata letak vertikal diverifikasi selisih <= 2dp.
+  - **F6-B7 (Rilis 1.1.0 Build 11):**
+    - Menaikkan versi di `app/build.gradle.kts`: `versionCode = 11`, `versionName = "1.1.0"`.
+    - Menambahkan unit test token matematika baris dan hairline di `DesignTokensTest.kt`.
+    - Menambahkan kelas-kelas baru Tahap B ke `baseline-prof.txt`.
+    - Menjalankan `./gradlew testDebugUnitTest` (seluruh 165 unit test lulus 100%).
+    - Menjalankan `./gradlew assembleRelease`: Berhasil menghasilkan APK `app/build/outputs/apk/release/djlibandro-v1.1.0-build11-release.apk`.
+    - Verifikasi `apksigner`: Lolos verifikasi APK Signature Scheme v2 (min-sdk 27).
+    - Verifikasi `aapt2 dump badging`: `versionCode='11' versionName='1.1.0'`.
+    - Memperbarui `ACUAN.md`, `docs/LOG-SESI.md`, dan `docs/design/tokens.md`.
+    - Catatan: Perangkat fisik Samsung J7 Prime tidak tersambung -> status performa J7 Prime **"tidak terukur"** / **"belum terverifikasi di HP"**.
+- **File yang berubah:**
+  - `app/build.gradle.kts`
+  - `app/src/main/baseline-prof.txt`
+  - `app/src/main/java/com/djlibandro/ui/components/LargeTitle.kt` (dibuat)
+  - `app/src/main/java/com/djlibandro/ui/components/NavBar.kt` (dibuat)
+  - `app/src/main/java/com/djlibandro/ui/components/AppTextButton.kt` (dibuat)
+  - `app/src/main/java/com/djlibandro/ui/components/LinkStatusInline.kt` (dibuat)
+  - `app/src/main/java/com/djlibandro/ui/components/TrackRow.kt`
+  - `app/src/main/java/com/djlibandro/ui/queue/QueueTrackRow.kt`
+  - `app/src/main/java/com/djlibandro/ui/library/LibraryTrackRow.kt`
+  - `app/src/main/java/com/djlibandro/ui/inbox/InboxAccountsView.kt`
+  - `app/src/main/java/com/djlibandro/ui/inbox/InboxScreen.kt`
+  - `app/src/main/java/com/djlibandro/ui/queue/QueueScreen.kt`
+  - `app/src/main/java/com/djlibandro/ui/library/LibraryScreen.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/SegmentedControl.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/EmptyState.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/MiniPlayer.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/ExpandablePlayer.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/ElasticSliders.kt`
+  - `app/src/test/java/com/djlibandro/ui/components/LargeTitleTest.kt` (dibuat)
+  - `app/src/test/java/com/djlibandro/ui/theme/DesignTokensTest.kt`
+  - `docs/design/tokens.md`
+  - `ACUAN.md`
+  - `docs/LOG-SESI.md`
+- **Hasil:** FIX 6 Tahap B Selesai (165/165 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.1.0 Build 11 Ready; belum terverifikasi di HP / status FPS tidak terukur).
+
 
 

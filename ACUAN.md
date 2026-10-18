@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 6 TAHAP A SELESAI (Perbaikan pemutar Apple Music: kartu selalu opak tanpa buffer offscreen layar penuh, gestur tarik 1:1 translationY dengan spring 438.65f, single flying MorphingArtwork, capping lightness latar <= 0.50f, pre-komposisi tertunda 600ms, belum terverifikasi di HP). VersionCode = 10, VersionName = "1.0.9" (Build 10). Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.0.9-build10-release.apk` (Signed Scheme v2). 159/159 unit tests passing (100% Lolos).
+- **Status Saat Ini:** FIX 6 TAHAP B SELESAI (Restyle Apple Music gelap: baris lagu rapat 62dp, hairline 76dp, LargeTitle + collapsible NavBar, SegmentedControl, EmptyState 56dp offset 40dp, MiniPlayer polos 24dp, rilis 1.1.0 build 11, belum terverifikasi di HP). VersionCode = 11, VersionName = "1.1.0" (Build 11). Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.1.0-build11-release.apk` (Signed Scheme v2). Unit tests passing (100% Lolos).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -92,7 +92,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Token & Component Tests | `app/src/test/java/com/djlibandro/ui/` | Selesai & Teruji (146 tests pass) |
 | Baseline Profile | `app/src/main/baseline-prof.txt` | Selesai & Teruji |
 | Keystore Configuration | `keystore.properties` & `app/build.gradle.kts` | Selesai & Teruji (Privat, gitignored) |
-| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.0.8-build9-release.apk` | Siap Sideload (Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.1.0-build11-release.apk` | Siap Sideload (Signed Scheme v2) |
 
 ## 5. Database
 Skema SQLite aktual (Room v3 — Migrasi non-destruktif `MIGRATION_2_3`):

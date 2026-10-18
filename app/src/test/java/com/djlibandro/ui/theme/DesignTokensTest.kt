@@ -98,4 +98,15 @@ class DesignTokensTest {
         assertEquals(17.sp, NavButton.fontSize)
         assertEquals(MusicRed, NavButton.color)
     }
+
+    @Test
+    fun testRowHeightAndHairlineStartCalculation() {
+        // Baris lagu: padding (7dp atas + 7dp bawah) + artwork (48dp) = 62dp
+        val rowHeight = RowVerticalPadding * 2 + RowArtworkSize
+        assertEquals(62.dp, rowHeight)
+
+        // Hairline start offset: padding horizontal (16dp) + artwork (48dp) + gap (12dp) = 76dp
+        val hairlineStart = RowHorizontalPadding + RowArtworkSize + RowArtworkGap
+        assertEquals(76.dp, hairlineStart)
+    }
 }

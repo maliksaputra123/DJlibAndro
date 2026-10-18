@@ -73,3 +73,33 @@ Referensi Utama: `apple-music.design.md` & `PRD.md` Bagian 12.
 | `TabBarFadeHeight` | `30.dp` | Tinggi gradien fade di atas tab bar |
 | `TabBarRowHeight` | `56.dp` | Tinggi baris solid ikon tab bar |
 
+## 7. FIX-6 Design Tokens (Tahap A & B — Dimens.kt & Type.kt)
+
+| Token | Nilai | Pemakaian |
+|---|---|---|
+| `NavBarHeight` | `44.dp` | Bar atas standar top-level |
+| `LargeTitleRowHeight` | `52.dp` | Baris judul besar (LargeTitle) |
+| `RowArtworkSize` | `48.dp` | Artwork thumbnail baris lagu |
+| `RowArtworkRadius` | `6.dp` | Radius sudut artwork baris lagu |
+| `RowVerticalPadding` | `7.dp` | Padding vertikal baris lagu (tinggi 48 + 14 = 62dp) |
+| `RowHorizontalPadding` | `16.dp` | Padding horizontal baris lagu |
+| `RowArtworkGap` | `12.dp` | Jarak horizontal artwork ke kolom teks (divider offset = 76dp) |
+| `HairlineThickness` | `0.5.dp` | Ketebalan garis pemisah hairline |
+| `SegmentedHeight` | `32.dp` | Tinggi kontrol segmented Apple Music |
+| `SegmentedRadius` | `9.dp` | Radius track segmented Apple Music |
+| `TextButtonMinHeight` | `44.dp` | Tinggi area sentuh minimum tombol teks / AppTextButton |
+| `MiniArtworkSize` | `36.dp` | Ukuran slot artwork kapsul mini & artwork terbang |
+| `MiniArtworkRadius` | `7.dp` | Radius artwork kapsul mini player |
+| `PlayerSpringStiffness` | `438.65f` | Konstanta spring (2π / 0.3)² untuk transisi pemutar |
+| `PlayerSpringDampingRatio` | `1f` | Damping ratio bounce 0 untuk transisi pemutar |
+| `PlayerDragCornerDp` | `24.dp` | Radius sudut kartu saat ditarik ke bawah |
+
+### Tipografi FIX-6
+- `LargeTitle`: 34sp / Bold / tracking -0.4sp / lineHeight 41sp
+- `NavTitle`: 17sp / SemiBold / tracking -0.2sp
+- `SectionTitle`: 20sp / Bold / tracking -0.2sp
+- `RowTitle`: 16sp / Normal
+- `RowSubtitle`: 14sp / Normal
+- `NavButton`: 17sp / Normal / MusicRed
+
+
