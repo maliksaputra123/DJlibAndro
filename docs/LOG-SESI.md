@@ -838,6 +838,60 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `app/src/main/java/com/djlibandro/ui/components/ExpandablePlayer.kt`
   - `ACUAN.md`
   - `docs/LOG-SESI.md`
-- **Hasil:** FIX 5 P13 Selesai & Teruji (146/146 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.8 Build 9 Ready; tata letak kapsul belum diverifikasi di perangkat fisik, menunggu screenshot Malik).
+### Sesi 21 — 18 Oktober 2026 (FIX 6 Tahap A: Rekonstruksi Pemutar Apple Music, Eliminasi Kedip Struktural, Gestur Tarik 1:1, Single Morphing Artwork, & Rilis 1.0.9 Build 10)
+- **Dikerjakan:**
+  - **F6-A1 (Baseline & Geometri Murni):**
+    - Menambahkan token gerak dan layout baru di `Dimens.kt` (`PlayerSpringStiffness = 438.65f`, `PlayerSpringDampingRatio = 1f`, `PlayerDragCornerDp = 24.dp`, `MiniArtworkSize = 36.dp`, `MiniArtworkRadius = 7.dp`, dll) dan gaya tipografi baru di `Type.kt`.
+    - Membuat berkas murni `PlayerGeometry.kt` (matematika Float/pixel tanpa dependensi runtime Compose) untuk menghitung `playerFrame`, `lerpF`, `playerFullContentAlpha`, `playerMiniContentAlpha`, `playerCardCorner`, `playerArtworkRect`, dan `fullArtworkRect`.
+    - Menambahkan 7 unit test di `PlayerGeometryTest.kt` dan tes token di `DesignTokensTest.kt` (155 tes lolos).
+  - **F6-A2 (Kartu Pemutar Baru & Eliminasi Buffer Offscreen):**
+    - Mengganti arsitektur container `BoxWithConstraints` di `ExpandablePlayer.kt`:
+      - Menggunakan single spring `PlayerSpring` (`stiffness = 438.65f`, `dampingRatio = 1f`) untuk seluruh transisi (buka, tutup, dismiss, snap-back).
+      - Latar kartu selalu opak (`drawBehind { drawRect(colorLerp(SurfaceRaised, SurfaceDark, progress.value)) }`).
+      - Modifier `.layout` ditaruh paling dalam pada Card Box agar ukuran kartu murni ditentukan oleh `playerFrame()`, mencegah regresi P12.
+      - Konten layar penuh menggunakan `.layout { pl.place(-f.left, -f.top) }` agar koordinat elemen tetap di koordinat layar.
+      - Menghapus buffer offscreen layar penuh dengan menerapkan `CompositingStrategy.ModulateAlpha` pada seluruh elemen daun/lapisan anak.
+      - Menghapus flag `showCapsule`: kapsul dan layar penuh tidak pernah dilepas/dipasang di tengah animasi.
+      - Mengunci animasi `GradientField` di balik `isSettled` (`progress >= 0.999f && dragY == 0f && isOpen` ditambah delay 150ms).
+  - **F6-A3 (Gestur Tarik 1:1 Ala Apple Music):**
+    - Mengganti `pointerInput` lama pada Card Box: saat `isOpen && progress.value >= 0.99f`, tarikan ke bawah menggeser `translationY = dragY` secara 1:1 mengikuti jari (`progress` tetap 1.0f).
+    - Sudut kartu berinterpolasi dari 0 ke `PlayerDragCornerDp` (24dp) dalam 48dp tarikan pertama.
+    - Saat dilepas: evaluasi `shouldDismiss(dragY, vY, hPx)`; jika dismiss, jalankan animasi spring paralel `dragY -> 0f` dan `progress -> 0f`. Jika snap-back, kembalikan `dragY -> 0f` dengan spring yang sama.
+  - **F6-A4 (Satu Artwork Terbang / MorphingArtwork):**
+    - Membuat komponen `MorphingArtwork.kt` (single `AsyncImage` Coil 2.7 dengan background `ArtworkBackground`, border 0.5dp 20% putih, evaluasi `rect`, `radius`, dan `shadowElevation` hanya di lambda layout/draw).
+    - Memindahkan animasi `artworkInset` dan `shadowElevation` ke level induk `ExpandablePlayer` (hanya bergantung `isPlaying`, tanpa `|| !isOpen`).
+    - Menempatkan `MorphingArtwork` di antara lapisan layar penuh dan kapsul di koordinat layar.
+    - Mengganti wadah artwork dinamis di `RegularNowPlayingContent` dan `MiniPlayer` dengan `Spacer` berukuran tetap (`MiniArtworkSize` di kapsul; `baseArtworkWidth` + padding di layar penuh), sehingga kontrol tidak naik saat lagu dijeda.
+  - **F6-A5 (Latar Gradien Tidak Pucat):**
+    - Mengimplementasikan `playerBackgroundTone(c: Color): Color` di `PlayerGeometry.kt` (konversi RGB ke HSL, capping lightness `l <= 0.50f` via kuantisasi 127/255 agar aman dari pembulatan sRGB 8-bit, hue dan saturation terjaga).
+    - Menerapkan `dominantColors = extracted.map(::playerBackgroundTone)` di `ExpandablePlayer.kt`.
+    - Menambahkan 3 unit test di `PlayerGeometryTest.kt` (verifikasi putih <= 0.50f, warna gelap tidak berubah, preservasi hue dalam 1 derajat).
+  - **F6-A6 (Pre-komposisi Tertunda):**
+    - Menambahkan `var fullReady by remember { mutableStateOf(false) }` dan `LaunchedEffect(track.id) { delay(600); withFrameNanos { }; fullReady = true }`.
+    - Lapisan layar penuh hanya dikomposisi saat `fullReady || isOpen`.
+    - Pada `onExpandClick`: jika diketuk sebelum `fullReady`, set `fullReady = true`, tunggu 1 frame (`withFrameNanos { }`), baru jalankan `animateTo(1f)`.
+    - Menambahkan entri `PlayerGeometryKt` dan `MorphingArtworkKt` ke `app/src/main/baseline-prof.txt` (diverifikasi oleh `OptimizationAssetsTest`).
+  - **F6-A7 (Rilis Sementara 1.0.9 Build 10):**
+    - Menaikkan versi di `app/build.gradle.kts`: `versionCode = 10`, `versionName = "1.0.9"`.
+    - Seluruh unit test (158/158 tes) lulus 100%.
+    - Menjalankan `./gradlew assembleRelease`: Berhasil menghasilkan APK `app/build/outputs/apk/release/djlibandro-v1.0.9-build10-release.apk` (3.449.974 bytes).
+    - Verifikasi `apksigner`: Lulus verifikasi APK Signature Scheme v2 (min-sdk 27).
+    - Verifikasi `aapt2`: `versionCode='10' versionName='1.0.9'`.
+    - Status HP fisik: `adb devices` tidak mendeteksi perangkat fisik -> status performa J7 Prime **"tidak terukur"** / **"belum terverifikasi di HP"**.
+- **File yang berubah:**
+  - `app/build.gradle.kts`
+  - `app/src/main/baseline-prof.txt`
+  - `app/src/main/java/com/djlibandro/ui/theme/Dimens.kt`
+  - `app/src/main/java/com/djlibandro/ui/theme/Type.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/PlayerGeometry.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/MorphingArtwork.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/ExpandablePlayer.kt`
+  - `app/src/main/java/com/djlibandro/ui/components/MiniPlayer.kt`
+  - `app/src/test/java/com/djlibandro/ui/theme/DesignTokensTest.kt`
+  - `app/src/test/java/com/djlibandro/ui/components/PlayerGeometryTest.kt`
+  - `ACUAN.md`
+  - `docs/LOG-SESI.md`
+- **Hasil:** FIX 6 Tahap A Selesai (158/158 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.0.9 Build 10 Ready; kedip dihilangkan secara struktural di kode, belum terverifikasi di HP / status FPS tidak terukur; BERHENTI DI CHECKPOINT A menunggu pengujian Malik di J7 Prime).
+
 
 
