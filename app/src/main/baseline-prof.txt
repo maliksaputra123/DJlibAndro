@@ -31,6 +31,8 @@ Lcom/djlibandro/ui/components/LargeTitleKt;
 Lcom/djlibandro/ui/components/NavBarKt;
 Lcom/djlibandro/ui/components/AppTextButtonKt;
 Lcom/djlibandro/ui/components/LinkStatusInlineKt;
+Lcom/djlibandro/ui/components/ListStateStore;
+Lcom/djlibandro/ui/components/LinkDisplayState;
 
 # Expandable Player & Full Screen Journey
 Lcom/djlibandro/ui/components/ExpandablePlayerKt;

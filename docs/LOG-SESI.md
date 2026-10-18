@@ -974,6 +974,52 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `docs/LOG-SESI.md` (diperbarui)
 - **Hasil:** FIX 6 Tahap B Hardened & Audited (168/168 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.1.0 Build 11 Ready; belum terverifikasi di HP / status FPS tidak terukur).
 
+### Sesi 24 — 19 Oktober 2026 (FIX 7: Eliminasi Kedip Latar Pemutar, Ambang Tutup 15% Responsif, Artwork Tajam 500px Cache Bersama, Scroll Persisten ListStateStore, Penanda Lagu Aktif, Tombol Download Pemutar Penuh, Status Link In-Flight Window 30s & Rilis 1.1.1 Build 12)
+- **Dikerjakan:**
+  - **P0 Audit Awal & Analisis Struktural Kedip Latar:**
+    - Audit git history F6 dan konfirmasi unit test baseline: 168/168 tests pass (0 failures).
+    - Audit Select-String pada `ExpandablePlayer.kt`: 0 instansi `tween(PlayerAnimMillis`, `stiffness = 400f`, `showCapsule`, `requiredSize`; 6 controlled `graphicsLayer {`.
+    - Mengidentifikasi akar masalah kedip pada `GradientField.kt:247,254`: buffer depan awal tidak diisi (alpha 0), LaunchedEffect pertama memicu crossfade dengan `1 - fade` sehingga terjadi penurunan total alpha `1 - (1-fade)*(1-fade)` yang menembus ke latar belakang kartu yang tidak opak.
+  - **P1 Eliminasi Kedip Latar Pemutar:**
+    - `GradientField.kt`: Menambahkan fungsi murni `gradientCrossfadeAlphas(fade)` di mana buffer lama dipertahankan pada alpha `1f` penuh dan buffer baru di-fade `0..1f`, memastikan total kecerahan tidak tembus; inisialisasi sinkron kedua buffer bitmap pada komposisi awal; skip animasi crossfade pada pemicuan `LaunchedEffect` pertama saat startup.
+    - `ExpandablePlayer.kt`: Menambahkan `Box(Modifier.fillMaxSize().background(SurfaceDark))` sebagai anak pertama kartu sebelum `GradientField` sebagai alas opak mutlak.
+    - Ditambahkan suite pengujian unit `GradientCrossfadeTest.kt` (169 tests pass).
+  - **P2 Ambang Tutup Pemutar Responsif:**
+    - `PlayerGeometry.kt`: Menambahkan konstanta `const val PlayerDismissFraction = 0.15f` dan fungsi murni `fun shouldDismissPlayer(dragY: Float, vPxPerSec: Float, hPx: Float): Boolean` dengan ambang `dragY + vPxPerSec / 5f > hPx * 0.15f` (288px pada layar 1920px).
+    - `ExpandablePlayer.kt`: Memperbarui callback `onDragEnd` untuk menggunakan `shouldDismissPlayer`.
+    - Ditambahkan pengujian unit `testShouldDismissPlayerThresholds` pada `PlayerGeometryTest.kt` (170 tests pass).
+  - **P3 Artwork Tajam Ukuran Eksplisit & Cache Memori Bersama:**
+    - `MorphingArtwork.kt`: Menambahkan konstanta `const val ArtworkLargeRequestPx = 500` dan fungsi pembangunan `artworkLargeRequest(context, largeUrl, thumbKey)` dengan request Coil eksplisit 500px dan placeholder cache key thumbnail.
+    - `ExpandablePlayer.kt`: Menyelaraskan prefetch LaunchedEffect agar menggunakan `artworkLargeRequest` yang sama sehingga terkena shared memory cache Coil.
+    - Ditambahkan pengujian unit `testArtworkLargeRequestPx` pada `DesignTokensTest.kt` (171 tests pass).
+  - **P4 Posisi Scroll Persisten Antar Tab via ListStateStore:**
+    - Membuat berkas baru `ui/components/ListStateStore.kt` (`class ListStateStore<K>(private val factory: () -> Any)` dengan metode `fun <T> get(key: K): T = map.getOrPut(key, factory) as T`) murni JVM tanpa dependensi Compose runtime.
+    - Ditambahkan suite pengujian unit `ListStateStoreTest.kt`.
+    - `Navigation.kt`: Hoisting `inboxListStates`, `queueListState`, `libraryListState` di atas `NavDisplay`.
+    - `QueueScreen.kt` & `LibraryScreen.kt`: Menambahkan parameter `listState: LazyListState = rememberLazyListState()`.
+    - `InboxScreen.kt`: Menambahkan parameter `listStates: ListStateStore<Long?>? = null`, mempertahankan posisi scroll drill-down akun dengan `sourceKey = selectedAccount?.scId` dan daftar akun dengan key `null` (174 tests pass).
+  - **P5 Penanda Lagu Aktif:**
+    - `Color.kt`: Menambahkan token `val ActiveRowTint = Color(0x1AFA243C)`.
+    - `TrackRow.kt`, `QueueTrackRow.kt`, `LibraryTrackRow.kt`: Judul lagu aktif berubah menjadi `MusicRed` (`#FA243C`) saat `isActive = true`; latar belakang baris diwarnai `ActiveRowTint` (10% MusicRed) digambar sebelum padding, mempertahankan tinggi baris 62dp dan hairline 76dp.
+  - **P6 Tombol Download di Pemutar Layar Penuh:**
+    - `PlayerGeometry.kt`: Menambahkan fungsi murni `playerDownloadLinks(links: List<LinkEntity>): List<LinkEntity>` (membuang status `dead`, deduplikasi URL, dan menyortir `alive` -> `unchecked` -> `blocked/error`).
+    - Ditambahkan pengujian unit `testPlayerDownloadLinks` pada `PlayerGeometryTest.kt` (175 tests pass).
+    - `Navigation.kt`: Mengumpulkan flow `downloadLinks` dari `currentTrack.id` di atas `NavDisplay` dan mengoper aksi `onDownloadLinkClick` (`Intent.ACTION_VIEW` berbendera `FLAG_ACTIVITY_NEW_TASK` dalam try/catch).
+    - `ExpandablePlayer.kt`: Menambahkan parameter `downloadLinks` dan `onDownloadLinkClick`. Pada `RegularNowPlayingContent`, membungkus judul/artis ke dalam `Row` bersama tombol download 40dp (lingkaran putih 18% alpha dengan ikon `Icons.Rounded.Download` 22dp putih). 1 link membuka langsung ke browser; ≥ 2 link menampilkan `DropdownMenu` Material3 dengan titik status dan `link.host`.
+  - **P7 Status Link Checking Berbasis In-Flight Window:**
+    - `LinkStatusInline.kt`: Menambahkan `enum class LinkDisplayState { ALIVE, DEAD, CHECKING, UNVERIFIED }`, konstanta `const val LinkInFlightWindowMs = 30_000L`, dan fungsi murni `fun linkDisplayState(status: String, checkedAt: Long?, nowMs: Long): LinkDisplayState`. Menambahkan overload `resolveLinkStateAndCount(links, nowMs)` dan memperbarui `LinkStatusInline`.
+    - `TrackRow.kt` & `QueueTrackRow.kt`: Mengganti pengecekan badge link individual dengan `linkDisplayState`.
+    - Ditambahkan suite pengujian unit baru `LinkDisplayStateTest.kt` (177 tests pass).
+    - P7b (Ambang PullToRefresh): Dilewati karena `PullToRefreshState` pada Compose Material3 BOM 2026.03.01 menggunakan internal threshold 80dp tanpa parameter langsung pada `PullToRefreshBox`, membutuhkan >15 baris perombakan kustom.
+  - **P8 Rilis 1.1.1 Build 12:**
+    - `app/build.gradle.kts`: `versionCode = 12`, `versionName = "1.1.1"`.
+    - `app/src/main/baseline-prof.txt`: Menambahkan entri `ListStateStore` dan `LinkDisplayState`.
+    - Verifikasi uji unit: 177/177 unit tests lulus 100% (0 gagal).
+    - Kompilasi APK rilis: `./gradlew.bat assembleRelease` sukses menghasilkan `djlibandro-v1.1.1-build12-release.apk`.
+    - Verifikasi APK Signature Scheme v2 dan verifikasi badging AAPT2.
+    - Pembaruan dokumen `ACUAN.md` dan `docs/LOG-SESI.md`.
+- **Hasil:** FIX 7 Selesai (177/177 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.1.1 Build 12 Ready; belum terverifikasi di HP / status FPS tidak terukur).
+
 
 
 

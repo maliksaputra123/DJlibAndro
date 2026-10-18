@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 6 TAHAP B SELESAI (Restyle Apple Music gelap: baris lagu rapat 62dp, hairline 76dp, LargeTitle + collapsible NavBar, SegmentedControl, EmptyState 56dp offset 40dp, MiniPlayer polos 24dp, rilis 1.1.0 build 11, belum terverifikasi di HP). VersionCode = 11, VersionName = "1.1.0" (Build 11). Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.1.0-build11-release.apk` (Signed Scheme v2). 168/168 Unit tests passing (100% Lolos).
+- **Status Saat Ini:** FIX 7 SELESAI (Perbaikan pemutar layar penuh: kedip latar hilang via buffer crossfade & SurfaceDark backing, ambang tutup 15% 288px responsif, artwork tajam 500px memori cache Coil, posisi scroll LazyListStateStore persisten antar tab, penanda lagu aktif judul merah & latar ActiveRowTint 10%, tombol download di pemutar penuh, status link checking in-flight window 30s; rilis 1.1.1 build 12, belum terverifikasi di HP). VersionCode = 12, VersionName = "1.1.1" (Build 12). Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.1.1-build12-release.apk` (Signed Scheme v2). 177/177 Unit tests passing (100% Lolos).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -38,6 +38,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
    - Tekan `Done` -> track pindah ke `Library`.
    - Tekan `Not done` -> track kembali ke `Inbox`.
 7. **Library & Crate:** Track di Library dapat dikelompokkan ke satu atau lebih Crate, disortir/difilter, diedit BPM/Key secara manual (edit manual tidak akan ditimpa analisis), atau dihapus via menu 'Delete from Library' (mengembalikan track ke Inbox dengan Undo).
+   - *Catatan Penyimpangan Struktur (FIX 6 / FIX 7):* `CrateChipRow` Library diposisikan ke dalam `LazyColumn` (sebagai item yang ikut tergulung bersama judul besar `Library`, bukan sticky/menempel di atas). Perilaku ini dipertahankan karena judul besar merupakan item pertama dalam daftar.
 8. **Inbox Terpisah per Akun & Filter Rentang Tanggal (Paket 7):**
    - Layar Inbox awal menampilkan daftar akun/playlist dengan baris `All` di bagian atas serta jumlah lagu inbox aktif per sumber.
    - Mengetuk akun membuka drill-down daftar lagu milik akun tersebut dengan tombol kembali ke daftar akun.
@@ -92,7 +93,8 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Token & Component Tests | `app/src/test/java/com/djlibandro/ui/` | Selesai & Teruji (146 tests pass) |
 | Baseline Profile | `app/src/main/baseline-prof.txt` | Selesai & Teruji |
 | Keystore Configuration | `keystore.properties` & `app/build.gradle.kts` | Selesai & Teruji (Privat, gitignored) |
-| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.1.0-build11-release.apk` | Siap Sideload (Signed Scheme v2) |
+| ListStateStore (Hoisted State) | `app/src/main/java/com/djlibandro/ui/components/ListStateStore.kt` | Selesai & Teruji (FIX 7 P4) |
+| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.1.1-build12-release.apk` | Siap Sideload (Signed Scheme v2) |
 
 ## 5. Database
 Skema SQLite aktual (Room v3 — Migrasi non-destruktif `MIGRATION_2_3`):
@@ -196,14 +198,14 @@ Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 1
 
 ## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.0.8 (Build 9)
 
-File APK rilis **v1.0.8 (Build 9)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.0.8 ini memuat perbaikan regresi tata letak kapsul mini player kembali 48dp (P13).
+File APK rilis **v1.1.1 (Build 12)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.1.1 ini memuat perbaikan pemutar layar penuh (kedip latar, ambang tutup 15%, artwork tajam 500px, posisi scroll persisten, penanda lagu aktif, tombol download, dan status link checking window 30s).
 
 > [!IMPORTANT]
 > **Pembaruan Langsung (In-Place Update):** Jangan hapus (uninstall) aplikasi lama! Cukup pasang file APK baru ini langsung di atas versi sebelumnya. Database Room v3 akan mempertahankan seluruh ~623 trek yang sudah tersimpan maupun crate yang sudah dibuat secara utuh 100%.
 
 ### 14.1 Lokasi File APK
-- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.0.8-build9-release.apk`
-- **Versi:** `1.0.8` (versionCode = `9`)
+- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.1.1-build12-release.apk`
+- **Versi:** `1.1.1` (versionCode = `12`)
 - **Tanda Tangan:** APK Signature Scheme v2 (Valid hingga tahun 2054 dengan keystore resmi `app/release.jks`)
 
 ### 14.2 Cara Mentransfer File ke HP Samsung J7 Prime
