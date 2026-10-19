@@ -29,6 +29,7 @@ android {
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
         }
+        buildConfigField("boolean", "PLAYER_DIAG", (project.findProperty("playerDiag") ?: "false").toString())
     }
 
     signingConfigs {
@@ -57,7 +58,7 @@ android {
     buildFeatures {
       compose = true
       aidl = false
-      buildConfig = false
+      buildConfig = true
       shaders = false
     }
 

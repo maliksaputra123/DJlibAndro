@@ -92,9 +92,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.djlibandro.BuildConfig
 import com.djlibandro.data.soundcloud.toLargeArtworkUrl
 import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.player.PlayerState
+import com.djlibandro.ui.diag.PlayerDiag
+import com.djlibandro.ui.diag.PlayerDiagHud
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.PlayerAnimMillis
 import com.djlibandro.ui.theme.PlayerDragCornerDp
@@ -145,6 +148,18 @@ fun ExpandablePlayer(
     val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
 
+    val expandablePlayerRecompCount = remember { intArrayOf(0) }
+    expandablePlayerRecompCount[0]++
+    if (expandablePlayerRecompCount[0] % 50 == 0) {
+        PlayerDiag.log("REC", "ExpandablePlayer count=${expandablePlayerRecompCount[0]}")
+    }
+
+    if (BuildConfig.PLAYER_DIAG) {
+        LaunchedEffect(Unit) {
+            PlayerDiag.init(context)
+        }
+    }
+
     val progress = remember { Animatable(0f) }
     val dragY = remember { mutableFloatStateOf(0f) }
     var isOpen by remember { mutableStateOf(false) }
@@ -153,12 +168,17 @@ fun ExpandablePlayer(
     // Dominant colors extraction: retain previous colors across track changes to avoid pop (B6)
     var dominantColors by remember { mutableStateOf<List<Color>>(emptyList()) }
     LaunchedEffect(track.id, track.artworkUrl) {
+        val thumbUrl = track.artworkUrl?.toThumbnailUrl() ?: track.artworkUrl
+        PlayerDiag.log("PAL", "start track=${track.id} src=thumb")
         val extracted = DominantColors.extractDominantColors(
             context = context,
-            imageUrl = track.artworkUrl?.toThumbnailUrl() ?: track.artworkUrl
+            imageUrl = thumbUrl
         )
         if (extracted.isNotEmpty()) {
             dominantColors = extracted.map(::playerBackgroundTone)
+            PlayerDiag.log("PAL", "finish track=${track.id} colors=${dominantColors.hashCode()}")
+        } else {
+            PlayerDiag.log("PAL", "finish track=${track.id} colors=empty")
         }
     }
 
@@ -174,6 +194,9 @@ fun ExpandablePlayer(
 
     // Artwork inset & shadow elevation: depends only on isPlaying (without isOpen)
     val isPlaying = playerState.isPlaying
+    LaunchedEffect(isPlaying, track.id) {
+        PlayerDiag.log("PLR", "track=${track.id} isPlaying=$isPlaying")
+    }
     val artworkInset by animateDpAsState(
         targetValue = if (!isPlaying) 48.dp else 0.dp,
         animationSpec = spring(stiffness = Spring.StiffnessLow),
@@ -214,6 +237,7 @@ fun ExpandablePlayer(
 
     // Handle back button to collapse player when open (B1)
     BackHandler(enabled = isOpen) {
+        PlayerDiag.log("CLOSE", "p=%.2f".format(progress.value))
         coroutineScope.launch {
             isOpen = false
             if (dragY.floatValue != 0f) {
@@ -225,6 +249,7 @@ fun ExpandablePlayer(
                     ) { v, _ ->
                         dragY.floatValue = v
                     }
+                    PlayerDiag.log("SNAP", "p=%.2f dy=%.1f".format(progress.value, dragY.floatValue))
                 }
             }
             progress.animateTo(0f, playerSpring())
@@ -238,8 +263,12 @@ fun ExpandablePlayer(
                 if (settledTarget) {
                     delay(150)
                     isSettled = true
+                    PlayerDiag.log("SETL", "true")
                 } else {
-                    isSettled = false
+                    if (isSettled) {
+                        isSettled = false
+                        PlayerDiag.log("SETL", "false")
+                    }
                 }
             }
     }
@@ -270,8 +299,13 @@ fun ExpandablePlayer(
                     Modifier.pointerInput(Unit) {
                         val velocityTracker = VelocityTracker()
                         val hPx = size.height.toFloat()
+                        var fingerTotalY = 0f
+                        var lastDragLogMs = 0L
                         detectVerticalDragGestures(
                             onDragStart = {
+                                PlayerDiag.log("DRAG", "p=%.2f".format(progress.value))
+                                fingerTotalY = 0f
+                                lastDragLogMs = 0L
                                 dragAnimJob?.cancel()
                                 coroutineScope.launch {
                                     progress.stop()
@@ -282,12 +316,20 @@ fun ExpandablePlayer(
                                 change.consume()
                                 dragY.floatValue = (dragY.floatValue + dragAmount).coerceAtLeast(0f)
                                 velocityTracker.addPosition(change.uptimeMillis, change.position)
+                                fingerTotalY += dragAmount
+                                val now = change.uptimeMillis
+                                if (now - lastDragLogMs >= 100) {
+                                    lastDragLogMs = now
+                                    PlayerDiag.log("DRAG", "dy=%.1f finger=%.1f".format(dragY.floatValue, fingerTotalY))
+                                }
                             },
                             onDragEnd = {
                                 val vY = velocityTracker.calculateVelocity().y
                                 val dismiss = shouldDismissPlayer(dragY.floatValue, vY, hPx)
+                                PlayerDiag.log("REL", "dy=%.1f v=%.1f dismiss=%b".format(dragY.floatValue, vY, dismiss))
                                 dragAnimJob = coroutineScope.launch {
                                     if (dismiss) {
+                                        PlayerDiag.log("CLOSE", "p=%.2f".format(progress.value))
                                         isOpen = false
                                         launch {
                                             animate(
@@ -298,6 +340,7 @@ fun ExpandablePlayer(
                                             ) { v, _ ->
                                                 dragY.floatValue = v
                                             }
+                                            PlayerDiag.log("SNAP", "p=%.2f dy=%.1f".format(progress.value, dragY.floatValue))
                                         }
                                         launch {
                                             progress.animateTo(
@@ -315,6 +358,7 @@ fun ExpandablePlayer(
                                         ) { v, _ ->
                                             dragY.floatValue = v
                                         }
+                                        PlayerDiag.log("SNAP", "p=%.2f dy=%.1f".format(progress.value, dragY.floatValue))
                                     }
                                 }
                             },
@@ -327,6 +371,7 @@ fun ExpandablePlayer(
                                     ) { v, _ ->
                                         dragY.floatValue = v
                                     }
+                                    PlayerDiag.log("SNAP", "p=%.2f dy=%.1f".format(progress.value, dragY.floatValue))
                                 }
                             }
                         )
@@ -386,7 +431,7 @@ fun ExpandablePlayer(
                     translationY = dragY.floatValue
                     val f = frame()
                     shape = RoundedCornerShape(playerCardCorner(f.cornerRadius, dragY.floatValue, dragCornerPx, rampPx))
-                    clip = true
+                    clip = !BuildConfig.PLAYER_DIAG || !PlayerDiag.noClip
                 }
                 .drawBehind {
                     drawRect(colorLerp(SurfaceRaised, SurfaceDark, progress.value))
@@ -410,7 +455,7 @@ fun ExpandablePlayer(
             GradientField(
                 colors = dominantColors,
                 isPlaying = playerState.isPlaying,
-                isExpanded = isGradientExpanded,
+                isExpanded = isGradientExpanded && (!BuildConfig.PLAYER_DIAG || !PlayerDiag.noGradientLoop),
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
@@ -453,6 +498,7 @@ fun ExpandablePlayer(
                             currentVolume = vol
                         },
                         onCollapse = {
+                            PlayerDiag.log("CLOSE", "p=%.2f".format(progress.value))
                             coroutineScope.launch {
                                 isOpen = false
                                 if (dragY.floatValue != 0f) {
@@ -464,6 +510,7 @@ fun ExpandablePlayer(
                                         ) { v, _ ->
                                             dragY.floatValue = v
                                         }
+                                        PlayerDiag.log("SNAP", "p=%.2f dy=%.1f".format(progress.value, dragY.floatValue))
                                     }
                                 }
                                 progress.animateTo(0f, playerSpring())
@@ -523,6 +570,7 @@ fun ExpandablePlayer(
                     onNextClick = onNextClick,
                     onExpandClick = if (!isOpen) {
                         {
+                            PlayerDiag.log("OPEN", "p=%.2f".format(progress.value))
                             isOpen = true
                             coroutineScope.launch {
                                 if (!fullReady) {
@@ -536,6 +584,16 @@ fun ExpandablePlayer(
                     modifier = Modifier.fillMaxSize()
                 )
             }
+        }
+
+        if (BuildConfig.PLAYER_DIAG) {
+            PlayerDiagHud(
+                getProgress = { progress.value },
+                getDragY = { dragY.floatValue },
+                getIsOpen = { isOpen },
+                getIsSettled = { isSettled },
+                modifier = Modifier.align(Alignment.TopStart)
+            )
         }
     }
 }
@@ -575,6 +633,11 @@ private fun RegularNowPlayingContent(
     onCollapse: () -> Unit
 ) {
     val track = playerState.currentTrack ?: return
+    val regularRecompCount = remember { intArrayOf(0) }
+    regularRecompCount[0]++
+    if (regularRecompCount[0] % 50 == 0) {
+        PlayerDiag.log("REC", "RegularNowPlayingContent count=${regularRecompCount[0]}")
+    }
     val isPlaying = playerState.isPlaying
     val isSmallScreen = screenHeightDp < 700.dp
 
@@ -653,7 +716,7 @@ private fun RegularNowPlayingContent(
                             fontSize = 20.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
-                            modifier = if (isOpen) Modifier.basicMarquee() else Modifier
+                            modifier = if (isOpen && (!BuildConfig.PLAYER_DIAG || !PlayerDiag.noMarquee)) Modifier.basicMarquee() else Modifier
                         )
                     }
 
@@ -686,7 +749,7 @@ private fun RegularNowPlayingContent(
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Normal,
                             maxLines = 1,
-                            modifier = if (isOpen) Modifier.basicMarquee() else Modifier
+                            modifier = if (isOpen && (!BuildConfig.PLAYER_DIAG || !PlayerDiag.noMarquee)) Modifier.basicMarquee() else Modifier
                         )
                     }
                 }

@@ -35,6 +35,18 @@ fun artworkLargeRequest(context: Context, largeUrl: String, thumbKey: String?): 
         .size(ArtworkLargeRequestPx)
         .apply { if (!thumbKey.isNullOrBlank()) placeholderMemoryCacheKey(thumbKey) }
         .crossfade(120)
+        .listener(
+            onStart = { com.djlibandro.ui.diag.PlayerDiag.log("ART", "onStart kind=large") },
+            onSuccess = { _, result ->
+                com.djlibandro.ui.diag.PlayerDiag.log(
+                    "ART",
+                    "onSuccess kind=large px=${result.drawable.intrinsicWidth}x${result.drawable.intrinsicHeight}"
+                )
+            },
+            onError = { _, error ->
+                com.djlibandro.ui.diag.PlayerDiag.log("ART", "onError kind=large msg=${error.throwable.message}")
+            }
+        )
         .build()
 
 /**

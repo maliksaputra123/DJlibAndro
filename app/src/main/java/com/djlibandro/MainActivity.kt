@@ -14,6 +14,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (BuildConfig.PLAYER_DIAG) {
+            com.djlibandro.ui.diag.PlayerDiag.init(this)
+        }
         enableEdgeToEdge()
 
         setContent {

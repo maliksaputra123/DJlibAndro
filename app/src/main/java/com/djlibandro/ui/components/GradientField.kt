@@ -183,21 +183,32 @@ fun GradientField(
         }
     }
 
+    LaunchedEffect(isExpanded) {
+        com.djlibandro.ui.diag.PlayerDiag.log("GF", "isExpanded=$isExpanded")
+    }
+
     // Crossfade between track colors on change: skip first execution (F7-P1)
     LaunchedEffect(activeColors) {
         if (!hasInitialized) {
             hasInitialized = true
             return@LaunchedEffect
         }
+        com.djlibandro.ui.diag.PlayerDiag.log("GF", "crossfade start")
         // Swap active buffer
         isFrontActive = !isFrontActive
         crossfadeAnim.snapTo(0f)
         crossfadeAnim.animateTo(1f, tween(PlayerAnimMillis))
+        com.djlibandro.ui.diag.PlayerDiag.log("GF", "crossfade end fade=1.00")
     }
 
     // Animation loop: runs ONLY when fully expanded and playing (B7)
     LaunchedEffect(isPlaying, isExpanded, activeColors) {
-        if (!isPlaying || !isExpanded) return@LaunchedEffect
+        if (!isPlaying || !isExpanded) {
+            com.djlibandro.ui.diag.PlayerDiag.log("GF", "loop stop")
+            return@LaunchedEffect
+        }
+        com.djlibandro.ui.diag.PlayerDiag.log("GF", "loop start")
+        var isFirstIter = true
 
         var lastShuffleTime = System.currentTimeMillis()
         var lastFrameTime = System.currentTimeMillis()
@@ -231,8 +242,14 @@ fun GradientField(
             }
 
             // Compute off-screen buffer to avoid tearing (B6)
+            val tStart = System.currentTimeMillis()
             withContext(Dispatchers.Default) {
                 computeGradientPixels(width, height, activeColors, points, scratchPixels)
+            }
+            if (isFirstIter) {
+                val iter1Ms = System.currentTimeMillis() - tStart
+                com.djlibandro.ui.diag.PlayerDiag.log("GF", "iter1 ms=$iter1Ms")
+                isFirstIter = false
             }
             val activeBmp = if (isFrontActive) frontBitmap else backBitmap
             activeBmp.setPixels(scratchPixels, 0, width, 0, 0, width, height)
