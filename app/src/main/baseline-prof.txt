@@ -33,6 +33,7 @@ Lcom/djlibandro/ui/components/AppTextButtonKt;
 Lcom/djlibandro/ui/components/LinkStatusInlineKt;
 Lcom/djlibandro/ui/components/ListStateStore;
 Lcom/djlibandro/ui/components/LinkDisplayState;
+Lcom/djlibandro/ui/components/ListInsetsKt;
 
 # Expandable Player & Full Screen Journey
 Lcom/djlibandro/ui/components/ExpandablePlayerKt;
@@ -95,3 +96,7 @@ Lcom/djlibandro/data/soundcloud/SoundCloudScanner;
 Lcom/djlibandro/data/soundcloud/ArtworkUtilsKt;
 Lcom/djlibandro/data/links/LinkExtractor;
 Lcom/djlibandro/data/links/LinkValidator;
+
+# Diagnostics
+Lcom/djlibandro/ui/diag/PlayerDiag;
+Lcom/djlibandro/ui/diag/PlayerDiagKt;

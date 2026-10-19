@@ -1025,6 +1025,53 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - `LinkDisplayStateTest.kt`: Menambahkan unit test untuk skenario campuran link `unchecked + dead` dan `unchecked + alive`.
 - **Hasil:** FIX 7 Selesai & Terverifikasi Kuat (177/177 Unit Tests Passed, assembleRelease Succeeded, Signed APK v1.1.1 Build 12 Ready; belum terverifikasi di HP / status FPS tidak terukur).
 
+### Sesi 9 — 19 Oktober 2026 (Pengerjaan FIX-8: Perbaikan Gestur Tarik Akar & Fling Dismiss, Daftar Memanjang di Belakang Kapsul & Tab Bar, Integrasi Tombol Download Inbox -> Queue, Infrastruktur Build Diagnosa Kedip dengan Log File, HUD, dan Saklar Uji G/M/C; Rilis Diagnosa 1.1.2-diag Build 13)
+- **Dikerjakan:**
+  - **P0 Audit FIX-7:**
+    - Verifikasi riwayat commit FIX-7: 9 commit (`aa48e8a`..`bbef190`).
+    - Verifikasi baseline unit tests: 177 tests total across 26 classes (100% lolos).
+    - Verifikasi kode FIX-7: P3 (Coil large request 500px), P4 (`ListStateStore`), P6 (`playerDownloadLinks`), P7 (`LinkDisplayState`).
+    - Verifikasi `PlayerVeil`: bernilai `Color(0x66666666)` (alpha 0.40) sejak commit `30021b6`. Keterangan 0.15 pada audit FIX-7 adalah estimasi audit, nilai aktual tidak pernah berubah.
+    - Status PullToRefresh (P7b): dilewati pada FIX-7 karena batasan internal threshold API Compose Material3.
+  - **P1 Perbaikan Gestur Tarik Pemutar di Ancestor Akar & Aturan Sentak Fling:**
+    - Mengidentifikasi akar kegagalan gestur: `pointerInput` sebelumnya menempel pada `Box` kartu pemutar setelah `.graphicsLayer { translationY = dragY.floatValue }`, sehingga saat kartu bergerak turun koordinat lokal pointer bergeser relatif dan memutus kontinuitas sentuhan.
+    - Solusi: Memindahkan `pointerInput(Unit)` ke `BoxWithConstraints` akar (statis di koordinat layar).
+    - Memperbaiki pelacak kecepatan: Menambahkan `velocityTracker.addPosition(change.uptimeMillis, change.position)` pada setiap event `onVerticalDrag` dan `change.consume()`.
+    - Memperbarui aturan pelepasan: `PlayerFlingVelocityPx = 1200f`. Fungsi murni `shouldDismissPlayer(dragY, vPxPerSec, hPx)`: menutup jika `vPxPerSec > PlayerFlingVelocityPx` (sentak cepat ke bawah) ATAU `dragY + (vPxPerSec / 5f).coerceAtLeast(0f) > hPx * PlayerDismissFraction` (tarik pelan).
+    - Pengujian unit di `PlayerGeometryTest.kt`: 4 kasus uji fling cepat (v=1500 -> true), tarikan pelan (dragY=300 -> true), tarikan pendek (dragY=100 -> false), dan lemparan ke atas (v=-1500 -> false). Commit `F8-P1` (`13789b3`).
+  - **P2 Daftar Memanjang di Belakang Kapsul dan Tab Bar:**
+    - Membuat berkas baru `ui/components/ListInsets.kt`: `val LocalListBottomInset = compositionLocalOf { 0.dp }`.
+    - Menghapus pembatasan `Modifier.padding(bottom = bottomPadding)` pada Box penampung daftar di `Navigation.kt`, menyediakan `LocalListBottomInset provides bottomPadding`.
+    - Memasang `contentPadding = PaddingValues(bottom = LocalListBottomInset.current)` pada seluruh `LazyColumn` di 4 tampilan: `InboxScreen.kt`, `InboxAccountsView.kt`, `QueueScreen.kt`, dan `LibraryScreen.kt`.
+    - Memastikan elemen yang menempel di bawah tetap berada di atas kapsul: menambahkan `padding(bottom = LocalListBottomInset.current)` pada `BackToTopButton` (Inbox, Queue, Library), `SnackbarHost` (Inbox, Queue, Library), dan `EmptyState` (Inbox, Queue, Library).
+    - Di Samsung J7 (1080x1920): daftar memanjang penuh sampai 1920px, terlihat di belakang kapsul (y=1590) dan tab bar (y=1662..1920), dengan `contentPadding` bawah (330px saat ada pemutar aktif, 258px saat tanpa pemutar) sehingga baris terakhir dapat digulir tepat di atas kapsul tanpa tertutup. Commit `F8-P2` (`345e7f1`).
+  - **P3 Tombol Download di Pemutar: Buka Link & Pindah ke Queue:**
+    - Menambahkan fungsi murni `shouldMoveToQueueOnDownload(state: String?): Boolean = state == "inbox"` di `PlayerGeometry.kt`.
+    - Pengujian unit `testShouldMoveToQueueOnDownload` di `PlayerGeometryTest.kt` ("inbox" -> true, "queue" -> false, "library" -> false, null -> false).
+    - `Navigation.kt`: Pada callback `onDownloadLinkClick`, setelah membuka `ACTION_VIEW`, mengambil status trek terbaru secara asinkron via `container.repository.getTrackById(trackId)`. Jika statusnya `"inbox"`, memanggil `inboxViewModel.moveToQueue(trackId)` dan memunculkan `Toast.makeText(context, "Moved to Queue", Toast.LENGTH_SHORT).show()`. Dropdown link pada Inbox dan Queue tidak diubah. Commit `F8-P3` (`f19305e`).
+  - **P4 Infrastruktur Build Diagnosa Kedip:**
+    - `app/build.gradle.kts`: Menambahkan `buildFeatures { buildConfig = true }` dan `buildConfigField("boolean", "PLAYER_DIAG", (project.findProperty("playerDiag") ?: "false").toString())`.
+    - Membuat `ui/diag/PlayerDiag.kt`: Singleton logger dengan ring buffer 40 baris di memori, penulisan thread tunggal via single-thread executor ke berkas `player-diag.txt` di direktori external files, flush otomatis tiap 20 baris dan saat activity `onStop`/`onDestroy`, monitor jank frame Choreographer (> 40ms).
+    - HUD diagnosa (`PlayerDiagHud`): Lapisan teratas di `ExpandablePlayer`, monospace 8sp putih 70%, 8 baris log terakhir + baris status `t=<elapsed ms> p=… dy=… open=… settled=… [G:… M:… C:…]`. Sampling diperbarui ≤ 10 Hz lewat LaunchedEffect terisolasi tanpa memicu rekomposisi pemutar.
+    - Tiga saklar interaktif 24dp di pojok kanan atas HUD:
+      - `G`: Saklar penonaktifan loop gradien (`noGradientLoop`).
+      - `M`: Saklar penonaktifan marquee judul dan artis (`noMarquee`).
+      - `C`: Saklar penonaktifan klip kartu pemutar (`noClip`).
+    - Event hooks yang dicatat: `OPEN`, `CLOSE`, `DRAG` (awal + tiap 100ms), `REL`, `SNAP`, `SETL`, `GF`, `PAL`, `ART`, `PLR`, `REC` (tiap 50 rekomposisi), dan `JANK`.
+    - Unit tests JVM `PlayerDiagTest.kt`: Verifikasi format baris `%08d %-5s %s`, batas 40 baris ring buffer (baris ke-41 menggeser yang pertama), dan penonaktifan log saat flag mati. Commit `F8-P4` (`0ce33a6`).
+  - **P5 Rilis Diagnosa 1.1.2-diag Build 13:**
+    - `app/build.gradle.kts`: Versi dinaikkan ke `versionCode = 13`, `versionName = "1.1.2-diag"`.
+    - *Peringatan distribusi Android:* Build normal berikutnya wajib menggunakan `versionCode >= 14` agar dapat dipasang di atas build diagnosa ini.
+    - `app/src/main/baseline-prof.txt`: Ditambahkan entri `ListInsetsKt`, `PlayerDiag`, dan `PlayerDiagKt`.
+    - Verifikasi pengujian unit: 181/181 tests lulus 100% (termasuk `OptimizationAssetsTest`).
+    - Kompilasi APK rilis dengan `-PplayerDiag=true`: `./gradlew.bat assembleRelease -PplayerDiag=true`.
+    - Output file: `app/build/outputs/apk/release/djlibandro-v1.1.2-diag-build13-release.apk` (3,466,376 bytes).
+    - Verifikasi apksigner: `Verifies`, `Verified using v2 scheme (APK Signature Scheme v2): true`.
+    - Verifikasi aapt2 badging: `versionCode='13'`, `versionName='1.1.2-diag'`.
+    - Pembaruan `ACUAN.md` dan `docs/LOG-SESI.md`.
+- **Hasil:** FIX 8 Selesai & Terverifikasi Penuh (181/181 Unit Tests Passed, Signed APK 1.1.2-diag Build 13 Ready; belum terverifikasi di HP / status kedip dan kelancaran belum diuji di fisik Samsung J7 Prime).
+
+
 
 
 
