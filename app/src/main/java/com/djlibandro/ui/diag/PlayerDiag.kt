@@ -46,6 +46,7 @@ object PlayerDiag {
     @PublishedApi
     internal var isEnabledForTest: Boolean? = null
 
+    @Suppress("NOTHING_TO_INLINE")
     inline val isEnabled: Boolean
         get() = isEnabledForTest ?: BuildConfig.PLAYER_DIAG
 
@@ -141,6 +142,7 @@ object PlayerDiag {
         return if (msg.isEmpty()) prefix else "$prefix $msg"
     }
 
+    @Suppress("NOTHING_TO_INLINE")
     inline fun log(tag: String, msg: String = "") {
         if (!isEnabled) return
         val t = timeProvider()
