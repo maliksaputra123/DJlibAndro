@@ -271,5 +271,14 @@ class PlayerGeometryTest {
         assertEquals("alive", deduplicated[0].status) // alive priority preserved
         assertEquals("https://unique.com", deduplicated[1].url)
     }
+
+    @Test
+    fun testShouldMoveToQueueOnDownload() {
+        assertEquals(true, shouldMoveToQueueOnDownload("inbox"))
+        assertEquals(false, shouldMoveToQueueOnDownload("queue"))
+        assertEquals(false, shouldMoveToQueueOnDownload("library"))
+        assertEquals(false, shouldMoveToQueueOnDownload(null))
+        assertEquals(false, shouldMoveToQueueOnDownload("random"))
+    }
 }
 

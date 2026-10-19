@@ -22,6 +22,9 @@ fun playerDownloadLinks(links: List<LinkEntity>): List<LinkEntity> {
         .distinctBy { it.url }
 }
 
+fun shouldMoveToQueueOnDownload(state: String?): Boolean = state == "inbox"
+
+
 /**
  * Pure Float/pixel geometry functions for ExpandablePlayer transitions.
  * Pure Kotlin without Compose runtime dependencies so it can be verified in standard JVM tests.

@@ -2,6 +2,7 @@ package com.djlibandro
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -32,11 +34,13 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import com.djlibandro.ui.components.AppBottomBar
 import com.djlibandro.ui.components.AppTab
 import com.djlibandro.ui.components.ExpandablePlayer
 import com.djlibandro.ui.components.LocalListBottomInset
 import com.djlibandro.ui.components.ListStateStore
+import com.djlibandro.ui.components.shouldMoveToQueueOnDownload
 import com.djlibandro.ui.inbox.InboxScreen
 import com.djlibandro.ui.inbox.InboxViewModel
 import com.djlibandro.ui.library.LibraryScreen
@@ -122,6 +126,7 @@ fun MainNavigation(
     val libraryListState = rememberLazyListState()
 
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val downloadLinks by remember(container) {
         container.audioPreviewPlayer.playerState
             .map { it.currentTrack?.id }.distinctUntilChanged()
@@ -196,6 +201,17 @@ fun MainNavigation(
                                     }
                                     context.startActivity(browserIntent)
                                 } catch (_: Exception) {}
+
+                                val trackId = playerState.currentTrack?.id
+                                if (trackId != null) {
+                                    coroutineScope.launch {
+                                        val fresh = container.repository.getTrackById(trackId)
+                                        if (shouldMoveToQueueOnDownload(fresh?.state)) {
+                                            inboxViewModel.moveToQueue(trackId)
+                                            Toast.makeText(context, "Moved to Queue", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                }
                             }
                         )
                     }
