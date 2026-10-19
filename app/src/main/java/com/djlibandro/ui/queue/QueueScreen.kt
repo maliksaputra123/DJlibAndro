@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import com.djlibandro.ui.components.LocalListBottomInset
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -71,7 +73,7 @@ fun QueueScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.padding(bottom = LocalListBottomInset.current)) },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = BgBlack,
         modifier = modifier
@@ -98,7 +100,9 @@ fun QueueScreen(
                         title = "Queue is empty",
                         subtitle = "Tracks will appear here when you tap a download link in your inbox.",
                         icon = Icons.AutoMirrored.Outlined.QueueMusic,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(bottom = LocalListBottomInset.current)
                     )
                 }
             } else {
@@ -111,6 +115,7 @@ fun QueueScreen(
                 ) {
                     LazyColumn(
                         state = listState,
+                        contentPadding = PaddingValues(bottom = LocalListBottomInset.current),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         item(key = "large_title") {
@@ -196,7 +201,7 @@ fun QueueScreen(
                         },
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(bottom = 12.dp)
+                            .padding(bottom = 12.dp + LocalListBottomInset.current)
                     )
                 }
             }

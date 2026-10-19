@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -25,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.djlibandro.ui.components.ListStateStore
+import com.djlibandro.ui.components.LocalListBottomInset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.NavigateBefore
@@ -119,7 +121,7 @@ fun InboxScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.padding(bottom = LocalListBottomInset.current)) },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = BgBlack,
         modifier = modifier
@@ -357,7 +359,9 @@ fun InboxScreen(
                         icon = if (isDateActive) Icons.Outlined.DateRange else Icons.Outlined.Inbox,
                         actionText = if (isDateActive) "Clear filter" else null,
                         onActionClick = if (isDateActive) { { viewModel.clearDateFilter() } } else null,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(bottom = LocalListBottomInset.current)
                     )
                 } else {
                     val sourceKey = selectedAccount?.scId
@@ -376,6 +380,7 @@ fun InboxScreen(
                         ) {
                             LazyColumn(
                                 state = listState,
+                                contentPadding = PaddingValues(bottom = LocalListBottomInset.current),
                                 modifier = Modifier.fillMaxSize()
                             ) {
                                 items(
@@ -446,7 +451,7 @@ fun InboxScreen(
                             },
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
-                                .padding(bottom = 12.dp)
+                                .padding(bottom = 12.dp + LocalListBottomInset.current)
                         )
                     }
                 }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +35,7 @@ import kotlinx.coroutines.flow.map
 import com.djlibandro.ui.components.AppBottomBar
 import com.djlibandro.ui.components.AppTab
 import com.djlibandro.ui.components.ExpandablePlayer
+import com.djlibandro.ui.components.LocalListBottomInset
 import com.djlibandro.ui.components.ListStateStore
 import com.djlibandro.ui.inbox.InboxScreen
 import com.djlibandro.ui.inbox.InboxViewModel
@@ -151,28 +153,29 @@ fun MainNavigation(
                             bottomBarHeight = innerPadding.calculateBottomPadding(),
                             hasTrack = playerState.currentTrack != null
                         )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(bottom = bottomPadding)
-                                .background(BgBlack)
-                        ) {
-                            when (selectedTab) {
-                                AppTab.INBOX -> InboxScreen(
-                                    viewModel = inboxViewModel,
-                                    onNavigateToSources = {
-                                        backStack.add(SourcesNavKey)
-                                    },
-                                    listStates = inboxListStates
-                                )
-                                AppTab.QUEUE -> QueueScreen(
-                                    viewModel = queueViewModel,
-                                    listState = queueListState
-                                )
-                                AppTab.LIBRARY -> LibraryScreen(
-                                    viewModel = libraryViewModel,
-                                    listState = libraryListState
-                                )
+                        CompositionLocalProvider(LocalListBottomInset provides bottomPadding) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(BgBlack)
+                            ) {
+                                when (selectedTab) {
+                                    AppTab.INBOX -> InboxScreen(
+                                        viewModel = inboxViewModel,
+                                        onNavigateToSources = {
+                                            backStack.add(SourcesNavKey)
+                                        },
+                                        listStates = inboxListStates
+                                    )
+                                    AppTab.QUEUE -> QueueScreen(
+                                        viewModel = queueViewModel,
+                                        listState = queueListState
+                                    )
+                                    AppTab.LIBRARY -> LibraryScreen(
+                                        viewModel = libraryViewModel,
+                                        listState = libraryListState
+                                    )
+                                }
                             }
                         }
                     }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -21,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import com.djlibandro.ui.components.LocalListBottomInset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.filled.Close
@@ -107,7 +109,7 @@ fun LibraryScreen(
     var trackForCrates by remember { mutableStateOf<TrackEntity?>(null) }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.padding(bottom = LocalListBottomInset.current)) },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = BgBlack,
         modifier = modifier
@@ -237,7 +239,9 @@ fun LibraryScreen(
                             "Mark tracks as Done in Queue to add them to your library."
                         },
                         icon = Icons.Outlined.LibraryMusic,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(bottom = LocalListBottomInset.current)
                     )
                 }
             } else {
@@ -250,6 +254,7 @@ fun LibraryScreen(
                 ) {
                     LazyColumn(
                         state = listState,
+                        contentPadding = PaddingValues(bottom = LocalListBottomInset.current),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         item(key = "large_title") {
@@ -310,7 +315,7 @@ fun LibraryScreen(
                         },
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(bottom = 12.dp)
+                            .padding(bottom = 12.dp + LocalListBottomInset.current)
                     )
                 }
             }
