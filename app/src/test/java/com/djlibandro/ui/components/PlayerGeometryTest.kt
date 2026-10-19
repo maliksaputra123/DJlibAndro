@@ -212,24 +212,22 @@ class PlayerGeometryTest {
     @Test
     fun testShouldDismissPlayerThresholds() {
         val h = 1920f
-        // Threshold: 1920 * 0.15 = 288f
-        // (287, 0) -> false (287 <= 288)
-        assertEquals(false, shouldDismissPlayer(287f, 0f, h))
-
-        // (289, 0) -> true (289 > 288)
+        // (0, 1300) = true (sentak murni)
+        assertEquals(true, shouldDismissPlayer(0f, 1300f, h))
+        // (20, 1201) = true
+        assertEquals(true, shouldDismissPlayer(20f, 1201f, h))
+        // (20, 1100) = false
+        assertEquals(false, shouldDismissPlayer(20f, 1100f, h))
+        // (289, 0) = true
         assertEquals(true, shouldDismissPlayer(289f, 0f, h))
-
-        // (480, 0) -> true (1/4 screen)
+        // (287, 0) = false
+        assertEquals(false, shouldDismissPlayer(287f, 0f, h))
+        // (480, 0) = true
         assertEquals(true, shouldDismissPlayer(480f, 0f, h))
-
-        // (100, 2000) -> true (100 + 400 = 500 > 288)
-        assertEquals(true, shouldDismissPlayer(100f, 2000f, h))
-
-        // (200, -1000) -> false (200 - 200 = 0 <= 288)
+        // (200, -1000) = false
         assertEquals(false, shouldDismissPlayer(200f, -1000f, h))
-
-        // (0, 5000) -> false (dragY must be > 0f)
-        assertEquals(false, shouldDismissPlayer(0f, 5000f, h))
+        // (0, 0) = false
+        assertEquals(false, shouldDismissPlayer(0f, 0f, h))
     }
 
     @Test

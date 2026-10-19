@@ -263,7 +263,76 @@ fun ExpandablePlayer(
     val effectivePlayerState = if (isOpen) playerState else (frozenPlayerState ?: playerState)
 
     BoxWithConstraints(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .then(
+                if (isDragEnabled) {
+                    Modifier.pointerInput(Unit) {
+                        val velocityTracker = VelocityTracker()
+                        val hPx = size.height.toFloat()
+                        detectVerticalDragGestures(
+                            onDragStart = {
+                                dragAnimJob?.cancel()
+                                coroutineScope.launch {
+                                    progress.stop()
+                                }
+                                velocityTracker.resetTracking()
+                            },
+                            onVerticalDrag = { change, dragAmount ->
+                                change.consume()
+                                dragY.floatValue = (dragY.floatValue + dragAmount).coerceAtLeast(0f)
+                                velocityTracker.addPosition(change.uptimeMillis, change.position)
+                            },
+                            onDragEnd = {
+                                val vY = velocityTracker.calculateVelocity().y
+                                val dismiss = shouldDismissPlayer(dragY.floatValue, vY, hPx)
+                                dragAnimJob = coroutineScope.launch {
+                                    if (dismiss) {
+                                        isOpen = false
+                                        launch {
+                                            animate(
+                                                initialValue = dragY.floatValue,
+                                                targetValue = 0f,
+                                                initialVelocity = vY,
+                                                animationSpec = playerSpring()
+                                            ) { v, _ ->
+                                                dragY.floatValue = v
+                                            }
+                                        }
+                                        launch {
+                                            progress.animateTo(
+                                                targetValue = 0f,
+                                                animationSpec = playerSpring(),
+                                                initialVelocity = -vY / hPx
+                                            )
+                                        }
+                                    } else {
+                                        animate(
+                                            initialValue = dragY.floatValue,
+                                            targetValue = 0f,
+                                            initialVelocity = vY,
+                                            animationSpec = playerSpring()
+                                        ) { v, _ ->
+                                            dragY.floatValue = v
+                                        }
+                                    }
+                                }
+                            },
+                            onDragCancel = {
+                                dragAnimJob = coroutineScope.launch {
+                                    animate(
+                                        initialValue = dragY.floatValue,
+                                        targetValue = 0f,
+                                        animationSpec = playerSpring()
+                                    ) { v, _ ->
+                                        dragY.floatValue = v
+                                    }
+                                }
+                            }
+                        )
+                    }
+                } else Modifier
+            ),
         contentAlignment = Alignment.TopStart
     ) {
         val parentHeight = maxHeight
@@ -322,73 +391,6 @@ fun ExpandablePlayer(
                 .drawBehind {
                     drawRect(colorLerp(SurfaceRaised, SurfaceDark, progress.value))
                 }
-                .then(
-                    if (isDragEnabled) {
-                        Modifier.pointerInput(Unit) {
-                            val velocityTracker = VelocityTracker()
-                            detectVerticalDragGestures(
-                                onDragStart = {
-                                    dragAnimJob?.cancel()
-                                    coroutineScope.launch {
-                                        progress.stop()
-                                    }
-                                    velocityTracker.resetTracking()
-                                },
-                                onVerticalDrag = { change, dragAmount ->
-                                    change.consume()
-                                    dragY.floatValue = (dragY.floatValue + dragAmount).coerceAtLeast(0f)
-                                    velocityTracker.addPosition(change.uptimeMillis, change.position)
-                                },
-                                onDragEnd = {
-                                    val vY = velocityTracker.calculateVelocity().y
-                                    val dismiss = shouldDismissPlayer(dragY.floatValue, vY, hPx)
-                                    dragAnimJob = coroutineScope.launch {
-                                        if (dismiss) {
-                                            isOpen = false
-                                            launch {
-                                                animate(
-                                                    initialValue = dragY.floatValue,
-                                                    targetValue = 0f,
-                                                    initialVelocity = vY,
-                                                    animationSpec = playerSpring()
-                                                ) { v, _ ->
-                                                    dragY.floatValue = v
-                                                }
-                                            }
-                                            launch {
-                                                progress.animateTo(
-                                                    targetValue = 0f,
-                                                    animationSpec = playerSpring(),
-                                                    initialVelocity = -vY / hPx
-                                                )
-                                            }
-                                        } else {
-                                            animate(
-                                                initialValue = dragY.floatValue,
-                                                targetValue = 0f,
-                                                initialVelocity = vY,
-                                                animationSpec = playerSpring()
-                                            ) { v, _ ->
-                                                dragY.floatValue = v
-                                            }
-                                        }
-                                    }
-                                },
-                                onDragCancel = {
-                                    dragAnimJob = coroutineScope.launch {
-                                        animate(
-                                            initialValue = dragY.floatValue,
-                                            targetValue = 0f,
-                                            animationSpec = playerSpring()
-                                        ) { v, _ ->
-                                            dragY.floatValue = v
-                                        }
-                                    }
-                                }
-                            )
-                        }
-                    } else Modifier
-                )
                 .layout { m, _ ->
                     val f = frame()
                     val w = f.width.roundToInt()
