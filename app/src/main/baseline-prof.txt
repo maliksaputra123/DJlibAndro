@@ -95,7 +95,3 @@ Lcom/djlibandro/data/soundcloud/SoundCloudScanner;
 Lcom/djlibandro/data/soundcloud/ArtworkUtilsKt;
 Lcom/djlibandro/data/links/LinkExtractor;
 Lcom/djlibandro/data/links/LinkValidator;
-
-# Diagnostics
-Lcom/djlibandro/ui/diag/PlayerDiag;
-Lcom/djlibandro/ui/diag/PlayerDiagKt;

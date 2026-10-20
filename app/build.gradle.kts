@@ -30,7 +30,6 @@ android {
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
         }
-        buildConfigField("boolean", "PLAYER_DIAG", (project.findProperty("playerDiag") ?: "false").toString())
     }
 
     signingConfigs {
