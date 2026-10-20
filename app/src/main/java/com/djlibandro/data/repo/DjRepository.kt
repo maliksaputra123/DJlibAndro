@@ -1,12 +1,18 @@
 package com.djlibandro.data.repo
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import com.djlibandro.data.db.AppDatabase
+import com.djlibandro.data.db.LibraryQueryBuilder
 import com.djlibandro.data.db.entity.CrateEntity
 import com.djlibandro.data.db.entity.CrateTrackCrossRef
 import com.djlibandro.data.db.entity.LinkEntity
 import com.djlibandro.data.db.entity.SettingEntity
 import com.djlibandro.data.db.entity.SourceEntity
 import com.djlibandro.data.db.entity.TrackEntity
+import com.djlibandro.data.db.entity.TrackWithLinks
+import com.djlibandro.ui.library.LibrarySortOrder
 import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
 
@@ -45,6 +51,54 @@ class DjRepository(private val database: AppDatabase) {
         sourceDao.updateSourceLastScanAt(sourceId, lastScanAt)
 
     // Tracks
+    fun getInboxTracksPaged(
+        scId: Long? = null,
+        kind: String? = null,
+        actedAtMin: Long? = null,
+        actedAtMax: Long? = null,
+        hasLink: Int = 0
+    ): Flow<PagingData<TrackWithLinks>> = Pager(
+        config = PagingConfig(pageSize = 40, initialLoadSize = 80, prefetchDistance = 40, enablePlaceholders = false)
+    ) {
+        trackDao.getFilteredInboxTracksWithLinksPaged(scId, kind, actedAtMin, actedAtMax, hasLink)
+    }.flow
+
+    fun getInboxTrackIds(
+        scId: Long? = null,
+        kind: String? = null,
+        actedAtMin: Long? = null,
+        actedAtMax: Long? = null,
+        hasLink: Int = 0
+    ): Flow<List<Long>> = trackDao.getFilteredInboxTrackIds(scId, kind, actedAtMin, actedAtMax, hasLink)
+
+    fun getQueueTracksPaged(): Flow<PagingData<TrackWithLinks>> = Pager(
+        config = PagingConfig(pageSize = 40, initialLoadSize = 80, prefetchDistance = 40, enablePlaceholders = false)
+    ) {
+        trackDao.getQueueTracksWithLinksPaged()
+    }.flow
+
+    fun getQueueTrackIds(): Flow<List<Long>> = trackDao.getQueueTrackIds()
+
+    fun getLibraryTracksPaged(
+        crateId: Long? = null,
+        query: String = "",
+        sort: LibrarySortOrder = LibrarySortOrder.DATE_ADDED
+    ): Flow<PagingData<TrackEntity>> = Pager(
+        config = PagingConfig(pageSize = 40, initialLoadSize = 80, prefetchDistance = 40, enablePlaceholders = false)
+    ) {
+        val sqliteQuery = LibraryQueryBuilder.build(crateId, query, sort, idsOnly = false)
+        trackDao.getLibraryTracksPaged(sqliteQuery)
+    }.flow
+
+    fun getLibraryTrackIds(
+        crateId: Long? = null,
+        query: String = "",
+        sort: LibrarySortOrder = LibrarySortOrder.DATE_ADDED
+    ): Flow<List<Long>> {
+        val sqliteQuery = LibraryQueryBuilder.build(crateId, query, sort, idsOnly = true)
+        return trackDao.getLibraryTrackIds(sqliteQuery)
+    }
+
     fun getInboxTracks(): Flow<List<TrackEntity>> = trackDao.getInboxTracks()
     fun getQueueTracksWithLinks(): Flow<List<com.djlibandro.data.db.entity.TrackWithLinks>> =
         trackDao.getTracksWithLinksByState("queue")

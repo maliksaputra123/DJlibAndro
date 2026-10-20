@@ -1,11 +1,15 @@
 package com.djlibandro.data.db.dao
 
+import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.RawQuery
 import androidx.room.Transaction
+import androidx.sqlite.db.SupportSQLiteQuery
+import com.djlibandro.data.db.entity.CrateTrackCrossRef
 import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.db.entity.TrackSourceCrossRef
 import com.djlibandro.data.db.entity.TrackWithLinks
@@ -164,6 +168,64 @@ interface TrackDao {
         actedAtMax: Long? = null,
         hasLink: Int = 0
     ): Flow<List<TrackWithLinks>>
+
+    @Transaction
+    @Query("""
+        SELECT t.* FROM tracks t
+        LEFT JOIN track_sources ts ON t.id = ts.track_id
+        LEFT JOIN sources s ON ts.source_id = s.id
+        LEFT JOIN links l ON t.id = l.track_id
+        WHERE t.state = 'inbox'
+          AND (:scId IS NULL OR (s.kind = 'playlist' AND s.id = :scId) OR (s.kind != 'playlist' AND s.sc_id = :scId))
+          AND (:kind IS NULL OR s.kind = :kind)
+          AND (:actedAtMin IS NULL OR ts.acted_at >= :actedAtMin)
+          AND (:actedAtMax IS NULL OR ts.acted_at <= :actedAtMax)
+          AND (:hasLink = 0 OR (l.category = 'download' AND l.status != 'dead'))
+        GROUP BY t.id
+        ORDER BY CASE WHEN MAX(ts.acted_at) IS NOT NULL THEN 0 ELSE 1 END, MAX(ts.acted_at) DESC, t.state_changed_at DESC, t.id DESC
+    """)
+    fun getFilteredInboxTracksWithLinksPaged(
+        scId: Long? = null,
+        kind: String? = null,
+        actedAtMin: Long? = null,
+        actedAtMax: Long? = null,
+        hasLink: Int = 0
+    ): PagingSource<Int, TrackWithLinks>
+
+    @Query("""
+        SELECT t.id FROM tracks t
+        LEFT JOIN track_sources ts ON t.id = ts.track_id
+        LEFT JOIN sources s ON ts.source_id = s.id
+        LEFT JOIN links l ON t.id = l.track_id
+        WHERE t.state = 'inbox'
+          AND (:scId IS NULL OR (s.kind = 'playlist' AND s.id = :scId) OR (s.kind != 'playlist' AND s.sc_id = :scId))
+          AND (:kind IS NULL OR s.kind = :kind)
+          AND (:actedAtMin IS NULL OR ts.acted_at >= :actedAtMin)
+          AND (:actedAtMax IS NULL OR ts.acted_at <= :actedAtMax)
+          AND (:hasLink = 0 OR (l.category = 'download' AND l.status != 'dead'))
+        GROUP BY t.id
+        ORDER BY CASE WHEN MAX(ts.acted_at) IS NOT NULL THEN 0 ELSE 1 END, MAX(ts.acted_at) DESC, t.state_changed_at DESC, t.id DESC
+    """)
+    fun getFilteredInboxTrackIds(
+        scId: Long? = null,
+        kind: String? = null,
+        actedAtMin: Long? = null,
+        actedAtMax: Long? = null,
+        hasLink: Int = 0
+    ): Flow<List<Long>>
+
+    @Transaction
+    @Query("SELECT * FROM tracks WHERE state = 'queue' ORDER BY state_changed_at DESC")
+    fun getQueueTracksWithLinksPaged(): PagingSource<Int, TrackWithLinks>
+
+    @Query("SELECT id FROM tracks WHERE state = 'queue' ORDER BY state_changed_at DESC")
+    fun getQueueTrackIds(): Flow<List<Long>>
+
+    @RawQuery(observedEntities = [TrackEntity::class, CrateTrackCrossRef::class])
+    fun getLibraryTracksPaged(query: SupportSQLiteQuery): PagingSource<Int, TrackEntity>
+
+    @RawQuery(observedEntities = [TrackEntity::class, CrateTrackCrossRef::class])
+    fun getLibraryTrackIds(query: SupportSQLiteQuery): Flow<List<Long>>
 
     @Query("""
         SELECT COUNT(*) FROM tracks 

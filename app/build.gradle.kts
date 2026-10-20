@@ -208,6 +208,11 @@ dependencies {
 
   // Baseline Profile
   implementation(libs.androidx.profileinstaller)
+
+  // Paging 3
+  implementation(libs.androidx.room.paging)
+  implementation(libs.androidx.paging.compose)
+  testImplementation(libs.androidx.paging.testing)
 }
 
 ksp {
