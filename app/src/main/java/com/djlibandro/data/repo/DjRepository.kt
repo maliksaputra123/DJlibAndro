@@ -33,6 +33,10 @@ class DjRepository(private val database: AppDatabase) {
     suspend fun updateSource(source: SourceEntity) = sourceDao.updateSource(source)
     suspend fun deleteSource(source: SourceEntity) = sourceDao.deleteSource(source)
     suspend fun deleteSourceById(id: Long) = sourceDao.deleteSourceById(id)
+    suspend fun deleteSourceAndInboxTracks(id: Long) = inTransaction {
+        sourceDao.deleteInboxOnlyTracksOfSource(id)
+        sourceDao.deleteSourceById(id)
+    }
     suspend fun updateScanProgress(sourceId: Long, resumeCursor: String?, pendingNewestScTrackId: Long?, lastScanAt: Long = System.currentTimeMillis()) =
         sourceDao.updateScanProgress(sourceId, resumeCursor, pendingNewestScTrackId, lastScanAt)
     suspend fun completeScan(sourceId: Long, newestSeenScTrackId: Long?, lastScanAt: Long = System.currentTimeMillis()) =

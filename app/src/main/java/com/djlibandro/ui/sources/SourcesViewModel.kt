@@ -124,7 +124,8 @@ class SourcesViewModel(
 
     fun deleteSource(sourceId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.deleteSourceById(sourceId)
+            scanner.cancelAllScansAndJoin()
+            repository.deleteSourceAndInboxTracks(sourceId)
         }
     }
 }

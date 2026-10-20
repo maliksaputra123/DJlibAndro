@@ -24,6 +24,9 @@ interface SourceDao {
     @Query("DELETE FROM sources WHERE id = :id")
     suspend fun deleteSourceById(id: Long)
 
+    @Query("DELETE FROM tracks WHERE state = 'inbox' AND id IN (SELECT track_id FROM track_sources WHERE source_id = :sourceId) AND id NOT IN (SELECT track_id FROM track_sources WHERE source_id != :sourceId)")
+    suspend fun deleteInboxOnlyTracksOfSource(sourceId: Long): Int
+
     @Query("SELECT * FROM sources ORDER BY id ASC")
     fun getAllSources(): Flow<List<SourceEntity>>
 

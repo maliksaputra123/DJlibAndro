@@ -57,6 +57,7 @@ import com.djlibandro.ui.components.EmptyState
 import com.djlibandro.ui.components.SegmentedControl
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.MusicRed
+import com.djlibandro.ui.theme.RadiusMd
 import com.djlibandro.ui.theme.RadiusPill
 import com.djlibandro.ui.theme.SurfaceDark
 import com.djlibandro.ui.theme.SurfaceRaised
@@ -78,6 +79,7 @@ fun SourcesScreen(
     val resolveError by viewModel.resolveError.collectAsState()
 
     var showAddDialog by remember { mutableStateOf(false) }
+    var sourceToDelete by remember { mutableStateOf<SourceEntity?>(null) }
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
     var hasCrashLog by remember { mutableStateOf(CrashLogger.readCrashLog(context) != null) }
@@ -177,7 +179,7 @@ fun SourcesScreen(
                     SourceItemRow(
                         sourceWithCount = sourceWithCount,
                         onToggleActive = { viewModel.toggleSourceActive(sourceWithCount.source) },
-                        onDelete = { viewModel.deleteSource(sourceWithCount.source.id) }
+                        onDelete = { sourceToDelete = sourceWithCount.source }
                     )
                 }
             }
@@ -221,6 +223,45 @@ fun SourcesScreen(
             onDismiss = {
                 viewModel.clearDialogState()
                 showAddDialog = false
+            }
+        )
+    }
+
+    if (sourceToDelete != null) {
+        val target = sourceToDelete!!
+        AlertDialog(
+            onDismissRequest = { sourceToDelete = null },
+            shape = RadiusMd,
+            containerColor = SurfaceDark,
+            title = {
+                Text(
+                    text = "Delete Source",
+                    color = TextPrimary,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            },
+            text = {
+                Text(
+                    text = "Tracks from this source that are still in Inbox will be removed. Tracks in Queue and Library are kept.",
+                    color = TextSecondary,
+                    fontSize = 13.sp
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteSource(target.id)
+                        sourceToDelete = null
+                    }
+                ) {
+                    Text("Delete", color = MusicRed, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { sourceToDelete = null }) {
+                    Text("Cancel", color = TextSecondary)
+                }
             }
         )
     }
