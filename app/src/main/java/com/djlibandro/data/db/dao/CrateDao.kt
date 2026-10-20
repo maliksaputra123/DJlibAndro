@@ -5,7 +5,6 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
 import com.djlibandro.data.db.entity.CrateEntity
 import com.djlibandro.data.db.entity.CrateTrackCrossRef
 import com.djlibandro.data.db.entity.TrackEntity
@@ -16,9 +15,6 @@ interface CrateDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertCrate(crate: CrateEntity): Long
-
-    @Update
-    suspend fun updateCrate(crate: CrateEntity)
 
     @Delete
     suspend fun deleteCrate(crate: CrateEntity)
@@ -62,9 +58,6 @@ interface CrateDao {
 
     @Query("SELECT track_id FROM crate_tracks WHERE crate_id = :crateId")
     fun getTrackIdsForCrate(crateId: Long): Flow<List<Long>>
-
-    @Query("SELECT crate_id FROM crate_tracks WHERE track_id = :trackId")
-    fun getCrateIdsForTrack(trackId: Long): Flow<List<Long>>
 
     @Query("SELECT crate_id FROM crate_tracks WHERE track_id = :trackId")
     suspend fun getCrateIdsForTrackSync(trackId: Long): List<Long>

@@ -3,6 +3,7 @@ package com.djlibandro.ui.library
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.djlibandro.data.db.entity.CrateEntity
+import com.djlibandro.data.db.entity.CrateTrackCrossRef
 import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.repo.DjRepository
 import com.djlibandro.data.soundcloud.SoundCloudClient
@@ -50,7 +51,14 @@ class LibraryViewModel(
             initialValue = emptyList()
         )
 
-    val crateTrackMap: StateFlow<Map<Long, List<Long>>> = repository.getAllCrateTracks()
+    val allCrateTracks: StateFlow<List<CrateTrackCrossRef>> = repository.getAllCrateTracks()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = emptyList()
+        )
+
+    val crateTrackMap: StateFlow<Map<Long, List<Long>>> = allCrateTracks
         .map { list ->
             list.groupBy({ it.trackId }, { it.crateId })
         }
@@ -60,7 +68,7 @@ class LibraryViewModel(
             initialValue = emptyMap()
         )
 
-    val crateTrackCounts: StateFlow<Map<Long, Int>> = repository.getAllCrateTracks()
+    val crateTrackCounts: StateFlow<Map<Long, Int>> = allCrateTracks
         .map { list ->
             list.groupBy { it.crateId }.mapValues { it.value.size }
         }
@@ -75,13 +83,13 @@ class LibraryViewModel(
         _searchQuery,
         _sortOrder,
         _selectedCrateId,
-        repository.getAllCrateTracks()
-    ) { rawTracks, query, sort, crateId, allCrateTracks ->
+        allCrateTracks
+    ) { rawTracks, query, sort, crateId, allCrateTracksList ->
         var filtered = rawTracks
 
         // 1. Filter by Crate
         if (crateId != null) {
-            val tracksInCrate = allCrateTracks.filter { it.crateId == crateId }.map { it.trackId }.toSet()
+            val tracksInCrate = allCrateTracksList.filter { it.crateId == crateId }.map { it.trackId }.toSet()
             filtered = filtered.filter { it.id in tracksInCrate }
         }
 

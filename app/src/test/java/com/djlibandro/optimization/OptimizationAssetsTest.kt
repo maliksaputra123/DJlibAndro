@@ -25,7 +25,6 @@ class OptimizationAssetsTest {
         assertTrue(content.contains("Lcom/djlibandro/data/db/entity/CrateTrackCrossRef;"))
         assertTrue(content.contains("Lcom/djlibandro/data/db/entity/TrackSourceCrossRef;"))
         assertTrue(content.contains("Lcom/djlibandro/data/soundcloud/ArtworkUtilsKt;"))
-        assertTrue(content.contains("Lcom/djlibandro/ui/components/NowPlayingSheetKt;"))
         assertTrue(content.contains("Lcom/djlibandro/ui/components/ExpandablePlayerKt;"))
         assertTrue(content.contains("Lcom/djlibandro/ui/components/GradientFieldKt;"))
         assertTrue(content.contains("Lcom/djlibandro/player/AudioPreviewPlayer;"))

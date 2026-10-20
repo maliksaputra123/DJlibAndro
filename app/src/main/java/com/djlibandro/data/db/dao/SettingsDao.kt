@@ -21,7 +21,4 @@ interface SettingsDao {
 
     @Query("DELETE FROM settings WHERE `key` = :key")
     suspend fun delete(key: String)
-
-    @Query("SELECT * FROM settings")
-    fun getAll(): Flow<List<SettingEntity>>
 }

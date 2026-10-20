@@ -1,11 +1,9 @@
 package com.djlibandro.data.db.dao
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
 import com.djlibandro.data.db.entity.LinkEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -14,15 +12,6 @@ interface LinkDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertLink(link: LinkEntity): Long
-
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertLinks(links: List<LinkEntity>): List<Long>
-
-    @Update
-    suspend fun updateLink(link: LinkEntity)
-
-    @Delete
-    suspend fun deleteLink(link: LinkEntity)
 
     @Query("SELECT * FROM links WHERE track_id = :trackId ORDER BY id ASC")
     fun getLinksForTrack(trackId: Long): Flow<List<LinkEntity>>
@@ -45,7 +34,4 @@ interface LinkDao {
         finalUrl: String?,
         checkedAt: Long
     )
-
-    @Query("SELECT * FROM links WHERE category = 'download' AND status = 'unchecked' LIMIT :limit")
-    suspend fun getUncheckedDownloadLinks(limit: Int): List<LinkEntity>
 }

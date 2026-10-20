@@ -15,9 +15,6 @@ interface SourceDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSource(source: SourceEntity): Long
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertSources(sources: List<SourceEntity>): List<Long>
-
     @Update
     suspend fun updateSource(source: SourceEntity)
 
@@ -35,9 +32,6 @@ interface SourceDao {
 
     @Query("SELECT * FROM sources WHERE id = :id LIMIT 1")
     suspend fun getSourceById(id: Long): SourceEntity?
-
-    @Query("SELECT * FROM sources WHERE sc_id = :scId AND kind = :kind LIMIT 1")
-    suspend fun getSourceByScIdAndKind(scId: Long, kind: String): SourceEntity?
 
     @Query("""
         SELECT s.* FROM sources s

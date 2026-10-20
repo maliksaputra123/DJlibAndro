@@ -6,7 +6,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import androidx.room.Update
 import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.db.entity.TrackSourceCrossRef
 import com.djlibandro.data.db.entity.TrackWithLinks
@@ -17,12 +16,6 @@ interface TrackDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertTrack(track: TrackEntity): Long
-
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertTracks(tracks: List<TrackEntity>): List<Long>
-
-    @Update
-    suspend fun updateTrack(track: TrackEntity)
 
     @Delete
     suspend fun deleteTrack(track: TrackEntity)
@@ -47,14 +40,6 @@ interface TrackDao {
     @Query("SELECT * FROM tracks WHERE state = :state ORDER BY state_changed_at DESC")
     fun getTracksWithLinksByState(state: String): Flow<List<TrackWithLinks>>
 
-    @Transaction
-    @Query("""
-        SELECT * FROM tracks 
-        WHERE state = 'inbox' 
-        ORDER BY CASE WHEN liked_at IS NOT NULL THEN 0 ELSE 1 END, liked_at DESC, state_changed_at DESC, id DESC
-    """)
-    fun getInboxTracksWithLinks(): Flow<List<TrackWithLinks>>
-
     @Query("""
         SELECT DISTINCT t.* FROM tracks t
         INNER JOIN links l ON t.id = l.track_id
@@ -62,32 +47,6 @@ interface TrackDao {
         ORDER BY t.state_changed_at DESC
     """)
     fun getTracksByStateHasLink(state: String): Flow<List<TrackEntity>>
-
-    @Query("""
-        SELECT DISTINCT t.* FROM tracks t
-        INNER JOIN links l ON t.id = l.track_id
-        WHERE t.state = 'inbox' AND l.category = 'download' AND l.status != 'dead'
-        ORDER BY CASE WHEN t.liked_at IS NOT NULL THEN 0 ELSE 1 END, t.liked_at DESC, t.state_changed_at DESC, t.id DESC
-    """)
-    fun getInboxTracksHasLink(): Flow<List<TrackEntity>>
-
-    @Transaction
-    @Query("""
-        SELECT DISTINCT t.* FROM tracks t
-        INNER JOIN links l ON t.id = l.track_id
-        WHERE t.state = :state AND l.category = 'download' AND l.status != 'dead'
-        ORDER BY t.state_changed_at DESC
-    """)
-    fun getTracksWithLinksByStateHasLink(state: String): Flow<List<TrackWithLinks>>
-
-    @Transaction
-    @Query("""
-        SELECT DISTINCT t.* FROM tracks t
-        INNER JOIN links l ON t.id = l.track_id
-        WHERE t.state = 'inbox' AND l.category = 'download' AND l.status != 'dead'
-        ORDER BY CASE WHEN t.liked_at IS NOT NULL THEN 0 ELSE 1 END, t.liked_at DESC, t.state_changed_at DESC, t.id DESC
-    """)
-    fun getInboxTracksWithLinksHasLink(): Flow<List<TrackWithLinks>>
 
     @Query("UPDATE tracks SET state = :newState, state_changed_at = :changedAt WHERE id = :id")
     suspend fun updateTrackState(id: Long, newState: String, changedAt: Long)

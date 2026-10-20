@@ -26,7 +26,6 @@ Lcom/djlibandro/ui/components/EmptyStateKt;
 Lcom/djlibandro/ui/components/SegmentedControlKt;
 Lcom/djlibandro/ui/components/TrackRowKt;
 Lcom/djlibandro/ui/components/MiniPlayerKt;
-Lcom/djlibandro/ui/components/NowPlayingSheetKt;
 Lcom/djlibandro/ui/components/LargeTitleKt;
 Lcom/djlibandro/ui/components/NavBarKt;
 Lcom/djlibandro/ui/components/AppTextButtonKt;

@@ -39,12 +39,6 @@ class DjRepository(private val database: AppDatabase) {
 
     // Tracks
     fun getInboxTracks(): Flow<List<TrackEntity>> = trackDao.getInboxTracks()
-    fun getInboxTracksHasLink(): Flow<List<TrackEntity>> = trackDao.getInboxTracksHasLink()
-    fun getInboxTracksWithLinks(): Flow<List<com.djlibandro.data.db.entity.TrackWithLinks>> =
-        trackDao.getInboxTracksWithLinks()
-    fun getInboxTracksWithLinksHasLink(): Flow<List<com.djlibandro.data.db.entity.TrackWithLinks>> =
-        trackDao.getInboxTracksWithLinksHasLink()
-    fun getQueueTracks(): Flow<List<TrackEntity>> = trackDao.getTracksByState("queue")
     fun getQueueTracksWithLinks(): Flow<List<com.djlibandro.data.db.entity.TrackWithLinks>> =
         trackDao.getTracksWithLinksByState("queue")
     fun getLibraryTracks(): Flow<List<TrackEntity>> = trackDao.getTracksByState("library")
@@ -82,14 +76,6 @@ class DjRepository(private val database: AppDatabase) {
         actedAtMax = actedAtMax,
         hasLink = if (hasLink) 1 else 0
     )
-
-    suspend fun checkAndPerformFix2Reanalysis(): Int {
-        if (getSetting("fix2_reanalyze_done") == "true") return 0
-        val count = trackDao.countUneditedLibraryTracks()
-        trackDao.resetUneditedLibraryTracksToPending()
-        setSetting("fix2_reanalyze_done", "true")
-        return count
-    }
 
     suspend fun resetAllSourceScanMarkers() = sourceDao.resetAllSourceScanMarkers()
 
@@ -166,8 +152,6 @@ class DjRepository(private val database: AppDatabase) {
     suspend fun insertLink(link: LinkEntity): Long = linkDao.insertLink(link)
     suspend fun updateLinkStatus(id: Long, status: String, httpCode: Int?, finalUrl: String?, checkedAt: Long) =
         linkDao.updateLinkStatus(id, status, httpCode, finalUrl, checkedAt)
-    suspend fun getUncheckedDownloadLinks(limit: Int): List<LinkEntity> =
-        linkDao.getUncheckedDownloadLinks(limit)
 
     // Crates
     fun getAllCrates(): Flow<List<CrateEntity>> = crateDao.getAllCrates()
@@ -190,7 +174,6 @@ class DjRepository(private val database: AppDatabase) {
     fun getTracksForCrate(crateId: Long): Flow<List<TrackEntity>> = crateDao.getTracksForCrate(crateId)
     fun getTrackIdsForCrate(crateId: Long): Flow<List<Long>> = crateDao.getTrackIdsForCrate(crateId)
     fun getCratesForTrack(trackId: Long): Flow<List<CrateEntity>> = crateDao.getCratesForTrack(trackId)
-    fun getCrateIdsForTrack(trackId: Long): Flow<List<Long>> = crateDao.getCrateIdsForTrack(trackId)
     suspend fun getCrateIdsForTrackSync(trackId: Long): List<Long> = crateDao.getCrateIdsForTrackSync(trackId)
     fun getAllCrateTracks(): Flow<List<CrateTrackCrossRef>> = crateDao.getAllCrateTracks()
     fun getTrackCountForCrate(crateId: Long): Flow<Int> = crateDao.getTrackCountForCrate(crateId)
