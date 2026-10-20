@@ -70,13 +70,14 @@ private fun smooth(x: Float): Float {
     return t * t * (3f - 2f * t)
 }
 
-const val PlayerDismissFraction = 0.15f
-
-const val PlayerFlingVelocityPx = 1200f   // 400dp/s, estimasi
-
-fun shouldDismissPlayer(dragY: Float, vPxPerSec: Float, hPx: Float): Boolean =
-    (vPxPerSec > PlayerFlingVelocityPx) ||
-    (dragY > 0f && dragY + vPxPerSec / 5f > hPx * PlayerDismissFraction)
+const val PlayerDismissFraction = 0.10f      // 192 px di 1920 (sebelumnya 0,15 = 288 px)
+const val PlayerFlingVelocityPx = 1200f
+const val PlayerCancelVelocityPx = -300f     // jari bergerak naik cepat = batal
+fun shouldDismissPlayer(dragY: Float, vPxPerSec: Float, hPx: Float): Boolean {
+    if (vPxPerSec < PlayerCancelVelocityPx) return false
+    return vPxPerSec > PlayerFlingVelocityPx ||
+        (dragY > 0f && dragY + vPxPerSec / 5f > hPx * PlayerDismissFraction)
+}
 
 
 // Artwork layout constants (shared between PlayerGeometry and RegularNowPlayingContent)

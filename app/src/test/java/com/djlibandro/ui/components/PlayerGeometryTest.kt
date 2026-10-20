@@ -224,22 +224,30 @@ class PlayerGeometryTest {
     @Test
     fun testShouldDismissPlayerThresholds() {
         val h = 1920f
-        // (0, 1300) = true (sentak murni)
-        assertEquals(true, shouldDismissPlayer(0f, 1300f, h))
-        // (20, 1201) = true
-        assertEquals(true, shouldDismissPlayer(20f, 1201f, h))
-        // (20, 1100) = false
-        assertEquals(false, shouldDismissPlayer(20f, 1100f, h))
-        // (289, 0) = true
-        assertEquals(true, shouldDismissPlayer(289f, 0f, h))
-        // (287, 0) = false
-        assertEquals(false, shouldDismissPlayer(287f, 0f, h))
-        // (480, 0) = true
-        assertEquals(true, shouldDismissPlayer(480f, 0f, h))
-        // (200, -1000) = false
-        assertEquals(false, shouldDismissPlayer(200f, -1000f, h))
-        // (0, 0) = false
-        assertEquals(false, shouldDismissPlayer(0f, 0f, h))
+        // 11 snap-back cases from log
+        assertEquals(false, shouldDismissPlayer(105f, 428.5f, h))
+        assertEquals(false, shouldDismissPlayer(170f, 99.6f, h))
+        assertEquals(true, shouldDismissPlayer(200f, 0f, h))
+        assertEquals(true, shouldDismissPlayer(218f, -31.1f, h))
+        assertEquals(true, shouldDismissPlayer(235f, -6.2f, h))
+        assertEquals(true, shouldDismissPlayer(237f, -25.2f, h))
+        assertEquals(true, shouldDismissPlayer(257f, -31.7f, h))
+        assertEquals(true, shouldDismissPlayer(263f, -84.4f, h))
+        assertEquals(true, shouldDismissPlayer(280f, 0f, h))
+        assertEquals(true, shouldDismissPlayer(284f, -80.4f, h))
+        assertEquals(false, shouldDismissPlayer(289f, -379.5f, h)) // batal (v < -300)
+
+        // Boundary and fling tests
+        assertEquals(true, shouldDismissPlayer(0f, 1300f, h)) // fling murni (v > 1200)
+        assertEquals(false, shouldDismissPlayer(0f, 1100f, h)) // sub-fling tanpa drag (v <= 1200, dragY <= 0)
+        assertEquals(false, shouldDismissPlayer(191f, 0f, h)) // tepat di bawah ambang 192 px
+        assertEquals(false, shouldDismissPlayer(192f, 0f, h)) // tepat di ambang batas 192 px (strict inequality >)
+        assertEquals(true, shouldDismissPlayer(193f, 0f, h)) // tepat di atas ambang 192 px
+        assertEquals(true, shouldDismissPlayer(280f, -300f, h)) // tepat di ambang cancel -300 (bukan < -300)
+        assertEquals(false, shouldDismissPlayer(280f, -300.1f, h)) // sedikit lebih cepat dari -300 (batal)
+        // Catatan: Pada prompt FIX-9 tertulis (20, 1100) = false (terbawa dari FIX-8 ambang 288 px).
+        // Dengan ambang 0.10 (192 px), 20 + 1100/5 = 240 > 192 menghasilkan true.
+        assertEquals(true, shouldDismissPlayer(20f, 1100f, h))
     }
 
     @Test
