@@ -15,13 +15,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.djlibandro.ui.DjViewModelFactory
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyListState
@@ -60,47 +64,16 @@ fun MainNavigation(
         ?: DefaultAppContainer(LocalContext.current)
 ) {
     val backStack = rememberNavBackStack(HomeNavKey)
-    var selectedTab by remember { mutableStateOf(AppTab.INBOX) }
+    var selectedTab by rememberSaveable { mutableStateOf(AppTab.INBOX) }
 
-    val inboxViewModel = remember(container) {
-        InboxViewModel(
-            repository = container.repository,
-            scanner = container.soundCloudScanner,
-            player = container.audioPreviewPlayer,
-            soundCloudClient = container.soundCloudClient,
-            linkValidator = container.linkValidator,
-            streamResolver = container.streamResolver
-        )
-    }
-
-    val sourcesViewModel = remember(container) {
-        SourcesViewModel(
-            repository = container.repository,
-            soundCloudClient = container.soundCloudClient,
-            scanner = container.soundCloudScanner
-        )
-    }
-
-    val queueViewModel = remember(container) {
-        com.djlibandro.ui.queue.QueueViewModel(
-            repository = container.repository,
-            player = container.audioPreviewPlayer,
-            soundCloudClient = container.soundCloudClient,
-            linkValidator = container.linkValidator,
-            streamResolver = container.streamResolver
-        )
-    }
-
-    val libraryViewModel = remember(container) {
-        com.djlibandro.ui.library.LibraryViewModel(
-            repository = container.repository,
-            player = container.audioPreviewPlayer,
-            soundCloudClient = container.soundCloudClient,
-            streamResolver = container.streamResolver
-        )
-    }
+    val factory = remember(container) { DjViewModelFactory(container) }
+    val inboxViewModel: InboxViewModel = viewModel(factory = factory)
+    val sourcesViewModel: SourcesViewModel = viewModel(factory = factory)
+    val queueViewModel: com.djlibandro.ui.queue.QueueViewModel = viewModel(factory = factory)
+    val libraryViewModel: com.djlibandro.ui.library.LibraryViewModel = viewModel(factory = factory)
 
     val playerState by container.audioPreviewPlayer.playerState.collectAsState()
+    val hasTrack by remember { derivedStateOf { playerState.currentTrack != null } }
 
     androidx.compose.runtime.LaunchedEffect(selectedTab, inboxViewModel, queueViewModel, libraryViewModel) {
         container.audioPreviewPlayer.setNavigationCallbacks(
@@ -156,7 +129,7 @@ fun MainNavigation(
                     ) { innerPadding ->
                         val bottomPadding = listBottomPadding(
                             bottomBarHeight = innerPadding.calculateBottomPadding(),
-                            hasTrack = playerState.currentTrack != null
+                            hasTrack = hasTrack
                         )
                         CompositionLocalProvider(LocalListBottomInset provides bottomPadding) {
                             Box(

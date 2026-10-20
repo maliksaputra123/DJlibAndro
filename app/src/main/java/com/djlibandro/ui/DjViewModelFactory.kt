@@ -1,0 +1,55 @@
+package com.djlibandro.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.djlibandro.AppContainer
+import com.djlibandro.ui.inbox.InboxViewModel
+import com.djlibandro.ui.library.LibraryViewModel
+import com.djlibandro.ui.queue.QueueViewModel
+import com.djlibandro.ui.sources.SourcesViewModel
+
+class DjViewModelFactory(
+    private val container: AppContainer
+) : ViewModelProvider.Factory {
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        return when {
+            modelClass.isAssignableFrom(InboxViewModel::class.java) -> {
+                InboxViewModel(
+                    repository = container.repository,
+                    scanner = container.soundCloudScanner,
+                    player = container.audioPreviewPlayer,
+                    soundCloudClient = container.soundCloudClient,
+                    linkValidator = container.linkValidator,
+                    streamResolver = container.streamResolver
+                ) as T
+            }
+            modelClass.isAssignableFrom(QueueViewModel::class.java) -> {
+                QueueViewModel(
+                    repository = container.repository,
+                    player = container.audioPreviewPlayer,
+                    soundCloudClient = container.soundCloudClient,
+                    linkValidator = container.linkValidator,
+                    streamResolver = container.streamResolver
+                ) as T
+            }
+            modelClass.isAssignableFrom(LibraryViewModel::class.java) -> {
+                LibraryViewModel(
+                    repository = container.repository,
+                    player = container.audioPreviewPlayer,
+                    soundCloudClient = container.soundCloudClient,
+                    streamResolver = container.streamResolver
+                ) as T
+            }
+            modelClass.isAssignableFrom(SourcesViewModel::class.java) -> {
+                SourcesViewModel(
+                    repository = container.repository,
+                    soundCloudClient = container.soundCloudClient,
+                    scanner = container.soundCloudScanner
+                ) as T
+            }
+            else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+        }
+    }
+}
