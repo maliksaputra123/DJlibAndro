@@ -22,7 +22,8 @@ data class ValidationResult(
 )
 
 class LinkValidator(
-    private val client: OkHttpClient = defaultOkHttpClient()
+    private val client: OkHttpClient = defaultOkHttpClient(),
+    private val isOnline: () -> Boolean = { true }
 ) {
 
     companion object {
@@ -121,7 +122,7 @@ class LinkValidator(
                 return mapHttpCodeToStatus(code, finalUrl)
             }
         } catch (e: UnknownHostException) {
-            return ValidationResult("dead", null, null)
+            return if (isOnline()) ValidationResult("dead", null, null) else ValidationResult("error", null, null)
         } catch (e: SocketTimeoutException) {
             return ValidationResult("error", null, null)
         } catch (e: IOException) {
@@ -145,7 +146,7 @@ class LinkValidator(
                 val finalUrl = response.request.url.toString()
                 if (code in 200..299 || code == 206) {
                     val bodySnippet = try {
-                        response.body?.string()?.take(65536)?.lowercase() ?: ""
+                        response.peekBody(65_536L).string().lowercase()
                     } catch (_: Exception) {
                         ""
                     }
@@ -161,7 +162,7 @@ class LinkValidator(
                 }
             }
         } catch (e: UnknownHostException) {
-            ValidationResult("dead", null, null)
+            if (isOnline()) ValidationResult("dead", null, null) else ValidationResult("error", null, null)
         } catch (e: Exception) {
             ValidationResult("error", null, null)
         }

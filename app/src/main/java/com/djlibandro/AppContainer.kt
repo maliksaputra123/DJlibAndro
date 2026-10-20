@@ -1,6 +1,7 @@
 package com.djlibandro
 
 import android.content.Context
+import android.net.ConnectivityManager
 import com.djlibandro.data.db.AppDatabase
 import com.djlibandro.data.links.LinkExtractor
 import com.djlibandro.data.links.LinkValidator
@@ -42,7 +43,13 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     }
 
     override val linkValidator: LinkValidator by lazy {
-        LinkValidator()
+        val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        LinkValidator(
+            isOnline = {
+                @Suppress("DEPRECATION")
+                connectivityManager?.activeNetworkInfo?.isConnected == true
+            }
+        )
     }
 
     override val soundCloudScanner: SoundCloudScanner by lazy {
