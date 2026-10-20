@@ -251,6 +251,30 @@ class PlayerGeometryTest {
     }
 
     @Test
+    fun testScrollDeltaToReveal() {
+        val viewportEnd = 1920
+        val afterContentPadding = 330
+        val marginPx = 180 // 60dp * 3
+
+        // 1. item di tengah -> 0
+        assertEquals(0, scrollDeltaToReveal(500, 200, viewportEnd, afterContentPadding, marginPx))
+
+        // 2. dasar item 50 px melewati batas -> 50
+        assertEquals(50, scrollDeltaToReveal(1260, 200, viewportEnd, afterContentPadding, marginPx))
+
+        // 3. margin diperhitungkan
+        assertEquals(90, scrollDeltaToReveal(1300, 200, viewportEnd, afterContentPadding, marginPx = 180))
+        assertEquals(0, scrollDeltaToReveal(1300, 200, viewportEnd, afterContentPadding, marginPx = 0))
+
+        // 4. nilai negatif -> 0 (coerceAtLeast 0)
+        assertEquals(0, scrollDeltaToReveal(100, 100, viewportEnd, afterContentPadding, marginPx))
+
+        // 5. batas presisi: tepat di batas visibleEnd (1410) -> 0, melewati 1px -> 1
+        assertEquals(0, scrollDeltaToReveal(1210, 200, viewportEnd, afterContentPadding, marginPx))
+        assertEquals(1, scrollDeltaToReveal(1211, 200, viewportEnd, afterContentPadding, marginPx))
+    }
+
+    @Test
     fun testPlayerDownloadLinks() {
         // 1. Empty list
         val emptyResult = playerDownloadLinks(emptyList())

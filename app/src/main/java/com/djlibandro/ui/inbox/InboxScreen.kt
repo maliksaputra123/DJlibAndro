@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +54,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,6 +71,7 @@ import com.djlibandro.ui.components.NavBar
 import com.djlibandro.ui.components.SegmentedControl
 import com.djlibandro.ui.components.TrackRow
 import com.djlibandro.ui.components.largeTitleCollapse
+import com.djlibandro.ui.components.scrollDeltaToReveal
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.LargeTitleRowHeight
 import com.djlibandro.ui.theme.MusicRed
@@ -79,6 +82,7 @@ import com.djlibandro.ui.theme.SurfaceDark
 import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -366,6 +370,7 @@ fun InboxScreen(
                 } else {
                     val sourceKey = selectedAccount?.scId
                     val listState = remember(sourceKey, listStates) { listStates?.get(sourceKey) ?: LazyListState() }
+                    var revealJob by remember { mutableStateOf<Job?>(null) }
                     val showBackToTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 10 } }
 
                     Box(
@@ -399,8 +404,13 @@ fun InboxScreen(
                                             viewModel.playPreview(trackWithLinks.track)
                                         },
                                         onExpandedChange = { expanded ->
+                                            revealJob?.cancel()
                                             if (expanded) {
                                                 viewModel.onTrackExpanded(trackWithLinks)
+                                                revealJob = coroutineScope.launch {
+                                                    val marginPx = with(density) { 60.dp.roundToPx() }
+                                                    animateScrollToRevealTrack(listState, trackWithLinks.track.id, marginPx)
+                                                }
                                             }
                                         },
                                         onDownloadLinkClick = { link ->
@@ -466,5 +476,43 @@ fun InboxScreen(
             onClearFilter = { viewModel.clearDateFilter() },
             onDismiss = { showDateBottomSheet = false }
         )
+    }
+}
+
+private suspend fun animateScrollToRevealTrack(
+    listState: LazyListState,
+    trackId: Long,
+    marginPx: Int,
+    maxDurationMs: Long = 600L
+) {
+    val initialItem = listState.layoutInfo.visibleItemsInfo.find { it.key == trackId } ?: return
+    val initialSize = initialItem.size
+    val startTime = System.currentTimeMillis()
+    var lastSize = -1
+    var stableFrames = 0
+
+    while (System.currentTimeMillis() - startTime < maxDurationMs) {
+        withFrameNanos { }
+        val item = listState.layoutInfo.visibleItemsInfo.find { it.key == trackId } ?: break
+        if (item.size == lastSize && (item.size != initialSize || System.currentTimeMillis() - startTime > 200L)) {
+            stableFrames++
+            if (stableFrames >= 2) break
+        } else {
+            lastSize = item.size
+            stableFrames = 0
+        }
+    }
+
+    val layoutInfo = listState.layoutInfo
+    val item = layoutInfo.visibleItemsInfo.find { it.key == trackId } ?: return
+    val delta = scrollDeltaToReveal(
+        itemOffset = item.offset,
+        itemSize = item.size,
+        viewportEnd = layoutInfo.viewportEndOffset,
+        afterContentPadding = layoutInfo.afterContentPadding,
+        marginPx = marginPx
+    )
+    if (delta > 0) {
+        listState.animateScrollBy(delta.toFloat())
     }
 }

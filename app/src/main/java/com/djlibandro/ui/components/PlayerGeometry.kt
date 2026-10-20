@@ -79,6 +79,12 @@ fun shouldDismissPlayer(dragY: Float, vPxPerSec: Float, hPx: Float): Boolean {
         (dragY > 0f && dragY + vPxPerSec / 5f > hPx * PlayerDismissFraction)
 }
 
+/** > 0 = gulir ke bawah sebesar ini (px) supaya dasar item tidak melewati batas terlihat */
+fun scrollDeltaToReveal(itemOffset: Int, itemSize: Int, viewportEnd: Int, afterContentPadding: Int, marginPx: Int): Int {
+    val visibleEnd = viewportEnd - afterContentPadding - marginPx
+    return (itemOffset + itemSize - visibleEnd).coerceAtLeast(0)
+}
+
 
 // Artwork layout constants (shared between PlayerGeometry and RegularNowPlayingContent)
 const val DragGripPaddingTopDp = 10f
