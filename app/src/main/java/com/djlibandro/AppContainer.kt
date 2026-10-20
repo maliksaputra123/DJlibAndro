@@ -35,7 +35,10 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     }
 
     override val soundCloudClient: SoundCloudClient by lazy {
-        SoundCloudClient()
+        SoundCloudClient(
+            loadClientId = { repository.getSetting("soundcloud_client_id") },
+            saveClientId = { id -> repository.setSetting("soundcloud_client_id", id) }
+        )
     }
 
     override val linkExtractor: LinkExtractor by lazy {

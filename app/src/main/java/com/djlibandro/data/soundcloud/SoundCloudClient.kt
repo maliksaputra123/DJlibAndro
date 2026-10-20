@@ -1,19 +1,28 @@
 package com.djlibandro.data.soundcloud
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import java.io.IOException
 import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 class SoundCloudClient(
     private val client: OkHttpClient = defaultClient(),
-    initialClientId: String? = null
+    initialClientId: String? = null,
+    private val loadClientId: suspend () -> String? = { null },
+    private val saveClientId: suspend (String) -> Unit = {}
 ) {
 
     companion object {
@@ -38,8 +47,14 @@ class SoundCloudClient(
     suspend fun getClientId(): String = withContext(Dispatchers.IO) {
         mutex.withLock {
             cachedClientId?.takeIf { it.isNotBlank() }?.let { return@withLock it }
+            val loaded = loadClientId()?.takeIf { it.isNotBlank() }
+            if (loaded != null) {
+                cachedClientId = loaded
+                return@withLock loaded
+            }
             val extracted = extractClientIdFromWeb() ?: FALLBACK_CLIENT_ID
             cachedClientId = extracted
+            saveClientId(extracted)
             extracted
         }
     }
@@ -47,6 +62,7 @@ class SoundCloudClient(
     suspend fun invalidateClientId() {
         mutex.withLock {
             cachedClientId = null
+            saveClientId("")
         }
     }
 
@@ -117,7 +133,8 @@ class SoundCloudClient(
         val sep = if (transcodingUrl.contains("?")) "&" else "?"
         var requestUrl = "$transcodingUrl${sep}client_id=$clientId"
         if (!trackAuth.isNullOrBlank()) {
-            requestUrl += "&track_authorization=$trackAuth"
+            val encodedAuth = URLEncoder.encode(trackAuth, "UTF-8")
+            requestUrl += "&track_authorization=$encodedAuth"
         }
 
         executeWithClientIdRetry(requestUrl) { responseBody ->
@@ -134,7 +151,9 @@ class SoundCloudClient(
         var request = buildRequest(currentUrl)
 
         val firstResponse = try {
-            client.newCall(request).execute()
+            client.newCall(request).awaitResponse()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             throw IOException("SoundCloud network request failed: ${e.message}", e)
         }
@@ -152,11 +171,19 @@ class SoundCloudClient(
             }
             request = buildRequest(currentUrl)
 
-            client.newCall(request).execute().use { retryResponse ->
-                if (!retryResponse.isSuccessful) {
-                    throw IOException("SoundCloud API error: HTTP ${retryResponse.code}")
+            val retryResponse = try {
+                client.newCall(request).awaitResponse()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                throw IOException("SoundCloud network request failed: ${e.message}", e)
+            }
+
+            retryResponse.use { response ->
+                if (!response.isSuccessful) {
+                    throw IOException("SoundCloud API error: HTTP ${response.code}")
                 }
-                val body = retryResponse.body?.string() ?: ""
+                val body = response.body?.string() ?: ""
                 return parser(body)
             }
         }
@@ -167,6 +194,24 @@ class SoundCloudClient(
             }
             val body = response.body?.string() ?: ""
             return parser(body)
+        }
+    }
+
+    private suspend fun Call.awaitResponse(): Response {
+        return suspendCancellableCoroutine { continuation ->
+            continuation.invokeOnCancellation {
+                cancel()
+            }
+            enqueue(object : Callback {
+                override fun onResponse(call: Call, response: Response) {
+                    continuation.resume(response)
+                }
+
+                override fun onFailure(call: Call, e: IOException) {
+                    if (continuation.isCancelled) return
+                    continuation.resumeWithException(e)
+                }
+            })
         }
     }
 
