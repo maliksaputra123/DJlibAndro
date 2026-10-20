@@ -109,7 +109,7 @@ class SourcesViewModel(
                 clearDialogState()
                 val insertedSource = source.copy(id = id)
                 // Trigger initial scan in background
-                scanner.scanSource(insertedSource)
+                scanner.scanOneSource(insertedSource)
             } else {
                 _resolveError.value = "This source has already been added"
             }

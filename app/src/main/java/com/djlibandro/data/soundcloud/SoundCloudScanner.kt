@@ -5,6 +5,7 @@ import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.links.LinkExtractor
 import com.djlibandro.data.links.LinkValidator
 import com.djlibandro.data.repo.DjRepository
+import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,6 +15,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 data class ScanProgress(
@@ -34,53 +37,129 @@ class SoundCloudScanner(
     private val _scanProgress = MutableStateFlow(ScanProgress())
     val scanProgress: StateFlow<ScanProgress> = _scanProgress.asStateFlow()
 
+    private val scanMutex = Mutex()
     private var activeScanJob: Job? = null
+    private val oneSourceJobs = java.util.Collections.synchronizedSet(mutableSetOf<Job>())
 
     /**
      * Triggers scan for all active sources sequentially.
      */
     fun scanAllActiveSources(): Job {
+        activeScanJob?.takeIf { it.isActive }?.let { return it }
+        val job = scope.launch { scanMutex.withLock { runAllSources() } }
+        activeScanJob = job
+        return job
+    }
+
+    /**
+     * Scans a single source (e.g. newly added).
+     */
+    fun scanOneSource(source: SourceEntity): Job {
+        val job = scope.launch { scanMutex.withLock { runSingleSource(source) } }
+        oneSourceJobs += job
+        job.invokeOnCompletion { oneSourceJobs -= job }
+        return job
+    }
+
+    fun clearScanError() {
+        _scanProgress.value = _scanProgress.value.copy(error = null)
+    }
+
+    suspend fun cancelAllScansAndJoin() {
         activeScanJob?.cancel()
-        return scope.launch {
-            _scanProgress.value = ScanProgress(isScanning = true, totalFound = 0)
-            try {
-                // One-time marker reset for Fix 3 (rescan sources to restore deleted inbox tracks)
-                repository.checkAndPerformFix3RescanReset()
+        val jobsToCancel: List<Job>
+        synchronized(oneSourceJobs) {
+            jobsToCancel = oneSourceJobs.toList()
+        }
+        jobsToCancel.forEach { it.cancel() }
+        activeScanJob?.join()
+        jobsToCancel.forEach { it.join() }
+        clearScanError()
+    }
 
-                // One-time backfill of liked_at and acted_at for existing tracks
-                backfillLikesTimestampsIfNeeded()
-                backfillActedAtIfNeeded()
-
-                val activeSources = repository.getActiveSources().first()
-                var totalFound = 0
-                for (source in activeSources) {
-                    _scanProgress.value = _scanProgress.value.copy(
-                        currentSourceTitle = source.title
-                    )
-                    try {
-                        val count = scanSource(source)
-                        totalFound += count
-                        _scanProgress.value = _scanProgress.value.copy(
-                            totalFound = totalFound
-                        )
-                    } catch (ce: CancellationException) {
-                        throw ce
-                    } catch (e: Exception) {
-                        _scanProgress.value = _scanProgress.value.copy(
-                            error = "Error scanning ${source.title}: ${e.localizedMessage ?: "Failed"}"
-                        )
-                    }
-                }
+    private suspend fun runSingleSource(source: SourceEntity) {
+        _scanProgress.value = _scanProgress.value.copy(
+            isScanning = true,
+            currentSourceTitle = source.title
+        )
+        try {
+            val count = scanSource(source)
+            _scanProgress.value = _scanProgress.value.copy(
+                totalFound = _scanProgress.value.totalFound + count
+            )
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (e: Exception) {
+            _scanProgress.value = _scanProgress.value.copy(
+                error = SoundCloudUrlHelper.toFriendlyErrorMessage(e)
+            )
+        } finally {
+            val hasOtherJobs = synchronized(oneSourceJobs) {
+                oneSourceJobs.any { it.isActive && it != kotlin.coroutines.coroutineContext[Job] }
+            }
+            if (!hasOtherJobs && activeScanJob?.isActive != true) {
                 _scanProgress.value = _scanProgress.value.copy(isScanning = false)
+            }
+        }
+    }
+
+    private suspend fun runAllSources() {
+        _scanProgress.value = ScanProgress(isScanning = true, totalFound = 0)
+        try {
+            // One-time marker reset for Fix 3 (rescan sources to restore deleted inbox tracks)
+            repository.checkAndPerformFix3RescanReset()
+
+            // One-time backfill of liked_at and acted_at for existing tracks
+            try {
+                backfillLikesTimestampsIfNeeded()
             } catch (ce: CancellationException) {
-                _scanProgress.value = ScanProgress(isScanning = false, error = "Scan cancelled")
                 throw ce
             } catch (e: Exception) {
-                _scanProgress.value = ScanProgress(
-                    isScanning = false,
-                    error = e.localizedMessage ?: "Scan encountered an error"
-                )
+                Log.w("SoundCloudScanner", "Backfill likes failed: ${e.message}", e)
             }
+
+            try {
+                backfillActedAtIfNeeded()
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (e: Exception) {
+                Log.w("SoundCloudScanner", "Backfill acted_at failed: ${e.message}", e)
+            }
+
+            val activeSources = repository.getActiveSources().first()
+            var totalFound = 0
+            for (source in activeSources) {
+                _scanProgress.value = _scanProgress.value.copy(
+                    currentSourceTitle = source.title
+                )
+                try {
+                    val count = scanSource(source)
+                    totalFound += count
+                    _scanProgress.value = _scanProgress.value.copy(
+                        totalFound = totalFound
+                    )
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (e: Exception) {
+                    _scanProgress.value = _scanProgress.value.copy(
+                        error = SoundCloudUrlHelper.toFriendlyErrorMessage(e)
+                    )
+                }
+            }
+            val hasOtherJobs = synchronized(oneSourceJobs) {
+                oneSourceJobs.any { it.isActive }
+            }
+            if (!hasOtherJobs) {
+                _scanProgress.value = _scanProgress.value.copy(isScanning = false)
+            }
+        } catch (ce: CancellationException) {
+            _scanProgress.value = ScanProgress(isScanning = false, error = "Scan cancelled")
+            throw ce
+        } catch (e: Exception) {
+            _scanProgress.value = ScanProgress(
+                isScanning = false,
+                error = SoundCloudUrlHelper.toFriendlyErrorMessage(e)
+            )
         }
     }
 

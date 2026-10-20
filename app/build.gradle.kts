@@ -1,6 +1,7 @@
 import java.io.File
 import java.io.FileInputStream
 import java.util.Properties
+import java.util.concurrent.ConcurrentHashMap
 
 plugins {
   alias(libs.plugins.android.application)
@@ -120,6 +121,25 @@ androidComponents {
             dependsOn(copyApkTask)
         }
     }
+}
+
+tasks.withType<Test>().configureEach {
+    val testStarts = ConcurrentHashMap<String, Long>()
+    addTestListener(object : TestListener {
+        override fun beforeSuite(suite: TestDescriptor) {}
+        override fun afterSuite(suite: TestDescriptor, result: TestResult) {}
+        override fun beforeTest(testDescriptor: TestDescriptor) {
+            val key = "${testDescriptor.className}.${testDescriptor.name}"
+            testStarts[key] = System.currentTimeMillis()
+            logger.lifecycle("--> [START] ${testDescriptor.className} > ${testDescriptor.name}")
+        }
+        override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) {
+            val key = "${testDescriptor.className}.${testDescriptor.name}"
+            val start = testStarts.remove(key) ?: System.currentTimeMillis()
+            val durationMs = System.currentTimeMillis() - start
+            logger.lifecycle("<-- [${result.resultType} ${durationMs}ms] ${testDescriptor.className} > ${testDescriptor.name}")
+        }
+    })
 }
 
 kotlin {
