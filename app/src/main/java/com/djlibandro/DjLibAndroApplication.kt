@@ -7,6 +7,8 @@ import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
 
+import com.djlibandro.crash.CrashLogger
+
 class DjLibAndroApplication : Application(), ImageLoaderFactory {
 
     lateinit var container: AppContainer
@@ -14,6 +16,21 @@ class DjLibAndroApplication : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+        val oldHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            try {
+                CrashLogger.writeCrashLog(
+                    context = this,
+                    throwable = throwable,
+                    versionName = BuildConfig.VERSION_NAME,
+                    versionCode = BuildConfig.VERSION_CODE.toLong()
+                )
+            } catch (_: Throwable) {
+                // Must never throw in uncaught handler
+            } finally {
+                oldHandler?.uncaughtException(thread, throwable)
+            }
+        }
         container = DefaultAppContainer(this)
     }
 

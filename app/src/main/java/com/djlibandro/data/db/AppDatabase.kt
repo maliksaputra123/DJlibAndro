@@ -30,7 +30,7 @@ import com.djlibandro.data.db.entity.TrackSourceCrossRef
         SettingEntity::class
     ],
     version = 3,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
 

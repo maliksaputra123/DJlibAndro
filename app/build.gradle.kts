@@ -209,3 +209,8 @@ dependencies {
   // Baseline Profile
   implementation(libs.androidx.profileinstaller)
 }
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+

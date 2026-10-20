@@ -44,10 +44,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.crash.CrashLogger
 import com.djlibandro.data.db.entity.SourceEntity
 import com.djlibandro.ui.components.EmptyState
 import com.djlibandro.ui.components.SegmentedControl
@@ -74,6 +78,9 @@ fun SourcesScreen(
     val resolveError by viewModel.resolveError.collectAsState()
 
     var showAddDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val clipboardManager = LocalClipboardManager.current
+    var hasCrashLog by remember { mutableStateOf(CrashLogger.readCrashLog(context) != null) }
 
     Column(
         modifier = modifier
@@ -173,6 +180,30 @@ fun SourcesScreen(
                         onDelete = { viewModel.deleteSource(sourceWithCount.source.id) }
                     )
                 }
+            }
+        }
+
+        if (hasCrashLog) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        val text = CrashLogger.readCrashLog(context)
+                        if (text != null) {
+                            clipboardManager.setText(AnnotatedString(text))
+                            CrashLogger.clearCrashLog(context)
+                            hasCrashLog = false
+                        }
+                    }
+                    .padding(vertical = 12.dp, horizontal = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Copy last crash log",
+                    color = TextSecondary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Normal
+                )
             }
         }
     }
