@@ -74,6 +74,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp as colorLerp
 import androidx.compose.ui.input.pointer.pointerInput
@@ -430,7 +431,8 @@ fun ExpandablePlayer(
                 .graphicsLayer {
                     translationY = dragY.floatValue
                     val f = frame()
-                    shape = RoundedCornerShape(playerCardCorner(f.cornerRadius, dragY.floatValue, dragCornerPx, rampPx))
+                    val r = cardClipCorner(playerCardCorner(f.cornerRadius, dragY.floatValue, dragCornerPx, rampPx))
+                    shape = if (r == 0f) RectangleShape else RoundedCornerShape(r)
                     clip = !BuildConfig.PLAYER_DIAG || !PlayerDiag.noClip
                 }
                 .drawBehind {

@@ -133,6 +133,18 @@ class PlayerGeometryTest {
     }
 
     @Test
+    fun testCardClipCorner() {
+        assertEquals(0f, cardClipCorner(0f), 0.001f)
+        assertEquals(0f, cardClipCorner(1.5f), 0.001f)
+        assertEquals(0f, cardClipCorner(7.9f), 0.001f)
+        assertEquals(0f, cardClipCorner(7.99f), 0.001f)
+        assertEquals(8f, cardClipCorner(8f), 0.001f)
+        assertEquals(8.01f, cardClipCorner(8.01f), 0.001f)
+        assertEquals(72f, cardClipCorner(72f), 0.001f)
+        assertEquals(0f, cardClipCorner(-3f), 0.001f)
+    }
+
+    @Test
     fun testPlayerBackgroundToneWhiteCappedTo50PercentLightness() {
         val white = Color.White
         val toned = playerBackgroundTone(white)

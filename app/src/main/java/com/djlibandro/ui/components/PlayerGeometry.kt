@@ -62,6 +62,9 @@ fun playerMiniContentAlpha(p: Float): Float = 1f - smooth(p / 0.25f)
 fun playerCardCorner(frameCorner: Float, dragY: Float, dragCornerPx: Float, rampPx: Float): Float =
     maxOf(frameCorner, dragCornerPx * (dragY / rampPx).coerceIn(0f, 1f))
 
+const val PlayerMinClipRadiusPx = 8f      // ±2,7dp, estimasi
+fun cardClipCorner(rPx: Float, minPx: Float = PlayerMinClipRadiusPx): Float = if (rPx < minPx) 0f else rPx
+
 private fun smooth(x: Float): Float {
     val t = x.coerceIn(0f, 1f)
     return t * t * (3f - 2f * t)
