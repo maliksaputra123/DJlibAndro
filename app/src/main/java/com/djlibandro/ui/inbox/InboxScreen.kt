@@ -47,6 +47,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -106,6 +107,13 @@ fun InboxScreen(
     val tracks by viewModel.tracks.collectAsState()
     val accounts by viewModel.accounts.collectAsState()
     val totalInboxCount by viewModel.totalInboxCount.collectAsState()
+
+    LaunchedEffect(scanProgress.error) {
+        val msg = scanProgress.error ?: return@LaunchedEffect
+        if (msg == "Scan cancelled") return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg, duration = SnackbarDuration.Short)
+        viewModel.dismissScanError()
+    }
 
     var showDateBottomSheet by remember { mutableStateOf(false) }
 

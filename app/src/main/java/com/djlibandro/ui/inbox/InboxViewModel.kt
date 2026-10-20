@@ -51,6 +51,10 @@ class InboxViewModel(
 
     val scanProgress: StateFlow<ScanProgress> = scanner.scanProgress
 
+    fun dismissScanError() {
+        scanner.clearScanError()
+    }
+
     val playerState: StateFlow<PlayerState> = player.playerState
 
     val totalInboxCount: StateFlow<Int> = repository.getTotalInboxCount()
