@@ -1,6 +1,7 @@
 package com.djlibandro.data.soundcloud
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -144,6 +145,45 @@ class SoundCloudClient(
     }
 
     private suspend fun <T> executeWithClientIdRetry(
+        url: String,
+        parser: (String) -> T
+    ): T {
+        var attempt = 0
+        val delays = listOf(1000L, 3000L)
+        while (true) {
+            try {
+                return executeSingleAttemptWith401Retry(url, parser)
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (e: Exception) {
+                if (attempt < delays.size && isTransientError(e)) {
+                    delay(delays[attempt])
+                    attempt++
+                } else {
+                    throw e
+                }
+            }
+        }
+    }
+
+    private fun isTransientError(e: Throwable): Boolean {
+        val root = e.cause ?: e
+        if (root is java.net.SocketTimeoutException || root is java.net.SocketException || root is java.net.ConnectException) {
+            return true
+        }
+        val message = e.message ?: ""
+        if (message.contains("timeout", ignoreCase = true) || message.contains("connection reset", ignoreCase = true)) {
+            return true
+        }
+        val httpMatch = Regex("SoundCloud API error: HTTP (\\d+)").find(message)
+        if (httpMatch != null) {
+            val code = httpMatch.groupValues[1].toIntOrNull() ?: return false
+            return code in 500..599 && code != 501
+        }
+        return false
+    }
+
+    private suspend fun <T> executeSingleAttemptWith401Retry(
         url: String,
         parser: (String) -> T
     ): T {

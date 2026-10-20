@@ -15,11 +15,13 @@ import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -241,5 +243,162 @@ class SoundCloudScannerRobustnessTest {
 
         assertEquals("Requests must never run concurrently due to scanMutex", 1, maxConcurrentSeen.get())
         assertFalse(scanner.scanProgress.value.isScanning)
+    }
+
+    @Test
+    fun saveTrackItem_whenLinkInsertFails_rollsBackTransactionAndLeavesNoOrphanTrack() = runBlocking {
+        // Trigger SQLite failure on links table insert
+        db.openHelper.writableDatabase.execSQL(
+            "CREATE TRIGGER fail_link_insert BEFORE INSERT ON links BEGIN SELECT RAISE(ABORT, 'forced trigger failure'); END;"
+        )
+
+        val scClient = SoundCloudClient(OkHttpClient(), "fake_client_id")
+        val scanner = SoundCloudScanner(repository, scClient, linkExtractor)
+
+        val source = SourceEntity(
+            id = 1L,
+            scId = 501L,
+            kind = "likes",
+            title = "source_atomic",
+            url = "https://soundcloud.com/source_atomic"
+        )
+        val sourceId = repository.insertSource(source)
+
+        val trackDto = SoundCloudTrackDto(
+            id = 99999L,
+            title = "Atomic Test Track",
+            user = SoundCloudUserDto(id = 10L, username = "Test Artist", avatar_url = null),
+            artwork_url = null,
+            permalink_url = "https://soundcloud.com/test/atomic",
+            duration = 180000L,
+            downloadable = true,
+            download_url = "https://mediafire.com/file/atomic"
+        )
+
+        var threw = false
+        try {
+            scanner.saveTrackItem(trackDto, sourceId)
+        } catch (e: Exception) {
+            threw = true
+        }
+
+        assertTrue("Expected SQLite exception from abort trigger", threw)
+        // Verify transaction rolled back: track must NOT exist in repository
+        val trackInDb = repository.getTrackByScId(99999L)
+        assertNull("Track must not exist because transaction was rolled back", trackInDb)
+        val allInbox = repository.getInboxTracks().first()
+        assertTrue("Inbox must be empty", allInbox.isEmpty())
+    }
+
+    @Test
+    fun scanSource_whenTransientIOExceptionTwiceThenSuccess_persistsPageAndNoError() = runBlocking {
+        val attempts = AtomicInteger(0)
+        val mockClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val count = attempts.incrementAndGet()
+                if (count <= 2) {
+                    throw IOException("Temporary connection reset (attempt $count)")
+                }
+                Response.Builder()
+                    .request(chain.request())
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(200)
+                    .message("OK")
+                    .body(
+                        """
+                        {
+                            "collection": [
+                                {
+                                    "track": {
+                                        "id": 88888,
+                                        "title": "Retry Success Track",
+                                        "duration": 120000,
+                                        "user": {"id": 1, "username": "Retry Artist"}
+                                    }
+                                }
+                            ],
+                            "next_href": null
+                        }
+                        """.trimIndent().toResponseBody("application/json".toMediaType())
+                    )
+                    .build()
+            }
+            .build()
+
+        val scClient = SoundCloudClient(mockClient, "fake_client_id")
+        val scanner = SoundCloudScanner(repository, scClient, linkExtractor)
+
+        val source = SourceEntity(
+            id = 1L,
+            scId = 701L,
+            kind = "likes",
+            title = "source_retry",
+            url = "https://soundcloud.com/source_retry"
+        )
+        val sourceId = repository.insertSource(source)
+        val insertedSource = source.copy(id = sourceId)
+
+        val count = scanner.scanSource(insertedSource)
+        assertEquals("Should have scanned 1 track successfully after retries", 1, count)
+        assertNull("Error should be null on successful retry", scanner.scanProgress.value.error)
+        assertNotNull("Track should be persisted", repository.getTrackByScId(88888L))
+        assertEquals("Interceptor should have been called 3 times total", 3, attempts.get())
+    }
+
+    @Test
+    fun scanAllActiveSources_when429OnFirstAccount_haltsRunAndDoesNotCallRemainingAccounts() = runBlocking {
+        val calledUrls = mutableListOf<String>()
+        val mockClient = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val url = chain.request().url.toString()
+                calledUrls.add(url)
+                if (url.contains("801")) {
+                    Response.Builder()
+                        .request(chain.request())
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(429)
+                        .message("Too Many Requests")
+                        .body("{}".toResponseBody("application/json".toMediaType()))
+                        .build()
+                } else {
+                    Response.Builder()
+                        .request(chain.request())
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body("""{"collection": [], "next_href": null}""".toResponseBody("application/json".toMediaType()))
+                        .build()
+                }
+            }
+            .build()
+
+        val scClient = SoundCloudClient(mockClient, "fake_client_id")
+        val scanner = SoundCloudScanner(repository, scClient, linkExtractor)
+
+        repository.setSetting("fix3_rescan_sources_done", "true")
+        repository.setSetting("liked_at_backfilled", "true")
+        repository.setSetting("acted_at_backfilled", "true")
+
+        val s1 = SourceEntity(id = 1L, scId = 801L, kind = "likes", title = "Account 1", url = "https://soundcloud.com/acc1")
+        val s2 = SourceEntity(id = 2L, scId = 802L, kind = "likes", title = "Account 2", url = "https://soundcloud.com/acc2")
+        val s3 = SourceEntity(id = 3L, scId = 803L, kind = "likes", title = "Account 3", url = "https://soundcloud.com/acc3")
+        repository.insertSource(s1)
+        repository.insertSource(s2)
+        repository.insertSource(s3)
+
+        val job = scanner.scanAllActiveSources()
+        job.join()
+
+        assertFalse("Scanner should stop scanning", scanner.scanProgress.value.isScanning)
+        assertEquals(
+            "Friendly 429 message expected",
+            "SoundCloud isn't responding. Try again in a moment.",
+            scanner.scanProgress.value.error
+        )
+
+        // Verify accounts 2 and 3 were never called
+        assertTrue("Account 1 was called", calledUrls.any { it.contains("801") })
+        assertFalse("Account 2 was not called", calledUrls.any { it.contains("802") })
+        assertFalse("Account 3 was not called", calledUrls.any { it.contains("803") })
     }
 }

@@ -7,12 +7,15 @@ import com.djlibandro.data.db.entity.LinkEntity
 import com.djlibandro.data.db.entity.SettingEntity
 import com.djlibandro.data.db.entity.SourceEntity
 import com.djlibandro.data.db.entity.TrackEntity
+import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
 
 /**
  * Thin repository bridging Room database and data layer components.
  */
 class DjRepository(private val database: AppDatabase) {
+
+    suspend fun <T> inTransaction(block: suspend () -> T): T = database.withTransaction { block() }
 
     private val sourceDao = database.sourceDao()
     private val trackDao = database.trackDao()

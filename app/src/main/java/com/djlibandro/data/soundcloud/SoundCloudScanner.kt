@@ -144,6 +144,10 @@ class SoundCloudScanner(
                     _scanProgress.value = _scanProgress.value.copy(
                         error = SoundCloudUrlHelper.toFriendlyErrorMessage(e)
                     )
+                    val msg = e.message ?: ""
+                    if (msg.contains("HTTP 429", ignoreCase = true) || msg.contains("HTTP 503", ignoreCase = true)) {
+                        break
+                    }
                 }
             }
             val hasOtherJobs = synchronized(oneSourceJobs) {
@@ -426,26 +430,27 @@ class SoundCloudScanner(
             stateChangedAt = now
         )
 
-        val trackId = repository.insertTrack(trackEntity)
-        if (trackId > 0) {
-            repository.addTrackToSource(trackId, sourceId, actedAt)
+        // Extract links before transaction (pure CPU, no network)
+        val links = linkExtractor.extractLinks(
+            trackId = 0L,
+            downloadable = trackDto.downloadable ?: false,
+            downloadUrl = trackDto.download_url,
+            purchaseUrl = trackDto.purchase_url,
+            description = trackDto.description,
+            permalinkUrl = trackEntity.permalinkUrl
+        )
 
-            // Extract and save links
-            val links = linkExtractor.extractLinks(
-                trackId = trackId,
-                downloadable = trackDto.downloadable ?: false,
-                downloadUrl = trackDto.download_url,
-                purchaseUrl = trackDto.purchase_url,
-                description = trackDto.description,
-                permalinkUrl = trackEntity.permalinkUrl
-            )
-
-            for (link in links) {
-                repository.insertLink(link)
+        repository.inTransaction {
+            val trackId = repository.insertTrack(trackEntity)
+            if (trackId > 0) {
+                repository.addTrackToSource(trackId, sourceId, actedAt)
+                for (link in links) {
+                    repository.insertLink(link.copy(trackId = trackId))
+                }
+                true
+            } else {
+                false
             }
-            return@withContext true
         }
-
-        false
     }
 }
