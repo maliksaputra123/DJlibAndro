@@ -13,6 +13,9 @@ import com.djlibandro.data.soundcloud.StreamResolutionResult
 import com.djlibandro.data.soundcloud.StreamResolver
 import com.djlibandro.player.AudioPlayer
 import com.djlibandro.player.PlayerState
+import com.djlibandro.player.TrackPlaybackLauncher
+import com.djlibandro.player.nextPlayIndex
+import com.djlibandro.player.previousPlayIndex
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -169,24 +172,17 @@ class InboxViewModel(
         }
     }
 
-    fun playPreview(track: TrackEntity) {
-        val currentState = player.playerState.value
-        if (currentState.currentTrack?.id == track.id) {
-            player.togglePlayPause()
-            return
-        }
+    private val playbackLauncher = TrackPlaybackLauncher(player, streamResolver, viewModelScope, ioDispatcher)
+    private var lastIndex: Int = -1
+    private var lastTrackId: Long? = null
 
-        viewModelScope.launch(ioDispatcher) {
-            when (val res = streamResolver.resolveStream(track)) {
-                is StreamResolutionResult.Success -> {
-                    player.playPreview(track, res.streamUrl, res.isSnippet, res.snippetNotice)
-                }
-                is StreamResolutionResult.NotStreamable,
-                is StreamResolutionResult.NetworkError -> {
-                    player.playError(track, "Can't play this track right now")
-                }
-            }
+    fun playPreview(track: TrackEntity) {
+        val idx = tracks.value.indexOfFirst { it.track.id == track.id }
+        if (idx != -1) {
+            lastIndex = idx
+            lastTrackId = track.id
         }
+        playbackLauncher.play(track)
     }
 
     /**
@@ -212,38 +208,24 @@ class InboxViewModel(
     }
 
     fun playNext() {
-        val current = player.playerState.value.currentTrack
         val currentList = tracks.value
         if (currentList.isEmpty()) return
-
-        if (current == null) {
-            playPreview(currentList.first().track)
-            return
-        }
-
-        val currentIndex = currentList.indexOfFirst { it.track.id == current.id }
-        if (currentIndex != -1 && currentIndex + 1 < currentList.size) {
-            playPreview(currentList[currentIndex + 1].track)
-        } else if (currentIndex == -1) {
-            playPreview(currentList.first().track)
-        }
+        val currentId = player.playerState.value.currentTrack?.id
+        val effectiveLastIndex = if (currentId != null && currentId == lastTrackId) lastIndex else -1
+        val nextIdx = nextPlayIndex(currentList.map { it.track.id }, currentId, effectiveLastIndex) ?: return
+        lastIndex = nextIdx
+        lastTrackId = currentList[nextIdx].track.id
+        playPreview(currentList[nextIdx].track)
     }
 
     fun playPrevious() {
-        val current = player.playerState.value.currentTrack
         val currentList = tracks.value
         if (currentList.isEmpty()) return
-
-        if (current == null) {
-            playPreview(currentList.first().track)
-            return
-        }
-
-        val currentIndex = currentList.indexOfFirst { it.track.id == current.id }
-        if (currentIndex > 0) {
-            playPreview(currentList[currentIndex - 1].track)
-        } else if (currentIndex == -1) {
-            playPreview(currentList.first().track)
-        }
+        val currentId = player.playerState.value.currentTrack?.id
+        val effectiveLastIndex = if (currentId != null && currentId == lastTrackId) lastIndex else -1
+        val prevIdx = previousPlayIndex(currentList.map { it.track.id }, currentId, effectiveLastIndex) ?: return
+        lastIndex = prevIdx
+        lastTrackId = currentList[prevIdx].track.id
+        playPreview(currentList[prevIdx].track)
     }
 }

@@ -98,6 +98,7 @@ class AudioPreviewPlayer(
                 Player.STATE_ENDED -> {
                     _playerState.value = _playerState.value.copy(isPlaying = false, currentPositionMs = 0L)
                     stopProgressTracker()
+                    onNextCallback?.invoke()
                 }
                 Player.STATE_IDLE -> {
                     _playerState.value = _playerState.value.copy(isBuffering = false)
@@ -140,6 +141,7 @@ class AudioPreviewPlayer(
 
             val player = ExoPlayer.Builder(context)
                 .setAudioAttributes(audioAttributes, true) // Enable audio focus handling
+                .setHandleAudioBecomingNoisy(true)
                 .build()
 
             player.addListener(playerListener)
