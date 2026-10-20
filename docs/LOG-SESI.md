@@ -1071,6 +1071,34 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - Pembaruan `ACUAN.md` dan `docs/LOG-SESI.md`.
 - **Hasil:** FIX 8 Selesai & Terverifikasi Penuh (181/181 Unit Tests Passed, Signed APK 1.1.2-diag Build 13 Ready; belum terverifikasi di HP / status kedip dan kelancaran belum diuji di fisik Samsung J7 Prime).
 
+### Sesi 10 — 20 Oktober 2026 (Pengerjaan FIX-9: Eliminasi Kedip Snap-Back via cardClipCorner & RectangleShape, Ambang Tutup 0.10 & Pembatalan Dismiss Naik Cepat, Auto-Scroll Dropdown Link di Atas Kapsul, dan Rilis Normal 1.1.2 Build 14)
+- **Dikerjakan:**
+  - **P1 Eliminasi Kedip Snap-Back via cardClipCorner & RectangleShape:**
+    - Mengidentifikasi akar kedip dari video 084952 (6/6 snap-back kedip, kecerahan layar 82 -> 63 selama ±0.2s): kedip muncul saat dy berada di antara ±4 px dan 0 px akibat klip kartu dengan radius rounded-rect < 2 px (formula `r = 0.5 * dy`), memicu anomali rasterisasi/rendering alpha tembus pada GPU Mali-T830 J7.
+    - Menambahkan konstanta `PlayerMinClipRadiusPx = 8f` dan fungsi murni `cardClipCorner(rPx: Float, minPx: Float = PlayerMinClipRadiusPx): Float` di `PlayerGeometry.kt`.
+    - Mengganti klip di `ExpandablePlayer.kt`: `val r = cardClipCorner(...)`, `shape = if (r == 0f) RectangleShape else RoundedCornerShape(r)`, sehingga radius di bawah 8 px otomatis menggunakan persegi biasa (`RectangleShape`).
+    - Audit `RoundedCornerShape`: terverifikasi hanya artwork yang memakai radius (21–30 px), tidak ada komponen lain yang mendekati nol.
+    - Pengujian unit `testCardClipCorner` di `PlayerGeometryTest.kt` (0f -> 0, 1.5f -> 0, 7.9f -> 0, 8f -> 8, 72f -> 72, -3f -> 0). Commit `F9-P1` (`c837a84`).
+  - **P2 Ambang Tutup dari Data Lepas-Tarikan (0.10 & Pembatalan Naik Cepat):**
+    - Analisis data log `player-diag.txt` (29 event `REL`): 11 kejadian snap-back berada di rentang dy 105–289 px (5.5%–15% tinggi layar).
+    - Memperbarui konstanta `PlayerDismissFraction = 0.10f` (192 px pada layar 1920, turun dari 0.15 = 288 px) dan menambahkan `PlayerCancelVelocityPx = -300f`.
+    - Memperbarui fungsi murni `shouldDismissPlayer(dragY, vPxPerSec, hPx)`: batal (`return false`) jika jari bergerak naik cepat (`vPxPerSec < PlayerCancelVelocityPx = -300f`), menutup jika `vPxPerSec > 1200f` atau `dragY + vPxPerSec / 5f > hPx * PlayerDismissFraction`. Dari 11 kejadian di log, 8 kini sukses menutup.
+    - Pengujian unit 15 kasus di `PlayerGeometryTest.kt`. Commit `F9-P2` (`b04b683`).
+  - **P3 Dropdown Link Otomatis Menggulir di Atas Kapsul & Tombol Top:**
+    - Mengatasi masalah panel dropdown "Download links" baris bawah tertutup kapsul dan tertimpa tombol Top akibat daftar kini memanjang sampai dasar layar (P2 FIX 8).
+    - Menambahkan fungsi murni `scrollDeltaToReveal(itemOffset, itemSize, viewportEnd, afterContentPadding, marginPx): Int = (itemOffset + itemSize - (viewportEnd - afterContentPadding - marginPx)).coerceAtLeast(0)` di `PlayerGeometry.kt`.
+    - Mengintegrasikan auto-scroll reveal di `InboxScreen.kt` dan `QueueScreen.kt`: saat dropdown terbuka (`expanded == true`), coroutine memantau stabilitas ukuran item (2 frame berturut-turut, maks 600 ms) lalu memanggil `listState.animateScrollBy` dengan `marginPx = 60dp` (menyisakan ruang tombol Top). Tidak menggulir saat ditutup atau jika item sudah tampak penuh.
+    - Verifikasi LibraryScreen: tidak memiliki dropdown baris lagu (`LibraryTrackRow`), dilewati sesuai spesifikasi.
+    - Pengujian unit `testScrollDeltaToReveal` di `PlayerGeometryTest.kt` (item di tengah -> 0, melewati batas 50px -> 50, margin diperhitungkan, negatif -> 0). Commit `F9-P3` (`46d0a72`).
+  - **P4 Rilis Normal 1.1.2 Build 14 (Menggantikan Build Diagnosa 13):**
+    - `app/build.gradle.kts`: Menaikkan versi ke `versionCode = 14`, `versionName = "1.1.2"`.
+    - Build normal diproduksi tanpa flag diagnosa (`-PplayerDiag` mati; `BuildConfig.PLAYER_DIAG = false`), menggantikan build diagnosa 13.
+    - Verifikasi pengujian unit: seluruh pengujian unit lolos 100% (0 gagal).
+    - Kompilasi APK rilis: `./gradlew.bat assembleRelease` menghasilkan `djlibandro-v1.1.2-build14-release.apk`.
+    - Verifikasi tanda tangan APK Signature Scheme v2 via `apksigner` dan badging AAPT2 (`versionCode='14'`, `versionName='1.1.2'`).
+    - Pembaruan dokumen `ACUAN.md` dan `docs/LOG-SESI.md`.
+- **Hasil:** FIX 9 Selesai & Terverifikasi Penuh (Unit Tests Passed 100%, Signed APK 1.1.2 Build 14 Ready; belum terverifikasi di HP / status FPS dan kedip belum diuji langsung di fisik Samsung Galaxy J7 Prime).
+
 
 
 

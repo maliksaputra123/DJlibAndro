@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 8 SELESAI (Perbaikan gestur tarik pemutar di BoxWithConstraints akar dengan aturan sentak fling 1200px/s, daftar memanjang di belakang kapsul dan tab bar via LocalListBottomInset, tombol download di pemutar membuka link dan memindahkan lagu inbox ke Queue, infrastruktur build diagnosa kedip dengan log file player-diag.txt, HUD monospace 8sp <= 10 Hz, dan saklar uji G/M/C; rilis 1.1.2-diag build 13, belum terverifikasi di HP). VersionCode = 13, VersionName = "1.1.2-diag" (Build 13). *Peringatan:* build normal berikutnya wajib versionCode >= 14. Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.1.2-diag-build13-release.apk` (Signed Scheme v2). 181/181 Unit tests passing (100% Lolos).
+- **Status Saat Ini:** FIX 9 SELESAI (Perbaikan kedip snap-back lewat batas minimum radius klip 8px & RectangleShape, penyesuaian ambang batas tutup 0.10 dan pembatalan dismiss saat jari naik cepat, auto-scroll dropdown link agar tidak tertutup kapsul/tombol Top; rilis normal 1.1.2 build 14, belum terverifikasi di HP). VersionCode = 14, VersionName = "1.1.2" (Build 14). Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.1.2-build14-release.apk` (Signed Scheme v2). Unit tests passing (100% Lolos).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -96,7 +96,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | ListStateStore (Hoisted State) | `app/src/main/java/com/djlibandro/ui/components/ListStateStore.kt` | Selesai & Teruji (FIX 7 P4) |
 | List Insets (Extended Lists) | `app/src/main/java/com/djlibandro/ui/components/ListInsets.kt` | Selesai & Teruji (FIX 8 P2) |
 | Player Diag (Logs, HUD, Switches) | `app/src/main/java/com/djlibandro/ui/diag/PlayerDiag.kt` | Selesai & Teruji (FIX 8 P4) |
-| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.1.2-diag-build13-release.apk` | Siap Sideload (Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.1.2-build14-release.apk` | Siap Sideload (Signed Scheme v2) |
 
 ## 5. Database
 Skema SQLite aktual (Room v3 — Migrasi non-destruktif `MIGRATION_2_3`):
