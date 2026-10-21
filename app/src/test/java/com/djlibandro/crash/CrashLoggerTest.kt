@@ -45,6 +45,16 @@ class CrashLoggerTest {
     }
 
     @Test
+    fun writeCrashLog_defaultParameters_recordsCurrentVersion() {
+        val testException = RuntimeException("Default version test")
+        CrashLogger.writeCrashLog(context, testException)
+
+        val log = CrashLogger.readCrashLog(context)
+        assertNotNull(log)
+        assertTrue(log!!.contains("App Version: 1.2.0 (15)"))
+    }
+
+    @Test
     fun clearCrashLog_deletesFile() {
         val testException = IllegalStateException("Boom")
         CrashLogger.writeCrashLog(context, testException)

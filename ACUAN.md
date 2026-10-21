@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 10 SELESAI (Rilis besar 1.2.0: Paging 3 untuk Inbox/Queue/Library, scan atomik dan tahan gangguan, auto-lanjut saat lagu habis, pembuangan kode mati dan diagnosa pemutar PLAYER_DIAG, jejak crash lokal di Sources, peran TalkBack elemen interaktif, batas nama crate 40 karakter, ekspor skema Room, belum terverifikasi di HP). VersionCode = 15, VersionName = "1.2.0" (Build 15). Database Room v3 (0 data loss, skema diekspor). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.2.0-build15-release.apk` (Signed Scheme v2). Unit tests passing (248/248 tes lolos, 100%).
+- **Status Saat Ini:** FIX 10 SELESAI (Rilis besar 1.2.0: Paging 3 untuk Inbox/Queue/Library, scan atomik dan tahan gangguan, auto-lanjut saat lagu habis, pembuangan kode mati dan diagnosa pemutar PLAYER_DIAG, jejak crash lokal di Sources, peran TalkBack elemen interaktif, batas nama crate 40 karakter, ekspor skema Room, belum terverifikasi di HP). VersionCode = 15, VersionName = "1.2.0" (Build 15). Database Room v3 (0 data loss, skema diekspor). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.2.0-build15-release.apk` (Signed Scheme v2). Unit tests passing (249/249 tes lolos, 100%).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -96,7 +96,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Track Playback Launcher & Order | `app/src/main/java/com/djlibandro/player/TrackPlaybackLauncher.kt`, `PlaybackOrder.kt` | Selesai & Teruji (FIX 10 P4) |
 | ViewModel Factory (AppContainer) | `app/src/main/java/com/djlibandro/ui/DjViewModelFactory.kt` | Selesai & Teruji (FIX 10 P5) |
 | Library Query Builder (Paging 3) | `app/src/main/java/com/djlibandro/data/db/LibraryQueryBuilder.kt` | Selesai & Teruji (FIX 10 P11a) |
-| Crash Logger (Local File) | `app/src/main/java/com/djlibandro/util/CrashLogger.kt` | Selesai & Teruji (FIX 10 P10b) |
+| Crash Logger (Local File) | `app/src/main/java/com/djlibandro/crash/CrashLogger.kt` | Selesai & Teruji (FIX 10 P10b) |
 | Crate Name Length Limit | `app/src/main/java/com/djlibandro/ui/library/CrateName.kt` | Selesai & Teruji (FIX 10 P12c) |
 | ListStateStore (Hoisted State) | `app/src/main/java/com/djlibandro/ui/components/ListStateStore.kt` | Selesai & Teruji (FIX 7 P4) |
 | List Insets (Extended Lists) | `app/src/main/java/com/djlibandro/ui/components/ListInsets.kt` | Selesai & Teruji (FIX 8 P2) |
@@ -184,7 +184,7 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
   - **Versi Aplikasi:** VersionCode = 15, VersionName = "1.2.0" (Build 15).
   - **Ukuran APK Rilis:** **3.52 MB** (3.516.226 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
   - **Verifikasi Tanda Tangan:** **Lolos 100%** via `apksigner` dengan **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
-  - **Hasil Pengujian Unit:** **248/248 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 32 test suites).
+  - **Hasil Pengujian Unit:** **249/249 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 32 test suites).
 - **Rilis & Verifikasi FIX 5 (18 Okt 2026):**
   - **Versi Aplikasi:** VersionCode = 7, VersionName = "1.0.6" (Build 7, memuat perbaikan P9b & P9c).
   - **Ukuran APK Rilis:** **3.45 MB** (3.449.972 bytes).

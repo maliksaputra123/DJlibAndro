@@ -1157,7 +1157,7 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `F10-P8` (`ea35c3f`): Kerapian repositori (`.gitattributes`, `.gitignore`, staging dokumen pelacak).
   - `F10-P9`: Rilis 1.2.0 build 15, pembaruan dokumen ACUAN, LOG-SESI, dan PRD.
 - **Hasil Pengujian & Verifikasi:**
-  - Unit tests: Meningkat dari **181 tests** (build 14) menjadi **248 tests** (build 15) dengan **100% Lolos (0 failures, 0 errors, 0 ignored)**.
+  - Unit tests: Meningkat dari **181 tests** (build 14) menjadi **249 tests** (build 15) dengan **100% Lolos (0 failures, 0 errors, 0 ignored)**.
   - Kompilasi APK rilis: `djlibandro-v1.2.0-build15-release.apk` (3.516.226 bytes).
   - Tanda tangan: APK Signature Scheme v2 valid (1 signer).
   - AAPT2 badging: `versionCode='15'`, `versionName='1.2.0'`.

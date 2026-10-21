@@ -17,7 +17,7 @@ object CrashLogger {
         return File(dir, "last_crash.txt")
     }
 
-    fun writeCrashLog(context: Context, throwable: Throwable, versionName: String = "1.1.2", versionCode: Long = 14L) {
+    fun writeCrashLog(context: Context, throwable: Throwable, versionName: String = "1.2.0", versionCode: Long = 15L) {
         try {
             val file = getCrashFile(context)
             val sw = StringWriter()
