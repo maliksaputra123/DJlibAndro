@@ -124,20 +124,6 @@ class DjRepository(private val database: AppDatabase) {
 
     fun getTotalInboxCount(): Flow<Int> = trackDao.getTotalInboxCount()
 
-    fun getFilteredInboxTracksWithLinks(
-        scId: Long? = null,
-        kind: String? = null,
-        actedAtMin: Long? = null,
-        actedAtMax: Long? = null,
-        hasLink: Boolean = false
-    ): Flow<List<com.djlibandro.data.db.entity.TrackWithLinks>> = trackDao.getFilteredInboxTracksWithLinks(
-        scId = scId,
-        kind = kind,
-        actedAtMin = actedAtMin,
-        actedAtMax = actedAtMax,
-        hasLink = if (hasLink) 1 else 0
-    )
-
     suspend fun resetAllSourceScanMarkers() = sourceDao.resetAllSourceScanMarkers()
 
     suspend fun checkAndPerformFix3RescanReset() {

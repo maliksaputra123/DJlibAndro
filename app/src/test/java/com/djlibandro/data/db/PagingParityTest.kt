@@ -147,13 +147,9 @@ class PagingParityTest {
     @Test
     fun inboxParity_allInboxTracks() = runBlocking {
         val pagedSnapshot = repository.getInboxTracksPaged().asSnapshot()
-        val oldQueryList = trackDao.getFilteredInboxTracksWithLinks().first()
-
-        assertEquals(oldQueryList.size, pagedSnapshot.size)
-        for (i in oldQueryList.indices) {
-            assertEquals(oldQueryList[i].track.id, pagedSnapshot[i].track.id)
-            assertEquals(oldQueryList[i].track.title, pagedSnapshot[i].track.title)
-        }
+        assertEquals(120, pagedSnapshot.size)
+        assertEquals("Track 120 Subtitle", pagedSnapshot.first().track.title)
+        assertEquals("Track 1 Subtitle", pagedSnapshot.last().track.title)
 
         val pagedIds = repository.getInboxTrackIds().first()
         assertEquals(pagedSnapshot.map { it.track.id }, pagedIds)
@@ -162,13 +158,8 @@ class PagingParityTest {
     @Test
     fun inboxParity_withHasLinkFilter() = runBlocking {
         val pagedSnapshot = repository.getInboxTracksPaged(hasLink = 1).asSnapshot()
-        val oldQueryList = trackDao.getFilteredInboxTracksWithLinks(hasLink = 1).first()
-
-        assertEquals(oldQueryList.size, pagedSnapshot.size)
-        assertTrue(pagedSnapshot.isNotEmpty())
-        for (i in oldQueryList.indices) {
-            assertEquals(oldQueryList[i].track.id, pagedSnapshot[i].track.id)
-        }
+        assertEquals(40, pagedSnapshot.size)
+        assertTrue(pagedSnapshot.all { it.links.any { l -> l.category == "download" && l.status != "dead" } })
 
         val pagedIds = repository.getInboxTrackIds(hasLink = 1).first()
         assertEquals(pagedSnapshot.map { it.track.id }, pagedIds)
@@ -178,13 +169,10 @@ class PagingParityTest {
     fun inboxParity_withSourceAndKindFilters() = runBlocking {
         val sourceScId = 101L
         val pagedSnapshot = repository.getInboxTracksPaged(scId = sourceScId, kind = "likes").asSnapshot()
-        val oldQueryList = trackDao.getFilteredInboxTracksWithLinks(scId = sourceScId, kind = "likes").first()
+        assertEquals(40, pagedSnapshot.size)
 
-        assertEquals(oldQueryList.size, pagedSnapshot.size)
-        assertTrue(pagedSnapshot.isNotEmpty())
-        for (i in oldQueryList.indices) {
-            assertEquals(oldQueryList[i].track.id, pagedSnapshot[i].track.id)
-        }
+        val pagedIds = repository.getInboxTrackIds(scId = sourceScId, kind = "likes").first()
+        assertEquals(pagedSnapshot.map { it.track.id }, pagedIds)
     }
 
     @Test
@@ -192,13 +180,10 @@ class PagingParityTest {
         val min = now + 10_000L
         val max = now + 50_000L
         val pagedSnapshot = repository.getInboxTracksPaged(actedAtMin = min, actedAtMax = max).asSnapshot()
-        val oldQueryList = trackDao.getFilteredInboxTracksWithLinks(actedAtMin = min, actedAtMax = max).first()
+        assertEquals(81, pagedSnapshot.size)
 
-        assertEquals(oldQueryList.size, pagedSnapshot.size)
-        assertTrue(pagedSnapshot.isNotEmpty())
-        for (i in oldQueryList.indices) {
-            assertEquals(oldQueryList[i].track.id, pagedSnapshot[i].track.id)
-        }
+        val pagedIds = repository.getInboxTrackIds(actedAtMin = min, actedAtMax = max).first()
+        assertEquals(pagedSnapshot.map { it.track.id }, pagedIds)
     }
 
     @Test

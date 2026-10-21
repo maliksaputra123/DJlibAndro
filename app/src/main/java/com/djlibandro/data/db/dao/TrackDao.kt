@@ -146,28 +146,6 @@ interface TrackDao {
     @Query("SELECT COUNT(*) FROM tracks WHERE state = 'inbox'")
     fun getTotalInboxCount(): Flow<Int>
 
-    @Transaction
-    @Query("""
-        SELECT t.* FROM tracks t
-        LEFT JOIN track_sources ts ON t.id = ts.track_id
-        LEFT JOIN sources s ON ts.source_id = s.id
-        LEFT JOIN links l ON t.id = l.track_id
-        WHERE t.state = 'inbox'
-          AND (:scId IS NULL OR (s.kind = 'playlist' AND s.id = :scId) OR (s.kind != 'playlist' AND s.sc_id = :scId))
-          AND (:kind IS NULL OR s.kind = :kind)
-          AND (:actedAtMin IS NULL OR ts.acted_at >= :actedAtMin)
-          AND (:actedAtMax IS NULL OR ts.acted_at <= :actedAtMax)
-          AND (:hasLink = 0 OR (l.category = 'download' AND l.status != 'dead'))
-        GROUP BY t.id
-        ORDER BY CASE WHEN MAX(ts.acted_at) IS NOT NULL THEN 0 ELSE 1 END, MAX(ts.acted_at) DESC, t.state_changed_at DESC, t.id DESC
-    """)
-    fun getFilteredInboxTracksWithLinks(
-        scId: Long? = null,
-        kind: String? = null,
-        actedAtMin: Long? = null,
-        actedAtMax: Long? = null,
-        hasLink: Int = 0
-    ): Flow<List<TrackWithLinks>>
 
     @Transaction
     @Query("""
