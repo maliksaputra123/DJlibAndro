@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.ui.theme.BgBlack
@@ -92,6 +93,7 @@ fun AppBottomBar(
                         .weight(1f)
                         .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                         .clickable(
+                            role = Role.Tab,
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
                         ) {

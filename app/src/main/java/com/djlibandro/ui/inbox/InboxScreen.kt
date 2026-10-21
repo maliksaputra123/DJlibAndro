@@ -63,6 +63,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -344,7 +345,7 @@ fun InboxScreen(
                                     modifier = Modifier
                                         .size(18.dp)
                                         .clip(RadiusPill)
-                                        .clickable { viewModel.clearDateFilter() },
+                                        .clickable(role = Role.Button) { viewModel.clearDateFilter() },
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(

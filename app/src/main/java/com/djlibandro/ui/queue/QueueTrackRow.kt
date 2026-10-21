@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -121,6 +122,7 @@ fun QueueTrackRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(
+                    role = Role.Button,
                     interactionSource = interactionSource,
                     indication = null
                 ) {
@@ -195,6 +197,7 @@ fun QueueTrackRow(
                 modifier = Modifier
                     .size(48.dp)
                     .clickable(
+                        role = Role.Button,
                         onClick = onPlayPreviewClick,
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
@@ -224,7 +227,7 @@ fun QueueTrackRow(
                     .height(HeaderPillHeight)
                     .clip(RadiusPill)
                     .background(SurfaceRaised)
-                    .clickable(enabled = !actionTriggered) {
+                    .clickable(role = Role.Button, enabled = !actionTriggered) {
                         actionTriggered = true
                         onDoneClick()
                     },
@@ -257,7 +260,7 @@ fun QueueTrackRow(
                     .height(HeaderPillHeight)
                     .clip(RadiusPill)
                     .background(SurfaceRaised)
-                    .clickable(enabled = !actionTriggered) {
+                    .clickable(role = Role.Button, enabled = !actionTriggered) {
                         actionTriggered = true
                         onNotDoneClick()
                     },
@@ -377,7 +380,7 @@ private fun QueueLinkItem(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 6.dp)
             .sizeIn(minHeight = 48.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -444,7 +447,7 @@ private fun QueueSocialItem(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 6.dp)
             .sizeIn(minHeight = 48.dp),
         horizontalArrangement = Arrangement.SpaceBetween,

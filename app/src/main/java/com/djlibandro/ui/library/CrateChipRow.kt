@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,7 +69,7 @@ fun CrateChipRow(
                     modifier = Modifier
                         .clip(RadiusPill)
                         .background(if (isAllSelected) MusicRed else SurfaceRaised)
-                        .clickable { onSelectCrate(null) }
+                        .clickable(role = Role.Button) { onSelectCrate(null) }
                         .padding(horizontal = 14.dp, vertical = 7.dp)
                         .sizeIn(minHeight = 40.dp),
                     contentAlignment = Alignment.Center
@@ -88,7 +89,7 @@ fun CrateChipRow(
                         modifier = Modifier
                             .clip(RadiusPill)
                             .background(if (isSelected) MusicRed else SurfaceRaised)
-                            .clickable { onSelectCrate(if (isSelected) null else crate.id) }
+                            .clickable(role = Role.Button) { onSelectCrate(if (isSelected) null else crate.id) }
                             .padding(horizontal = 14.dp, vertical = 7.dp)
                             .sizeIn(minHeight = 40.dp),
                         contentAlignment = Alignment.Center
@@ -118,7 +119,7 @@ fun CrateChipRow(
                     modifier = Modifier
                         .clip(RadiusPill)
                         .background(SurfaceDark)
-                        .clickable(onClick = onCreateCrateClick)
+                        .clickable(role = Role.Button, onClick = onCreateCrateClick)
                         .padding(horizontal = 12.dp, vertical = 7.dp)
                         .sizeIn(minHeight = 40.dp),
                     contentAlignment = Alignment.Center

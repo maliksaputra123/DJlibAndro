@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -116,6 +117,7 @@ fun TrackRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(
+                    role = Role.Button,
                     interactionSource = interactionSource,
                     indication = null
                 ) {
@@ -191,6 +193,7 @@ fun TrackRow(
                 modifier = Modifier
                     .size(48.dp)
                     .clickable(
+                        role = Role.Button,
                         onClick = onPlayPreviewClick,
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
@@ -293,7 +296,7 @@ private fun DownloadLinkRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 8.dp)
             .sizeIn(minHeight = 44.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -377,7 +380,7 @@ private fun SocialLinkRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 6.dp)
             .sizeIn(minHeight = 40.dp),
         horizontalArrangement = Arrangement.SpaceBetween,

@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.djlibandro.ui.theme.MusicRed
@@ -49,6 +50,7 @@ fun AppTextButton(
         modifier = modifier
             .defaultMinSize(minWidth = 48.dp, minHeight = TextButtonMinHeight)
             .clickable(
+                role = Role.Button,
                 enabled = enabled && !isLoading,
                 onClick = onClick,
                 interactionSource = remember { MutableInteractionSource() },

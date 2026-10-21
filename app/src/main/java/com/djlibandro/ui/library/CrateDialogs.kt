@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -419,7 +420,7 @@ fun AddToCrateDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(8.dp))
-                                    .clickable { onToggleCrate(crate.id, isAssigned) }
+                                    .clickable(role = Role.Button) { onToggleCrate(crate.id, isAssigned) }
                                     .padding(horizontal = 4.dp, vertical = 4.dp)
                                     .sizeIn(minHeight = 48.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -452,7 +453,7 @@ fun AddToCrateDialog(
                     modifier = Modifier
                         .clip(RadiusPill)
                         .background(SurfaceRaised)
-                        .clickable(onClick = onCreateNewCrate)
+                        .clickable(role = Role.Button, onClick = onCreateNewCrate)
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                         .sizeIn(minHeight = 36.dp),
                     contentAlignment = Alignment.Center
