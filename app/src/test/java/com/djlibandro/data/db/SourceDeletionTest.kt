@@ -20,6 +20,7 @@ import com.djlibandro.data.soundcloud.SoundCloudScanner
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -146,7 +147,11 @@ class SourceDeletionTest {
         val latch = CompletableDeferred<Unit>()
         val mockClient = OkHttpClient.Builder()
             .addInterceptor { chain ->
-                runBlocking { latch.await() }
+                runBlocking {
+                    withTimeout(30_000) {
+                        latch.await()
+                    }
+                }
                 Response.Builder()
                     .request(chain.request())
                     .protocol(Protocol.HTTP_1_1)
@@ -165,8 +170,10 @@ class SourceDeletionTest {
 
         val job = scanner.scanAllActiveSources()
         // Wait until scanning starts
-        while (!scanner.scanProgress.value.isScanning) {
-            kotlinx.coroutines.delay(10)
+        withTimeout(30_000) {
+            while (!scanner.scanProgress.value.isScanning) {
+                kotlinx.coroutines.delay(10)
+            }
         }
 
         scanner.cancelAllScansAndJoin()
@@ -182,7 +189,11 @@ class SourceDeletionTest {
         val latch = CompletableDeferred<Unit>()
         val mockClient = OkHttpClient.Builder()
             .addInterceptor { chain ->
-                runBlocking { latch.await() }
+                runBlocking {
+                    withTimeout(30_000) {
+                        latch.await()
+                    }
+                }
                 Response.Builder()
                     .request(chain.request())
                     .protocol(Protocol.HTTP_1_1)
@@ -202,8 +213,10 @@ class SourceDeletionTest {
 
         val job = scanner.scanOneSource(insertedSource)
         // Wait until scanning starts
-        while (!scanner.scanProgress.value.isScanning) {
-            kotlinx.coroutines.delay(10)
+        withTimeout(30_000) {
+            while (!scanner.scanProgress.value.isScanning) {
+                kotlinx.coroutines.delay(10)
+            }
         }
 
         scanner.cancelAllScansAndJoin()

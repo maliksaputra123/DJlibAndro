@@ -12,6 +12,7 @@ import com.djlibandro.data.links.LinkExtractor
 import com.djlibandro.data.repo.DjRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -1053,7 +1054,9 @@ class SoundCloudScannerTest {
         assertNull(repository.getTrackByScId(9999L))
 
         val job = scanner.scanAllActiveSources()
-        job.join()
+        withTimeout(30_000) {
+            job.join()
+        }
 
         // 1. Setting must be marked done
         assertEquals("true", repository.getSetting("fix3_rescan_sources_done"))
@@ -1082,7 +1085,9 @@ class SoundCloudScannerTest {
         // 6. Subsequent scan: setting is already "true", so scanner performs normal incremental scan
         requestedUrls.clear()
         val secondJob = scanner.scanAllActiveSources()
-        secondJob.join()
+        withTimeout(30_000) {
+            secondJob.join()
+        }
 
         // Stopped at track 12345 on page 1 without fetching page 2
         assertEquals(1, requestedUrls.size)

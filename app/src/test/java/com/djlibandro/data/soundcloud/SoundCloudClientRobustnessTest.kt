@@ -3,6 +3,7 @@ package com.djlibandro.data.soundcloud
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -56,7 +57,9 @@ class SoundCloudClientRobustnessTest {
 
         assertTrue(requestStartedLatch.await(5, TimeUnit.SECONDS))
         job.cancel()
-        job.join()
+        withTimeout(30_000) {
+            job.join()
+        }
 
         assertTrue("Interceptor must finish", interceptorDoneLatch.await(5, TimeUnit.SECONDS))
         assertTrue("OkHttp call must be cancelled on coroutine cancellation", callCancelled.get())

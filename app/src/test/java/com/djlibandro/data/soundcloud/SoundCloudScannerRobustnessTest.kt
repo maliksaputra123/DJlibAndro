@@ -9,6 +9,7 @@ import com.djlibandro.data.links.LinkExtractor
 import com.djlibandro.data.repo.DjRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -74,7 +75,9 @@ class SoundCloudScannerRobustnessTest {
         val insertedSource = source.copy(id = sourceId)
 
         val job = scanner.scanOneSource(insertedSource)
-        job.join()
+        withTimeout(30_000) {
+            job.join()
+        }
 
         assertFalse("Scanner should not be scanning after completion", scanner.scanProgress.value.isScanning)
         assertNotNull("Error should be set", scanner.scanProgress.value.error)
@@ -117,7 +120,9 @@ class SoundCloudScannerRobustnessTest {
         val job2 = scanner.scanAllActiveSources()
 
         assertSame("Both calls must return the same active scan job", job1, job2)
-        job1.join()
+        withTimeout(30_000) {
+            job1.join()
+        }
 
         assertEquals("getCollection must be called corresponding to 1 scan", 1, requestCount.get())
         assertFalse(scanner.scanProgress.value.isScanning)
@@ -168,7 +173,9 @@ class SoundCloudScannerRobustnessTest {
         repository.insertSource(source)
 
         val job = scanner.scanAllActiveSources()
-        job.join()
+        withTimeout(30_000) {
+            job.join()
+        }
 
         // Setting liked_at_backfilled must NOT be written
         assertNull("liked_at_backfilled should not be marked true on error", repository.getSetting("liked_at_backfilled"))
@@ -234,12 +241,18 @@ class SoundCloudScannerRobustnessTest {
         val sourceOneId = repository.insertSource(sourceOne)
 
         val jobAll = scanner.scanAllActiveSources()
-        allSourcesStarted.await()
+        withTimeout(30_000) {
+            allSourcesStarted.await()
+        }
 
         val jobOne = scanner.scanOneSource(sourceOne.copy(id = sourceOneId))
 
-        jobAll.join()
-        jobOne.join()
+        withTimeout(30_000) {
+            jobAll.join()
+        }
+        withTimeout(30_000) {
+            jobOne.join()
+        }
 
         assertEquals("Requests must never run concurrently due to scanMutex", 1, maxConcurrentSeen.get())
         assertFalse(scanner.scanProgress.value.isScanning)
@@ -387,7 +400,9 @@ class SoundCloudScannerRobustnessTest {
         repository.insertSource(s3)
 
         val job = scanner.scanAllActiveSources()
-        job.join()
+        withTimeout(30_000) {
+            job.join()
+        }
 
         assertFalse("Scanner should stop scanning", scanner.scanProgress.value.isScanning)
         assertEquals(

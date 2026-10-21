@@ -1,5 +1,6 @@
 import java.io.File
 import java.io.FileInputStream
+import java.time.Duration
 import java.util.Properties
 import java.util.concurrent.ConcurrentHashMap
 
@@ -66,6 +67,9 @@ android {
       unitTests {
         isIncludeAndroidResources = true
         isReturnDefaultValues = true
+        all {
+          it.timeout.set(Duration.ofMinutes(15))
+        }
       }
     }
 
