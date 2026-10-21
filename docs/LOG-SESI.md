@@ -1097,7 +1097,72 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - Kompilasi APK rilis: `./gradlew.bat assembleRelease` menghasilkan `djlibandro-v1.1.2-build14-release.apk`.
     - Verifikasi tanda tangan APK Signature Scheme v2 via `apksigner` dan badging AAPT2 (`versionCode='14'`, `versionName='1.1.2'`).
     - Pembaruan dokumen `ACUAN.md` dan `docs/LOG-SESI.md`.
-- **Hasil:** FIX 9 Selesai & Terverifikasi Penuh (Unit Tests Passed 100%, Signed APK 1.1.2 Build 14 Ready; belum terverifikasi di HP / status FPS dan kedip belum diuji langsung di fisik Samsung Galaxy J7 Prime).
+### Sesi 20 — 21 Oktober 2026 (Pengerjaan FIX 10: Rilis Besar 1.2.0: Paging 3, Scan Atomik & Tahan Gangguan, Pemutar Rapi, Ketahanan Jangka Panjang, Pembuangan Kode Mati, TalkBack, & Batas Crate 40 Karakter)
+- **Ringkasan:** Rilis besar 1.2.0 build 15 menuntaskan 23 temuan audit menyeluruh pada kode aplikasi (~21.700 baris) berdasarkan keputusan Malik (A1–A14). Seluruh daftar besar (Inbox, Queue, Library) dimigrasikan ke Paging 3, scan dijadikan atomik dalam transaksi Room dan dilengkapi mekanisme retry/429/penanganan error ramah, pemutaran audio dilengkapi penanganan auto-next dan becoming noisy, kode mati/diagnosa dibuang bersih, skema Room diekspor, crash logger lokal dipasang di Sources, peran TalkBack ditambahkan ke elemen interaktif, dan panjang nama crate dibatasi 40 karakter.
+- **Temuan yang Dibereskan (1–23):**
+  - #1 Crash saat tambah sumber tanpa internet / error (P1).
+  - #2 Scan gagal tanpa pesan ramah di UI (P2).
+  - #3 Scan ganda berjalan simultan (P1).
+  - #4 Gagal satu kali memblokir scan terus-menerus (P1).
+  - #5 Link bagus divonis dead saat offline (P3).
+  - #6 Cek link membaca seluruh file besar via `.string()` (P3).
+  - #7 Tap lagu cepat balapan stream resolve (P4).
+  - #8 Tombol Next mengulang ke awal saat lagu hilang dari daftar (P4).
+  - #9 Cabut headset kabel tidak menjeda lagu (P4).
+  - #10 Pilihan tab dan filter hilang saat konfigurasi layar berubah (P5).
+  - #11 Sisa kode mati analisis BPM/key & NowPlayingSheet (P7).
+  - #12 Dokumen ACUAN/PRD tertinggal (P9).
+  - #13 Ongkos kecil recomposition Scaffold & redundant flow Room (P5, P6, P7).
+  - #14 Lagu selesai lalu diam tanpa lanjut (P4).
+  - #15 Lagu setengah tersimpan saat scan terputus (P10a).
+  - #16 Kueri ulang berlebih saat scan (P10a).
+  - #17 Scan rentan gangguan jaringan sementara & 429 (P10a).
+  - #18 Tidak ada jejak crash & skema DB tidak diekspor (P10b).
+  - #19 Library filter & sort di memori (P11).
+  - #20 Hapus sumber menyisakan lagu yatim di Inbox (P10d).
+  - #21 Cadangan otomatis Android dibiarkan menyala sesuai keputusan Malik (A14).
+  - #22 Resolve ganda di layar Sources (P12b).
+  - #23 Elemen interaktif tidak memiliki peran TalkBack (P12a).
+- **Keputusan Malik yang Diterapkan (A1–A14):**
+  - A1: Versi 1.2.0 build 15, kode diagnosa pemutar dibuang bersih.
+  - A2: Next/Previous mengikuti daftar tab terpilih; perbaikan untuk lagu yang hilang dari daftar.
+  - A3: Scan dari Sources memakai banner dan penghitung Inbox.
+  - A4: Skema database tetap versi 3 (tanpa migrasi).
+  - A5: Pesan error ramah memanfaatkan `SoundCloudUrlHelper.toFriendlyErrorMessage`.
+  - A7: Lagu selesai lanjut otomatis ke lagu berikutnya.
+  - A8: Scan dari dalam satu akun tetap memindai semua akun aktif.
+  - A9: Tanpa fitur cadangan/ekspor-impor crate tambahan.
+  - A11: Flow UI Room dioptimalkan dan disatukan.
+  - A12: Hapus sumber membersihkan lagu Inbox yang hanya berasal dari sumber tersebut.
+  - A14: Android Auto Backup (`allowBackup="true"`) tetap menyala.
+- **Rincian Paket Pengerjaan & Commit:**
+  - `F10-P1` (`16ab604`): Scan kokoh — `scanOneSource` aman, pembatalan scan ganda bekerja, pencegahan blokir total.
+  - `F10-P2` (`2d54ca1`): Pesan ramah saat scan gagal muncul di Snackbar Inbox & Sources.
+  - `F10-P3` (`05ca0a7`): LinkValidator tahan offline (UnknownHostException -> Unchecked) dan hemat memori (potong 64 KB dari byteStream).
+  - `F10-P4` (`05ca0a7`): Pemutaran rapi — `TrackPlaybackLauncher`, auto-lanjut `STATE_ENDED`, `BecomingNoisy`, indeks PlaybackOrder.
+  - `F10-P5` (`f9d6c87`): `DjViewModelFactory`, `rememberSaveable` untuk tab, dan `derivedStateOf` di Scaffold.
+  - `F10-P6` (`edee768`): OkHttp awaitResponse cancellable coroutine, penyimpanan `client_id` di tabel settings.
+  - `F10-P7` (`7482988`): Pembersihan kode mati: folder analysis, native, NowPlayingSheet, DAO/Repository tak terpakai, optimasi Flow CrateTrack.
+  - `F10-P7c` (`c2de98b`): Pembuangan kode diagnosa pemutar `PLAYER_DIAG` tanpa mengubah geometri dan perilaku pemutar.
+  - `F10-P10a` (`03ede85`): Scan atomik via `inTransaction`, retry IOException sementara 2x, penanganan HTTP 429/503.
+  - `F10-P10b` (`4496e85`): Crash handler lokal (`last_crash.txt`), tombol copy di Sources, ekspor skema Room `3.json`.
+  - `F10-P10c` (`4d203c0`): `LargeLibraryLoadTest` uji beban 5.000 lagu.
+  - `F10-P10d` (`76f3e3f`): Hapus sumber membersihkan lagu Inbox yatim dan membatalkan scan yang berjalan.
+  - `F10-P11a` (`5f59141`): Fondasi Paging 3: dependensi paging-compose 3.3.6, room-paging, kueri paged DAO, `LibraryQueryBuilder`, `PagingParityTest`.
+  - `F10-P11b` (`cc72087`): Migrasi ViewModel dan layar (Inbox, Queue, Library) ke Paging 3, `PageBoundaryPlaybackTest`.
+  - `F10-P11c` (`7807f48`): Pembersihan kueri Flow-List usang dan penyesuaian tes paritas.
+  - `F10-P12a` (`0e53dec`): Penambahan `role = Role.Button` dan `Role.Tab` pada 16 berkas interaktif untuk TalkBack.
+  - `F10-P12b` (`ad66fb1`): Pencegahan resolve ganda di SourcesViewModel via pelacakan `resolveJob` dan pembatalan di `clearDialogState`.
+  - `F10-P12c` (`6b955f7`): Pembatasan nama crate 40 karakter (`CrateName.kt`, dialog, LibraryViewModel).
+  - `F10-P8` (`ea35c3f`): Kerapian repositori (`.gitattributes`, `.gitignore`, staging dokumen pelacak).
+  - `F10-P9`: Rilis 1.2.0 build 15, pembaruan dokumen ACUAN, LOG-SESI, dan PRD.
+- **Hasil Pengujian & Verifikasi:**
+  - Unit tests: Meningkat dari **181 tests** (build 14) menjadi **248 tests** (build 15) dengan **100% Lolos (0 failures, 0 errors, 0 ignored)**.
+  - Kompilasi APK rilis: `djlibandro-v1.2.0-build15-release.apk` (3.516.226 bytes).
+  - Tanda tangan: APK Signature Scheme v2 valid (1 signer).
+  - AAPT2 badging: `versionCode='15'`, `versionName='1.2.0'`.
+  - Performa di perangkat fisik Samsung J7 Prime berstatus "belum terverifikasi di HP" (menunggu pengujian manual oleh Malik).
+
 
 
 

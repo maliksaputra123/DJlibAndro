@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 9 SELESAI (Perbaikan kedip snap-back lewat batas minimum radius klip 8px & RectangleShape, penyesuaian ambang batas tutup 0.10 dan pembatalan dismiss saat jari naik cepat, auto-scroll dropdown link agar tidak tertutup kapsul/tombol Top; rilis normal 1.1.2 build 14, belum terverifikasi di HP). VersionCode = 14, VersionName = "1.1.2" (Build 14). Database Room v3 (0 data loss). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.1.2-build14-release.apk` (Signed Scheme v2). Unit tests passing (100% Lolos).
+- **Status Saat Ini:** FIX 10 SELESAI (Rilis besar 1.2.0: Paging 3 untuk Inbox/Queue/Library, scan atomik dan tahan gangguan, auto-lanjut saat lagu habis, pembuangan kode mati dan diagnosa pemutar PLAYER_DIAG, jejak crash lokal di Sources, peran TalkBack elemen interaktif, batas nama crate 40 karakter, ekspor skema Room, belum terverifikasi di HP). VersionCode = 15, VersionName = "1.2.0" (Build 15). Database Room v3 (0 data loss, skema diekspor). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.2.0-build15-release.apk` (Signed Scheme v2). Unit tests passing (248/248 tes lolos, 100%).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -37,7 +37,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 6. **Kurasi Queue -> Library / Inbox:**
    - Tekan `Done` -> track pindah ke `Library`.
    - Tekan `Not done` -> track kembali ke `Inbox`.
-7. **Library & Crate:** Track di Library dapat dikelompokkan ke satu atau lebih Crate, disortir/difilter, diedit BPM/Key secara manual (edit manual tidak akan ditimpa analisis), atau dihapus via menu 'Delete from Library' (mengembalikan track ke Inbox dengan Undo).
+7. **Library & Crate:** Track di Library dapat dikelompokkan ke satu atau lebih Crate, disortir/difilter (dengan batas 40 karakter untuk nama crate), atau dihapus via menu 'Delete from Library' (mengembalikan track ke Inbox dengan Undo).
    - *Catatan Penyimpangan Struktur (FIX 6 / FIX 7):* `CrateChipRow` Library diposisikan ke dalam `LazyColumn` (sebagai item yang ikut tergulung bersama judul besar `Library`, bukan sticky/menempel di atas). Perilaku ini dipertahankan karena judul besar merupakan item pertama dalam daftar.
 8. **Inbox Terpisah per Akun & Filter Rentang Tanggal (Paket 7):**
    - Layar Inbox awal menampilkan daftar akun/playlist dengan baris `All` di bagian atas serta jumlah lagu inbox aktif per sumber.
@@ -93,10 +93,14 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Token & Component Tests | `app/src/test/java/com/djlibandro/ui/` | Selesai & Teruji (146 tests pass) |
 | Baseline Profile | `app/src/main/baseline-prof.txt` | Selesai & Teruji |
 | Keystore Configuration | `keystore.properties` & `app/build.gradle.kts` | Selesai & Teruji (Privat, gitignored) |
+| Track Playback Launcher & Order | `app/src/main/java/com/djlibandro/player/TrackPlaybackLauncher.kt`, `PlaybackOrder.kt` | Selesai & Teruji (FIX 10 P4) |
+| ViewModel Factory (AppContainer) | `app/src/main/java/com/djlibandro/ui/DjViewModelFactory.kt` | Selesai & Teruji (FIX 10 P5) |
+| Library Query Builder (Paging 3) | `app/src/main/java/com/djlibandro/data/db/LibraryQueryBuilder.kt` | Selesai & Teruji (FIX 10 P11a) |
+| Crash Logger (Local File) | `app/src/main/java/com/djlibandro/util/CrashLogger.kt` | Selesai & Teruji (FIX 10 P10b) |
+| Crate Name Length Limit | `app/src/main/java/com/djlibandro/ui/library/CrateName.kt` | Selesai & Teruji (FIX 10 P12c) |
 | ListStateStore (Hoisted State) | `app/src/main/java/com/djlibandro/ui/components/ListStateStore.kt` | Selesai & Teruji (FIX 7 P4) |
 | List Insets (Extended Lists) | `app/src/main/java/com/djlibandro/ui/components/ListInsets.kt` | Selesai & Teruji (FIX 8 P2) |
-| Player Diag (Logs, HUD, Switches) | `app/src/main/java/com/djlibandro/ui/diag/PlayerDiag.kt` | Selesai & Teruji (FIX 8 P4) |
-| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.1.2-build14-release.apk` | Siap Sideload (Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.2.0-build15-release.apk` | Siap Sideload (Signed Scheme v2) |
 
 ## 5. Database
 Skema SQLite aktual (Room v3 — Migrasi non-destruktif `MIGRATION_2_3`):
@@ -133,8 +137,7 @@ Adaptasi desain antarmuka dan interaksi mini player, expandable player, medan gr
 - **Performa Android 8.1 Oreo:** Tanpa `RenderEffect`, tanpa `Modifier.blur`, dan tanpa AGSL `RuntimeShader`. Medan gradien dijalankan pada CPU dengan alokasi bitmap kecil (32x56) dan diskalakan via bilinear filter kanvas secara hemat daya (~25fps hanya saat musik diputar dan player terbuka).
 
 ## 7. Sedang dikerjakan
-- Menunggu pengujian manual oleh Malik di perangkat fisik Samsung Galaxy J7 Prime untuk APK Versi 1.0.8 (Build 9).
-- **P8 BELUM dikerjakan (opsional).**
+- Menunggu pengujian manual dan verifikasi regresi oleh Malik di perangkat fisik Samsung Galaxy J7 Prime untuk APK Versi 1.2.0 (Build 15).
 
 ## 8. Belum dikerjakan (Roadmap Pasca FIX 5)
 Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
@@ -149,7 +152,7 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
   - **B7 (Beban CPU animasi saat transisi):** *Diperbaiki di kode, belum terverifikasi di HP.* Animasi titik gradien berhenti seketika saat drag/close dimulai; `isExpanded` dibungkus dalam `derivedStateOf`.
   - **B8 (Artwork pop kotak abu):** *Diperbaiki di kode, belum terverifikasi di HP.* Prefetch artwork 500px (`toLargeArtworkUrl`) ke Coil memory/disk cache saat lagu berganti + thumbnail placeholder key.
   - **B9 (Kedip crossfade kapsul/penuh):** *Diperbaiki di kode, belum terverifikasi di HP.* Kurva alpha kapsul 1->0 tuntas di p=0.35, layar penuh 0->1 mulai di p=0.15; dieksekusi di fase draw via `graphicsLayer { alpha = ... }`.
-- [ ] **Evaluasi Paging 3:** Mengamati kelancaran scroll pada koleksi 600+ lagu Malik. Jika navigasi daftar tetap mulus tanpa frame drop, Room Flow List dipertahankan tanpa overhead Paging 3.
+- [x] **Evaluasi Paging 3:** Selesai dikerjakan di FIX 10 (F10-P11) atas keputusan Malik. Room PagingSource + Pager Paging 3 diterapkan pada Inbox, Queue, dan Library untuk mencegah pemuatan ribuan baris sekaligus ke memori.
 
 ## 9. Keputusan dan alasan
 1–34. *Lihat [docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md) untuk catatan keputusan Sesi 1 s.d. 15.*
@@ -165,20 +168,27 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
 
 ## 10. Masalah diketahui & Solusi Ditemukan
 *(Untuk daftar masalah Sesi 1–15, lihat [docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md))*
-- **Kompilasi Refleksi Baseline Profile:** `OptimizationAssetsTest` mengecek keberadaan `NowPlayingSheetKt` dari `baseline-prof.txt`. Solusi: `NowPlayingSheet.kt` tetap dipertahankan di classpath sementara navigasi aplikasi beralih ke `ExpandablePlayer`.
 - **Ketidakcocokan Tipe CornerRadius di ArtworkView:** `RadiusArtworkRow` bertipe `RoundedCornerShape` sedangkan `ArtworkView` membutuhkan `Dp`. Solusi: Gunakan token `RadiusArtworkMini` (5.dp) untuk parameter Dp `ArtworkView`.
 - **Glitch 1-Frame Saat Drag Selesai:** `isDragging = false` sebelum `snapTo` membaca nilai progressAnim lama. Solusi: `snapTo(dragProgress)` sebelum `isDragging = false` di dalam coroutine.
 - **Tombol Next MiniPlayer Terpotong Saat Collapsed:** Card Box membatasi lebar ke `parentWidth - 24.dp`, tetapi MiniPlayer di dalamnya menggunakan `fillMaxWidth()` dari constraint penuh `parentWidth` sehingga terpotong 24dp di sisi kanan. Solusi: Bungkus MiniPlayer dengan `Modifier.width(parentWidth - 24.dp)`.
 - **Teks Scanning… Terpotong di 100dp:** Spinner 14dp + jarak 6dp + teks 13sp SemiBold + padding 16dp membutuhkan ~102dp. Solusi: Naikkan `HeaderPillWidth` ke 108dp dan kembalikan jarak ikon-teks ke 6dp.
 - **Recomposition Badan Composable pada MiniPlayer:** Evaluasi `if (currentProgress() < 1f)` langsung di badan composable menyebabkan recomposition tiap frame transisi. Solusi: Bungkus dalam `val showCapsule by remember { derivedStateOf { currentProgress() < 1f } }`.
 - **Lompatan Progress saat Gestur Menangkap Player di Tengah Gerak:** Gestur mengasumsikan start progress selalu 1f sehingga saat disentuh di tengah animasi nilai progress melompat ke 1f. Solusi: Tangkap `startProgress = currentProgress()` saat `onDragStart`, batalkan animasi dengan `snapTo`, dan hitung `dragProgress = dragToProgress(startProgress, totalDragY, height)`.
+- **Keputusan Desain Sadar (Diketahui, Tidak Diubah):**
+  - Tombol ikon header 44dp (`LibraryScreen.kt:134, 148`, `InboxScreen.kt:148`) berada di bawah anjuran Material 48dp; Malik memilih tetap 44dp.
+  - Tinggi tombol pil Queue tetap 40dp (`QueueTrackRow.kt:224, 257`) sementara teks mengikuti ukuran huruf sistem.
+  - Pencarian SQLite `LIKE` Library mengabaikan huruf besar/kecil hanya untuk karakter A–Z (huruf non-Latin/beraksen diabaikan sesuai keputusan Malik).
 
 ## 11. Hasil uji dan benchmark
-- **Rilis & Verifikasi FIX 5 (18 Okt 2026):**
-  - **Versi Aplikasi:** VersionCode = 7, VersionName = "1.0.6" (Build 7, memuat perbaikan P9b & P9c, kode player berubah sejak build 6).
-  - **Ukuran APK Rilis:** **3.45 MB** (3.449.972 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
+- **Rilis & Verifikasi FIX 10 (21 Okt 2026):**
+  - **Versi Aplikasi:** VersionCode = 15, VersionName = "1.2.0" (Build 15).
+  - **Ukuran APK Rilis:** **3.52 MB** (3.516.226 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
   - **Verifikasi Tanda Tangan:** **Lolos 100%** via `apksigner` dengan **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
-  - **Hasil Pengujian Unit:** **146/146 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 errors across 23 test suites, durasi ~20 detik).
+  - **Hasil Pengujian Unit:** **248/248 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 32 test suites).
+- **Rilis & Verifikasi FIX 5 (18 Okt 2026):**
+  - **Versi Aplikasi:** VersionCode = 7, VersionName = "1.0.6" (Build 7, memuat perbaikan P9b & P9c).
+  - **Ukuran APK Rilis:** **3.45 MB** (3.449.972 bytes).
+  - **Hasil Pengujian Unit:** **146/146 unit tests passing (100% Lolos)**.
 - **Rilis & Verifikasi FIX 4 (17 Okt 2026):**
   - **Versi Aplikasi:** VersionCode = 5, VersionName = "1.0.4".
   - **Ukuran APK Rilis:** **3.45 MB** (3.449.967 bytes).
@@ -193,21 +203,30 @@ Semua 5 skill terpasang di folder `.agent/skills/` dan diduplikasi rapi di folde
 5. `superpowers`: [ANDROID-ADAPTATION.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/.agent/skills/superpowers/ANDROID-ADAPTATION.md)
 
 ## 13. Log sesi
-Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 18) telah diarsipkan secara rapi di:
+Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 19) telah diarsipkan secara rapi di:
 **[docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md)**
+
+## 13b. Batas dan Aturan Jangka Panjang
+1. **Jangan pernah `fallbackToDestructiveMigration`:** Setiap perubahan skema Room wajib dibuatkan migrasi eksplisit dan diuji terhadap skema yang diekspor di `app/schemas/`.
+2. **Ketergantungan API SoundCloud Tidak Resmi:** Aplikasi bergantung pada API v2 SoundCloud publik dan scraping `client_id` dari web. Jika struktur web SoundCloud berubah, scan mungkin gagal sementara; gejalanya adalah pesan error ramah, bukan crash aplikasi.
+3. **Penyimpanan Kredensial Keystore:** File `app/release.jks` dan `keystore.properties` wajib memiliki salinan cadangan di luar mesin kerja (mis. flashdisk atau Google Drive pribadi).
+4. **Batas Beban Pengujian:** Pengujian beban lokal Room/Robolectric terverifikasi hingga 5.000 lagu di mesin pengembangan; performa di hardware riil J7 Prime bergantung pada paging lazy load.
+5. **Jejak Crash Lokal:** Aplikasi dilengkapi handler crash lokal yang mencatat stack trace terakhir ke `filesDir/crash/last_crash.txt`, dapat disalin via tombol *"Copy last crash log"* di layar Sources.
+6. **Auto Backup Bawaan Android:** Pengaturan `allowBackup="true"` dibiarkan aktif sesuai keputusan Malik; data database Room dapat dicadangkan oleh sistem Android ke Google Drive pengguna jika fitur cadangan aktif di HP.
+7. **Batas Visual & Aksesibilitas Terencana:** Batas nama crate 40 karakter, tombol ikon header 44dp, dan tinggi tombol pil Queue 40dp adalah keputusan sadar Malik untuk efisiensi ruang layar.
 
 ---
 
-## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.0.8 (Build 9)
+## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.2.0 (Build 15)
 
-File APK rilis **v1.1.1 (Build 12)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.1.1 ini memuat perbaikan pemutar layar penuh (kedip latar, ambang tutup 15%, artwork tajam 500px, posisi scroll persisten, penanda lagu aktif, tombol download, dan status link checking window 30s).
+File APK rilis **v1.2.0 (Build 15)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.2.0 ini merupakan rilis besar yang memuat Paging 3, auto-lanjut musik, pembuangan kode diagnosa pemutar, scan atomik dan tahan gangguan, batas crate 40 karakter, jejak crash lokal, dan peran TalkBack.
 
 > [!IMPORTANT]
 > **Pembaruan Langsung (In-Place Update):** Jangan hapus (uninstall) aplikasi lama! Cukup pasang file APK baru ini langsung di atas versi sebelumnya. Database Room v3 akan mempertahankan seluruh ~623 trek yang sudah tersimpan maupun crate yang sudah dibuat secara utuh 100%.
 
 ### 14.1 Lokasi File APK
-- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.1.1-build12-release.apk`
-- **Versi:** `1.1.1` (versionCode = `12`)
+- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.2.0-build15-release.apk`
+- **Versi:** `1.2.0` (versionCode = `15`)
 - **Tanda Tangan:** APK Signature Scheme v2 (Valid hingga tahun 2054 dengan keystore resmi `app/release.jks`)
 
 ### 14.2 Cara Mentransfer File ke HP Samsung J7 Prime
@@ -215,46 +234,42 @@ File APK rilis **v1.1.1 (Build 12)** telah selesai dikompilasi, dioptimasi denga
    - Hubungkan HP Samsung Galaxy J7 Prime ke laptop dengan kabel USB.
    - Pada layar HP, pilih **Transferring files (MTP)**.
    - Buka File Explorer di laptop, masuk ke penyimpanan HP (*Samsung Galaxy J7 Prime* -> *Phone* -> folder *Download*).
-   - Salin file `djlibandro-v1.0.8-build9-release.apk` ke folder *Download* tersebut.
+   - Salin file `djlibandro-v1.2.0-build15-release.apk` ke folder *Download* tersebut.
 2. **Alternatif Server Lokal (Wi-Fi Satu Jaringan):**
    - Di terminal laptop, jalankan:
      ```powershell
      python -m http.server 8000 --directory "D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release"
      ```
-   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.0.8-build9-release.apk` untuk mengunduh seketika.
+   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.2.0-build15-release.apk` untuk mengunduh seketika.
 
 ### 14.3 Melakukan Pemasangan Update (In-Place Update)
 1. Buka aplikasi **My Files** (File Saya) bawaan Samsung di HP J7 Prime.
 2. Buka folder **Internal Storage** -> **Download**.
-3. Ketuk file `djlibandro-v1.0.8-build9-release.apk`.
+3. Ketuk file `djlibandro-v1.2.0-build15-release.apk`.
 4. Tekan tombol **Install** (Pasang).
 5. Tunggu beberapa detik hingga proses instalasi selesai, lalu tekan **Open** (Buka).
 
-### 14.4 Panduan Verifikasi Fitur FIX 5 Pasca Pemasangan
-Setelah aplikasi terbuka di HP Samsung J7 Prime:
-1. **Uji Keutuhan Data:**
-   - Seluruh lagu, crate di Library, dan item di Queue tetap ada dan tidak hilang.
-2. **Uji Tab Bar & Baris Akun Inbox:**
-   - Tab bar bawah tampil bersih dengan label 10sp dan gradien fade di bagian atas.
-   - Ketuk tab **Inbox**: baris akun tampil dengan ikon merah 22dp, chevron abu-abu 14dp, dan pemisah inset 60dp.
-   - Masuk ke akun tertentu: daftar baris lagu tampil dengan padding 20dp, artwork 48x48 radius 5dp, dan judul 16sp.
-3. **Uji Mini Player Kapsul:**
-   - Putar salah satu lagu dari Inbox, Queue, atau Library.
-   - Amati mini player berbentuk kapsul 48dp dengan sudut melengkung 24dp mengambang tepat di atas tab bar.
-   - Artwork berukuran 30x30, terdapat judul dan artis. Tombol play dan forward mengecil saat ditekan dengan lingkaran pudar transparan tanpa kotak abu kasar.
-4. **Uji ExpandablePlayer & Gestur:**
-   - Ketuk mini player kapsul: layar penuh membuka secara langsung dan kontinu dari posisi kapsul.
-   - Geser jari Anda dari atas ke bawah (drag down) secara perlahan: layar player mengikuti posisi jari. Lepaskan: jika ditarik cukup jauh, player otomatis menutup kembali ke kapsul; jika sedikit, player kembali terbuka penuh.
-   - Tekan tombol Back fisik pada Samsung J7 Prime: player tertutup kembali ke mini player tanpa keluar dari aplikasi.
-5. **Uji Artwork Jeda & Latar Dinamis:**
-   - Saat musik berputar di layar penuh, latar belakang bergradien halus bergerak pelan sesuai warna dominan lagu.
-   - Tekan tombol Jeda (Pause): artwork persegi mengecil ke tengah (inset 48dp) dan bayangannya meredup.
-   - Tekan tombol Putar (Play): artwork kembali membesar penuh ke ukuran normal.
-6. **Uji Sliders (Durasi & Volume):**
-   - Sentuh slider durasi: bilah track menebal dari 7dp menjadi 17dp untuk kenyamanan kontrol jari. Label waktu di sebelah kanan menunjukkan sisa waktu bertanda minus (mis. `-02:45`).
-   - Tekan tombol volume fisik HP: slider volume putih bergerak sinkron real-time.
-7. **Uji Indikator Lagu Aktif di Baris Daftar:**
-   - Buka kembali daftar lagu saat lagu sedang diputar: pada artwork lagu tersebut muncul lapisan gelap dan indikator equalizer 5-batang putih yang bergerak.
-   - Saat lagu dijeda: 5-batang equalizer diam membentuk titik-titik bulat rapi.
-8. **Uji Pemutaran di Latar Belakang & Layar Kunci:**
-   - Kunci layar HP: musik tetap berputar mulus tanpa terhenti. Kontrol notifikasi MediaSession tetap berfungsi dengan sempurna.
+### 14.4 Panduan Verifikasi & Uji untuk Malik (Samsung J7 Prime)
+0. **Regresi Pemutar (Penting, karena kode diagnosa dibuang):** Buka pemutar 3 kali; tarik ±100 px lalu lepas 6 kali (tidak boleh kedip); tarik ±200 px lalu lepas (menutup); sentak cepat (menutup); dropdown link di baris paling bawah (panel naik di atas kapsul). Semuanya harus sama seperti build 14.
+1. **Data Utuh:** Jumlah lagu, crate, dan isi Queue sama seperti sebelum update.
+2. **Tambah Akun Tanpa Internet:** Matikan Wi-Fi dan data, Inbox -> ikon akun -> tambah sumber SoundCloud. Aplikasi tidak boleh menutup sendiri. Nyalakan internet lagi, tekan Scan: scan berjalan normal.
+3. **Pesan Scan Gagal:** Matikan internet, tekan Scan: muncul pesan singkat berbahasa biasa.
+4. **Dua Kali Scan Cepat:** Tekan Scan dua kali berturut-turut: hanya satu scan berjalan (satu banner).
+5. **Link Saat Offline:** Matikan internet, buka dropdown "Download links" di satu lagu: statusnya bukan "Dead" (boleh "Can't verify"). Nyalakan internet, tutup-buka dropdown: status benar muncul.
+6. **Tap Cepat Dua Lagu:** Di Inbox ketuk lagu A lalu langsung lagu B. Yang berputar harus B.
+7. **Next Setelah Lagu Pindah:** Putar lagu di Inbox, tekan link downloadnya (lagu pindah ke Queue), lalu tekan Next di kapsul: lanjut ke lagu setelahnya di daftar, bukan balik ke lagu pertama.
+8. **Cabut Headset:** Putar lewat headset kabel, cabut: musik berhenti sendiri.
+9. **Ubah Ukuran Huruf:** Pengaturan HP -> ukuran huruf, saat aplikasi terbuka di tab Library dengan satu crate terpilih: kembali ke aplikasi, tab dan crate masih sama.
+10. **Layar Mati:** Putar lagu, matikan layar 2 menit. Catat apakah ada putus-putus.
+11. **Lanjut Otomatis:** Putar lagu di Queue, geser ke ±10 detik terakhir, biarkan selesai: lagu berikutnya di daftar terputar sendiri. Di lagu terakhir daftar: berhenti, tombol play memutar ulang.
+12. **Beban Scan:** Tambah minimal 3 akun SoundCloud, tekan Scan. Selama scan: gulir Inbox dan putar lagu. Catat kelancarannya.
+13. **Matikan Paksa Saat Scan:** Saat banner Scanning tampil, swipe aplikasi dari recent apps, buka lagi, tekan Scan. Tidak boleh ada duplikasi lagu.
+14. **Sinyal Jelek:** Matikan data di tengah scan lalu nyalakan lagi dalam 10 detik: scan selesai sendiri tanpa error. Matikan data lebih lama: pesan ramah muncul tanpa crash.
+15. **Log Crash:** Jika aplikasi pernah menutup sendiri, buka Sources: baris "Copy last crash log" ada; salin dan kirim ke developer.
+16. **Paging 3:** Gulir cepat Inbox, Queue, Library: daftar tidak boleh kosong sesaat atau melompat. Library: coba pencarian dan ganti sort.
+17. **Next Melewati Batas Halaman:** Di Library putar lagu ke-39, tekan Next berturut-turut sampai lewat lagu ke-41 dan ke-81: lanjut tanpa kembali ke atas.
+18. **Hapus Sumber:** Sources -> hapus satu akun yang punya lagu di Inbox. Dialog menyebut lagu Inbox akan dihapus. Setelah dikonfirmasi, lagu Inbox terhapus, Queue dan Library aman.
+19. **Resolve Ganda:** Sources -> Add source, tempel link, ketuk Resolve dua kali cepat: hasil muncul sekali tanpa error ganda.
+20. **Huruf Besar Sistem:** Pengaturan HP -> ukuran huruf terbesar. Buka Queue, header Inbox dan Library, catat bagian yang terpotong jika ada.
+21. **TalkBack:** Aktifkan TalkBack, sentuh tombol header, chip crate, dan tab bawah: terdengar "tombol" atau "tab".
+22. **Batas Nama Crate:** Library -> New Crate: ketik/tempel >40 huruf: hanya 40 huruf pertama yang masuk. Rename crate lama panjang: terpotong ke 40 huruf.

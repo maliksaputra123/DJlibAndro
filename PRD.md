@@ -49,22 +49,23 @@ Kalau ada konflik antara PRD dan permintaan baru dari Malik di chat, permintaan 
 |---|---|
 | Inbox | Scan likes dari beberapa profil/sumber, artwork, status link download, dropdown link, validasi link, tombol play/preview audio via Mini Player |
 | Queue | Track yang link-nya sudah ditekan. Status diubah manual: Done → Library, Not done → Inbox. Dropdown link tetap bisa dibuka untuk mencoba mirror alternatif |
-| Library | Crate/playlist (satu track boleh banyak crate), BPM dan key (bisa diedit manual), search, sort, filter crate, hapus track (kembali ke Inbox dengan Undo) |
-| Mini player | Di bawah layar (di atas tab bar), streaming dari SoundCloud untuk track Library dan preview track Inbox |
+| Library | Crate/playlist (satu track boleh banyak crate, nama crate maks 40 karakter), search, sort, filter crate, hapus track (kembali ke Inbox dengan Undo). ~~BPM/Key~~ **[DIHAPUS di FIX 3/10]** |
+| Mini player | Di bawah layar (di atas tab bar), streaming dari SoundCloud untuk track Library dan preview track Inbox. Mengetuk membuka ExpandablePlayer layar penuh **[DIGANTI di FIX 4/5]** |
 | Add source | Tempel link profil, playlist, atau repost untuk ditambahkan sebagai sumber scan |
-| BPM/key | Analisis di HP dari audio streaming, antrean otomatis dengan kontrol Pause/Resume dan opsi Only on Wi-Fi, hasil bisa diedit manual |
+| ~~BPM/key~~ | **[DIHAPUS di FIX 3 & FIX 10]**: Fitur analisis BPM/Key dihapus demi performa ringan di Samsung J7 Prime. Kolom database tetap ada tanpa migrasi (A4) |
 
 ### 2.2 TIDAK termasuk (jangan dikerjakan, jangan ditawarkan)
 
 - Sync atau impor dari `scdl-app` desktop. Aplikasi ini berdiri sendiri.
 - Download file audio oleh aplikasi. Aplikasi hanya membuka link di browser.
 - Mode offline, cache audio, penyimpanan file lagu.
-- Layar Now Playing penuh, lirik, equalizer, antrean putar kompleks, shuffle/repeat lanjutan.
-- Login SoundCloud, akun, cloud backup, notifikasi push.
+- ~~Layar Now Playing penuh~~ **[DIGANTI di FIX 4/5]**: Menggunakan ExpandablePlayer (mini player -> layar penuh geser transisi kontinu) gaya Apple Music. Lirik, equalizer, antrean putar kompleks tetap TIDAK termasuk.
+- Login SoundCloud, akun, notifikasi push.
+- ~~Cloud backup~~ **[DIPERJELAS di FIX 10]**: Aplikasi tidak menyediakan fitur backup cloud internal, namun Android Auto Backup bawaan OS (`allowBackup="true"`) dibiarkan aktif sesuai keputusan Malik.
 - Deteksi otomatis file yang sudah terunduh. Status Queue murni manual.
 - Drag-urut track di crate.
 - Bahasa selain Inggris. Tema terang.
-- Play Store, update otomatis, analytics, crash reporting pihak ketiga.
+- Play Store, update otomatis, analytics, ~~crash reporting pihak ketiga~~ **[DIPERJELAS di FIX 10]**: Digantikan oleh pencatat crash lokal ke `filesDir/crash/last_crash.txt` dengan tombol 'Copy last crash log' di SourcesScreen.
 - Filter atau fitur Library selain search, sort, dan filter crate.
 
 Kalau agent merasa sebuah fitur "sebaiknya ada" tapi tidak ada di tabel 2.1, jawabannya tidak. Tanyakan ke Malik dulu.
@@ -82,14 +83,14 @@ Kalau agent merasa sebuah fitur "sebaiknya ada" tapi tidak ada di tabel 2.1, jaw
 7. Mini player memutar track dari Library dan mendukung preview audio cepat langsung dari baris Inbox.
 8. Pindah status Queue → Library/Inbox dilakukan manual oleh Malik. Dropdown link tetap dapat diakses di Queue untuk mencoba link mirror alternatif jika link pertama gagal di browser.
 9. Satu track boleh masuk banyak crate.
-10. BPM dan key boleh diedit manual.
+10. ~~BPM dan key boleh diedit manual.~~ **[DIHAPUS di FIX 10]**: Fitur analisis dan pengeditan BPM/Key ditiadakan.
 11. Library cukup search, sort, filter. Sediakan opsi 'Delete from Library' (kembali ke Inbox dengan Undo).
 12. Target utama J7 Prime (Android 8.1.0, API 27). Kalau ganti HP, aplikasi di-update saat itu.
 13. Instalasi lewat APK sideload manual oleh Malik (agent menyiapkan file APK di folder output rilis).
 14. UI hanya Inggris, dark mode saja, gaya Apple Music.
 15. Tidak ada over-engineering di setiap pekerjaan.
 16. Link media sosial artis dari deskripsi tetap diekstrak, namun dikelompokkan terpisah di bagian bawah dropdown sebagai 'Other Links' dan tidak divalidasi ke jaringan.
-17. Antrean analisis BPM/Key otomatis masuk saat track berstatus Library, dilengkapi kontrol Pause/Resume dan toggle 'Only on Wi-Fi'.
+17. ~~Antrean analisis BPM/Key otomatis masuk saat track berstatus Library...~~ **[DIHAPUS di FIX 3/10]**: Antrean analisis BPM/Key ditiadakan.
 18. Track tanpa link di Inbox tidak perlu fitur dismiss/ignore khusus; cukup disaring menggunakan filter 'Has link'.
 
 ---
@@ -217,24 +218,25 @@ Navigasi: bottom tab bar dengan 3 tab (Inbox, Queue, Library). Mini player duduk
 
 ### 7.3 Library
 
-- Daftar track yang sudah `Done`. Tiap baris: artwork, judul, artis, BPM, key (Camelot, dengan musical di sebelahnya), tombol putar.
-- Search teks (judul, artis).
-- Sort: tanggal masuk, BPM, key, judul.
+- Daftar track yang sudah `Done`. Tiap baris: artwork, judul, artis, tombol putar. ~~BPM, key (Camelot, dengan musical di sebelahnya)~~ **[DIHAPUS di FIX 3/10]**.
+- Search teks (judul, artis) via SQLite `LIKE` per token (huruf besar/kecil diabaikan hanya untuk A–Z; huruf non-Latin/beraksen diabaikan sesuai keputusan Malik).
+- Sort: tanggal masuk (`DATE_ADDED`), judul (`TITLE`), artis (`ARTIST`). ~~BPM, key~~ **[DIHAPUS di FIX 3/10]**.
 - Filter: crate. Satu pilihan crate aktif atau `All`.
-- Crate: buat, ganti nama, hapus. Satu track boleh di banyak crate. Menambah track ke crate lewat menu baris (`Add to crate`, daftar crate dengan centang).
-- Edit BPM dan key manual dari menu baris. Nilai yang diedit manual diberi penanda kecil dan **tidak ditimpa** oleh analisis ulang.
-- Status analisis per track: `Pending`, `Analyzing`, `Done`, `Unavailable`. Tombol `Re-analyze` di menu baris.
+- Crate: buat, ganti nama, hapus. Panjang nama crate dibatasi maksimal 40 karakter (F10-P12c). Satu track boleh di banyak crate. Menambah track ke crate lewat menu baris (`Add to crate`, daftar crate dengan centang).
+- ~~Edit BPM dan key manual dari menu baris.~~ **[DIHAPUS di FIX 10]**.
+- ~~Status analisis per track: Pending, Analyzing, Done, Unavailable. Tombol Re-analyze di menu baris.~~ **[DIHAPUS di FIX 3/10]**.
 - **Hapus track:** Opsi `Delete from Library` di menu baris tiga titik. Jika dipilih, track kembali berstatus Inbox dengan snackbar Undo.
-- **Kontrol antrean analisis:** Sediakan indikator status antrean analisis dengan saklar `Pause/Resume` dan opsi `Only on Wi-Fi` agar HP J7 Prime tidak panas saat tidak diinginkan.
+- ~~Kontrol antrean analisis: Sediakan indikator status antrean analisis dengan saklar Pause/Resume dan opsi Only on Wi-Fi...~~ **[DIHAPUS di FIX 3/10]**.
 
 ### 7.4 Mini player
 
 - Isi: artwork kecil, judul, artis, tombol play/pause, tombol next, garis progres tipis di tepi atas.
 - Mendukung pemutaran track dari Library dan preview track langsung dari baris Inbox.
-- Next/previous bergerak di dalam daftar yang sedang aktif.
-- Tetap memutar saat layar mati lewat MediaSession (kontrol di layar kunci dan notifikasi).
-- Menekan mini player: tidak membuka layar penuh (di luar scope). Boleh tidak ada aksi.
-- Kalau stream gagal (URL kedaluwarsa, track dihapus, hanya preview): tampilkan pesan singkat di mini player dan lanjut ke track berikutnya hanya kalau Malik menekan next.
+- Next/previous bergerak di dalam daftar yang sedang aktif (mengikuti batas halaman Paging 3).
+- Tetap memutar saat layar mati lewat MediaSession (kontrol di layar kunci dan notifikasi) serta jeda otomatis saat headset kabel dicabut (`BecomingNoisy`).
+- ~~Menekan mini player: tidak membuka layar penuh (di luar scope)~~ **[DIGANTI di FIX 4/5]**: Mengetuk mini player membuka ExpandablePlayer layar penuh dengan transisi kontinu.
+- Lagu selesai memutar otomatis memanggil callback Next (A7) untuk melanjutkan ke lagu berikutnya di daftar tab terpilih; lagu di akhir daftar berhenti.
+- Kalau stream gagal (URL kedaluwarsa, track dihapus, hanya preview): tampilkan pesan singkat di mini player dan **tetap tidak lanjut otomatis** (lanjut hanya jika Malik menekan Next).
 
 ### 7.5 Sources (tambah dan kelola sumber)
 
@@ -244,7 +246,7 @@ Navigasi: bottom tab bar dengan 3 tab (Inbox, Queue, Library). Mini player duduk
   - **Playlist/set** → langsung jadi sumber.
   - **Link tidak dikenali** → pesan jelas, tidak ada yang disimpan.
 - Daftar sumber: nama, jenis, jumlah track dari sumber itu, waktu scan terakhir, saklar aktif/nonaktif, hapus.
-- Menghapus sumber tidak menghapus track yang sudah masuk Queue atau Library.
+- Menghapus sumber **menghapus track dari sumber tersebut yang masih berstatus Inbox** (beserta link-nya), sedangkan track yang sudah di Queue atau Library tetap aman (A12). Jika ada scan berjalan (semua akun atau akun tersebut), scan langsung dibatalkan bersih tanpa pesan error (P10d).
 
 ---
 
@@ -326,6 +328,9 @@ Ini fitur paling sensitif. Aturan utamanya: **setiap link yang tampil harus bera
 ---
 
 ## 10. BPM dan key
+
+> [!NOTE]
+> **[DIHAPUS di FIX 3 & FIX 10]**: Seluruh modul Essentia C++, JNI, dan antrean analisis dihapus dari aplikasi untuk memastikan stabilitas dan performa ringan pada Samsung Galaxy J7 Prime. Kolom database tetap dipertahankan untuk kompatibilitas skema tanpa migrasi (A4). Catatan di bawah ini dipertahankan sebagai arsip sejarah desain.
 
 ### 10.1 Pilihan teknologi
 
@@ -536,11 +541,11 @@ Riset dilakukan terhadap panduan desain anti-AI-slop (pola UI yang terlalu serin
 ## 13. Performa dan penghematan storage (J7 Prime)
 
 - **Build release** untuk uji performa (debug build di J7 Prime akan terasa lambat dan menyesatkan). Aktifkan R8 dan Baseline Profile.
-- Daftar besar memakai `LazyColumn` dengan `key` stabil dan Paging 3 dari Room. Jangan memuat ribuan baris sekaligus.
+- Daftar besar memakai `LazyColumn` dengan `key` stabil dan Paging 3 dari Room (**diterapkan di FIX 10 / F10-P11** pada Inbox, Queue, dan Library). Jangan memuat ribuan baris sekaligus.
 - Thumbnail artwork diminta dalam ukuran kecil (sesuai ukuran tampilan), bukan resolusi penuh.
 - Disk cache gambar dibatasi ukurannya (misal puluhan MB, diputuskan saat uji) supaya storage HP tidak terkuras.
 - Tidak ada blur, bayangan, atau efek real-time di daftar.
-- Satu pekerjaan berat sekali jalan: analisis audio berjalan sendiri (satu track), validasi link concurrency kecil, dan keduanya tidak boleh membuat scroll patah-patah. Kalau patah, kurangi concurrency, bukan kurangi kualitas UI.
+- Satu pekerjaan berat sekali jalan: validasi link concurrency kecil (dan analisis audio ~~[DIHAPUS di FIX 3/10]~~ tidak lagi membebani CPU), tidak membuat scroll patah-patah.
 - Audio streaming dibuffer sewajarnya oleh Media3. Tidak ada cache audio.
 - File sementara analisis dihapus segera (Bagian 10.3).
 - Ukuran APK dijaga: hanya ABI yang dipakai, algoritma Essentia dipangkas, font hanya bobot yang dipakai.
@@ -708,12 +713,28 @@ Tujuan: membuktikan hal-hal berisiko sebelum membangun apa pun.
 Semua asumsi awal telah divalidasi dan dikunci bersama Malik melalui wawancara terarah:
 1. Menekan link download di dropdown memindahkan track ke Queue, dengan snackbar Undo.
 2. Segmented `All` / `Has link` di Inbox menjadi filter utama; track tanpa link tetap tersimpan dan disaring melalui filter ini.
-3. Mini player tidak membuka layar penuh (di luar scope), namun mendukung audio preview dari baris Inbox.
+3. ~~Mini player tidak membuka layar penuh (di luar scope)~~ **[DIGANTI di FIX 4/5]**: Menggunakan ExpandablePlayer (mini player -> layar penuh geser transisi kontinu) gaya Apple Music.
 4. Di Queue, dropdown link tetap disediakan untuk mencoba mirror alternatif jika link utama bermasalah di browser.
 5. Link media sosial artis dari deskripsi dikelompokkan ke 'Other Links' tanpa validasi jaringan.
-6. Analisis BPM/key berjalan otomatis untuk track Library, dilengkapi kontrol Pause/Resume dan opsi Only on Wi-Fi.
+6. ~~Analisis BPM/key berjalan otomatis untuk track Library...~~ **[DIHAPUS di FIX 3/10]**: Fitur analisis BPM/Key ditiadakan demi performa ringan di Samsung J7 Prime.
 7. Opsi 'Delete from Library' disediakan untuk mengembalikan track ke status Inbox dengan Undo.
 8. Pengujian APK dilakukan via sideload manual oleh Malik.
+
+### Tabel Amandemen Keputusan Malik
+
+| Tanggal | Sesi / Versi | Keputusan | Dampak Perubahan |
+|---|---|---|---|
+| 17 Okt 2026 | FIX 4 & FIX 5 (1.0.4 - 1.0.6) | UI/UX Apple Music & Sim-Radio, ExpandablePlayer kontainer tunggal | Mini player membuka layar penuh dengan gestur tarik turun, latar gradien dinamis CPU |
+| 18 Okt 2026 | FIX 3 & FIX 5 | Penghapusan modul Essentia C++ audio analysis | Beban CPU/baterai J7 berkurang drastis, kolom DB tetap kompatibel tanpa migrasi |
+| 21 Okt 2026 | FIX 10 (1.2.0 build 15) | Paging 3 untuk daftar besar | Room PagingSource + LazyPagingItems pada Inbox, Queue, Library |
+| 21 Okt 2026 | FIX 10 (1.2.0 build 15) | Scan atomik & retry gangguan sementara | Scan dibungkus transaksi Room, retry 2x untuk error jaringan sementara, 429/503 menghentikan scan bersih |
+| 21 Okt 2026 | FIX 10 (1.2.0 build 15) | Pemutar rapi: auto-lanjut & BecomingNoisy | Lagu selesai lanjut otomatis ke lagu berikutnya di tab terpilih; cabut headset kabel menjeda audio; kode diagnosa pemutar dibuang |
+| 21 Okt 2026 | FIX 10 (1.2.0 build 15) | Hapus sumber bersihkan Inbox | Lagu Inbox yang hanya berasal dari sumber terhapus ikut dibersihkan (Queue/Library aman); scan aktif dibatalkan |
+| 21 Okt 2026 | FIX 10 (1.2.0 build 15) | Batas panjang nama crate 40 karakter | Input nama crate di Create dan Rename dipotong maksimal 40 karakter tanpa membelah surrogate emoji |
+| 21 Okt 2026 | FIX 10 (1.2.0 build 15) | Pencatat crash lokal | Handler crash mencatat stack trace ke `filesDir/crash/last_crash.txt`, disalin via tombol di Sources |
+| 21 Okt 2026 | FIX 10 (1.2.0 build 15) | Ekspor skema Room | `exportSchema = true` menghasilkan berkas skema `app/schemas/.../3.json` |
+| 21 Okt 2026 | FIX 10 (1.2.0 build 15) | Android Auto Backup tetap aktif | `android:allowBackup="true"` dibiarkan aktif tanpa aturan khusus |
+| 21 Okt 2026 | FIX 10 (1.2.0 build 15) | Aksesibilitas TalkBack | Menambahkan `Role.Button` dan `Role.Tab` pada seluruh elemen interaktif yang bisa diketuk |
 
 Hal yang harus diverifikasi berkala ke dokumentasi resmi / perangkat (tanpa asumsi):
 - Versi stabil terbaru library AndroidX / Media3 / Compose yang mendukung API 27.
