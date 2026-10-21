@@ -21,3 +21,9 @@ keystore.properties
 .tmp*
 skills/
 .agent/
+/caveman-3.0.0/
+/ponytail-4.10.0/
+/superpowers-7.0.0/
+/ui-ux-pro-max-skill-2.15.0/
+/no-ai-slop-plugin-1.0.6/
+/*.zip
