@@ -9,6 +9,7 @@ import com.djlibandro.data.soundcloud.SoundCloudResolveDto
 import com.djlibandro.data.soundcloud.SoundCloudScanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -46,6 +47,7 @@ class SourcesViewModel(
             initialValue = emptyList()
         )
 
+    private var resolveJob: Job? = null
     private val _isResolving = MutableStateFlow(false)
     val isResolving: StateFlow<Boolean> = _isResolving.asStateFlow()
 
@@ -68,7 +70,8 @@ class SourcesViewModel(
 
         val cleanUrl = com.djlibandro.data.soundcloud.SoundCloudUrlHelper.sanitizeUrl(rawUrl)
 
-        viewModelScope.launch(Dispatchers.IO) {
+        resolveJob?.cancel()
+        val job = viewModelScope.launch(Dispatchers.IO) {
             _isResolving.value = true
             _resolveError.value = null
             _resolvedData.value = null
@@ -80,15 +83,21 @@ class SourcesViewModel(
                     _resolveError.value = "Link is not a recognized SoundCloud user or playlist"
                 }
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 android.util.Log.e("SourcesViewModel", "Failed to resolve link: $cleanUrl", e)
                 _resolveError.value = com.djlibandro.data.soundcloud.SoundCloudUrlHelper.toFriendlyErrorMessage(e)
-            } finally {
+            }
+        }
+        resolveJob = job
+        job.invokeOnCompletion {
+            if (resolveJob === job) {
                 _isResolving.value = false
             }
         }
     }
 
     fun clearDialogState() {
+        resolveJob?.cancel()
         _isResolving.value = false
         _resolvedData.value = null
         _resolveError.value = null
