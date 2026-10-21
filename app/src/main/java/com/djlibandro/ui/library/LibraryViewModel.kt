@@ -179,6 +179,10 @@ class LibraryViewModel(
             onResult(false, "Crate name cannot be empty")
             return
         }
+        if (trimmed.length > CRATE_NAME_MAX_LENGTH) {
+            onResult(false, "Crate name must be 40 characters or fewer")
+            return
+        }
         viewModelScope.launch(ioDispatcher) {
             val id = repository.insertCrate(trimmed)
             withContext(mainDispatcher) {
@@ -195,6 +199,10 @@ class LibraryViewModel(
         val trimmed = newName.trim()
         if (trimmed.isEmpty()) {
             onResult(false, "Crate name cannot be empty")
+            return
+        }
+        if (trimmed.length > CRATE_NAME_MAX_LENGTH) {
+            onResult(false, "Crate name must be 40 characters or fewer")
             return
         }
         viewModelScope.launch(ioDispatcher) {

@@ -79,7 +79,7 @@ fun CreateCrateDialog(
                 OutlinedTextField(
                     value = crateName,
                     onValueChange = {
-                        crateName = it
+                        crateName = capCrateName(it)
                         errorMessage = null
                     },
                     label = { Text("Crate Name") },
@@ -154,7 +154,7 @@ fun RenameCrateDialog(
                 OutlinedTextField(
                     value = crateName,
                     onValueChange = {
-                        crateName = it
+                        crateName = capCrateName(it)
                         errorMessage = null
                     },
                     label = { Text("Crate Name") },
