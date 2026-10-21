@@ -178,6 +178,7 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
   - Tombol ikon header 44dp (`LibraryScreen.kt:134, 148`, `InboxScreen.kt:148`) berada di bawah anjuran Material 48dp; Malik memilih tetap 44dp.
   - Tinggi tombol pil Queue tetap 40dp (`QueueTrackRow.kt:224, 257`) sementara teks mengikuti ukuran huruf sistem.
   - Pencarian SQLite `LIKE` Library mengabaikan huruf besar/kecil hanya untuk karakter A–Z (huruf non-Latin/beraksen diabaikan sesuai keputusan Malik).
+- **Utang Kecil (Ditunda ke FIX Berikutnya):** `CrashLogger.writeCrashLog` memiliki nilai bawaan versi ("1.2.0", 15) dan layar Sources membaca berkas log crash di thread utama (dampak runtime sangat kecil; tidak diubah pada FIX 11 karena tanpa perubahan kode produksi).
 
 ## 11. Hasil uji dan benchmark
 - **Rilis & Verifikasi FIX 10 (21 Okt 2026):**

@@ -1148,20 +1148,30 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `F10-P10b` (`4496e85`): Crash handler lokal (`last_crash.txt`), tombol copy di Sources, ekspor skema Room `3.json`.
   - `F10-P10c` (`4d203c0`): `LargeLibraryLoadTest` uji beban 5.000 lagu.
   - `F10-P10d` (`76f3e3f`): Hapus sumber membersihkan lagu Inbox yatim dan membatalkan scan yang berjalan.
-  - `F10-P11a` (`5f59141`): Fondasi Paging 3: dependensi paging-compose 3.3.6, room-paging, kueri paged DAO, `LibraryQueryBuilder`, `PagingParityTest`.
+  - `F10-P11a` (`5f59141`): Fondasi Paging 3: dependensi paging-compose 3.5.1, room-paging, kueri paged DAO, `LibraryQueryBuilder`, `PagingParityTest`.
   - `F10-P11b` (`cc72087`): Migrasi ViewModel dan layar (Inbox, Queue, Library) ke Paging 3, `PageBoundaryPlaybackTest`.
   - `F10-P11c` (`7807f48`): Pembersihan kueri Flow-List usang dan penyesuaian tes paritas.
   - `F10-P12a` (`0e53dec`): Penambahan `role = Role.Button` dan `Role.Tab` pada 16 berkas interaktif untuk TalkBack.
   - `F10-P12b` (`ad66fb1`): Pencegahan resolve ganda di SourcesViewModel via pelacakan `resolveJob` dan pembatalan di `clearDialogState`.
   - `F10-P12c` (`6b955f7`): Pembatasan nama crate 40 karakter (`CrateName.kt`, dialog, LibraryViewModel).
   - `F10-P8` (`ea35c3f`): Kerapian repositori (`.gitattributes`, `.gitignore`, staging dokumen pelacak).
-  - `F10-P9`: Rilis 1.2.0 build 15, pembaruan dokumen ACUAN, LOG-SESI, dan PRD.
+  - `F10-P9` (`b4313b7`): Rilis 1.2.0 build 15, pembaruan dokumen ACUAN, LOG-SESI, dan PRD.
+  - Koreksi review (`084db54`): Nilai bawaan CrashLogger 1.2.0 build 15 dan perbaikan jalur ACUAN.
 - **Hasil Pengujian & Verifikasi:**
   - Unit tests: Meningkat dari **181 tests** (build 14) menjadi **249 tests** (build 15) dengan **100% Lolos (0 failures, 0 errors, 0 ignored)**.
   - Kompilasi APK rilis: `djlibandro-v1.2.0-build15-release.apk` (3.516.226 bytes).
   - Tanda tangan: APK Signature Scheme v2 valid (1 signer).
   - AAPT2 badging: `versionCode='15'`, `versionName='1.2.0'`.
   - Performa di perangkat fisik Samsung J7 Prime berstatus "belum terverifikasi di HP" (menunggu pengujian manual oleh Malik).
+
+### Sesi 21 — 21 Oktober 2026 (Pengerjaan FIX 11: Perapian Sisa FIX 10, Batas Waktu Tes Anti-Macet, Koreksi Dokumen & Pengukuran HP)
+- **Ringkasan:** Pengerjaan paket FIX 11 tanpa perubahan kode produksi (`app/src/main`) dan tanpa menaikkan versi (tetap 1.2.0 build 15).
+  - `F11-P1`: Pemindahan berkas mati/analisis/native ke `D:\08_VIBECODE_PROJECT\_arsip_fix10\` dan commit dokumen desain `apple-music.design.md`.
+  - `F11-P2`: Penambahan batas waktu coroutine `withTimeout(30_000)` pada seluruh panggilan `join()` dan `await()` di tes ketahanan (`SoundCloudScannerRobustnessTest.kt`, `SoundCloudScannerTest.kt`, `SoundCloudClientRobustnessTest.kt`, `SourceDeletionTest.kt`) dan batas waktu `all { it.timeout.set(Duration.ofMinutes(15)) }` pada `unitTests` di `app/build.gradle.kts`. Diverifikasi gagal-cepat (< 60 detik) saat simulasi kegagalan.
+  - `F11-P3`: Koreksi versi Paging 3.5.1 dan hash commit `b4313b7` serta `084db54` di `LOG-SESI.md`; pencatatan utang teknis kecil `CrashLogger` di `ACUAN.md`.
+  - `P4`: Pengukuran performa build 15 di Samsung Galaxy J7 Prime berstatus **"tidak terukur"** (`adb devices` kosong, perangkat fisik tidak tersambung; tanpa pembanding).
+- **Hasil Pengujian:** 249/249 unit tests lulus 100% (0 failures, 0 ignored, durasi ~45s).
+
 
 
 
