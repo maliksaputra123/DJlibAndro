@@ -14,8 +14,11 @@ import com.djlibandro.player.PlayerState
 import com.djlibandro.player.TrackPlaybackLauncher
 import com.djlibandro.player.nextPlayIndex
 import com.djlibandro.player.previousPlayIndex
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -30,7 +33,10 @@ class QueueViewModel(
     private val streamResolver: StreamResolver = StreamResolver(soundCloudClient)
 ) : ViewModel() {
 
-    val tracks: StateFlow<List<TrackWithLinks>> = repository.getQueueTracksWithLinks()
+    val pagedTracks: Flow<PagingData<TrackWithLinks>> = repository.getQueueTracksPaged()
+        .cachedIn(viewModelScope)
+
+    val orderedIds: StateFlow<List<Long>> = repository.getQueueTrackIds()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,
@@ -44,7 +50,7 @@ class QueueViewModel(
     private var lastTrackId: Long? = null
 
     fun playPreview(track: TrackEntity) {
-        val idx = tracks.value.indexOfFirst { it.track.id == track.id }
+        val idx = orderedIds.value.indexOf(track.id)
         if (idx != -1) {
             lastIndex = idx
             lastTrackId = track.id
@@ -53,25 +59,33 @@ class QueueViewModel(
     }
 
     fun playNext() {
-        val currentList = tracks.value
-        if (currentList.isEmpty()) return
+        val currentIds = orderedIds.value
+        if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
         val effectiveLastIndex = if (currentId != null && currentId == lastTrackId) lastIndex else -1
-        val nextIdx = nextPlayIndex(currentList.map { it.track.id }, currentId, effectiveLastIndex) ?: return
+        val nextIdx = nextPlayIndex(currentIds, currentId, effectiveLastIndex) ?: return
         lastIndex = nextIdx
-        lastTrackId = currentList[nextIdx].track.id
-        playPreview(currentList[nextIdx].track)
+        val nextId = currentIds[nextIdx]
+        lastTrackId = nextId
+        viewModelScope.launch(ioDispatcher) {
+            val nextTrack = repository.getTrackById(nextId) ?: return@launch
+            playbackLauncher.play(nextTrack)
+        }
     }
 
     fun playPrevious() {
-        val currentList = tracks.value
-        if (currentList.isEmpty()) return
+        val currentIds = orderedIds.value
+        if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
         val effectiveLastIndex = if (currentId != null && currentId == lastTrackId) lastIndex else -1
-        val prevIdx = previousPlayIndex(currentList.map { it.track.id }, currentId, effectiveLastIndex) ?: return
+        val prevIdx = previousPlayIndex(currentIds, currentId, effectiveLastIndex) ?: return
         lastIndex = prevIdx
-        lastTrackId = currentList[prevIdx].track.id
-        playPreview(currentList[prevIdx].track)
+        val prevId = currentIds[prevIdx]
+        lastTrackId = prevId
+        viewModelScope.launch(ioDispatcher) {
+            val prevTrack = repository.getTrackById(prevId) ?: return@launch
+            playbackLauncher.play(prevTrack)
+        }
     }
 
     fun markDone(trackId: Long) {

@@ -18,8 +18,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import com.djlibandro.ui.components.LocalListBottomInset
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.paging.LoadState
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemContentType
+import androidx.paging.compose.itemKey
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material3.Scaffold
@@ -67,7 +70,8 @@ fun QueueScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var revealJob by remember { mutableStateOf<Job?>(null) }
 
-    val tracks by viewModel.tracks.collectAsState()
+    val items = viewModel.pagedTracks.collectAsLazyPagingItems()
+    val isTracksEmpty = items.loadState.refresh is LoadState.NotLoading && items.itemCount == 0
     val playerState by viewModel.playerState.collectAsState()
 
     val density = LocalDensity.current
@@ -93,10 +97,10 @@ fun QueueScreen(
         ) {
             NavBar(
                 title = "Queue",
-                titleAlpha = { if (tracks.isEmpty()) 0f else queueTitleAlpha.value }
+                titleAlpha = { if (isTracksEmpty) 0f else queueTitleAlpha.value }
             )
 
-            if (tracks.isEmpty()) {
+            if (isTracksEmpty) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -129,10 +133,11 @@ fun QueueScreen(
                             LargeTitle(title = "Queue")
                         }
                         items(
-                            items = tracks,
-                            key = { it.track.id },
-                            contentType = { "queue_track_row" }
-                        ) { trackWithLinks ->
+                            count = items.itemCount,
+                            key = items.itemKey { it.track.id },
+                            contentType = items.itemContentType { "queue_track_row" }
+                        ) { i ->
+                            val trackWithLinks = items[i] ?: return@items
                             val track = trackWithLinks.track
                             val isCurrent = playerState.currentTrack?.id == track.id
                             val isPlaying = playerState.isPlaying && isCurrent

@@ -26,6 +26,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.paging.LoadState
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemContentType
+import androidx.paging.compose.itemKey
 import com.djlibandro.ui.components.ListStateStore
 import com.djlibandro.ui.components.LocalListBottomInset
 import androidx.compose.foundation.shape.CircleShape
@@ -104,7 +108,8 @@ fun InboxScreen(
     val dateFilter by viewModel.selectedDateFilter.collectAsState()
     val scanProgress by viewModel.scanProgress.collectAsState()
     val playerState by viewModel.playerState.collectAsState()
-    val tracks by viewModel.tracks.collectAsState()
+    val items = viewModel.pagedTracks.collectAsLazyPagingItems()
+    val isTracksEmpty = items.loadState.refresh is LoadState.NotLoading && items.itemCount == 0
     val accounts by viewModel.accounts.collectAsState()
     val totalInboxCount by viewModel.totalInboxCount.collectAsState()
 
@@ -355,7 +360,7 @@ fun InboxScreen(
                 }
 
                 // Tracks list or empty state
-                if (tracks.isEmpty()) {
+                if (isTracksEmpty) {
                     val isDateActive = dateFilter !is DateFilter.All
                     EmptyState(
                         title = when {
@@ -397,10 +402,11 @@ fun InboxScreen(
                                 modifier = Modifier.fillMaxSize()
                             ) {
                                 items(
-                                    items = tracks,
-                                    key = { it.track.id },
-                                    contentType = { "track_row" }
-                                ) { trackWithLinks ->
+                                    count = items.itemCount,
+                                    key = items.itemKey { it.track.id },
+                                    contentType = items.itemContentType { "track_row" }
+                                ) { i ->
+                                    val trackWithLinks = items[i] ?: return@items
                                     val isCurrent = playerState.currentTrack?.id == trackWithLinks.track.id
                                     val isPlaying = playerState.isPlaying && isCurrent
 

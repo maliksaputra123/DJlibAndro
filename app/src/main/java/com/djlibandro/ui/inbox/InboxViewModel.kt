@@ -16,9 +16,12 @@ import com.djlibandro.player.PlayerState
 import com.djlibandro.player.TrackPlaybackLauncher
 import com.djlibandro.player.nextPlayIndex
 import com.djlibandro.player.previousPlayIndex
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -111,29 +114,40 @@ class InboxViewModel(
         val dateFilter: DateFilter
     )
 
-    val tracks: StateFlow<List<TrackWithLinks>> = combine(
+    private val filterParams = combine(
         _selectedAccount,
         _selectedKind,
         _selectedFilterIndex,
         _selectedDateFilter
     ) { account, kind, filterIndex, dateFilter ->
         FilterParams(account, kind, filterIndex, dateFilter)
-    }.flatMapLatest { params ->
+    }
+
+    val pagedTracks: Flow<PagingData<TrackWithLinks>> = filterParams.flatMapLatest { params ->
         val range = if (params.account?.isPlaylist == true) null else params.dateFilter.getRangeEpochMs()
         val scId = if (params.account == null || params.account.key == "all") null else params.account.scId
         val targetKind = if (params.account == null || params.account.key == "all") null else params.kind
-        repository.getFilteredInboxTracksWithLinks(
+        repository.getInboxTracksPaged(
             scId = scId,
             kind = targetKind,
             actedAtMin = range?.first,
             actedAtMax = range?.second,
-            hasLink = params.filterIndex == 1
+            hasLink = if (params.filterIndex == 1) 1 else 0
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.Eagerly,
-        initialValue = emptyList()
-    )
+    }.cachedIn(viewModelScope)
+
+    val orderedIds: StateFlow<List<Long>> = filterParams.flatMapLatest { params ->
+        val range = if (params.account?.isPlaylist == true) null else params.dateFilter.getRangeEpochMs()
+        val scId = if (params.account == null || params.account.key == "all") null else params.account.scId
+        val targetKind = if (params.account == null || params.account.key == "all") null else params.kind
+        repository.getInboxTrackIds(
+            scId = scId,
+            kind = targetKind,
+            actedAtMin = range?.first,
+            actedAtMax = range?.second,
+            hasLink = if (params.filterIndex == 1) 1 else 0
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     fun selectAccount(account: InboxAccountItem?) {
         _selectedAccount.value = account
@@ -177,7 +191,7 @@ class InboxViewModel(
     private var lastTrackId: Long? = null
 
     fun playPreview(track: TrackEntity) {
-        val idx = tracks.value.indexOfFirst { it.track.id == track.id }
+        val idx = orderedIds.value.indexOf(track.id)
         if (idx != -1) {
             lastIndex = idx
             lastTrackId = track.id
@@ -208,24 +222,32 @@ class InboxViewModel(
     }
 
     fun playNext() {
-        val currentList = tracks.value
-        if (currentList.isEmpty()) return
+        val currentIds = orderedIds.value
+        if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
         val effectiveLastIndex = if (currentId != null && currentId == lastTrackId) lastIndex else -1
-        val nextIdx = nextPlayIndex(currentList.map { it.track.id }, currentId, effectiveLastIndex) ?: return
+        val nextIdx = nextPlayIndex(currentIds, currentId, effectiveLastIndex) ?: return
         lastIndex = nextIdx
-        lastTrackId = currentList[nextIdx].track.id
-        playPreview(currentList[nextIdx].track)
+        val nextId = currentIds[nextIdx]
+        lastTrackId = nextId
+        viewModelScope.launch(ioDispatcher) {
+            val nextTrack = repository.getTrackById(nextId) ?: return@launch
+            playbackLauncher.play(nextTrack)
+        }
     }
 
     fun playPrevious() {
-        val currentList = tracks.value
-        if (currentList.isEmpty()) return
+        val currentIds = orderedIds.value
+        if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
         val effectiveLastIndex = if (currentId != null && currentId == lastTrackId) lastIndex else -1
-        val prevIdx = previousPlayIndex(currentList.map { it.track.id }, currentId, effectiveLastIndex) ?: return
+        val prevIdx = previousPlayIndex(currentIds, currentId, effectiveLastIndex) ?: return
         lastIndex = prevIdx
-        lastTrackId = currentList[prevIdx].track.id
-        playPreview(currentList[prevIdx].track)
+        val prevId = currentIds[prevIdx]
+        lastTrackId = prevId
+        viewModelScope.launch(ioDispatcher) {
+            val prevTrack = repository.getTrackById(prevId) ?: return@launch
+            playbackLauncher.play(prevTrack)
+        }
     }
 }

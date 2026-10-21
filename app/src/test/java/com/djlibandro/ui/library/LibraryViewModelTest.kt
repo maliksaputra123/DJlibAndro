@@ -10,6 +10,7 @@ import com.djlibandro.data.soundcloud.SoundCloudClient
 import com.djlibandro.player.AudioPreviewPlayer
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -22,6 +23,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
+import org.junit.rules.Timeout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -36,6 +39,9 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
 class LibraryViewModelTest {
+
+    @get:Rule
+    val globalTimeout: Timeout = Timeout.seconds(15)
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
@@ -71,7 +77,8 @@ class LibraryViewModelTest {
             player = player,
             soundCloudClient = soundCloudClient,
             ioDispatcher = testDispatcher,
-            mainDispatcher = testDispatcher
+            mainDispatcher = testDispatcher,
+            searchDebounceMillis = 0L
         )
     }
 
@@ -117,15 +124,15 @@ class LibraryViewModelTest {
         kotlinx.coroutines.delay(100)
 
         // Initial: All tracks in Library
-        val allTracks = viewModel.tracks.first { it.size == 2 }
-        assertEquals(2, allTracks.size)
+        val allTrackIds = viewModel.orderedIds.first { it.size == 2 }
+        assertEquals(2, allTrackIds.size)
 
         // Filter by Crate
         viewModel.selectCrate(crateId)
         kotlinx.coroutines.delay(100)
-        val crateTracks = viewModel.tracks.first { it.size == 1 }
-        assertEquals(1, crateTracks.size)
-        assertEquals(trackA, crateTracks[0].id)
+        val crateTrackIds = viewModel.orderedIds.first { it.size == 1 }
+        assertEquals(1, crateTrackIds.size)
+        assertEquals(trackA, crateTrackIds[0])
 
         // Reset crate filter
         viewModel.selectCrate(null)
@@ -133,21 +140,24 @@ class LibraryViewModelTest {
 
         // Filter by Search Query (title)
         viewModel.setSearchQuery("Resonance")
-        kotlinx.coroutines.delay(100)
-        val searchTracks = viewModel.tracks.first { it.size == 1 }
-        assertEquals("Deep Resonance", searchTracks[0].title)
+        kotlinx.coroutines.delay(300)
+        val searchTrackIds = viewModel.orderedIds.first { it.size == 1 }
+        val searchTrack = repository.getTrackById(searchTrackIds[0])!!
+        assertEquals("Deep Resonance", searchTrack.title)
 
         // Filter by Search Query (artist)
         viewModel.setSearchQuery("solar")
-        kotlinx.coroutines.delay(100)
-        val artistSearch = viewModel.tracks.first { it.size == 1 }
-        assertEquals("Acid Sunrise", artistSearch[0].title)
+        kotlinx.coroutines.delay(300)
+        val artistSearchIds = viewModel.orderedIds.first { it.size == 1 }
+        val artistSearchTrack = repository.getTrackById(artistSearchIds[0])!!
+        assertEquals("Acid Sunrise", artistSearchTrack.title)
 
         // Filter by Multi-word Search Query (artist + title)
         viewModel.setSearchQuery("solar acid")
-        kotlinx.coroutines.delay(100)
-        val multiWordSearch = viewModel.tracks.first { it.size == 1 }
-        assertEquals("Acid Sunrise", multiWordSearch[0].title)
+        kotlinx.coroutines.delay(300)
+        val multiWordSearchIds = viewModel.orderedIds.first { it.size == 1 }
+        val multiWordTrack = repository.getTrackById(multiWordSearchIds[0])!!
+        assertEquals("Acid Sunrise", multiWordTrack.title)
     }
 
     @Test
@@ -216,7 +226,7 @@ class LibraryViewModelTest {
         // Sort by Date Added (descending)
         viewModel.setSortOrder(LibrarySortOrder.DATE_ADDED)
         kotlinx.coroutines.delay(100)
-        val byDate = viewModel.tracks.first()
+        val byDate = viewModel.orderedIds.first { it.size == 4 }.map { repository.getTrackById(it)!! }
         assertEquals("Alpha", byDate[0].title)
         assertEquals("Beta", byDate[1].title)
         assertEquals("Gamma", byDate[2].title)
@@ -225,7 +235,7 @@ class LibraryViewModelTest {
         // Sort by Title (A-Z)
         viewModel.setSortOrder(LibrarySortOrder.TITLE)
         kotlinx.coroutines.delay(100)
-        val byTitle = viewModel.tracks.first()
+        val byTitle = viewModel.orderedIds.first { it.size == 4 }.map { repository.getTrackById(it)!! }
         assertEquals("Alpha", byTitle[0].title)
         assertEquals("Beta", byTitle[1].title)
         assertEquals("Gamma", byTitle[2].title)
@@ -234,7 +244,7 @@ class LibraryViewModelTest {
         // Sort by Artist (A-Z)
         viewModel.setSortOrder(LibrarySortOrder.ARTIST)
         kotlinx.coroutines.delay(100)
-        val byArtist = viewModel.tracks.first()
+        val byArtist = viewModel.orderedIds.first { it.size == 4 }
         assertEquals(4, byArtist.size)
     }
 
@@ -342,10 +352,12 @@ class LibraryViewModelTest {
         )
 
         kotlinx.coroutines.delay(100)
-        assertEquals(1, viewModel.tracks.value.size)
+        assertEquals(1, viewModel.orderedIds.value.size)
 
         viewModel.playNext()
-        kotlinx.coroutines.delay(100)
+        withTimeout(5000) {
+            player.playerState.first { it.currentTrack?.id == trackId }
+        }
         assertEquals(trackId, player.playerState.value.currentTrack?.id)
     }
 
@@ -378,7 +390,7 @@ class LibraryViewModelTest {
         )
 
         kotlinx.coroutines.delay(100)
-        val list = viewModel.tracks.first()
+        val list = viewModel.orderedIds.first { it.size == 2 }
         assertEquals(2, list.size)
 
         val track1 = repository.getTrackById(t1)!!
@@ -389,7 +401,9 @@ class LibraryViewModelTest {
         assertEquals(track2.id, player.playerState.value.currentTrack?.id)
 
         viewModel.playPrevious()
-        kotlinx.coroutines.delay(100)
+        withTimeout(5000) {
+            player.playerState.first { it.currentTrack?.id == track1.id }
+        }
         assertEquals(track1.id, player.playerState.value.currentTrack?.id)
     }
 
@@ -421,11 +435,13 @@ class LibraryViewModelTest {
         )
 
         kotlinx.coroutines.delay(100)
-        assertTrue(viewModel.tracks.value.isNotEmpty())
+        assertTrue(viewModel.orderedIds.value.isNotEmpty())
 
         player.playPreview(foreignTrack, "https://example.com/foreign")
         viewModel.playPrevious()
-        kotlinx.coroutines.delay(100)
+        withTimeout(5000) {
+            player.playerState.first { it.currentTrack?.id == t1 }
+        }
         assertEquals(t1, player.playerState.value.currentTrack?.id)
     }
 

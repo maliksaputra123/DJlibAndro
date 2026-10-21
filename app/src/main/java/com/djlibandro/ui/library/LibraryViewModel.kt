@@ -14,25 +14,34 @@ import com.djlibandro.player.PlayerState
 import com.djlibandro.player.TrackPlaybackLauncher
 import com.djlibandro.player.nextPlayIndex
 import com.djlibandro.player.previousPlayIndex
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class LibraryViewModel(
     private val repository: DjRepository,
     val player: AudioPlayer,
     private val soundCloudClient: SoundCloudClient,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
-    private val streamResolver: StreamResolver = StreamResolver(soundCloudClient)
+    private val streamResolver: StreamResolver = StreamResolver(soundCloudClient),
+    private val searchDebounceMillis: Long = 250L
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -78,46 +87,29 @@ class LibraryViewModel(
             initialValue = emptyMap()
         )
 
-    val tracks: StateFlow<List<TrackEntity>> = combine(
-        repository.getLibraryTracks(),
-        _searchQuery,
-        _sortOrder,
+    private data class LibraryQueryParams(
+        val crateId: Long?,
+        val query: String,
+        val sort: LibrarySortOrder
+    )
+
+    @OptIn(FlowPreview::class)
+    private val debouncedSearchQuery = if (searchDebounceMillis <= 0L) _searchQuery else _searchQuery.debounce(searchDebounceMillis)
+
+    private val queryParams = combine(
         _selectedCrateId,
-        allCrateTracks
-    ) { rawTracks, query, sort, crateId, allCrateTracksList ->
-        var filtered = rawTracks
+        debouncedSearchQuery,
+        _sortOrder
+    ) { crateId, query, sort ->
+        LibraryQueryParams(crateId, query, sort)
+    }
 
-        // 1. Filter by Crate
-        if (crateId != null) {
-            val tracksInCrate = allCrateTracksList.filter { it.crateId == crateId }.map { it.trackId }.toSet()
-            filtered = filtered.filter { it.id in tracksInCrate }
-        }
+    val pagedTracks: Flow<PagingData<TrackEntity>> = queryParams.flatMapLatest { params ->
+        repository.getLibraryTracksPaged(params.crateId, params.query, params.sort)
+    }.cachedIn(viewModelScope)
 
-        // 2. Filter by Search Query
-        if (query.isNotBlank()) {
-            val q = query.trim().lowercase()
-            val tokens = q.split(" ").filter { it.isNotBlank() }
-            filtered = filtered.filter { track ->
-                val fullText = "${track.artist} ${track.title}".lowercase()
-                fullText.contains(q) || (tokens.isNotEmpty() && tokens.all { fullText.contains(it) })
-            }
-        }
-
-        // 3. Sort
-        when (sort) {
-            LibrarySortOrder.DATE_ADDED -> filtered.sortedWith(
-                compareByDescending<TrackEntity> { it.stateChangedAt }
-                    .thenByDescending { it.id }
-            )
-            LibrarySortOrder.TITLE -> filtered.sortedWith(
-                compareBy<TrackEntity> { it.title.lowercase() }
-                    .thenBy { it.artist.lowercase() }
-            )
-            LibrarySortOrder.ARTIST -> filtered.sortedWith(
-                compareBy<TrackEntity> { it.artist.lowercase() }
-                    .thenBy { it.title.lowercase() }
-            )
-        }
+    val orderedIds: StateFlow<List<Long>> = queryParams.flatMapLatest { params ->
+        repository.getLibraryTrackIds(params.crateId, params.query, params.sort)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
@@ -143,7 +135,7 @@ class LibraryViewModel(
     private var lastTrackId: Long? = null
 
     fun playPreview(track: TrackEntity) {
-        val idx = tracks.value.indexOfFirst { it.id == track.id }
+        val idx = orderedIds.value.indexOf(track.id)
         if (idx != -1) {
             lastIndex = idx
             lastTrackId = track.id
@@ -152,25 +144,33 @@ class LibraryViewModel(
     }
 
     fun playNext() {
-        val currentList = tracks.value
-        if (currentList.isEmpty()) return
+        val currentIds = orderedIds.value
+        if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
         val effectiveLastIndex = if (currentId != null && currentId == lastTrackId) lastIndex else -1
-        val nextIdx = nextPlayIndex(currentList.map { it.id }, currentId, effectiveLastIndex) ?: return
+        val nextIdx = nextPlayIndex(currentIds, currentId, effectiveLastIndex) ?: return
         lastIndex = nextIdx
-        lastTrackId = currentList[nextIdx].id
-        playPreview(currentList[nextIdx])
+        val nextId = currentIds[nextIdx]
+        lastTrackId = nextId
+        viewModelScope.launch(ioDispatcher) {
+            val nextTrack = repository.getTrackById(nextId) ?: return@launch
+            playbackLauncher.play(nextTrack)
+        }
     }
 
     fun playPrevious() {
-        val currentList = tracks.value
-        if (currentList.isEmpty()) return
+        val currentIds = orderedIds.value
+        if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
         val effectiveLastIndex = if (currentId != null && currentId == lastTrackId) lastIndex else -1
-        val prevIdx = previousPlayIndex(currentList.map { it.id }, currentId, effectiveLastIndex) ?: return
+        val prevIdx = previousPlayIndex(currentIds, currentId, effectiveLastIndex) ?: return
         lastIndex = prevIdx
-        lastTrackId = currentList[prevIdx].id
-        playPreview(currentList[prevIdx])
+        val prevId = currentIds[prevIdx]
+        lastTrackId = prevId
+        viewModelScope.launch(ioDispatcher) {
+            val prevTrack = repository.getTrackById(prevId) ?: return@launch
+            playbackLauncher.play(prevTrack)
+        }
     }
 
     fun createCrate(name: String, onResult: (Boolean, String?) -> Unit) {

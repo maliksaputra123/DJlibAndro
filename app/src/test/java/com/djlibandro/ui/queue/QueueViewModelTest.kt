@@ -1,6 +1,7 @@
 package com.djlibandro.ui.queue
 
 import android.content.Context
+import androidx.paging.testing.asSnapshot
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.djlibandro.data.db.AppDatabase
@@ -12,6 +13,7 @@ import com.djlibandro.data.soundcloud.SoundCloudClient
 import com.djlibandro.player.AudioPreviewPlayer
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -21,7 +23,9 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -35,6 +39,9 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
 class QueueViewModelTest {
+
+    @get:Rule
+    val globalTimeout: Timeout = Timeout.seconds(15)
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
@@ -134,7 +141,8 @@ class QueueViewModelTest {
             )
         )
 
-        val queueTracks = viewModel.tracks.first { it.isNotEmpty() && it[0].links.isNotEmpty() }
+        val snapshot = viewModel.pagedTracks.asSnapshot()
+        val queueTracks = snapshot.filter { it.links.isNotEmpty() }
         assertEquals(1, queueTracks.size)
         assertEquals("Queue Track 1", queueTracks[0].track.title)
         assertEquals(1, queueTracks[0].links.size)
@@ -232,11 +240,13 @@ class QueueViewModelTest {
         )
 
         kotlinx.coroutines.delay(100)
-        assertEquals(1, viewModel.tracks.value.size)
+        assertEquals(1, viewModel.orderedIds.value.size)
 
         // When no track is playing, playNext starts first track in queue
         viewModel.playNext()
-        kotlinx.coroutines.delay(100)
+        withTimeout(5000) {
+            player.playerState.first { it.currentTrack?.id == trackId }
+        }
         assertEquals(trackId, player.playerState.value.currentTrack?.id)
     }
 
@@ -269,7 +279,7 @@ class QueueViewModelTest {
         )
 
         kotlinx.coroutines.delay(100)
-        assertEquals(2, viewModel.tracks.value.size)
+        assertEquals(2, viewModel.orderedIds.value.size)
 
         val track1 = repository.getTrackById(t1)!!
         val track2 = repository.getTrackById(t2)!!
@@ -279,7 +289,9 @@ class QueueViewModelTest {
         assertEquals(track2.id, player.playerState.value.currentTrack?.id)
 
         viewModel.playPrevious()
-        kotlinx.coroutines.delay(100)
+        withTimeout(5000) {
+            player.playerState.first { it.currentTrack?.id == track1.id }
+        }
         assertEquals(track1.id, player.playerState.value.currentTrack?.id)
     }
 
@@ -311,11 +323,13 @@ class QueueViewModelTest {
         )
 
         kotlinx.coroutines.delay(100)
-        assertTrue(viewModel.tracks.value.isNotEmpty())
+        assertTrue(viewModel.orderedIds.value.isNotEmpty())
 
         player.playPreview(foreignTrack, "https://example.com/foreign")
         viewModel.playPrevious()
-        kotlinx.coroutines.delay(100)
+        withTimeout(5000) {
+            player.playerState.first { it.currentTrack?.id == t1 }
+        }
         assertEquals(t1, player.playerState.value.currentTrack?.id)
     }
 }

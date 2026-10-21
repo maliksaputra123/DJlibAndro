@@ -29,7 +29,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -38,6 +40,9 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
 class InboxViewModelTest {
+
+    @get:Rule
+    val globalTimeout: Timeout = Timeout.seconds(15)
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
@@ -142,15 +147,16 @@ class InboxViewModelTest {
         // Filter 0: All
         viewModel.setFilterIndex(0)
         kotlinx.coroutines.delay(100)
-        val allTracks = viewModel.tracks.first { it.size == 2 }
-        assertEquals(2, allTracks.size)
+        val allTrackIds = viewModel.orderedIds.first { it.size == 2 }
+        assertEquals(2, allTrackIds.size)
 
         // Filter 1: Has link
         viewModel.setFilterIndex(1)
         kotlinx.coroutines.delay(100)
-        val hasLinkTracks = viewModel.tracks.first { it.size == 1 }
-        assertEquals(1, hasLinkTracks.size)
-        assertEquals("Track With Link", hasLinkTracks[0].track.title)
+        val hasLinkTrackIds = viewModel.orderedIds.first { it.size == 1 }
+        assertEquals(1, hasLinkTrackIds.size)
+        val hasLinkTrack = repository.getTrackById(hasLinkTrackIds[0])!!
+        assertEquals("Track With Link", hasLinkTrack.title)
     }
 
     @Test
@@ -183,8 +189,8 @@ class InboxViewModelTest {
 
         viewModel.setFilterIndex(0)
         kotlinx.coroutines.delay(100)
-        val trackList = viewModel.tracks.first { it.size == 2 }
-        assertEquals(2, trackList.size)
+        val trackIds = viewModel.orderedIds.first { it.size == 2 }
+        assertEquals(2, trackIds.size)
 
         val firstTrack = repository.getTrackById(t1)!!
         val secondTrack = repository.getTrackById(t2)!!
@@ -264,7 +270,7 @@ class InboxViewModelTest {
 
         viewModel.setFilterIndex(0)
         kotlinx.coroutines.delay(100)
-        assertTrue(viewModel.tracks.value.isNotEmpty())
+        assertTrue(viewModel.orderedIds.value.isNotEmpty())
 
         // 1. When no track is playing, playNext plays first track in inbox
         player.stop()
@@ -391,54 +397,54 @@ class InboxViewModelTest {
         // 2. Select Skrillex account -> should show all tracks from Skrillex (tA, tB, tC)
         viewModel.selectAccount(skrillexAccount)
         kotlinx.coroutines.delay(100)
-        val skrillexTracks = viewModel.tracks.first { it.size == 3 }
-        assertEquals(3, skrillexTracks.size)
+        val skrillexTrackIds = viewModel.orderedIds.first { it.size == 3 }
+        assertEquals(3, skrillexTrackIds.size)
 
         // 3. Select Diplo account -> should show tC
         viewModel.selectAccount(diploAccount)
         kotlinx.coroutines.delay(100)
-        val diploTracks = viewModel.tracks.first { it.size == 1 }
-        assertEquals(1, diploTracks.size)
-        assertEquals(tC, diploTracks[0].track.id)
+        val diploTrackIds = viewModel.orderedIds.first { it.size == 1 }
+        assertEquals(1, diploTrackIds.size)
+        assertEquals(tC, diploTrackIds[0])
 
         // 4. Test Date Filtering on Skrillex:
         viewModel.selectAccount(skrillexAccount)
         // Today filter -> tA and tC (tB was 10 days ago)
         viewModel.setDateFilter(DateFilter.Today)
         kotlinx.coroutines.delay(100)
-        val todayTracks = viewModel.tracks.first { it.size == 2 }
-        assertEquals(2, todayTracks.size)
-        assertTrue(todayTracks.any { it.track.id == tA })
-        assertTrue(todayTracks.any { it.track.id == tC })
+        val todayTrackIds = viewModel.orderedIds.first { it.size == 2 }
+        assertEquals(2, todayTrackIds.size)
+        assertTrue(todayTrackIds.contains(tA))
+        assertTrue(todayTrackIds.contains(tC))
 
         // 7 days filter -> tA and tC
         viewModel.setDateFilter(DateFilter.SevenDays)
         kotlinx.coroutines.delay(100)
-        val sevenDaysTracks = viewModel.tracks.first { it.size == 2 }
-        assertEquals(2, sevenDaysTracks.size)
+        val sevenDaysTrackIds = viewModel.orderedIds.first { it.size == 2 }
+        assertEquals(2, sevenDaysTrackIds.size)
 
         // 30 days filter -> tA, tB, tC (all 3 included)
         viewModel.setDateFilter(DateFilter.ThirtyDays)
         kotlinx.coroutines.delay(100)
-        val thirtyDaysTracks = viewModel.tracks.first { it.size == 3 }
-        assertEquals(3, thirtyDaysTracks.size)
+        val thirtyDaysTrackIds = viewModel.orderedIds.first { it.size == 3 }
+        assertEquals(3, thirtyDaysTrackIds.size)
 
         // Clear date filter
         viewModel.clearDateFilter()
         kotlinx.coroutines.delay(100)
-        assertEquals(3, viewModel.tracks.value.size)
+        assertEquals(3, viewModel.orderedIds.value.size)
 
         // 5. Test moving shared track to Queue:
         viewModel.moveToQueue(tC)
         kotlinx.coroutines.delay(100)
         // Disappears from Skrillex view:
-        val afterQueueSkrillex = viewModel.tracks.first { it.size == 2 }
-        assertFalse(afterQueueSkrillex.any { it.track.id == tC })
+        val afterQueueSkrillex = viewModel.orderedIds.first { it.size == 2 }
+        assertFalse(afterQueueSkrillex.contains(tC))
 
         // Disappears from Diplo view as well:
         viewModel.selectAccount(diploAccount)
         kotlinx.coroutines.delay(100)
-        val afterQueueDiplo = viewModel.tracks.first { it.isEmpty() }
+        val afterQueueDiplo = viewModel.orderedIds.first { it.isEmpty() }
         assertTrue(afterQueueDiplo.isEmpty())
     }
 }

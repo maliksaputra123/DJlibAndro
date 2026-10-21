@@ -20,8 +20,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.paging.LoadState
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemContentType
+import androidx.paging.compose.itemKey
 import com.djlibandro.ui.components.LocalListBottomInset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Sort
@@ -80,7 +83,8 @@ fun LibraryScreen(
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val tracks by viewModel.tracks.collectAsState()
+    val items = viewModel.pagedTracks.collectAsLazyPagingItems()
+    val isTracksEmpty = items.loadState.refresh is LoadState.NotLoading && items.itemCount == 0
     val crates by viewModel.crates.collectAsState()
     val crateTrackMap by viewModel.crateTrackMap.collectAsState()
     val crateTrackCounts by viewModel.crateTrackCounts.collectAsState()
@@ -123,7 +127,7 @@ fun LibraryScreen(
             // Header: Title, Search, and Sort in NavBar
             NavBar(
                 title = "Library",
-                titleAlpha = { if (tracks.isEmpty()) 0f else libraryTitleAlpha.value },
+                titleAlpha = { if (isTracksEmpty) 0f else libraryTitleAlpha.value },
                 actions = {
                     // Search Button (24dp MusicRed)
                     IconButton(
@@ -215,7 +219,7 @@ fun LibraryScreen(
             }
 
             // Track list or Empty state
-            if (tracks.isEmpty()) {
+            if (isTracksEmpty) {
                 val hasFilter = searchQuery.isNotBlank() || selectedCrateId != null
                 Column(
                     modifier = Modifier
@@ -271,10 +275,11 @@ fun LibraryScreen(
                             Spacer(modifier = Modifier.height(4.dp))
                         }
                         items(
-                            items = tracks,
-                            key = { it.id },
-                            contentType = { "library_track_row" }
-                        ) { track ->
+                            count = items.itemCount,
+                            key = items.itemKey { it.id },
+                            contentType = items.itemContentType { "library_track_row" }
+                        ) { i ->
+                            val track = items[i] ?: return@items
                             val isCurrent = playerState.currentTrack?.id == track.id
                             val isPlaying = playerState.isPlaying && isCurrent
 
