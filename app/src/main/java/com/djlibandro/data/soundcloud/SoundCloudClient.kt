@@ -127,6 +127,25 @@ class SoundCloudClient(
     }
 
     /**
+     * Fetches multiple tracks by their IDs (batched up to 50 IDs per request).
+     */
+    suspend fun getTracksByIds(trackIds: List<Long>): List<SoundCloudTrackDto> = withContext(Dispatchers.IO) {
+        if (trackIds.isEmpty()) return@withContext emptyList()
+        val clientId = getClientId()
+        val results = mutableListOf<SoundCloudTrackDto>()
+        val chunks = trackIds.chunked(50)
+        for (chunk in chunks) {
+            val idsParam = chunk.joinToString(",")
+            val requestUrl = "$API_V2_BASE/tracks?ids=$idsParam&client_id=$clientId"
+            val tracks = executeWithClientIdRetry(requestUrl) { responseBody ->
+                soundCloudJson.decodeFromString<List<SoundCloudTrackDto>>(responseBody)
+            }
+            results.addAll(tracks)
+        }
+        results
+    }
+
+    /**
      * Resolves direct media streaming URL from a transcoding endpoint.
      */
     suspend fun getStreamUrl(transcodingUrl: String, trackAuth: String? = null): String? = withContext(Dispatchers.IO) {

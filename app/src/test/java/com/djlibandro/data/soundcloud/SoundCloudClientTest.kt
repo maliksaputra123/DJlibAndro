@@ -8,6 +8,7 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SoundCloudClientTest {
@@ -70,6 +71,15 @@ class SoundCloudClientTest {
         assertEquals(987654L, resolved.id)
         assertEquals("Summer Vibes 2026", resolved.title)
         assertEquals(1, resolved.tracks?.size)
+    }
+
+    @Test
+    fun parseResolve_playlist_withUnhydratedTrackStubs_doesNotThrow() {
+        val json = """{"kind":"playlist","id":1,"title":"x","tracks":[{"id":10,"title":"a"},{"id":11,"kind":"track"}]}"""
+        val resolved = soundCloudJson.decodeFromString<SoundCloudResolveDto>(json)
+        assertEquals("playlist", resolved.kind)
+        assertEquals(1L, resolved.id)
+        assertEquals("x", resolved.title)
     }
 
     @Test
@@ -145,5 +155,27 @@ class SoundCloudClientTest {
         assertNotNull(resolved.media)
         assertEquals(1, resolved.media?.transcodings?.size)
         assertEquals("hls", resolved.media?.transcodings?.get(0)?.format?.protocol)
+    }
+
+    @Test
+    fun parsePlaylist_withUnhydratedTrackStubs_preservesStubIds() {
+        val json = """{"id":1,"title":"Playlist X","tracks":[{"id":10,"title":"Track 10"},{"id":11,"kind":"track"}]}"""
+        val playlist = soundCloudJson.decodeFromString<SoundCloudPlaylistDto>(json)
+        assertEquals(1L, playlist.id)
+        assertEquals("Playlist X", playlist.title)
+        assertEquals(2, playlist.tracks.size)
+        assertEquals(10L, playlist.tracks[0].id)
+        assertEquals("Track 10", playlist.tracks[0].title)
+        assertEquals(11L, playlist.tracks[1].id)
+        assertNull(playlist.tracks[1].title)
+    }
+
+    @Test
+    fun parseBatchTracks_returnsHydratedTracks() {
+        val json = """[{"id":11,"title":"Hydrated Track 11","duration":120000}]"""
+        val tracks = soundCloudJson.decodeFromString<List<SoundCloudTrackDto>>(json)
+        assertEquals(1, tracks.size)
+        assertEquals(11L, tracks[0].id)
+        assertEquals("Hydrated Track 11", tracks[0].title)
     }
 }

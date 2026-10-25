@@ -65,6 +65,9 @@ object SoundCloudUrlHelper {
             error is java.io.IOException || message.contains("network", ignoreCase = true) -> {
                 "SoundCloud isn't responding. Try again in a moment."
             }
+            error is kotlinx.serialization.SerializationException -> {
+                "SoundCloud returned data in an unexpected format. Try again later."
+            }
             else -> {
                 "Couldn't connect to SoundCloud. Try again in a moment."
             }

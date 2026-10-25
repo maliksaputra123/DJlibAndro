@@ -290,12 +290,30 @@ class SoundCloudScanner(
         try {
             if (source.kind == "playlist") {
                 val playlist = soundCloudClient.getPlaylist(source.scId)
-                for (trackDto in playlist.tracks) {
-                    if (newestTrackIdInRun == null) {
-                        newestTrackIdInRun = trackDto.id
+                val stubTracks = playlist.tracks.filter { it.title == null }
+                val hydratedMap = if (stubTracks.isNotEmpty()) {
+                    val stubIds = stubTracks.map { it.id }
+                    try {
+                        soundCloudClient.getTracksByIds(stubIds).associateBy { it.id }
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Failed to hydrate ${stubIds.size} stubs for playlist ${source.scId}: ${e.message}")
+                        emptyMap()
                     }
-                    if (saveTrackItem(trackDto, source.id, likedAt = null, actedAt = null)) {
-                        newTracksCount++
+                } else {
+                    emptyMap()
+                }
+
+                for (item in playlist.tracks) {
+                    val trackDto = item.toTrackDto() ?: hydratedMap[item.id]
+                    if (trackDto != null) {
+                        if (newestTrackIdInRun == null) {
+                            newestTrackIdInRun = trackDto.id
+                        }
+                        if (saveTrackItem(trackDto, source.id, likedAt = null, actedAt = null)) {
+                            newTracksCount++
+                        }
+                    } else {
+                        Log.w(TAG, "Playlist track stub ${item.id} could not be hydrated")
                     }
                 }
                 repository.completeScan(source.id, newestTrackIdInRun ?: source.newestSeenScTrackId)
@@ -452,5 +470,9 @@ class SoundCloudScanner(
                 false
             }
         }
+    }
+
+    companion object {
+        private const val TAG = "SoundCloudScanner"
     }
 }
