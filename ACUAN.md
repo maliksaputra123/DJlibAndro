@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 13b SELESAI (Rilis 1.2.1 build 16: Resolusi crash fatal startForegroundService pada tombol media idle/jeda via ensureForegroundNotification, dukungan resolve dan hidrasi batch trek playlist SoundCloud, pembatalan optimasi gulir P3 C1/C2 karena tidak memenuhi kriteria penerimaan, dan verifikasi ketat di HP Samsung Galaxy J7 Prime dengan 0 data loss). VersionCode = 16, VersionName = "1.2.1" (Build 16). Database Room v3 (0 data loss, skema diekspor). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.2.1-build16-release.apk` (Signed Scheme v2). Unit tests passing (256/256 tes lolos, 100%).
+- **Status Saat Ini:** FIX 14 SELESAI (Rilis 1.2.2 build 17: Rapi-rapi akhir utang kecil CrashLogger tanpa nilai bawaan versi, pembacaan log crash Sources di luar thread utama pada Dispatchers.IO, pencatatan galat startForeground PlaybackService, kebersihan repo & arsip prompt FIX 11-14, kebersihan folder bukti _uji_adb; ringkasan FIX 13: crash tombol media dan playlist diperbaiki, P3 dibatalkan). VersionCode = 17, VersionName = "1.2.2" (Build 17). Database Room v3 (0 data loss, skema diekspor). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.2.2-build17-release.apk` (Signed Scheme v2). Unit tests passing (256/256 tes lolos, 100%).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -100,7 +100,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Crate Name Length Limit | `app/src/main/java/com/djlibandro/ui/library/CrateName.kt` | Selesai & Teruji (FIX 10 P12c) |
 | ListStateStore (Hoisted State) | `app/src/main/java/com/djlibandro/ui/components/ListStateStore.kt` | Selesai & Teruji (FIX 7 P4) |
 | List Insets (Extended Lists) | `app/src/main/java/com/djlibandro/ui/components/ListInsets.kt` | Selesai & Teruji (FIX 8 P2) |
-| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.2.1-build16-release.apk` | Siap Sideload (Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.2.2-build17-release.apk` | Siap Sideload (Signed Scheme v2) |
 
 ## 5. Database
 Skema SQLite aktual (Room v3 — Migrasi non-destruktif `MIGRATION_2_3`):
@@ -137,12 +137,19 @@ Adaptasi desain antarmuka dan interaksi mini player, expandable player, medan gr
 - **Performa Android 8.1 Oreo:** Tanpa `RenderEffect`, tanpa `Modifier.blur`, dan tanpa AGSL `RuntimeShader`. Medan gradien dijalankan pada CPU dengan alokasi bitmap kecil (32x56) dan diskalakan via bilinear filter kanvas secara hemat daya (~25fps hanya saat musik diputar dan player terbuka).
 
 ## 7. Sedang dikerjakan
-- FIX 13b selesai dan terverifikasi penuh di perangkat fisik Samsung Galaxy J7 Prime (15/15 skenario tombol media lolos 0 crash di biner terpasang, playlist URL A resolve + scan 12 trek lolos dan dihapus bersih dengan Inbox kembali tepat 1709 lagu, P3 dibatalkan karena C1/C2 lebih buruk dari baseline). Menunggu konfirmasi dan ulasan akhir dari Malik.
+Menunggu pengujian manual oleh Malik untuk Versi 1.2.2 (Build 17):
+- [ ] Pasang APK 1.2.2 build 17 di atas versi lama; cek Inbox 1699, Queue 0, Library 10 (total 1709).
+- [ ] **Library:** putar lagu dari tab Library, `Next` 5–10×, urutan harus sama dengan daftar (Uji 17L manual).
+- [ ] **Notifikasi:** matikan aplikasi (recent apps), tekan tombol headset/media, tunggu 15 dtk, tarik bilah notifikasi: notifikasi "djlibandro" tidak boleh menempel. Bila menempel: kabari, buka FIX baru.
+- [ ] **Uji 8:** cabut headset saat lagu berputar (harus jeda otomatis).
+- [ ] Video FIX 12 yang belum ditonton (`uji0`, `uji16`, `uji16l`, `uji12`) dan screenshot font 1.3/1.5.
+- [ ] Butir B1–B9 di `ACUAN.md` §8 (player fokus): konfirmasi mana yang sudah beres di HP.
+- [ ] Tutup manual tab browser yang menumpuk.
 
 ## 8. Belum dikerjakan (Roadmap Pasca FIX 5)
 Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
-- [ ] **P8 (Pengujian & Profiling Riil di Hardware Samsung J7 Prime):** Belum dikerjakan (opsional). Frame rate, kelancaran gestur ExpandablePlayer, dan konsumsi baterai/CPU di hardware fisik saat ini berstatus **"tidak terukur"** karena ponsel fisik tidak tersambung ke adb di sesi ini.
-- [ ] **Status Temuan Audit Player Fokus (B1–B9):**
+- [ ] **P8 (Pengujian & Profiling Riil di Hardware Samsung J7 Prime):** Baseline FIX 13: Median p95 **16,2 ms** (9 run, `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\baseline\baseline_report.txt`), jank ~4% M1 (bukan 50,67% seperti FIX 12). Kandidat C1/C2 dibatalkan karena regresi (+2,1 ms dan +2,4 ms). Frame rate dan konsumsi baterai/CPU jangka panjang tetap berstatus PERLU MALIK.
+- [ ] **Status Temuan Audit Player Fokus (B1–B9):** *(Tetap PERLU MALIK untuk konfirmasi di HP)*
   - **B1 (Tarik turun berat/mental):** *Diperbaiki di kode, belum terverifikasi di HP.* Gestur dipindahkan ke wadah luar tetap (`BoxWithConstraints.fillMaxSize()`), aktif hanya saat `isOpen == true`, dragProgress terpisah, snapTo saat lepas dengan `VelocityTracker`.
   - **B2 (Patah/kedip awal buka):** *Diperbaiki di kode, belum terverifikasi di HP.* Konten layar penuh pre-composed saat `isOpen == true` dan bertahan sampai animasi tutup selesai. Kapsul tetap dikomposisi saat `progress < 1f`.
   - **B3 (Seret tersendat/recompose):** *Diperbaiki di kode, belum terverifikasi di HP.* Eliminasi recomposition body composable via `Modifier.layout { }` dan `graphicsLayer { alpha = ... }`. Layar penuh ukuran tetap `parentWidth x parentHeight`.
@@ -199,9 +206,21 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
   - Tombol ikon header 44dp (`LibraryScreen.kt:134, 148`, `InboxScreen.kt:148`) berada di bawah anjuran Material 48dp; Malik memilih tetap 44dp.
   - Tinggi tombol pil Queue tetap 40dp (`QueueTrackRow.kt:224, 257`) sementara teks mengikuti ukuran huruf sistem.
   - Pencarian SQLite `LIKE` Library mengabaikan huruf besar/kecil hanya untuk karakter A–Z (huruf non-Latin/beraksen diabaikan sesuai keputusan Malik).
-- **Utang Kecil (Ditunda ke FIX Berikutnya):** `CrashLogger.writeCrashLog` memiliki nilai bawaan versi ("1.2.0", 15) dan layar Sources membaca berkas log crash di thread utama (dampak runtime sangat kecil; tidak diubah pada FIX 11 karena tanpa perubahan kode produksi).
+- **Notifikasi tombol media saat idle:** **tidak terbukti** tertinggal (PNG t3 + `services (nothing)`); bila Malik melihatnya di HP, buka FIX baru dengan `dumpsys notification | findstr "NotificationRecord"`.
 
 ## 11. Hasil uji dan benchmark
+- **Rilis & Verifikasi FIX 14 (25 Okt 2026):**
+  - **Versi Aplikasi:** VersionCode = 17, VersionName = "1.2.2" (Build 17).
+  - **Ukuran APK Rilis:** **3.53 MB** (3.532.609 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
+  - **Verifikasi Tanda Tangan:** **Lolos 100%** via `apksigner` dengan **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
+  - **Hasil Pengujian Unit:** **256/256 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 42 test suites, bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix14\2026-10-25\t7_tests.txt`).
+  - **Verifikasi Fisik di Samsung Galaxy J7 Prime:**
+    - R1: Nilai bawaan versionName/versionCode di `CrashLogger.writeCrashLog` dihapus bersih (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix14\2026-10-25\r1_compile_failure.txt`, `r1_tests.txt`).
+    - R2: Pembacaan crash log di layar Sources dipindahkan ke `Dispatchers.IO` via `LaunchedEffect` dan `scope.launch`; teruji di HP Samsung J7 Prime dengan tombol "Copy last crash log" berhasil ditekan dan hilang (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix14\2026-10-25\r2_sources_before_tap.xml`, `r2_sources_after_tap.xml`, `r2_validation.txt`).
+    - R3: Pencatatan galat eksplisit `Log.w` ditambahkan pada `ensureForegroundNotification()` saat `startForeground` gagal (bukti: diff commit `8eb1ce1`, `D:\08_VIBECODE_PROJECT\_uji_adb\fix14\2026-10-25\r3_tests.txt`).
+    - R4: Kebersihan repo terwujud (5 berkas prompt FIX-11..14 dilacak, `native/` terkonfirmasi bersih, tidak ada sampah berkas).
+    - R6: Folder bukti `_uji_adb` dibersihkan (PNG t3 pribadi dihapus dan dicatat di `t3_NOTE.txt`, `aar_temp` diarsipkan ke `_arsip\aar_temp-2026-10-25.zip` [960 KB] dan dihapus, total berkas `fix13` turun dari 404 menjadi 139 berkas, `README.md` dibuat rapi).
+    - R7: Matriks tombol media 15/15 skenario (S1-S4 dengan keyevents 126, 127, 85, 87, 88) lolos 100% tanpa crash pada biner 1.2.2 build 17 terpasang (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix14\2026-10-25\t7_matrix.txt`). Smoke test pemutaran dan transisi Next 3x lolos dengan perubahan judul terekam di media_session (bukti: `t7_smoke.txt`). Total lagu database utuh 1709 lagu (Inbox 1699, Queue 0, Library 10; selisih Inbox -10 karena 10 track di Library). Pengaturan HP dipulihkan ke nilai awal (bukti: `t7_settings_restored.txt`).
 - **Rilis & Verifikasi FIX 13 / 13b (25 Okt 2026):**
   - **Versi Aplikasi:** VersionCode = 16, VersionName = "1.2.1" (Build 16).
   - **Ukuran APK Rilis:** **3.53 MB** (3.532.614 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
@@ -249,16 +268,16 @@ Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 1
 
 ---
 
-## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.2.1 (Build 16)
+## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.2.2 (Build 17)
 
-File APK rilis **v1.2.1 (Build 16)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.2.1 ini menuntaskan perbaikan fatal crash tombol media saat idle/jeda (RemoteServiceException) via Langkah B PlaybackService, dukungan penambahan playlist SoundCloud dengan hidrasi batch trek, penutupan bukti pengujian fisik di HP Samsung Galaxy J7 Prime dengan 0 data loss, serta pembatalan kandidat P3 C1/C2 karena tidak memenuhi kriteria penerimaan performa.
+File APK rilis **v1.2.2 (Build 17)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.2.2 ini merapikan utang teknis kecil (penghapusan nilai bawaan versi CrashLogger, pembacaan log crash Sources di luar thread utama pada Dispatchers.IO, pencatatan log saat startForeground gagal di PlaybackService), kebersihan repo (arsip 5 prompt FIX-11..14), kebersihan folder pengujian _uji_adb, serta memverifikasi kestabilan sistem di HP Samsung Galaxy J7 Prime dengan 0 data loss.
 
 > [!IMPORTANT]
 > **Pembaruan Langsung (In-Place Update):** Jangan hapus (uninstall) aplikasi lama! Cukup pasang file APK baru ini langsung di atas versi sebelumnya. Database Room v3 akan mempertahankan seluruh ~1709 trek yang sudah tersimpan maupun crate yang sudah dibuat secara utuh 100%.
 
 ### 14.1 Lokasi File APK
-- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.2.1-build16-release.apk`
-- **Versi:** `1.2.1` (versionCode = `16`)
+- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.2.2-build17-release.apk`
+- **Versi:** `1.2.2` (versionCode = `17`)
 - **Tanda Tangan:** APK Signature Scheme v2 (Valid hingga tahun 2054 dengan keystore resmi `app/release.jks`)
 
 ### 14.2 Cara Mentransfer File ke HP Samsung J7 Prime
@@ -266,18 +285,18 @@ File APK rilis **v1.2.1 (Build 16)** telah selesai dikompilasi, dioptimasi denga
    - Hubungkan HP Samsung Galaxy J7 Prime ke laptop dengan kabel USB.
    - Pada layar HP, pilih **Transferring files (MTP)**.
    - Buka File Explorer di laptop, masuk ke penyimpanan HP (*Samsung Galaxy J7 Prime* -> *Phone* -> folder *Download*).
-   - Salin file `djlibandro-v1.2.1-build16-release.apk` ke folder *Download* tersebut.
+   - Salin file `djlibandro-v1.2.2-build17-release.apk` ke folder *Download* tersebut.
 2. **Alternatif Server Lokal (Wi-Fi Satu Jaringan):**
    - Di terminal laptop, jalankan:
      ```powershell
      python -m http.server 8000 --directory "D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release"
      ```
-   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.2.1-build16-release.apk` untuk mengunduh seketika.
+   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.2.2-build17-release.apk` untuk mengunduh seketika.
 
 ### 14.3 Melakukan Pemasangan Update (In-Place Update)
 1. Buka aplikasi **My Files** (File Saya) bawaan Samsung di HP J7 Prime.
 2. Buka folder **Internal Storage** -> **Download**.
-3. Ketuk file `djlibandro-v1.2.1-build16-release.apk`.
+3. Ketuk file `djlibandro-v1.2.2-build17-release.apk`.
 4. Tekan tombol **Install** (Pasang).
 5. Tunggu beberapa detik hingga proses instalasi selesai, lalu tekan **Open** (Buka).
 
@@ -305,5 +324,5 @@ File APK rilis **v1.2.1 (Build 16)** telah selesai dikompilasi, dioptimasi denga
 20. **Huruf Besar Sistem:** Pengaturan HP -> ukuran huruf terbesar. Buka Queue, header Inbox dan Library, catat bagian yang terpotong jika ada.
 21. **TalkBack:** Aktifkan TalkBack, sentuh tombol header, chip crate, dan tab bawah: terdengar "tombol" atau "tab".
 22. **Batas Nama Crate:** Library -> New Crate: ketik/tempel >40 huruf: hanya 40 huruf pertama yang masuk. Rename crate lama panjang: terpotong ke 40 huruf.
-23. **Tombol Media saat Idle:** Saat aplikasi tidak memutar lagu atau dalam kondisi jeda, tekan tombol Play/Pause pada headset fisik/Bluetooth: aplikasi tidak boleh crash (RemoteServiceException dicegah).
-24. **Tambah Playlist:** Sources -> Add source, tempel link set/playlist SoundCloud (mis. kumpulan lagu): resolve berhasil dan scan berhasil mengimpor seluruh trek playlist ke Inbox tanpa serialisation error.
+23. **Tombol Media saat Idle:** Saat aplikasi idle/jeda (atau baru dibuka/setelah force stop), tekan tombol media pada headset fisik/Bluetooth (headset idle): aplikasi tidak boleh crash (RemoteServiceException dicegah). Tunggu 15 detik dan periksa bilah notifikasi.
+24. **Tambah Playlist:** Sources -> Add source, tempel link set/playlist SoundCloud (playlist A, mis. `https://soundcloud.com/officialmonomusic/sets/mono-usb-001`): resolve berhasil dan scan berhasil mengimpor seluruh trek playlist ke Inbox tanpa serialisation error.

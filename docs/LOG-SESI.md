@@ -1225,3 +1225,37 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - [ ] **Uji 8 dan tombol headset saat aplikasi idle:** Cabut headset kabel saat musik berputar; tekan tombol headset saat aplikasi idle/paused; periksa apakah notifikasi "djlibandro" tertinggal di bilah status (hasil T3 menentukan seberapa penting).
   - [ ] Video FIX 12 yang belum ditonton (`uji0`, `uji16`, `uji16l`, `uji12`) dan screenshot font 1.3/1.5.
   - [ ] Tutup manual tab browser yang menumpuk di HP akibat uji FIX 12 dan FIX 13.
+
+### Sesi 24 — 25 Oktober 2026 (Pengerjaan FIX 14: Rapi-rapi Akhir, Utang Kecil CrashLogger & SourcesScreen, Log StartForeground, Kebersihan Repo, Kebersihan _uji_adb, Rilis 1.2.2 Build 17)
+- **Ringkasan:** Menyelesaikan 7 butir pekerjaan FIX 14 (R1–R7) untuk rilis 1.2.2 build 17. Menghapus nilai bawaan versi pada `CrashLogger.writeCrashLog`, memindahkan pembacaan crash log di `SourcesScreen` ke `Dispatchers.IO`, mencatat galat kegagalan `startForeground` di `PlaybackService.ensureForegroundNotification`, merapikan kebersihan git tracking (arsip 5 prompt FIX-11..14), membersihkan folder bukti `_uji_adb` (arsip `aar_temp`, hapus PNG t3 berisi notifikasi pribadi, membuat `README.md`), memperbarui dokumentasi `ACUAN.md`, dan melakukan verifikasi rilis biner terpasang di Samsung Galaxy J7 Prime dengan 0 data loss.
+- **Rincian Butir Kerja & Hash Commit:**
+  - `F14-R1` (`fa5e670`): `CrashLogger.writeCrashLog`: hapus nilai bawaan versionName dan versionCode. TDD terverifikasi: sempat gagal kompilasi saat pemanggil lama tanpa argumen versi (`r1_compile_failure.txt`), lalu lolos 5/5 tes unit `CrashLoggerTest` (`r1_tests.txt`). `git grep` memastikan tidak ada pemanggilan dengan argumen tidak lengkap.
+  - `F14-R2` (`9439893`): Layar Sources: pembacaan log crash dipindahkan ke luar thread utama menggunakan `rememberCoroutineScope()`, `LaunchedEffect(Unit)`, dan `withContext(Dispatchers.IO)`. Klik tombol "Copy last crash log" juga dijalankan di `Dispatchers.IO`. Validasi di HP Samsung J7 Prime lolos: tombol muncul setelah crash dipicu dan hilang seketika setelah ditekan (`r2_sources_before_tap.xml`, `r2_sources_after_tap.xml`, `r2_validation.txt`).
+  - `F14-R3` (`8eb1ce1`): `PlaybackService.ensureForegroundNotification`: penambahan pencatatan galat eksplisit `Log.w("PlaybackService", "startForeground gagal", e)` pada blok `catch` alih-alih menelan galat diam-diam. Tes unit `PlaybackServiceTest` dan `AudioPreviewPlayerTest` lolos 14/14 (`r3_tests.txt`). Matriks media button S1–S4 tetap 15/15 tidak crash.
+  - `F14-R4` (`2c1fa5e`): Kebersihan repo: 5 berkas prompt (`FIX-11_PROMPT.md` s.d. `FIX-14_PROMPT.md`) dilacak di akar repository mengikuti konvensi. Direktori `native/essentia-lite/` terkonfirmasi sudah tidak ada (bersih). `git status --short` bersih dari file tak terlacak.
+  - `F14-R7` (`4ba4e49`): Rilis 1.2.2 build 17 (`app/build.gradle.kts:28-29`: `versionCode = 17`, `versionName = "1.2.2"`). Kompilasi `djlibandro-v1.2.2-build17-release.apk` (3.532.609 bytes), verifikasi APK Signature Scheme v2 (1 signer, lolos), badging AAPT2 (`versionCode='17'`, `versionName='1.2.2'`). Pemasangan in-place update via `adb install -r` sukses tanpa kehilangan data.
+  - `R6 (Kebersihan Folder Bukti)`: Dilakukan di luar repo pada `D:\08_VIBECODE_PROJECT\_uji_adb\`: PNG `t3_notif_s1_126.png` dan `t3_notif_s1_127.png` dihapus karena privasi dan dicatat di `t3_NOTE.txt`. Direktori `aar_temp` diarsipkan ke `_arsip\aar_temp-2026-10-25.zip` (960 KB) dan dihapus (jumlah berkas `fix13` turun dari 404 ke 139). File `_uji_adb\README.md` dibuat rapi (20 baris).
+  - `F14-R5` (commit saat ini): Pembaruan dokumentasi `ACUAN.md` (§1, §4, §7, §8, §10, §11, §14) dan `docs/LOG-SESI.md`.
+- **Hasil Pengujian Unit & Build:**
+  - `.\gradlew.bat testDebugUnitTest`: **256/256 unit tests passing (100% Lolos, 0 failed, 0 skipped across 42 test suites)** (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix14\2026-10-25\t7_tests.txt`).
+  - Verifikasi tanda tangan: `apksigner verify --verbose` Scheme v2 True (bukti: `t7_apksigner.txt`).
+  - AAPT2 badging: `versionCode='17'`, `versionName='1.2.2'` (bukti: `t7_badging.txt`).
+- **Hasil Verifikasi di Perangkat Fisik (Samsung Galaxy J7 Prime, Android 8.1.0):**
+  - **Integritas Data (0 Data Loss):** Total lagu database utuh 1709 lagu (Inbox 1699, Queue 0, Library 10; selisih Inbox -10 karena 10 track berada di Library).
+  - **Smoke Test Pemutaran & Transisi:** Lagu diputar normal dengan `state=3` (STATE_PLAYING), transisi `Next` 3× berhasil berganti judul tiap langkah (`PROSPA` -> `Michael Jackson - Beat It (Liam Veshler Remix)` -> `Body On Me (Farrel Blend) Preview` -> `MARIA INTO YOU?? (D.TO Blend) [Preview]`), bukti: `t7_smoke.txt`.
+  - **Matriks Tombol Media (S1–S4):** 15/15 skenario tombol media (keyevent 126, 127, 85, 87, 88) lolos 100% tanpa crash pada biner terpasang (bukti: `t7_matrix.txt`).
+  - **Validasi R2 di Layar Sources:** Log crash dipicu via `am crash`, tombol "Copy last crash log" muncul pada dump sebelum ketuk (`r2_sources_before_tap.xml`), diketuk, dan hilang pada dump sesudah ketuk (`r2_sources_after_tap.xml`), bukti: `r2_validation.txt`.
+  - **Pemulihan Pengaturan:** Pengaturan HP dipulihkan ke nilai awal (`wifi_on=1`, `mobile_data=0`, `animator_duration_scale=1.0`, `font_scale=1.0`, `stay_on_while_plugged_in=0`), bukti: `t7_settings_restored.txt`.
+  - **Cadangan Data:** Dicoba via `adb backup`, menghasilkan 0 byte (karena membutuhkan konfirmasi fisik layar kunci); pemasangan in-place update `install -r` tetap aman 100%.
+- **Daftar Belum Diverifikasi di HP / PERLU MALIK:**
+  - [ ] Pasang APK 1.2.2 build 17 di atas versi lama; cek Inbox 1699, Queue 0, Library 10 (total 1709).
+  - [ ] **Library:** putar lagu dari tab Library, `Next` 5–10×, urutan harus sama dengan daftar (Uji 17L manual).
+  - [ ] **Notifikasi:** matikan aplikasi (recent apps), tekan tombol headset/media, tunggu 15 dtk, tarik bilah notifikasi: notifikasi "djlibandro" tidak boleh menempel. Bila menempel: kabari, buka FIX baru.
+  - [ ] **Uji 8:** cabut headset saat lagu berputar (harus jeda otomatis).
+  - [ ] Video FIX 12 yang belum ditonton (`uji0`, `uji16`, `uji16l`, `uji12`) dan screenshot font 1.3/1.5.
+  - [ ] Butir B1–B9 di `ACUAN.md` §8 (player fokus): konfirmasi mana yang sudah beres di HP.
+  - [ ] Tutup manual tab browser yang menumpuk.
+- **Daftar yang TIDAK dikerjakan pada FIX 14:**
+  - Uji 5, 6, 7, 10, 12, 13, 17L, 18, 19 (bukan lingkup FIX 14).
+  - Butir B1–B9 di `ACUAN.md` §8 tidak diubah (tetap PERLU MALIK).
+  - Tidak ada pengukuran ulang performa/jank P3 (dibatalkan pada FIX 13b).
