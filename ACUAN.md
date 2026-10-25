@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 13 SELESAI (Rilis 1.2.1 build 16: Resolusi crash fatal startForegroundService pada tombol media idle/jeda, dukungan resolve dan hidrasi batch trek playlist SoundCloud, eliminasi recomposition status pemain di InboxScreen, optimasi gambar non-crossfade pada daftar trek, dan verifikasi ketat di HP Samsung Galaxy J7 Prime dengan 0 data loss). VersionCode = 16, VersionName = "1.2.1" (Build 16). Database Room v3 (0 data loss, skema diekspor). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.2.1-build16-release.apk` (Signed Scheme v2). Unit tests passing (256/256 tes lolos, 100%).
+- **Status Saat Ini:** FIX 13b SELESAI (Rilis 1.2.1 build 16: Resolusi crash fatal startForegroundService pada tombol media idle/jeda via ensureForegroundNotification, dukungan resolve dan hidrasi batch trek playlist SoundCloud, pembatalan optimasi gulir P3 C1/C2 karena tidak memenuhi kriteria penerimaan, dan verifikasi ketat di HP Samsung Galaxy J7 Prime dengan 0 data loss). VersionCode = 16, VersionName = "1.2.1" (Build 16). Database Room v3 (0 data loss, skema diekspor). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.2.1-build16-release.apk` (Signed Scheme v2). Unit tests passing (256/256 tes lolos, 100%).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -71,7 +71,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | SoundCloud Scraper & Resumable Scan | `app/src/main/java/com/djlibandro/data/soundcloud/` | Selesai & Teruji (SoundCloudClient [F13-P2 playlist stub hydration], SoundCloudScanner, StreamResolver) |
 | Link Validator & Soft-404 | `app/src/main/java/com/djlibandro/data/links/` | Selesai & Teruji (LinkExtractor, LinkValidator) |
 | Audio Preview Player & Service | `app/src/main/java/com/djlibandro/player/` | Selesai & Teruji (AudioPreviewPlayer, PlaybackService [F13-P1 ensureForegroundNotification], DjForwardingPlayer) |
-| Shared Artwork Component | `app/src/main/java/com/djlibandro/ui/components/ArtworkView.kt` | Selesai & Teruji (FIX 4 U1, F13-P3-C2 crossfade config) |
+| Shared Artwork Component | `app/src/main/java/com/djlibandro/ui/components/ArtworkView.kt` | Selesai & Teruji (FIX 4 U1) |
 | Apple Music Button (Capsule) | `app/src/main/java/com/djlibandro/ui/components/AppleMusicButton.kt` | Selesai & Teruji (FIX 4 U1) |
 | Empty State Apple Music | `app/src/main/java/com/djlibandro/ui/components/EmptyState.kt` | Selesai & Teruji (FIX 4 U1) |
 | Sim-Radio Icon Button | `app/src/main/java/com/djlibandro/ui/components/PlayerIconButton.kt` | Selesai & Teruji (FIX 4 U2) |
@@ -82,7 +82,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Gradient Field (CPU Low-Res) | `app/src/main/java/com/djlibandro/ui/player/GradientField.kt` | Selesai & Teruji (FIX 4 U4, FIX 5 P7) |
 | Elastic Sliders (Scrubber & Volume) | `app/src/main/java/com/djlibandro/ui/player/ElasticSliders.kt` | Selesai & Teruji (FIX 4 U5) |
 | Audio Activity Equalizer Indicator | `app/src/main/java/com/djlibandro/ui/components/AudioActivityIndicator.kt` | Selesai & Teruji (FIX 4 U6) |
-| List Track Rows (Inbox/Queue/Library) | `TrackRow.kt`, `QueueTrackRow.kt`, `LibraryTrackRow.kt` | Selesai & Teruji (F13-P3-C2 no crossfade di baris) |
+| List Track Rows (Inbox/Queue/Library) | `TrackRow.kt`, `QueueTrackRow.kt`, `LibraryTrackRow.kt` | Selesai & Teruji |
 | Inbox Accounts Navigation View | `app/src/main/java/com/djlibandro/ui/inbox/InboxAccountsView.kt` | Selesai & Teruji (FIX 4 U6) |
 | Date Filter Bottom Sheet | `app/src/main/java/com/djlibandro/ui/inbox/DateFilterBottomSheet.kt` | Selesai & Teruji |
 | Header Pill Button | `app/src/main/java/com/djlibandro/ui/components/HeaderPill.kt` | Selesai & Teruji (FIX 5 P2) |
@@ -137,7 +137,7 @@ Adaptasi desain antarmuka dan interaksi mini player, expandable player, medan gr
 - **Performa Android 8.1 Oreo:** Tanpa `RenderEffect`, tanpa `Modifier.blur`, dan tanpa AGSL `RuntimeShader`. Medan gradien dijalankan pada CPU dengan alokasi bitmap kecil (32x56) dan diskalakan via bilinear filter kanvas secara hemat daya (~25fps hanya saat musik diputar dan player terbuka).
 
 ## 7. Sedang dikerjakan
-- FIX 13 selesai dan terverifikasi penuh di perangkat fisik Samsung Galaxy J7 Prime (15/15 skenario tombol media lolos 0 crash, playlist URL A resolve + scan 12 trek, p95 jank gulir Inbox turun ke 17.9ms, 45 lagu Uji 17L lolos urutan dan dikembalikan ke Inbox utuh 1709 lagu). Menunggu konfirmasi dan ulasan akhir dari Malik.
+- FIX 13b selesai dan terverifikasi penuh di perangkat fisik Samsung Galaxy J7 Prime (15/15 skenario tombol media lolos 0 crash di biner terpasang, playlist URL A resolve + scan 12 trek lolos dan dihapus bersih dengan Inbox kembali tepat 1709 lagu, P3 dibatalkan karena C1/C2 lebih buruk dari baseline). Menunggu konfirmasi dan ulasan akhir dari Malik.
 
 ## 8. Belum dikerjakan (Roadmap Pasca FIX 5)
 Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
@@ -177,21 +177,24 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
 - **Crash Tombol Media saat Idle/Jeda (RemoteServiceException) [FIX 13 P1]:**
   - `[area]`: `PlaybackService.kt` & Media3 MediaSession.
   - `[repro]`: Kirim keyevent media (126, 127, 85) saat aplikasi baru dibuat atau pemutar sedang idle/paused.
-  - `[root cause]`: Android 8.0+ memberlakukan batas waktu handshake 5 detik untuk `Context.startForegroundService()`. Media3 tidak memanggil `startForeground()` saat pemutar tidak aktif memutar audio, memicu crash fatal `android.app.RemoteServiceException: Context.startForegroundService() did not then call Service.startForeground()`.
-  - `[fix]`: `ensureForegroundNotification()` saat `onCreate()` dan `onStartCommand()` jika pemutar tidak sedang bermain (`isPlaying != true`), dan menghentikannya setelah 1000ms (`stopForeground(STOP_FOREGROUND_REMOVE)` dan `stopSelf(startId)`) bila pemutaran tidak berlanjut.
-  - `[validasi]`: Matriks 15/15 skenario (S1-S4 dengan keyevents 126, 127, 85, 87, 88) lolos 100% pada perangkat fisik Samsung Galaxy J7 Prime dengan 0 crash.
+  - `[root cause]`: Terbukti. Pada Build 15, S1 crash 3/3 (kunci 126, 127, 85); javap `androidx.media3.session.MediaSessionService` membuktikan `onGetSession() == null` langsung `ireturn` tanpa memanggil `startForeground()`. Langkah A `ensureSession()` saja (`e93425f`) belum cukup (S1/126 crash: "Bringing down service while still waiting for start foreground", bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\p1_e93425f_only_s1_126.log`). H1b (sesi ada tapi jeda) tidak mereproduksi crash di build 15 (S2 dan S3 tidak crash).
+  - `[fix]`: Langkah B dipertahankan (`be32b05`, `00b797d`): `ensureForegroundNotification()` saat `onCreate()` dan `onStartCommand()` menaikkan service ke foreground dengan notifikasi placeholder (id 1001) segera saat `ACTION_MEDIA_BUTTON` tiba.
+  - `[validasi]`: Matriks 15/15 skenario (S1-S4 dengan keyevents 126, 127, 85, 87, 88) lolos 100% pada biner terpasang dengan 0 crash (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\p1_matrix_build16_final.txt`). Efek samping notifikasi idle dicatat di T3: notifikasi id 1001 masih tertinggal pada +15 dtk meskipun service telah idle/mati (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\t3_notif_s1_126.txt`, `t3_notif_s1_127.txt`, `t3_notif_s1_126.png`, `t3_notif_s1_127.png`), diteruskan untuk keputusan Malik di FIX 14.
 - **Kegagalan Penambahan & Pemindaian Playlist SoundCloud [FIX 13 P2]:**
   - `[area]`: `SoundCloudClient.kt` & `SoundCloudScanner.kt`.
   - `[repro]`: Tambahkan tautan playlist/set SoundCloud (contoh: `https://soundcloud.com/officialmonomusic/sets/mono-usb-001`).
-  - `[root cause]`: API v2 SoundCloud mengembalikan array trek playlist dengan item setelah indeks ke-5 berupa stub unhydrated (`{"id":..., "kind":"track"}`) tanpa atribut `title`, `permalink_url`, dan `media`. Parser JSON melempar `SerializationException` karena field-field tersebut non-nullable.
-  - `[fix]`: Mengimplementasikan `SafeResolveTrackListSerializer` dan `SoundCloudPlaylistTrackDto` untuk menoleransi stub unhydrated pada fase resolve, serta fungsi batch `getTracksByIds()` untuk menghidrasi stub trek secara bertahap saat pemindaian (`SoundCloudScanner`).
-  - `[validasi]`: URL playlist A berhasil di-resolve ("Resolved: Mono Usb 001"), discan menghasilkan 12 trek lengkap ke Inbox, dan dihapus kembali secara bersih.
-- **Jank Gulir pada InboxScreen [FIX 13 P3]:**
-  - `[area]`: `InboxScreen.kt` & `TrackRow.kt`.
-  - `[repro]`: Gulir cepat daftar Inbox berisi 1.700+ lagu di layar Samsung J7 Prime.
-  - `[root cause]`: Recomposition berlebih pada setiap baris item akibat membaca `playerState` secara langsung, serta alokasi transisi crossfade gambar Coil pada GPU Mali-T830.
-  - `[fix]`: Menstabilkan status pemutar menggunakan `derivedStateOf` (`currentTrackId`, `isPlayerPlaying`) dan mematikan `crossfade = false` khusus pada baris daftar trek.
-  - `[validasi]`: Median p95 turun dari 21.0ms ke 17.9ms, draw phase p95 terpangkas 25% pada pengujian `dumpsys gfxinfo` di HP J7 Prime.
+  - `[root cause]`: API v2 SoundCloud mengembalikan array 12 trek dengan 5 trek lengkap dan 7 trek unhydrated stub (`{"id":..., "kind":"track"}`) tanpa atribut `title`, `permalink_url`, dan `media`. Parser JSON melempar `SerializationException: Field 'title' is required … $.tracks[5]`.
+  - `[fix]`: Mengimplementasikan `SafeResolveTrackListSerializer` dan `SoundCloudPlaylistTrackDto` untuk menoleransi stub unhydrated pada fase resolve, serta fungsi batch `getTracksByIds()` untuk menghidrasi stub trek (7/7 sukses) saat pemindaian (`SoundCloudScanner`).
+  - `[validasi]`: URL playlist A berhasil di-resolve ("Resolved: MONO USB 001 (playlist)"), discan menghasilkan 12 trek lengkap ke Inbox, dan dihapus kembali secara bersih dengan Inbox kembali tepat 1709 lagu (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\p2_resolve_logcat.txt`, `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\check_soundcloud_a.py`, `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\uji2_dialog_resolved_online.xml`, `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\t4_after_inbox.xml`).
+- **Jank Gulir pada InboxScreen [FIX 13 P3] — DIBATALKAN:**
+  - `[status]`: Dibatalkan dan di-revert (revert C2 `2d3d109`, C1 `abb6191`).
+  - `[hasil pengukuran median dari 9 run per set]`:
+    - Baseline: Median p95 **16,2 ms**, Median p99 22,5 ms (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\baseline\baseline_report.txt`)
+    - C1 (`derivedStateOf`): Median p95 **18,3 ms**, Median p99 20,6 ms (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\candidate_c1\c1_report.txt`)
+    - C2 (crossfade off): Median p95 **18,6 ms**, Median p99 20,2 ms (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\candidate_c2\c2_report.txt`)
+  - `[alasan revert]`: Kedua kandidat tidak memenuhi aturan penerimaan (median p95 turun ≥ 2 ms dari baseline; keduanya justru lebih buruk 2,1 ms dan 2,4 ms). Selisih p95 antar-ulangan baseline M1 7,6 ms, M1h 4,1 ms, M2 11,0 ms (> batas derau 4 ms di FIX-13_PROMPT.md P3). Angka FIX 12 (3.902 frame, jank 50,67%, p95 36 ms) tidak terulang: baseline FIX 13 = ±1.243 frame, jank ±4%, p95 ±16,6 ms dengan gerakan swipe yang sama. Dua cacat metode dicatat: kolom "Slow Draw" di `*_report.txt` selalu 0 (parser `analyze_framestats.py` mencocokkan "Number Slow Issue Draw Commands:", sedangkan gfxinfo menulis "Number Slow issue draw commands:"), dan `cmd package compile -m speed-profile -f` tidak dijalankan sebelum pengukuran. Seluruh klaim lama mengenai reduksi frame draw dan penurunan latency p95 pada kandidat gulir telah dibatalkan dan dihapus.
+- **Belum Teruji di Build 16:**
+  - Uji 5, 6, 7, 10, 12, 13, 17L, 18, 19 (kriteria ketat `FIX-13_PROMPT.md` §4b belum terpenuhi). Uji 17L: skrip gagal membaca metadata (`'null\nqueueTitle=null'`, 45/45 "tidak sesuai"), **bukan** bukti regresi maupun bukti lolos; diuji manual oleh Malik.
 - **Keputusan Desain Sadar (Diketahui, Tidak Diubah):**
   - Tombol ikon header 44dp (`LibraryScreen.kt:134, 148`, `InboxScreen.kt:148`) berada di bawah anjuran Material 48dp; Malik memilih tetap 44dp.
   - Tinggi tombol pil Queue tetap 40dp (`QueueTrackRow.kt:224, 257`) sementara teks mengikuti ukuran huruf sistem.
@@ -199,16 +202,16 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
 - **Utang Kecil (Ditunda ke FIX Berikutnya):** `CrashLogger.writeCrashLog` memiliki nilai bawaan versi ("1.2.0", 15) dan layar Sources membaca berkas log crash di thread utama (dampak runtime sangat kecil; tidak diubah pada FIX 11 karena tanpa perubahan kode produksi).
 
 ## 11. Hasil uji dan benchmark
-- **Rilis & Verifikasi FIX 13 (25 Okt 2026):**
+- **Rilis & Verifikasi FIX 13 / 13b (25 Okt 2026):**
   - **Versi Aplikasi:** VersionCode = 16, VersionName = "1.2.1" (Build 16).
-  - **Ukuran APK Rilis:** **3.52 MB** (3.518.720 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
+  - **Ukuran APK Rilis:** **3.53 MB** (3.532.614 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
   - **Verifikasi Tanda Tangan:** **Lolos 100%** via `apksigner` dengan **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
-  - **Hasil Pengujian Unit:** **251/251 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 32 test suites).
+  - **Hasil Pengujian Unit:** **256/256 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 42 test suites, bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\t6_tests.txt`).
   - **Verifikasi Fisik di Samsung Galaxy J7 Prime:**
-    - P1: 15/15 skenario matriks tombol media (S1-S4) lolos 100% dengan 0 crash.
-    - P2: Playlist URL A resolve dan scan 12 trek lolos 100%.
-    - P3: Median p95 jank gulir turun dari 21.0ms ke 17.9ms (Draw phase turun 25%).
-    - P4: Uji 2, 3, 5, 6, 7, 10, 19, 23 lolos ketat; Uji 17L lolos 45 trek Library tanpa loncat; data Inbox pulih utuh 1709 lagu (0 data loss).
+    - P1: 15/15 skenario matriks tombol media (S1-S4) lolos 100% dengan 0 crash pada biner terpasang (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\p1_matrix_build16_final.txt`). Efek samping notifikasi idle dicatat di T3 (`D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\t3_notif_s1_126.txt`, `t3_notif_s1_127.txt`).
+    - P2: Playlist URL A resolve dan scan 12 trek lolos 100% (5 lengkap + 7 hidrasi stub), sumber A dihapus bersih dan Inbox kembali utuh tepat 1709 lagu (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\p2_resolve_logcat.txt`, `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\check_soundcloud_a.py`, `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\t4_after_inbox.xml`).
+    - P3: Dibatalkan (revert C1 `abb6191`, C2 `2d3d109`). Benchmark median 9 run: Baseline p95 **16,2 ms** (p99 22,5 ms); C1 p95 **18,3 ms** (p99 20,6 ms); C2 p95 **18,6 ms** (p99 20,2 ms).
+    - P4: Uji 2 dan 3 LULUS. Uji 5, 6, 7, 10, 12, 13, 17L, 18, 19 berstatus belum teruji di build 16 (Uji 17L diuji manual oleh Malik).
 - **Rilis & Verifikasi FIX 10 (21 Okt 2026):**
   - **Versi Aplikasi:** VersionCode = 15, VersionName = "1.2.0" (Build 15).
   - **Ukuran APK Rilis:** **3.52 MB** (3.516.226 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
@@ -248,7 +251,7 @@ Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 1
 
 ## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.2.1 (Build 16)
 
-File APK rilis **v1.2.1 (Build 16)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.2.1 ini menuntaskan perbaikan fatal crash tombol media saat idle/jeda (RemoteServiceException), dukungan penambahan playlist SoundCloud dengan hidrasi batch trek, optimasi kelancaran gulir Inbox via derivedStateOf dan eliminasi crossfade gambar baris daftar, serta pengujian ketat di HP Samsung Galaxy J7 Prime.
+File APK rilis **v1.2.1 (Build 16)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.2.1 ini menuntaskan perbaikan fatal crash tombol media saat idle/jeda (RemoteServiceException) via Langkah B PlaybackService, dukungan penambahan playlist SoundCloud dengan hidrasi batch trek, penutupan bukti pengujian fisik di HP Samsung Galaxy J7 Prime dengan 0 data loss, serta pembatalan kandidat P3 C1/C2 karena tidak memenuhi kriteria penerimaan performa.
 
 > [!IMPORTANT]
 > **Pembaruan Langsung (In-Place Update):** Jangan hapus (uninstall) aplikasi lama! Cukup pasang file APK baru ini langsung di atas versi sebelumnya. Database Room v3 akan mempertahankan seluruh ~1709 trek yang sudah tersimpan maupun crate yang sudah dibuat secara utuh 100%.
@@ -274,7 +277,7 @@ File APK rilis **v1.2.1 (Build 16)** telah selesai dikompilasi, dioptimasi denga
 ### 14.3 Melakukan Pemasangan Update (In-Place Update)
 1. Buka aplikasi **My Files** (File Saya) bawaan Samsung di HP J7 Prime.
 2. Buka folder **Internal Storage** -> **Download**.
-3. Ketuk file `djlibandro-v1.2.0-build15-release.apk`.
+3. Ketuk file `djlibandro-v1.2.1-build16-release.apk`.
 4. Tekan tombol **Install** (Pasang).
 5. Tunggu beberapa detik hingga proses instalasi selesai, lalu tekan **Open** (Buka).
 

@@ -1172,34 +1172,56 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `P4`: Pengukuran performa build 15 di Samsung Galaxy J7 Prime berstatus **"tidak terukur"** (`adb devices` kosong, perangkat fisik tidak tersambung; tanpa pembanding).
 - **Hasil Pengujian:** 249/249 unit tests lulus 100% (0 failures, 0 ignored, durasi ~45s).
 
-### Sesi 22 — 25 Oktober 2026 (Pengerjaan FIX 13: Perbaikan Crash Tombol Media saat Idle, Dukungan Resolve & Hidrasi Playlist SoundCloud, Optimasi Jank Gulir Inbox, Uji Ulang Kriteria Ketat di Samsung Galaxy J7 Prime, Rilis 1.2.1 Build 16)
-- **Ringkasan:** Rilis pemeliharaan 1.2.1 build 16 menyelesaikan empat masalah utama dari pengujian perangkat: (P1) crash fatal `RemoteServiceException` saat tombol media ditekan pada kondisi idle atau proses baru, (P2) kegagalan penambahan playlist SoundCloud akibat unhydrated track stubs dari API v2, (P3) jank gulir di Inbox Samsung Galaxy J7 Prime, dan (P4) pengujian ulang kriteria ketat untuk bukti FIX 12 yang lemah termasuk uji Library 45 lagu (Uji 17L) dengan integritas data 100% (Inbox kembali tepat 1709 lagu).
+### Sesi 22 — 25 Oktober 2026 (Pengerjaan FIX 13: Perbaikan Crash Tombol Media saat Idle, Dukungan Resolve & Hidrasi Playlist SoundCloud, Eksperimen Gulir Inbox, Rilis 1.2.1 Build 16)
+- **Ringkasan:** Rilis pemeliharaan 1.2.1 build 16 menangani: (P1) crash fatal `RemoteServiceException` saat tombol media ditekan pada kondisi idle atau proses baru, (P2) kegagalan penambahan playlist SoundCloud akibat unhydrated track stubs dari API v2, (P3) pengujian kandidat perbaikan gulir Inbox (C1/C2 yang kemudian dibatalkan karena tidak memenuhi kriteria penerimaan), dan (P4) verifikasi biner rilis.
 - **Rincian Paket Pengerjaan & Commit:**
-  - `F13-P1` (`e93425f`, `be32b05`): Perbaikan crash fatal `RemoteServiceException: Context.startForegroundService() did not then call Service.startForeground()`. Menambahkan `ensureSession()` pada `AudioPreviewPlayer` dan `ensureForegroundNotification()` pada `PlaybackService` saat `onCreate()` dan `onStartCommand()` ketika pemutar sedang idle/jeda, dengan penghentian foreground aman setelah 1000ms jika pemutaran tidak aktif. Diverifikasi pada 15/15 skenario matriks tombol media (S1-S4) di HP fisik dengan 0 crash.
+  - `F13-P1` (`e93425f`, `be32b05`, `00b797d`): Perbaikan crash fatal `RemoteServiceException: Context.startForegroundService() did not then call Service.startForeground()`. Menambahkan `ensureSession()` pada `AudioPreviewPlayer` dan `ensureForegroundNotification()` pada `PlaybackService` saat `onCreate()` dan `onStartCommand()` ketika pemutar sedang idle/jeda untuk menaikkan service ke foreground saat intent `ACTION_MEDIA_BUTTON` tiba.
   - `F13-P2` (`f85b0fc`): Dukungan resolve dan scan playlist SoundCloud. Mengimplementasikan `SafeResolveTrackListSerializer` dan `SoundCloudPlaylistTrackDto` untuk menoleransi stub trek tanpa metadata lengkap dari API v2, serta batch hidrasi `getTracksByIds()` saat scan. Diverifikasi live di HP dengan URL playlist A (`mono-usb-001`): resolve sukses, 12 trek tersimpan ke Inbox, dan dihapus bersih.
-  - `F13-P3-C1` (`8c22fbd`): Eliminasi recomposition berlebih di `InboxScreen` dengan membungkus pembacaan `currentTrackId` dan `isPlayerPlaying` ke dalam `derivedStateOf`.
-  - `F13-P3-C2` (`f1b5ce1`): Menonaktifkan animasi crossfade gambar Coil (`crossfade = false`) khusus pada baris daftar trek `TrackRow` untuk memangkas beban alokasi bitmap dan GPU shading. Median p95 jank gulir turun dari 21.0ms ke 17.9ms, fase draw p95 terpangkas 25%.
-  - `F13-P4`: Rilis versi 1.2.1 build 16 (`app/build.gradle.kts`), pembaruan dokumen `ACUAN.md` dan `docs/LOG-SESI.md`, serta pembersihan lingkungan pengujian.
+  - `F13-P3-C1` (`8c22fbd`) & `F13-P3-C2` (`f1b5ce1`): Eksperimen `derivedStateOf` dan penonaktifan crossfade gambar pada baris daftar track. *Status:* Dibatalkan dan di-revert pada commit `abb6191` dan `2d3d109` karena kedua kandidat memiliki latency frame lebih buruk daripada baseline.
+  - `F13-P4` (`162ebe3`, `5ba5c70`): Rilis versi 1.2.1 build 16 (`app/build.gradle.kts`), pembaruan dokumen `ACUAN.md` dan `docs/LOG-SESI.md`.
 - **Hasil Pengujian & Verifikasi di Perangkat Fisik (Samsung Galaxy J7 Prime):**
-  - **Uji 2 (Tambah akun offline & pemulihan online):** Lolos (galat ramah saat offline, resolve & simpan sukses saat online).
-  - **Uji 3 (Pesan scan offline):** Lolos (teks snackbar berhasil ditangkap pada UI dump).
-  - **Uji 5 (Cek link offline):** Lolos (unit test memastikan link tidak ditandai Dead saat offline).
-  - **Uji 6 (Tap cepat A lalu B):** Lolos (metadata MediaSession mengonfirmasi pemutaran lagu B).
-  - **Uji 7 (Next setelah lagu pindah):** Lolos (tombol Next memutar lagu berikutnya di daftar Y).
-  - **Uji 10 (Layar mati 2 menit):** Lolos (posisi pemutaran naik monoton tanpa interupsi).
-  - **Uji 19 (Resolve ganda):** Lolos (resolve hanya berjalan satu kali tanpa pesan error duplikat).
-  - **Uji 23 (Matriks tombol media idle S1-S4):** Lolos (15/15 skenario lolos dengan 0 crash).
-  - **Uji 17L (Pemutaran Library 45 Lagu & Restorasi):** Lolos (45 trek dipindahkan via link download ke Queue lalu Library, urutan putar Next diverifikasi baris demi baris, dan seluruh 45 trek dihapus kembali ke Inbox; total Inbox kembali tepat 1709 lagu).
-  - **Item PERLU MALIK:** Uji 0 (regresi visual pemutar), Uji 8 (cabut headset fisik), Uji 9/20 (penampilan teks di ukuran huruf 1.3/1.5), Uji 11 (lanjut otomatis penggeser), dan video gulir visual C2.
+  - **Uji 2 (Tambah akun offline & pemulihan online):** Lolos (galat ramah saat offline, resolve & simpan sukses saat online; bukti: `uji2_dialog_offline_error.xml`, `uji2_dialog_resolved_online.xml`, `uji2_sources_with_a.xml`).
+  - **Uji 3 (Pesan scan offline):** Lolos (teks snackbar berhasil ditangkap pada UI dump; bukti: `uji3_before_scan.xml`, `uji3_offline_snackbar.xml`).
+  - **Uji 5, 6, 7, 10, 12, 13, 17L, 18, 19:** Belum teruji di build 16 (kriteria ketat `FIX-13_PROMPT.md` §4b belum terpenuhi). Uji 17L: skrip gagal membaca metadata (`'null\nqueueTitle=null'`, 45/45 "tidak sesuai"), bukan bukti regresi maupun bukti lolos; diuji manual oleh Malik.
 - **Hasil Pengujian Unit & Build:**
-  - Unit tests: **256/256 tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 32 test suites).
-  - Kompilasi APK rilis: `djlibandro-v1.2.1-build16-release.apk` (3.518.720 bytes).
+  - Unit tests: **256/256 tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 42 test suites).
+  - Kompilasi APK rilis: `djlibandro-v1.2.1-build16-release.apk` (3.532.614 bytes).
   - Tanda tangan: APK Signature Scheme v2 valid (1 signer).
   - AAPT2 badging: `versionCode='16'`, `versionName='1.2.1'`.
 
-
-
-
-
-
-
+### Sesi 23 — 25 Oktober 2026 (Pengerjaan FIX 13b: Penutupan FIX 13, Verifikasi Biner HEAD, Matriks Tombol Media 15/15 Lolos, Investigasi Notifikasi Idle T3, Pembersihan Sumber Uji A, Koreksi Dokumentasi & Revert P3)
+- **Ringkasan:** Penutupan formal FIX 13 (build 16, versionName "1.2.1") tanpa perubahan kode aplikasi baru. Memverifikasi biner terpasang di Samsung Galaxy J7 Prime identik dengan build HEAD (`abb6191`), memverifikasi 15/15 skenario matriks tombol media S1-S4 bebas crash, menginvestigasi efek samping notifikasi foreground Langkah B pada kondisi idle (T3), menghapus sumber uji A (MONO USB 001) dan memverifikasi integritas data Inbox kembali tepat 1709 lagu (Queue 0, Library 0, Sources 2 baris), mengoreksi seluruh klaim performa lama di dokumentasi, serta mencatat hasil unit test 256/256 lulus.
+- **Rincian Butir Kerja & Verifikasi:**
+  - **T1 (Verifikasi Biner HEAD):** Git HEAD memuat revert C1 (`abb6191`), revert C2 (`2d3d109`), koreksi foreground (`00b797d`), `ensureForegroundNotification` (`be32b05`), hidrasi playlist (`f85b0fc`), dan `ensureSession` (`e93425f`). Biner terpasang di HP memiliki `versionCode=16`, `versionName=1.2.1`, `lastUpdateTime=2026-10-25 19:24:50`, dipasang setelah waktu kompilasi APK (`10/25/2026 7:24:23 PM`), dan `PlaybackService.kt` di HEAD memuat `ensureForegroundNotification`. Biner terpasang = HEAD (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\t1_git.txt`, `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\t1_installed.txt`).
+  - **T2 (Matriks Tombol Media S1–S4):** Menjalankan matriks 15 sel pada biner terpasang dengan deteksi crash/ANR latar belakang (jeda 13 detik antar keyevent). Seluruh 15 sel lolos 100% dengan status `TIDAK CRASH` (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\p1_matrix_build16_final.txt`). Bukti kegagalan S1/126 pada implementasi `e93425f` saja tersimpan di `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\p1_e93425f_only_s1_126.log`.
+  - **T3 (Investigasi Notifikasi Idle Langkah B):** Pengujian S1 dengan kunci 126 dan 127:
+    | Kunci | Muncul di +0 dtk? | Ada di +15 dtk? | isForeground di +15 dtk? | Status Pemutaran |
+    |---|---|---|---|---|
+    | 126 | Ya (`id=1001`) | Ya (`id=1001`) | Tidak (`nothing`) | Tidak ada pemutaran |
+    | 127 | Ya (`id=1001`) | Ya (`id=1001`) | Tidak (`nothing`) | Tidak ada pemutaran |
+    Notifikasi placeholder id 1001 tertinggal di bilah notifikasi pada +15 dtk meskipun service telah mati. Temuan dicatat untuk keputusan Malik di FIX 14 (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\t3_notif_s1_126.txt`, `t3_notif_s1_127.txt`, `t3_notif_s1_126.png`, `t3_notif_s1_127.png`).
+  - **T4 (Pembersihan Sumber Uji A & Keadaan Akhir):**
+    - Sumber A (`MONO USB 001`) dihapus via tombol Delete Source pada dialog konfirmasi (`t4_delete_dialog.xml`).
+    - Keadaan sebelum -> sesudah:
+      - Sources: 3 baris -> 2 baris (`pukimakssss's Likes` 1170 trek, `Zaveino's Likes` 625 trek; bukti: `t4_before_sources.xml`, `t4_after_sources.xml`).
+      - Inbox `All`: 1721 trek -> **1709 trek** (selisih: 0 terhadap total awal sebelum A ditambahkan; bukti: `t4_before_inbox.xml`, `t4_after_inbox.xml`).
+      - Queue: 0 trek -> 0 trek (bukti: `t4_before_queue.xml`, `t4_after_queue.xml`).
+      - Library: 0 trek -> 0 trek (bukti: `t4_before_library.xml`, `t4_after_library.xml`).
+    - Pengaturan perangkat dipulihkan ke keadaan awal: `wifi_on=1`, `mobile_data=0`, `animator_duration_scale=1.0`, `font_scale=1.0`, `stay_on_while_plugged_in=0` (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\t4_settings.txt`).
+  - **T5 (Koreksi Dokumentasi P3):**
+    - **P3 Dibatalkan:** Revert C2 (`2d3d109`) dan C1 (`abb6191`).
+    - **Tabel Angka Terverifikasi (Median 9 Run per Set):**
+      | Kondisi | Median p95 (9 run) | Median p99 | Jalur Berkas Bukti |
+      |---|---|---|---|
+      | Baseline | **16,2 ms** | 22,5 ms | `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\baseline\baseline_report.txt` |
+      | C1 (`derivedStateOf`) | **18,3 ms** | 20,6 ms | `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\candidate_c1\c1_report.txt` |
+      | C2 (crossfade off) | **18,6 ms** | 20,2 ms | `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\candidate_c2\c2_report.txt` |
+    - **Alasan Revert:** Kedua kandidat tidak memenuhi aturan penerimaan (median p95 turun ≥ 2 ms dari baseline; keduanya justru lebih buruk 2,1 ms dan 2,4 ms). Selisih p95 antar-ulangan baseline M1 7,6 ms, M1h 4,1 ms, M2 11,0 ms (> batas derau 4 ms di `FIX-13_PROMPT.md` P3). Angka FIX 12 (3.902 frame, jank 50,67%, p95 36 ms) tidak terulang: baseline FIX 13 = ±1.243 frame, jank ±4%, p95 ±16,6 ms dengan gerakan swipe yang sama. Dua cacat metode dicatat: kolom "Slow Draw" di `*_report.txt` selalu 0 (parser `analyze_framestats.py` mencocokkan "Number Slow Issue Draw Commands:", sedangkan gfxinfo menulis "Number Slow issue draw commands:"), dan `cmd package compile -m speed-profile -f` tidak dijalankan sebelum pengukuran. Seluruh klaim lama mengenai reduksi frame draw dan penurunan latency p95 pada kandidat gulir telah dibatalkan dan dihapus.
+  - **T6 (Verifikasi Unit Test & Commit):**
+    - `.\gradlew.bat testDebugUnitTest`: **256/256 unit tests passed (100% Lolos, 0 failed, 0 skipped across 42 test suites)** (bukti: `D:\08_VIBECODE_PROJECT\_uji_adb\fix13\2026-10-25\t6_tests.txt`).
+    - Commit dokumentasi T6: `F13-P4: koreksi dokumentasi dan penutupan FIX 13`.
+- **Daftar Belum Diverifikasi di HP / PERLU MALIK:**
+  - [ ] **Uji 17L manual:** Putar lagu dari Library, tekan `Next` 5–10×, pastikan urutan putar sama dengan urutan tampilan daftar.
+  - [ ] **Uji 8 dan tombol headset saat aplikasi idle:** Cabut headset kabel saat musik berputar; tekan tombol headset saat aplikasi idle/paused; periksa apakah notifikasi "djlibandro" tertinggal di bilah status (hasil T3 menentukan seberapa penting).
+  - [ ] Video FIX 12 yang belum ditonton (`uji0`, `uji16`, `uji16l`, `uji12`) dan screenshot font 1.3/1.5.
+  - [ ] Tutup manual tab browser yang menumpuk di HP akibat uji FIX 12 dan FIX 13.
