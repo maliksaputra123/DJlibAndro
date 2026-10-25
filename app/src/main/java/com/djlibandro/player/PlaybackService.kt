@@ -2,6 +2,7 @@ package com.djlibandro.player
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.DefaultMediaNotificationProvider
@@ -74,7 +75,8 @@ class PlaybackService : MediaSessionService() {
             } else {
                 startForeground(notificationId, notification)
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.w("PlaybackService", "startForeground gagal", e)
         }
     }
 
