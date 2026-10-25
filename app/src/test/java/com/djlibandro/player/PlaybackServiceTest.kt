@@ -35,4 +35,37 @@ class PlaybackServiceTest {
             serviceController.destroy()
         }
     }
+
+    @Test
+    fun playbackService_onStartCommand_mediaButtonIntent_idleStopsCleanly() {
+        val intent = android.content.Intent(android.content.Intent.ACTION_MEDIA_BUTTON).apply {
+            putExtra(android.content.Intent.EXTRA_KEY_EVENT, android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_MEDIA_PLAY))
+        }
+        val serviceController = Robolectric.buildService(PlaybackService::class.java).create()
+        try {
+            val result = serviceController.get().onStartCommand(intent, 0, 1)
+            org.junit.Assert.assertEquals(android.app.Service.START_STICKY, result)
+            ShadowLooper.idleMainLooper()
+        } finally {
+            val app = ApplicationProvider.getApplicationContext<DjLibAndroApplication>()
+            app.container.audioPreviewPlayer.release()
+            ShadowLooper.idleMainLooper()
+            serviceController.destroy()
+        }
+    }
+
+    @Test
+    fun playbackService_onStartCommand_regularIntent_startsNormally() {
+        val intent = android.content.Intent()
+        val serviceController = Robolectric.buildService(PlaybackService::class.java).create()
+        try {
+            val result = serviceController.get().onStartCommand(intent, 0, 1)
+            org.junit.Assert.assertEquals(android.app.Service.START_STICKY, result)
+        } finally {
+            val app = ApplicationProvider.getApplicationContext<DjLibAndroApplication>()
+            app.container.audioPreviewPlayer.release()
+            ShadowLooper.idleMainLooper()
+            serviceController.destroy()
+        }
+    }
 }
