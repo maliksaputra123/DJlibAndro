@@ -42,6 +42,7 @@ fun ArtworkView(
     placeholderIcon: ImageVector = Icons.Default.MusicNote,
     placeholderMemoryCacheKey: String? = null,
     contentDescription: String? = null,
+    crossfade: Boolean = true,
     overlayContent: (@Composable BoxScope.() -> Unit)? = null
 ) {
     val shape = RoundedCornerShape(cornerRadius)
@@ -57,7 +58,7 @@ fun ArtworkView(
         contentAlignment = Alignment.Center
     ) {
         if (!artworkUrl.isNullOrBlank()) {
-            val model = androidx.compose.runtime.remember(artworkUrl, placeholderMemoryCacheKey) {
+            val model = androidx.compose.runtime.remember(artworkUrl, placeholderMemoryCacheKey, crossfade) {
                 coil.request.ImageRequest.Builder(context)
                     .data(artworkUrl)
                     .apply {
@@ -65,7 +66,7 @@ fun ArtworkView(
                             placeholderMemoryCacheKey(placeholderMemoryCacheKey)
                         }
                     }
-                    .crossfade(true)
+                    .crossfade(crossfade)
                     .build()
             }
             AsyncImage(

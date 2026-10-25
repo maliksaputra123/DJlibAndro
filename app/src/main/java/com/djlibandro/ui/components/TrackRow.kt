@@ -132,7 +132,8 @@ fun TrackRow(
                 artworkUrl = track.artworkUrl?.toThumbnailUrl(),
                 size = RowArtworkSize,
                 cornerRadius = RowArtworkRadius,
-                contentDescription = track.title
+                contentDescription = track.title,
+                crossfade = false
             ) {
                 if (isActive) {
                     Box(
