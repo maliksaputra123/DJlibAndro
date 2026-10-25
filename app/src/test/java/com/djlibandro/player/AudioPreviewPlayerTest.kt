@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.test.core.app.ApplicationProvider
+import com.djlibandro.DjLibAndroApplication
 import com.djlibandro.data.db.entity.TrackEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -15,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -22,6 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -56,7 +59,21 @@ class AudioPreviewPlayerTest {
     @After
     fun tearDown() {
         player.release()
+        testDispatcher.scheduler.advanceUntilIdle()
+        ShadowLooper.idleMainLooper()
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun ensureSession_createsSessionBeforeFirstPlay() {
+        assertNull("mediaSession must initially be null before first play", player.mediaSession)
+        val session1 = player.ensureSession()
+        assertNotNull("ensureSession() must return a non-null MediaSession", session1)
+        val session2 = player.ensureSession()
+        assertSame("Subsequent calls to ensureSession() must return the same instance", session1, session2)
+        player.release()
+        ShadowLooper.idleMainLooper()
+        assertNull("mediaSession must be null after release()", player.mediaSession)
     }
 
     @Test
@@ -176,6 +193,7 @@ class AudioPreviewPlayerTest {
         val service = controller.create().startCommand(0, 0).get()
         assertNotNull(service)
         controller.destroy()
+        (context as? DjLibAndroApplication)?.container?.audioPreviewPlayer?.release()
     }
 
     @Test

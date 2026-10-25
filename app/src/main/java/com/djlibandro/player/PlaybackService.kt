@@ -36,7 +36,7 @@ class PlaybackService : MediaSessionService() {
     override fun onCreate() {
         super.onCreate()
         val app = applicationContext as? DjLibAndroApplication
-        val session = app?.container?.audioPreviewPlayer?.mediaSession
+        val session = app?.container?.audioPreviewPlayer?.ensureSession()
         if (session != null) {
             addSession(session)
         }
@@ -44,7 +44,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val app = applicationContext as? DjLibAndroApplication
-        val session = app?.container?.audioPreviewPlayer?.mediaSession
+        val session = app?.container?.audioPreviewPlayer?.ensureSession()
         if (session != null && !sessions.contains(session)) {
             addSession(session)
         }
@@ -53,7 +53,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
         val app = applicationContext as? DjLibAndroApplication
-        return app?.container?.audioPreviewPlayer?.mediaSession
+        return app?.container?.audioPreviewPlayer?.ensureSession()
     }
 
     override fun onDestroy() {

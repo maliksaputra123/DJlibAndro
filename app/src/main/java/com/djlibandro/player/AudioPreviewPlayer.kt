@@ -61,6 +61,11 @@ class AudioPreviewPlayer(
     private var exoPlayer: ExoPlayer? = null
     var mediaSession: MediaSession? = null
         private set
+
+    fun ensureSession(): MediaSession? {
+        getOrCreatePlayer()
+        return mediaSession
+    }
     private var progressJob: Job? = null
 
     private var onNextCallback: (() -> Unit)? = null
