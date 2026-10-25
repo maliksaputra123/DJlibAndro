@@ -35,12 +35,17 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -83,7 +88,11 @@ fun SourcesScreen(
     var sourceToDelete by remember { mutableStateOf<SourceEntity?>(null) }
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
-    var hasCrashLog by remember { mutableStateOf(CrashLogger.readCrashLog(context) != null) }
+    var hasCrashLog by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        hasCrashLog = withContext(Dispatchers.IO) { CrashLogger.readCrashLog(context) != null }
+    }
 
     Column(
         modifier = modifier
@@ -191,11 +200,13 @@ fun SourcesScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(role = Role.Button) {
-                        val text = CrashLogger.readCrashLog(context)
-                        if (text != null) {
-                            clipboardManager.setText(AnnotatedString(text))
-                            CrashLogger.clearCrashLog(context)
-                            hasCrashLog = false
+                        scope.launch {
+                            val text = withContext(Dispatchers.IO) { CrashLogger.readCrashLog(context) }
+                            if (text != null) {
+                                clipboardManager.setText(AnnotatedString(text))
+                                withContext(Dispatchers.IO) { CrashLogger.clearCrashLog(context) }
+                                hasCrashLog = false
+                            }
                         }
                     }
                     .padding(vertical = 12.dp, horizontal = 16.dp),
