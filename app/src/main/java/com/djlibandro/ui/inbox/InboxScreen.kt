@@ -108,7 +108,9 @@ fun InboxScreen(
     val filterIndex by viewModel.selectedFilterIndex.collectAsState()
     val dateFilter by viewModel.selectedDateFilter.collectAsState()
     val scanProgress by viewModel.scanProgress.collectAsState()
-    val playerState by viewModel.playerState.collectAsState()
+    val playerStateState = viewModel.playerState.collectAsState()
+    val currentPlayingTrackId by remember { derivedStateOf { playerStateState.value.currentTrack?.id } }
+    val isPlayerPlaying by remember { derivedStateOf { playerStateState.value.isPlaying } }
     val items = viewModel.pagedTracks.collectAsLazyPagingItems()
     val isTracksEmpty = items.loadState.refresh is LoadState.NotLoading && items.itemCount == 0
     val accounts by viewModel.accounts.collectAsState()
@@ -408,8 +410,8 @@ fun InboxScreen(
                                     contentType = items.itemContentType { "track_row" }
                                 ) { i ->
                                     val trackWithLinks = items[i] ?: return@items
-                                    val isCurrent = playerState.currentTrack?.id == trackWithLinks.track.id
-                                    val isPlaying = playerState.isPlaying && isCurrent
+                                    val isCurrent = currentPlayingTrackId == trackWithLinks.track.id
+                                    val isPlaying = isPlayerPlaying && isCurrent
 
                                     TrackRow(
                                         trackWithLinks = trackWithLinks,
