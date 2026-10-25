@@ -33,20 +33,70 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    private fun ensureForegroundNotification() {
+        val channelId = "djlibandro_playback_channel"
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O && notificationManager != null) {
+            val channel = android.app.NotificationChannel(
+                channelId,
+                "Playback",
+                android.app.NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Audio playback controls"
+            }
+            notificationManager.createNotificationChannel(channel)
+        }
+
+        val notification = androidx.core.app.NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(com.djlibandro.R.mipmap.ic_launcher)
+            .setContentTitle("djlibandro")
+            .setPriority(androidx.core.app.NotificationCompat.PRIORITY_LOW)
+            .build()
+
+        try {
+            startForeground(1001, notification)
+        } catch (_: Exception) {
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         val app = applicationContext as? DjLibAndroApplication
-        val session = app?.container?.audioPreviewPlayer?.ensureSession()
+        val player = app?.container?.audioPreviewPlayer
+        val session = player?.ensureSession()
         if (session != null) {
             addSession(session)
+        }
+        if (player?.playerState?.value?.isPlaying != true) {
+            ensureForegroundNotification()
         }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val app = applicationContext as? DjLibAndroApplication
-        val session = app?.container?.audioPreviewPlayer?.ensureSession()
+        val player = app?.container?.audioPreviewPlayer
+        val session = player?.ensureSession()
         if (session != null && !sessions.contains(session)) {
             addSession(session)
+        }
+        if (player?.playerState?.value?.isPlaying != true) {
+            ensureForegroundNotification()
+            mainHandler.postDelayed({
+                if (player?.playerState?.value?.isPlaying != true) {
+                    try {
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                            stopForeground(STOP_FOREGROUND_REMOVE)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            stopForeground(true)
+                        }
+                        stopSelf(startId)
+                    } catch (_: Exception) {
+                    }
+                }
+            }, 1000L)
         }
         return super.onStartCommand(intent, flags, startId)
     }
