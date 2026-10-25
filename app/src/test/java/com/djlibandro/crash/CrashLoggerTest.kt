@@ -45,19 +45,18 @@ class CrashLoggerTest {
     }
 
     @Test
-    fun writeCrashLog_defaultParameters_recordsCurrentVersion() {
-        val testException = RuntimeException("Default version test")
-        CrashLogger.writeCrashLog(context, testException)
-
+    fun writeCrashLog_recordsGivenVersion() {
+        val testException = RuntimeException("Version test")
+        CrashLogger.writeCrashLog(context, testException, versionName = "9.9.9", versionCode = 99L)
         val log = CrashLogger.readCrashLog(context)
         assertNotNull(log)
-        assertTrue(log!!.contains("App Version: 1.2.0 (15)"))
+        assertTrue(log!!.contains("App Version: 9.9.9 (99)"))
     }
 
     @Test
     fun clearCrashLog_deletesFile() {
         val testException = IllegalStateException("Boom")
-        CrashLogger.writeCrashLog(context, testException)
+        CrashLogger.writeCrashLog(context, testException, versionName = "1.2.0", versionCode = 15L)
         assertTrue(CrashLogger.getCrashFile(context).exists())
 
         val cleared = CrashLogger.clearCrashLog(context)
@@ -87,7 +86,7 @@ class CrashLoggerTest {
             rootCause.append("Very long stack frame information line $i with lots of details\n")
         }
         val ex = RuntimeException(rootCause.toString())
-        CrashLogger.writeCrashLog(context, ex)
+        CrashLogger.writeCrashLog(context, ex, versionName = "1.2.0", versionCode = 15L)
 
         val file = CrashLogger.getCrashFile(context)
         assertTrue(file.exists())
