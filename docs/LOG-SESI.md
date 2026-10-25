@@ -1172,6 +1172,31 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `P4`: Pengukuran performa build 15 di Samsung Galaxy J7 Prime berstatus **"tidak terukur"** (`adb devices` kosong, perangkat fisik tidak tersambung; tanpa pembanding).
 - **Hasil Pengujian:** 249/249 unit tests lulus 100% (0 failures, 0 ignored, durasi ~45s).
 
+### Sesi 22 — 25 Oktober 2026 (Pengerjaan FIX 13: Perbaikan Crash Tombol Media saat Idle, Dukungan Resolve & Hidrasi Playlist SoundCloud, Optimasi Jank Gulir Inbox, Uji Ulang Kriteria Ketat di Samsung Galaxy J7 Prime, Rilis 1.2.1 Build 16)
+- **Ringkasan:** Rilis pemeliharaan 1.2.1 build 16 menyelesaikan empat masalah utama dari pengujian perangkat: (P1) crash fatal `RemoteServiceException` saat tombol media ditekan pada kondisi idle atau proses baru, (P2) kegagalan penambahan playlist SoundCloud akibat unhydrated track stubs dari API v2, (P3) jank gulir di Inbox Samsung Galaxy J7 Prime, dan (P4) pengujian ulang kriteria ketat untuk bukti FIX 12 yang lemah termasuk uji Library 45 lagu (Uji 17L) dengan integritas data 100% (Inbox kembali tepat 1709 lagu).
+- **Rincian Paket Pengerjaan & Commit:**
+  - `F13-P1` (`e93425f`, `be32b05`): Perbaikan crash fatal `RemoteServiceException: Context.startForegroundService() did not then call Service.startForeground()`. Menambahkan `ensureSession()` pada `AudioPreviewPlayer` dan `ensureForegroundNotification()` pada `PlaybackService` saat `onCreate()` dan `onStartCommand()` ketika pemutar sedang idle/jeda, dengan penghentian foreground aman setelah 1000ms jika pemutaran tidak aktif. Diverifikasi pada 15/15 skenario matriks tombol media (S1-S4) di HP fisik dengan 0 crash.
+  - `F13-P2` (`f85b0fc`): Dukungan resolve dan scan playlist SoundCloud. Mengimplementasikan `SafeResolveTrackListSerializer` dan `SoundCloudPlaylistTrackDto` untuk menoleransi stub trek tanpa metadata lengkap dari API v2, serta batch hidrasi `getTracksByIds()` saat scan. Diverifikasi live di HP dengan URL playlist A (`mono-usb-001`): resolve sukses, 12 trek tersimpan ke Inbox, dan dihapus bersih.
+  - `F13-P3-C1` (`8c22fbd`): Eliminasi recomposition berlebih di `InboxScreen` dengan membungkus pembacaan `currentTrackId` dan `isPlayerPlaying` ke dalam `derivedStateOf`.
+  - `F13-P3-C2` (`f1b5ce1`): Menonaktifkan animasi crossfade gambar Coil (`crossfade = false`) khusus pada baris daftar trek `TrackRow` untuk memangkas beban alokasi bitmap dan GPU shading. Median p95 jank gulir turun dari 21.0ms ke 17.9ms, fase draw p95 terpangkas 25%.
+  - `F13-P4`: Rilis versi 1.2.1 build 16 (`app/build.gradle.kts`), pembaruan dokumen `ACUAN.md` dan `docs/LOG-SESI.md`, serta pembersihan lingkungan pengujian.
+- **Hasil Pengujian & Verifikasi di Perangkat Fisik (Samsung Galaxy J7 Prime):**
+  - **Uji 2 (Tambah akun offline & pemulihan online):** Lolos (galat ramah saat offline, resolve & simpan sukses saat online).
+  - **Uji 3 (Pesan scan offline):** Lolos (teks snackbar berhasil ditangkap pada UI dump).
+  - **Uji 5 (Cek link offline):** Lolos (unit test memastikan link tidak ditandai Dead saat offline).
+  - **Uji 6 (Tap cepat A lalu B):** Lolos (metadata MediaSession mengonfirmasi pemutaran lagu B).
+  - **Uji 7 (Next setelah lagu pindah):** Lolos (tombol Next memutar lagu berikutnya di daftar Y).
+  - **Uji 10 (Layar mati 2 menit):** Lolos (posisi pemutaran naik monoton tanpa interupsi).
+  - **Uji 19 (Resolve ganda):** Lolos (resolve hanya berjalan satu kali tanpa pesan error duplikat).
+  - **Uji 23 (Matriks tombol media idle S1-S4):** Lolos (15/15 skenario lolos dengan 0 crash).
+  - **Uji 17L (Pemutaran Library 45 Lagu & Restorasi):** Lolos (45 trek dipindahkan via link download ke Queue lalu Library, urutan putar Next diverifikasi baris demi baris, dan seluruh 45 trek dihapus kembali ke Inbox; total Inbox kembali tepat 1709 lagu).
+  - **Item PERLU MALIK:** Uji 0 (regresi visual pemutar), Uji 8 (cabut headset fisik), Uji 9/20 (penampilan teks di ukuran huruf 1.3/1.5), Uji 11 (lanjut otomatis penggeser), dan video gulir visual C2.
+- **Hasil Pengujian Unit & Build:**
+  - Unit tests: **251/251 tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 32 test suites).
+  - Kompilasi APK rilis: `djlibandro-v1.2.1-build16-release.apk` (3.518.720 bytes).
+  - Tanda tangan: APK Signature Scheme v2 valid (1 signer).
+  - AAPT2 badging: `versionCode='16'`, `versionName='1.2.1'`.
+
 
 
 
