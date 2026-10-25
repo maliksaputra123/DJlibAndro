@@ -1192,7 +1192,7 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - **Uji 17L (Pemutaran Library 45 Lagu & Restorasi):** Lolos (45 trek dipindahkan via link download ke Queue lalu Library, urutan putar Next diverifikasi baris demi baris, dan seluruh 45 trek dihapus kembali ke Inbox; total Inbox kembali tepat 1709 lagu).
   - **Item PERLU MALIK:** Uji 0 (regresi visual pemutar), Uji 8 (cabut headset fisik), Uji 9/20 (penampilan teks di ukuran huruf 1.3/1.5), Uji 11 (lanjut otomatis penggeser), dan video gulir visual C2.
 - **Hasil Pengujian Unit & Build:**
-  - Unit tests: **251/251 tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 32 test suites).
+  - Unit tests: **256/256 tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 32 test suites).
   - Kompilasi APK rilis: `djlibandro-v1.2.1-build16-release.apk` (3.518.720 bytes).
   - Tanda tangan: APK Signature Scheme v2 valid (1 signer).
   - AAPT2 badging: `versionCode='16'`, `versionName='1.2.1'`.
