@@ -100,7 +100,7 @@ class Migration1To2Test {
 
         // Step 3: Open database with Room v2 and MIGRATION_1_2
         val appDb = Room.databaseBuilder(context, AppDatabase::class.java, dbName)
-            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4)
             .build()
 
         // Step 4: Verify DAO queries and data integrity
