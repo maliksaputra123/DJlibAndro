@@ -14,6 +14,7 @@ import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.db.entity.TrackWithLinks
 import com.djlibandro.ui.library.LibrarySortOrder
 import androidx.room.withTransaction
+import com.djlibandro.mytag.TrackTags
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -139,6 +140,9 @@ class DjRepository(private val database: AppDatabase) {
     suspend fun updateTrackState(trackId: Long, newState: String) {
         trackDao.updateTrackState(trackId, newState, System.currentTimeMillis())
     }
+
+    suspend fun updateTags(trackId: Long, tags: TrackTags) =
+        trackDao.updateTags(trackId, tags.genre, tags.energy, tags.vocal, tags.status)
 
     suspend fun updateTracksState(ids: Collection<Long>, newState: String, fromState: String): Int {
         if (ids.isEmpty()) return 0

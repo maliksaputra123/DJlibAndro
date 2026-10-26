@@ -58,6 +58,9 @@ interface TrackDao {
     @Query("UPDATE tracks SET state = :newState, state_changed_at = :changedAt WHERE id IN (:ids) AND state = :fromState")
     suspend fun updateTracksState(ids: List<Long>, newState: String, fromState: String, changedAt: Long): Int
 
+    @Query("UPDATE tracks SET tag_genre = :genre, tag_energy = :energy, tag_vocal = :vocal, tag_status = :status WHERE id = :id")
+    suspend fun updateTags(id: Long, genre: String?, energy: String?, vocal: String?, status: String)
+
     @Query("UPDATE tracks SET bpm = :bpm, bpm_manual = 1 WHERE id = :id")
     suspend fun updateTrackBpmManual(id: Long, bpm: Float)
 

@@ -66,5 +66,17 @@ data class TrackEntity(
     val likedAt: Long? = null,
 
     @ColumnInfo(name = "analysis_note")
-    val analysisNote: String? = null
+    val analysisNote: String? = null,
+
+    @ColumnInfo(name = "tag_genre")
+    val tagGenre: String? = null,
+
+    @ColumnInfo(name = "tag_energy")
+    val tagEnergy: String? = null,
+
+    @ColumnInfo(name = "tag_vocal")
+    val tagVocal: String? = null,
+
+    @ColumnInfo(name = "tag_status", defaultValue = "'Untested'")
+    val tagStatus: String = "Untested"
 )
