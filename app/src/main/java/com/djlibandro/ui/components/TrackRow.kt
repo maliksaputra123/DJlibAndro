@@ -43,6 +43,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -93,7 +96,10 @@ fun TrackRow(
     modifier: Modifier = Modifier,
     isActive: Boolean = isPlaying,
     sourceTitle: String? = null,
-    onExpandedChange: ((Boolean) -> Unit)? = null
+    onExpandedChange: ((Boolean) -> Unit)? = null,
+    isSelected: Boolean = false,
+    selectionActive: Boolean = false,
+    onToggleSelect: (() -> Unit)? = null
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     val track = trackWithLinks.track
@@ -106,7 +112,7 @@ fun TrackRow(
 
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val rowBg = if (isPressed) RowPressed else if (isActive) ActiveRowTint else Color.Transparent
+    val rowBg = if (isPressed) RowPressed else if (isSelected) SurfaceRaised else if (isActive) ActiveRowTint else Color.Transparent
 
     Column(
         modifier = modifier
@@ -116,25 +122,55 @@ fun TrackRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics {
+                    selected = isSelected
+                    contentDescription = if (isSelected) "Selected, ${track.title}" else track.title
+                }
                 .clickable(
                     role = Role.Button,
                     interactionSource = interactionSource,
                     indication = null
                 ) {
-                    isExpanded = !isExpanded
-                    onExpandedChange?.invoke(isExpanded)
+                    if (selectionActive) {
+                        onToggleSelect?.invoke()
+                    } else {
+                        isExpanded = !isExpanded
+                        onExpandedChange?.invoke(isExpanded)
+                    }
                 }
                 .padding(horizontal = RowHorizontalPadding, vertical = RowVerticalPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Artwork thumbnail 48x48 radius 6 with AudioActivityIndicator when active
+            // Artwork thumbnail 48x48 radius 6 with check badge when selected, or AudioActivityIndicator when active
             ArtworkView(
                 artworkUrl = track.artworkUrl?.toThumbnailUrl(),
                 size = RowArtworkSize,
                 cornerRadius = RowArtworkRadius,
                 contentDescription = track.title
             ) {
-                if (isActive) {
+                if (isSelected) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.35f)),
+                        contentAlignment = Alignment.BottomEnd
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .padding(2.dp)
+                                .size(16.dp)
+                                .background(MusicRed, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Check,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(11.dp)
+                            )
+                        }
+                    }
+                } else if (isActive) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -152,7 +188,7 @@ fun TrackRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = track.title,
-                    color = if (isActive) MusicRed else TextPrimary,
+                    color = if (isSelected) TextPrimary else if (isActive) MusicRed else TextPrimary,
                     style = RowTitle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

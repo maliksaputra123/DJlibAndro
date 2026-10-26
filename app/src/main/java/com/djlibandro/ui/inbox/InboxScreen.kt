@@ -75,6 +75,8 @@ import com.djlibandro.ui.components.BackToTopButton
 import com.djlibandro.ui.components.EmptyState
 import com.djlibandro.ui.components.NavBar
 import com.djlibandro.ui.components.SegmentedControl
+import com.djlibandro.ui.components.SelectionBar
+import com.djlibandro.ui.components.SwipeSelectRow
 import com.djlibandro.ui.components.TrackRow
 import com.djlibandro.ui.components.largeTitleCollapse
 import com.djlibandro.ui.components.scrollDeltaToReveal
@@ -113,6 +115,7 @@ fun InboxScreen(
     val isTracksEmpty = items.loadState.refresh is LoadState.NotLoading && items.itemCount == 0
     val accounts by viewModel.accounts.collectAsState()
     val totalInboxCount by viewModel.totalInboxCount.collectAsState()
+    val selectedIds by viewModel.selectedIds.collectAsState()
 
     LaunchedEffect(scanProgress.error) {
         val msg = scanProgress.error ?: return@LaunchedEffect
@@ -133,9 +136,13 @@ fun InboxScreen(
         }
     }
 
-    // Intercept back button when drilled into an account
-    BackHandler(enabled = selectedAccount != null) {
-        viewModel.selectAccount(null)
+    // Intercept back button: selection is cleared first, then returns to accounts list
+    BackHandler(enabled = selectedIds.isNotEmpty() || selectedAccount != null) {
+        if (selectedIds.isNotEmpty()) {
+            viewModel.clearSelection()
+        } else {
+            viewModel.selectAccount(null)
+        }
     }
 
     Scaffold(
@@ -397,9 +404,10 @@ fun InboxScreen(
                             onRefresh = { viewModel.triggerScan() },
                             modifier = Modifier.fillMaxSize()
                         ) {
+                            val listBottomPadding = LocalListBottomInset.current + if (selectedIds.isNotEmpty()) 64.dp else 0.dp
                             LazyColumn(
                                 state = listState,
-                                contentPadding = PaddingValues(bottom = LocalListBottomInset.current),
+                                contentPadding = PaddingValues(bottom = listBottomPadding),
                                 modifier = Modifier.fillMaxSize()
                             ) {
                                 items(
@@ -408,63 +416,87 @@ fun InboxScreen(
                                     contentType = items.itemContentType { "track_row" }
                                 ) { i ->
                                     val trackWithLinks = items[i] ?: return@items
-                                    val isCurrent = playerState.currentTrack?.id == trackWithLinks.track.id
+                                    val trackId = trackWithLinks.track.id
+                                    val isCurrent = playerState.currentTrack?.id == trackId
                                     val isPlaying = playerState.isPlaying && isCurrent
+                                    val isSelected by remember(trackId) {
+                                        derivedStateOf { trackId in selectedIds }
+                                    }
+                                    val selectionActive by remember {
+                                        derivedStateOf { selectedIds.isNotEmpty() }
+                                    }
+                                    val hasDownloadLink = remember(trackWithLinks.links) {
+                                        trackWithLinks.links.any { it.category == "download" }
+                                    }
 
-                                    TrackRow(
-                                        trackWithLinks = trackWithLinks,
-                                        isPlaying = isPlaying,
-                                        isActive = isCurrent,
-                                        onPlayPreviewClick = {
-                                            viewModel.playPreview(trackWithLinks.track)
-                                        },
-                                        onExpandedChange = { expanded ->
-                                            revealJob?.cancel()
-                                            if (expanded) {
-                                                viewModel.onTrackExpanded(trackWithLinks)
-                                                revealJob = coroutineScope.launch {
-                                                    val marginPx = with(density) { 60.dp.roundToPx() }
-                                                    animateScrollToRevealTrack(listState, trackWithLinks.track.id, marginPx)
-                                                }
+                                    SwipeSelectRow(
+                                        onSwipeSelect = {
+                                            if (!viewModel.toggleSelection(trackId, hasDownloadLink)) {
+                                                android.widget.Toast.makeText(context, "No download link", android.widget.Toast.LENGTH_SHORT).show()
                                             }
-                                        },
-                                        onDownloadLinkClick = { link ->
-                                            try {
-                                                val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(link.url)).apply {
-                                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                                }
-                                                context.startActivity(browserIntent)
-                                            } catch (_: Exception) {}
-
-                                            val trackId = trackWithLinks.track.id
-                                            viewModel.moveToQueue(trackId)
-
-                                            coroutineScope.launch {
-                                                val result = snackbarHostState.showSnackbar(
-                                                    message = "Moved to Queue",
-                                                    actionLabel = "Undo",
-                                                    duration = SnackbarDuration.Short
-                                                )
-                                                if (result == SnackbarResult.ActionPerformed) {
-                                                    viewModel.undoMoveToQueue(trackId)
-                                                }
-                                            }
-                                        },
-                                        onSocialLinkClick = { link ->
-                                            try {
-                                                val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(link.url)).apply {
-                                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                                }
-                                                context.startActivity(browserIntent)
-                                            } catch (_: Exception) {}
                                         }
-                                    )
+                                    ) {
+                                        TrackRow(
+                                            trackWithLinks = trackWithLinks,
+                                            isPlaying = isPlaying,
+                                            isActive = isCurrent,
+                                            isSelected = isSelected,
+                                            selectionActive = selectionActive,
+                                            onToggleSelect = {
+                                                if (!viewModel.toggleSelection(trackId, hasDownloadLink)) {
+                                                    android.widget.Toast.makeText(context, "No download link", android.widget.Toast.LENGTH_SHORT).show()
+                                                }
+                                            },
+                                            onPlayPreviewClick = {
+                                                viewModel.playPreview(trackWithLinks.track)
+                                            },
+                                            onExpandedChange = { expanded ->
+                                                revealJob?.cancel()
+                                                if (expanded) {
+                                                    viewModel.onTrackExpanded(trackWithLinks)
+                                                    revealJob = coroutineScope.launch {
+                                                        val marginPx = with(density) { 60.dp.roundToPx() }
+                                                        animateScrollToRevealTrack(listState, trackWithLinks.track.id, marginPx)
+                                                    }
+                                                }
+                                            },
+                                            onDownloadLinkClick = { link ->
+                                                try {
+                                                    val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(link.url)).apply {
+                                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                    }
+                                                    context.startActivity(browserIntent)
+                                                } catch (_: Exception) {}
+
+                                                viewModel.moveToQueue(trackId)
+
+                                                coroutineScope.launch {
+                                                    val result = snackbarHostState.showSnackbar(
+                                                        message = "Moved to Queue",
+                                                        actionLabel = "Undo",
+                                                        duration = SnackbarDuration.Short
+                                                    )
+                                                    if (result == SnackbarResult.ActionPerformed) {
+                                                        viewModel.undoMoveToQueue(trackId)
+                                                    }
+                                                }
+                                            },
+                                            onSocialLinkClick = { link ->
+                                                try {
+                                                    val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(link.url)).apply {
+                                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                    }
+                                                    context.startActivity(browserIntent)
+                                                } catch (_: Exception) {}
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }
 
                         BackToTopButton(
-                            visible = showBackToTop,
+                            visible = showBackToTop && selectedIds.isEmpty(),
                             onClick = {
                                 coroutineScope.launch {
                                     if (listState.firstVisibleItemIndex > 25) {
@@ -478,6 +510,34 @@ fun InboxScreen(
                                 .align(Alignment.BottomCenter)
                                 .padding(bottom = 12.dp + LocalListBottomInset.current)
                         )
+
+                        if (selectedIds.isNotEmpty()) {
+                            SelectionBar(
+                                selectedCount = selectedIds.size,
+                                onMoveToQueueClick = {
+                                    coroutineScope.launch {
+                                        val movedIds = viewModel.moveSelectedToQueue()
+                                        if (movedIds.isNotEmpty()) {
+                                            val count = movedIds.size
+                                            val result = snackbarHostState.showSnackbar(
+                                                message = "$count moved to Queue",
+                                                actionLabel = "Undo",
+                                                duration = SnackbarDuration.Short
+                                            )
+                                            if (result == SnackbarResult.ActionPerformed) {
+                                                viewModel.undoBulkMove(movedIds)
+                                            }
+                                        }
+                                    }
+                                },
+                                onClearClick = {
+                                    viewModel.clearSelection()
+                                },
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = 12.dp + LocalListBottomInset.current)
+                            )
+                        }
                     }
                 }
             }
