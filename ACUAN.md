@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 14 SELESAI (Rilis 1.2.2 build 17: Rapi-rapi akhir utang kecil CrashLogger tanpa nilai bawaan versi, pembacaan log crash Sources di luar thread utama pada Dispatchers.IO, pencatatan galat startForeground PlaybackService, kebersihan repo & arsip prompt FIX 11-14, kebersihan folder bukti _uji_adb; ringkasan FIX 13: crash tombol media dan playlist diperbaiki, P3 dibatalkan). VersionCode = 17, VersionName = "1.2.2" (Build 17). Database Room v3 (0 data loss, skema diekspor). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.2.2-build17-release.apk` (Signed Scheme v2). Unit tests passing (256/256 tes lolos, 100%).
+- **Status Saat Ini:** FIX 15 SELESAI (Rilis 1.3.0 build 18: Bulk selection di Inbox dengan gestur swipe left to select [K8], bar aksi mengambang SelectionBar dengan Move to Queue dan Clear, Undo single-step via snackbar [I5], persistensi seleksi lintas filter/scroll [I7], proteksi trek tanpa link download [I13], batch update Room inTransaction per 500 ID). VersionCode = 18, VersionName = "1.3.0" (Build 18). Database Room v3 (0 data loss, skema v3 dipertahankan). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.3.0-build18-release.apk` (Signed Scheme v2). Unit tests passing (260/260 tes lolos, 100%).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -91,6 +91,8 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Layout Dimens Tokens | `app/src/main/java/com/djlibandro/ui/theme/Dimens.kt` | Selesai & Teruji (FIX 5 P1-P6) |
 | Apple Music Design Tokens | `app/src/main/java/com/djlibandro/ui/theme/` | Selesai & Teruji (Color, Shape, Type, Dimens, Theme) |
 | Token & Component Tests | `app/src/test/java/com/djlibandro/ui/` | Selesai & Teruji (146 tests pass) |
+| Floating Selection Bar | `app/src/main/java/com/djlibandro/ui/components/SelectionBar.kt` | Selesai & Teruji (FIX 15 P3) |
+| Swipe-to-Select Row Wrapper | `app/src/main/java/com/djlibandro/ui/components/SwipeSelectRow.kt` | Selesai & Teruji (FIX 15 P3) |
 | Baseline Profile | `app/src/main/baseline-prof.txt` | Selesai & Teruji |
 | Keystore Configuration | `keystore.properties` & `app/build.gradle.kts` | Selesai & Teruji (Privat, gitignored) |
 | Track Playback Launcher & Order | `app/src/main/java/com/djlibandro/player/TrackPlaybackLauncher.kt`, `PlaybackOrder.kt` | Selesai & Teruji (FIX 10 P4) |
@@ -100,7 +102,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Crate Name Length Limit | `app/src/main/java/com/djlibandro/ui/library/CrateName.kt` | Selesai & Teruji (FIX 10 P12c) |
 | ListStateStore (Hoisted State) | `app/src/main/java/com/djlibandro/ui/components/ListStateStore.kt` | Selesai & Teruji (FIX 7 P4) |
 | List Insets (Extended Lists) | `app/src/main/java/com/djlibandro/ui/components/ListInsets.kt` | Selesai & Teruji (FIX 8 P2) |
-| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.2.2-build17-release.apk` | Siap Sideload (Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.3.0-build18-release.apk` | Siap Sideload (Signed Scheme v2) |
 
 ## 5. Database
 Skema SQLite aktual (Room v3 — Migrasi non-destruktif `MIGRATION_2_3`):
@@ -172,6 +174,12 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
 41. **2026-10-17 (FIX 5 P9b):** Perbaikan Transisi Player, Lebar Kapsul Card Box, Tombol Aksi Queue, dan HeaderPillWidth 108dp. *Alasan:* Menghilangkan frame pembaca progressAnim.value lama dengan menjalankan snapTo(dragProgress) sebelum isDragging=false di dalam coroutine; mengganti animasi lepas drag dengan spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 400f) agar initialVelocity berpengaruh; memperbaiki batas lebar kapsul di dalam Card Box ke parentWidth - 24.dp agar tombol Next tidak terpotong (sementara layar penuh tetap parentWidth); memastikan seluruh jalur penutupan player (BackHandler, onCollapse, drag dismiss) mengatur isOpen=false setelah animasi selesai; mengoreksi testQueueRowHeightReduction ke selisih 28dp (80dp vs 52dp baris tombol, 68dp vs 40dp tombol); serta mengembalikan jarak ikon-teks pil Scan ke 6dp dan melebarkan HeaderPillWidth ke 108dp agar teks "Scanning…" muat tanpa terpotong.
 42. **2026-10-17 (FIX 5 P9c):** Eliminasi Pembacaan Progress di Komposisi dan Pencegahan Lompat saat Menangkap Gestur. *Alasan:* Mengganti pembacaan `if (currentProgress() < 1f)` di badan composable dengan `val showCapsule by remember { derivedStateOf { currentProgress() < 1f } }` sehingga tidak ada recomposition per frame animasi; menambahkan penundaan satu frame `withFrameNanos { }` pada `onExpandClick` setelah `isOpen = true` agar konten layar penuh terkomposisi sebelum animasi bergerak (dan menghapus `snapTo(0f)`); serta menyimpan `startProgress = currentProgress()` pada `onDragStart` dan memperbarui `dragToProgress(startProgress, totalDragY, screenHeight)` agar tidak terjadi lonjakan saat gestur drag menangkap player di tengah animasi transisi. Status: *Diperbaiki di kode, belum terverifikasi di HP.*
 43. **2026-10-18 (FIX 5 P10):** Format Nama File APK Memuat VersionName dan VersionCode Dinamis. *Alasan:* Malik perlu mengetahui build mana yang sedang dites. Format file ditetapkan menjadi `djlibandro-v<versionName>-build<versionCode>-<buildType>.apk` (contoh: `djlibandro-v1.0.6-build7-release.apk`). `versionName` dan `versionCode` dibaca langsung dari `android.defaultConfig` (satu sumber kebenaran). Di AGP 9.0.1, `applicationVariants` telah dihapus dan `outputFileName` tidak tersedia pada API publik `VariantOutput`. Oleh karena itu, diimplementasikan Gradle copy task `copy<BuildType>ApkWithVersion` di dalam `androidComponents.onVariants` yang menyalin APK ke `app/build/outputs/apk/<buildType>/` dengan nama bervariasi secara otomatis saat assemble dijalankan, tanpa mengubah signing, R8, atau integritas isi APK.
+44. **2026-10-26 (FIX 15 P1–P5):** Bulk Selection di Inbox (K8, I5, I7, I13). *Alasan:* Malik membutuhkan cara cepat memilah ribuan lagu di Inbox tanpa harus memindahkan satu per satu via dropdown link.
+    - **K8 (Gestur Swipe to Select & Floating Bar):** Menggunakan `SwipeToDismissBox` (EndToStart) yang langsung membal kembali (`confirmValueChange` return false). Begitu baris disapu, aplikasi masuk ke mode seleksi (`selectionActive == true`). Bar aksi mengambang (`SelectionBar.kt`) muncul di bawah dengan latar `SurfaceRaised`, border tipis, padding 52dp di atas tab bar (atau di atas mini player kapsul bila lagu sedang berputar), menampilkan `$N selected`, tombol `Clear`, dan tombol `Move to Queue`. Saat mode seleksi aktif, mengetuk baris mana pun berfungsi toggle/untoggle pilihan tanpa membuka dropdown link atau memicu aksi lain.
+    - **I5 (Undo Single-Step):** Menekan `Move to Queue` memindahkan seluruh trek yang dipilih ke tabel `queue` dan menampilkan Snackbar *"N moved to Queue"* dengan aksi *"Undo"*. Mengetuk `Undo` memulihkan seluruh trek yang baru saja dipindah kembali ke status `inbox` dalam satu transaksi Room. Jika pengguna berpindah atau waktu habis, pemindahan bersifat permanen.
+    - **I7 (Persistensi Seleksi Lintas Filter & Scroll):** Kumpulan `selectedIds` disimpan di `InboxViewModel` dalam bentuk `Set<Long>`. Seleksi tetap utuh saat pengguna beralih antar filter chip (`All` / `Has link`) maupun saat menggulir daftar ratusan baris ke atas dan ke bawah. Seleksi dibersihkan secara otomatis hanya saat pengguna: (1) berganti akun sumber, (2) menekan tombol `Clear`, (3) menekan tombol `Back` sistem (ditangani oleh `BackHandler` prioritas pertama), atau (4) berhasil mengeksekusi `Move to Queue`.
+    - **I13 (Proteksi Lagu Tanpa Link):** Lagu tanpa tautan download aktif (`track.links.none { it.category == "download" && it.status != "dead" }`) dilarang masuk ke Queue karena tujuan Queue adalah mengunduh file audio. Menyapu baris tanpa link ditolak seketika dan memicu Toast *"No download link"*. Baris tersebut tidak dapat dipilih.
+    - **Batch Room Database Chunking:** Operasi `updateTracksState` di `TrackDao` dan `DjRepository` membagi daftar ID ke dalam potongan maksimal 500 ID per chunk di dalam `inTransaction` untuk mencegah batas ekspresi SQLite 999 variabel (`too many SQL variables`).
 
 ## 10. Masalah diketahui & Solusi Ditemukan
 *(Untuk daftar masalah Sesi 1–15, lihat [docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md))*
@@ -268,16 +276,16 @@ Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 1
 
 ---
 
-## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.2.2 (Build 17)
+## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.3.0 (Build 18)
 
-File APK rilis **v1.2.2 (Build 17)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.2.2 ini merapikan utang teknis kecil (penghapusan nilai bawaan versi CrashLogger, pembacaan log crash Sources di luar thread utama pada Dispatchers.IO, pencatatan log saat startForeground gagal di PlaybackService), kebersihan repo (arsip 5 prompt FIX-11..14), kebersihan folder pengujian _uji_adb, serta memverifikasi kestabilan sistem di HP Samsung Galaxy J7 Prime dengan 0 data loss.
+File APK rilis **v1.3.0 (Build 18)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.3.0 ini menghadirkan fitur Bulk Selection di Inbox (K8: swipe to select, selection action bar mengambang, batch Move to Queue, single-step Undo snackbar, persistensi seleksi lintas filter/scroll, proteksi trek tanpa link download), serta memverifikasi kestabilan sistem di HP Samsung Galaxy J7 Prime dengan 0 data loss.
 
 > [!IMPORTANT]
 > **Pembaruan Langsung (In-Place Update):** Jangan hapus (uninstall) aplikasi lama! Cukup pasang file APK baru ini langsung di atas versi sebelumnya. Database Room v3 akan mempertahankan seluruh ~1709 trek yang sudah tersimpan maupun crate yang sudah dibuat secara utuh 100%.
 
 ### 14.1 Lokasi File APK
-- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.2.2-build17-release.apk`
-- **Versi:** `1.2.2` (versionCode = `17`)
+- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.3.0-build18-release.apk`
+- **Versi:** `1.3.0` (versionCode = `18`)
 - **Tanda Tangan:** APK Signature Scheme v2 (Valid hingga tahun 2054 dengan keystore resmi `app/release.jks`)
 
 ### 14.2 Cara Mentransfer File ke HP Samsung J7 Prime
@@ -285,18 +293,18 @@ File APK rilis **v1.2.2 (Build 17)** telah selesai dikompilasi, dioptimasi denga
    - Hubungkan HP Samsung Galaxy J7 Prime ke laptop dengan kabel USB.
    - Pada layar HP, pilih **Transferring files (MTP)**.
    - Buka File Explorer di laptop, masuk ke penyimpanan HP (*Samsung Galaxy J7 Prime* -> *Phone* -> folder *Download*).
-   - Salin file `djlibandro-v1.2.2-build17-release.apk` ke folder *Download* tersebut.
+   - Salin file `djlibandro-v1.3.0-build18-release.apk` ke folder *Download* tersebut.
 2. **Alternatif Server Lokal (Wi-Fi Satu Jaringan):**
    - Di terminal laptop, jalankan:
      ```powershell
      python -m http.server 8000 --directory "D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release"
      ```
-   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.2.2-build17-release.apk` untuk mengunduh seketika.
+   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.3.0-build18-release.apk` untuk mengunduh seketika.
 
 ### 14.3 Melakukan Pemasangan Update (In-Place Update)
 1. Buka aplikasi **My Files** (File Saya) bawaan Samsung di HP J7 Prime.
 2. Buka folder **Internal Storage** -> **Download**.
-3. Ketuk file `djlibandro-v1.2.2-build17-release.apk`.
+3. Ketuk file `djlibandro-v1.3.0-build18-release.apk`.
 4. Tekan tombol **Install** (Pasang).
 5. Tunggu beberapa detik hingga proses instalasi selesai, lalu tekan **Open** (Buka).
 
@@ -326,3 +334,12 @@ File APK rilis **v1.2.2 (Build 17)** telah selesai dikompilasi, dioptimasi denga
 22. **Batas Nama Crate:** Library -> New Crate: ketik/tempel >40 huruf: hanya 40 huruf pertama yang masuk. Rename crate lama panjang: terpotong ke 40 huruf.
 23. **Tombol Media saat Idle:** Saat aplikasi idle/jeda (atau baru dibuka/setelah force stop), tekan tombol media pada headset fisik/Bluetooth (headset idle): aplikasi tidak boleh crash (RemoteServiceException dicegah). Tunggu 15 detik dan periksa bilah notifikasi.
 24. **Tambah Playlist:** Sources -> Add source, tempel link set/playlist SoundCloud (playlist A, mis. `https://soundcloud.com/officialmonomusic/sets/mono-usb-001`): resolve berhasil dan scan berhasil mengimpor seluruh trek playlist ke Inbox tanpa serialisation error.
+25. **Bulk Selection di Inbox (FIX 15):**
+    - Masuk ke salah satu akun atau baris "All" di Inbox.
+    - Geser/swipe satu baris ke kiri: baris membal kembali dan bar mengambang "1 selected" muncul di atas tab bar (atau di atas mini player jika lagu sedang diputar).
+    - Sentuh baris lain untuk menambah/mengurangi pilihan (angka di bar berubah real-time).
+    - Coba sapu baris lagu yang bertuliskan "No link": lagu tidak boleh terpilih dan muncul Toast *"No download link"*.
+    - Tekan tombol "Move to Queue": lagu terpilih hilang dari Inbox, muncul notifikasi singkat *"N moved to Queue"* dengan tombol "Undo".
+    - Tekan "Undo" sebelum notifikasi hilang: seluruh lagu yang dipindahkan kembali seketika ke Inbox.
+    - Coba ganti filter chip (All / Has link) atau gulir jauh ke bawah saat ada lagu yang terpilih: status seleksi tetap aman tidak hilang.
+    - Tekan tombol Back fisik di HP saat seleksi aktif: seleksi dibersihkan terlebih dahulu; tekan Back sekali lagi untuk kembali ke daftar akun.

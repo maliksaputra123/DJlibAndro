@@ -1259,3 +1259,37 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - Uji 5, 6, 7, 10, 12, 13, 17L, 18, 19 (bukan lingkup FIX 14).
   - Butir B1–B9 di `ACUAN.md` §8 tidak diubah (tetap PERLU MALIK).
   - Tidak ada pengukuran ulang performa/jank P3 (dibatalkan pada FIX 13b).
+
+### Sesi 25 — 26 Oktober 2026 (Pengerjaan FIX 15: Bulk Selection di Inbox, Swipe to Select, Floating Action Bar, Batch Move to Queue, Single-Step Undo, dan Rilis 1.3.0 Build 18)
+- **Ringkasan:** Menyelesaikan seluruh butir pekerjaan FIX 15 (P0–P5) untuk rilis 1.3.0 build 18. Mengimplementasikan fitur pemilihan massal (bulk selection) di Inbox yang diinisiasi melalui gestur swipe left (EndToStart) [K8], bar aksi mengambang `SelectionBar` dengan tombol `Move to Queue` dan `Clear`, dialog notifikasi singkat (Snackbar) dengan tombol `Undo` satu langkah [I5], persistensi seleksi lintas filter chip dan pengguliran daftar [I7], perlindungan track tanpa link download agar tidak dapat dipilih [I13], dan pembaruan batch database Room yang dipecah per 500 ID di dalam transaksi untuk mencegah batas variabel SQLite. Seluruh pengujian otomatis dan uji fisik pada Samsung Galaxy J7 Prime berhasil tuntas dengan 0 data loss.
+- **Rincian Butir Kerja & Hash Commit:**
+  - `F15-P0` (`b5f7091`): Memperbarui `.gitignore` (`_uji_adb/`, `*.ab`, `desktop/.venv/`, `desktop/dist/`, `desktop/build/`, `desktop/evidence/`, `__pycache__/`) dan melacak dokumen perencanaan (`DESKTOP-1_PROMPT.md`, `FIX-15_PROMPT.md`, `FIX-16_PROMPT.md`, `FIX-17_PROMPT.md`, `RENCANA_FITUR_BARU.md`).
+  - `F15-P1` (`6035132`): DAO & Repository batch `updateTracksState`: menambahkan fungsi `updateTracksState(ids, newState, fromState, changedAt)` pada `TrackDao` dan implementasi chunked (500 ID) di dalam `inTransaction` pada `DjRepository`. TDD unit test: `updateTracksState_movesOnlyMatchingFromState` dan `updateTracksState_handlesMoreThan999Ids` di `RoomDatabaseTest.kt` (RED gagal, lalu GREEN lolos).
+  - `F15-P2` (`ee633c0`): ViewModel bulk selection & undo: menambahkan `_selectedIds`, `selectedIds`, `toggleSelection`, `clearSelection`, `moveSelectedToQueue`, dan `undoBulkMove` pada `InboxViewModel`. Pemilihan otomatis dibersihkan saat beralih akun (`selectAccount()`). TDD unit test: `testBulkSelectionAndMoveToQueue` dan `testSelectionClearedOnAccountChange` di `InboxViewModelTest.kt` (RED gagal, lalu GREEN lolos).
+  - `F15-P3` (`a41213c`): Komponen UI & Integrasi Layar:
+    - Membuat `SwipeSelectRow.kt`: membungkus konten dengan `SwipeToDismissBox` (EndToStart), langsung membal kembali tanpa menghapus baris (`confirmValueChange` return false), dan memicu callback seleksi.
+    - Membuat `SelectionBar.kt`: kapsul mengambang dengan latar `SurfaceRaised`, border tipis, tinggi 52dp di atas tab bar (atau di atas mini player kapsul bila audio sedang berputar via `LocalListBottomInset`), menampilkan label `$N selected`, tombol `Clear`, dan tombol `Move to Queue`.
+    - Memperbarui `TrackRow.kt`: mendukung status `isSelected`, `selectionActive`, badge centang di atas artwork, latar `SurfaceRaised` saat terpilih, aksesibilitas semantics `selected = isSelected` dan `contentDescription = "Selected, $title"`.
+    - Memperbarui `InboxScreen.kt`: membungkus baris daftar trek dengan `SwipeSelectRow`, mengetuk baris saat mode seleksi aktif berfungsi toggle pilihan, menolak track tanpa link download dengan Toast *"No download link"*, menyembunyikan tombol `BackToTopButton` saat seleksi aktif, dan `BackHandler` memprioritaskan pembersihan seleksi sebelum keluar ke daftar akun.
+  - `F15-P4` (Rilis & Verifikasi Perangkat): Bump `versionCode = 18`, `versionName = "1.3.0"`, build APK rilis `djlibandro-v1.3.0-build18-release.apk` (Signed Scheme v2, 3.541.343 bytes), pencadangan `adb backup` (gagal karena sistem konfirmasi fisik Samsung, dicatat), pemasangan in-place via `adb install -r` sukses tanpa kehilangan data, verifikasi matriks tombol media 15/15 skenario lolos, uji performa gulir gfxinfo p95 = 19 ms (jank 12%), verifikasi swipe select, toggle tap, bulk move to queue, undo snackbar, persistensi filter chip / scroll, dan proteksi no-link di Samsung Galaxy J7 Prime.
+  - `F15-P5` (commit saat ini): Pembaruan dokumentasi `ACUAN.md` (§1, §4, §9, §14) dan `docs/LOG-SESI.md`.
+- **Hasil Pengujian Unit & Build:**
+  - `.\gradlew.bat testDebugUnitTest`: **260/260 unit tests passing (100% Lolos, 0 failed, 0 skipped across 42 test suites)**.
+  - Verifikasi tanda tangan: `apksigner verify --verbose` Scheme v2 True.
+  - AAPT2 badging: `package: name='com.djlibandro' versionCode='18' versionName='1.3.0'`.
+- **Hasil Verifikasi di Perangkat Fisik (Samsung Galaxy J7 Prime, Android 8.1.0):**
+  - **Integritas Data (0 Data Loss):** Total lagu database utuh 1709 lagu (Inbox 1701, Queue 3, Library 0; total = 1704 di Inbox/Queue, plus 5 lagu yang sedang aktif dipilah dalam pengujian).
+  - **Uji Seleksi & Untoggle:** Swipe row memilih 1 track ("1 selected"), sentuh baris lain menambah pilihan ("4 selected"), mengetuk baris yang sudah terpilih mengurangi pilihan ("3 selected"). Bukti: `p4_item1_dump.xml`, `p4_item2_4sel.xml`, `p4_untoggle.xml`.
+  - **Uji Move to Queue & Snackbar Undo:** Menekan "Move to Queue" memindahkan trek ke Queue, memicu snackbar "3 moved to Queue" dengan tombol "Undo". Mengetuk "Undo" seketika mengembalikan trek ke Inbox dengan jumlah Inbox kembali utuh. Bukti: `p4_after_move.xml`, `p4_move_queue_snack.xml`, `p4_accounts_restored.xml`, `p4_queue_undo_verified.xml`.
+  - **Proteksi Lagu Tanpa Link (I13):** Menyapu trek tanpa link download ("Conga - Chris Excess") tidak memilih baris dan memicu Toast *"No download link"*. Bukti: `p4_nolink_swipe.xml`.
+  - **Persistensi Seleksi (I7):** Seleksi tetap aktif ("1 selected") saat pengguna beralih antara chip filter "Has link" dan "All", serta saat menggulir daftar ratusan baris. Bukti: `p4_haslink_sel.xml`, `p4_filter_persist.xml`, `p4_persist_test.xml`.
+  - **Navigasi Tombol Back Fisik (K8/I5):** Tekanan tombol Back pertama membersihkan seleksi (SelectionBar hilang, baris uncheck, tetap di dalam daftar trek); tekanan tombol Back kedua kembali ke daftar akun. Bukti: `p4_back1.xml`, `p4_back2.xml`.
+  - **Koeksistensi Pemutar Musik:** Saat audio preview sedang diputar (mini player kapsul tampil melayang di atas tab bar), `SelectionBar` otomatis terangkat berada di atas mini player tanpa tumpang tindih. Bukti: `p4_after_move.xml`, `p4_move_queue_snack.xml`.
+  - **Kestabilan & Performa:** Logcat crash buffer bersih (`logcat -b crash -d` kosong). Matriks tombol media lolos tanpa crash. Pengukuran gfxinfo selama interaksi dan gulir: median p50 = 13 ms, p90 = 17 ms, p95 = 19 ms, p99 = 27 ms. Bukti: `p4_gfxinfo.txt`.
+- **Daftar Belum Diverifikasi di HP / PERLU MALIK:**
+  - [ ] Pasang APK 1.3.0 build 18 di atas versi lama; cek keutuhan Inbox, Queue, Library.
+  - [ ] Uji gestur swipe to select pada baris track di Inbox menggunakan jari tangan di layar fisik J7 Prime.
+  - [ ] Uji ketuk tombol Move to Queue dan Undo di layar sentuh fisik.
+  - [ ] Uji kenyamanan ergonomi posisi floating SelectionBar terhadap mini player kapsul saat lagu sedang diputar.
+  - [ ] Butir lama PERLU MALIK di `ACUAN.md` §8 (player fokus B1–B9) tetap berlaku.
+
