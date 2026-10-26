@@ -842,4 +842,10 @@ class RoomDatabaseTest {
         val queueCount = trackDao.getTracksByState("queue").first().size
         assertEquals(1200, queueCount)
     }
+
+    @Test
+    fun updateTracksState_emptyIds_returnsZeroWithoutRunningQuery() = runBlocking {
+        val updatedCount = repository.updateTracksState(emptyList(), newState = "queue", fromState = "inbox")
+        assertEquals(0, updatedCount)
+    }
 }

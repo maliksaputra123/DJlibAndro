@@ -1274,9 +1274,16 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - `F15-P4` (Rilis & Verifikasi Perangkat): Bump `versionCode = 18`, `versionName = "1.3.0"`, build APK rilis `djlibandro-v1.3.0-build18-release.apk` (Signed Scheme v2, 3.541.343 bytes), pencadangan `adb backup` (gagal karena sistem konfirmasi fisik Samsung, dicatat), pemasangan in-place via `adb install -r` sukses tanpa kehilangan data, verifikasi matriks tombol media 15/15 skenario lolos, uji performa gulir gfxinfo p95 = 19 ms (jank 12%), verifikasi swipe select, toggle tap, bulk move to queue, undo snackbar, persistensi filter chip / scroll, dan proteksi no-link di Samsung Galaxy J7 Prime.
   - `F15-P5` (commit saat ini): Pembaruan dokumentasi `ACUAN.md` (§1, §4, §9, §14) dan `docs/LOG-SESI.md`.
 - **Hasil Pengujian Unit & Build:**
-  - `.\gradlew.bat testDebugUnitTest`: **260/260 unit tests passing (100% Lolos, 0 failed, 0 skipped across 42 test suites)**.
+  - `.\gradlew.bat testDebugUnitTest`: **262/262 unit tests passing (100% Lolos, 0 failed, 0 skipped across 42 test suites)**.
   - Verifikasi tanda tangan: `apksigner verify --verbose` Scheme v2 True.
   - AAPT2 badging: `package: name='com.djlibandro' versionCode='18' versionName='1.3.0'`.
+- **Review Skeptis & Penguatan (F15-R1):**
+  - Mengoreksi ambang gestur `SwipeToDismissBox` dari 0.5f bawaan ke 0.3f (`ambang ≈ 30% lebar`) sesuai spesifikasi `FIX-15_PROMPT.md` dan membungkus `onSwipeSelect` dengan `rememberUpdatedState` untuk mencegah pemanggilan lambda kadaluarsa (stale closure) saat item `LazyColumn` dikomposisi ulang.
+  - Menyelaraskan latar belakang `SelectionBar.kt` dari `SurfaceDark` ke `SurfaceRaised` agar konsisten dengan pola kapsul mini player dan spesifikasi `ACUAN.md §9`.
+  - Memberikan latar `BgBlack` solid pada baris `SwipeSelectRow` untuk mencegah tembus pandang ikon centang merah pada baris normal yang transparan saat diam (resting state).
+  - Menyempurnakan filter `hasDownloadLink` di `InboxScreen.kt` dengan memeriksa `it.status != "dead"` sesuai klausul I13 di `ACUAN.md`.
+  - Menjadikan ekstraksi `_selectedIds` atomik di dalam `moveSelectedToQueue()` untuk mencegah *race condition* atau klik ganda.
+  - Menambahkan pengujian unit baru untuk pemindahan seleksi kosong dan operasi update Room dengan koleksi ID kosong (total tes naik menjadi 262).
 - **Hasil Verifikasi di Perangkat Fisik (Samsung Galaxy J7 Prime, Android 8.1.0):**
   - **Integritas Data (0 Data Loss):** Total lagu database utuh 1709 lagu (Inbox 1701, Queue 3, Library 0; total = 1704 di Inbox/Queue, plus 5 lagu yang sedang aktif dipilah dalam pengujian).
   - **Uji Seleksi & Untoggle:** Swipe row memilih 1 track ("1 selected"), sentuh baris lain menambah pilihan ("4 selected"), mengetuk baris yang sudah terpilih mengurangi pilihan ("3 selected"). Bukti: `p4_item1_dump.xml`, `p4_item2_4sel.xml`, `p4_untoggle.xml`.

@@ -204,10 +204,13 @@ class InboxViewModel(
 
     /** hasil: id yang dipindah, untuk Undo */
     suspend fun moveSelectedToQueue(): List<Long> {
-        val ids = _selectedIds.value.toList()
+        var ids: List<Long> = emptyList()
+        _selectedIds.update { current ->
+            ids = current.toList()
+            emptySet()
+        }
         if (ids.isEmpty()) return emptyList()
         withContext(ioDispatcher) { repository.updateTracksState(ids, "queue", "inbox") }
-        _selectedIds.value = emptySet()
         return ids
     }
 

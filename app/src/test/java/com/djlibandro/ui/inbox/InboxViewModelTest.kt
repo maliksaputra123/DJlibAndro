@@ -517,4 +517,12 @@ class InboxViewModelTest {
         viewModel.selectAccount(null)
         assertTrue(viewModel.selectedIds.value.isEmpty())
     }
+
+    @Test
+    fun testMoveSelectedToQueue_whenEmpty_returnsEmptyList() = runBlocking {
+        viewModel.clearSelection()
+        val movedIds = viewModel.moveSelectedToQueue()
+        assertTrue(movedIds.isEmpty())
+        assertTrue(viewModel.selectedIds.value.isEmpty())
+    }
 }

@@ -426,7 +426,7 @@ fun InboxScreen(
                                         derivedStateOf { selectedIds.isNotEmpty() }
                                     }
                                     val hasDownloadLink = remember(trackWithLinks.links) {
-                                        trackWithLinks.links.any { it.category == "download" }
+                                        trackWithLinks.links.any { it.category == "download" && it.status != "dead" }
                                     }
 
                                     SwipeSelectRow(

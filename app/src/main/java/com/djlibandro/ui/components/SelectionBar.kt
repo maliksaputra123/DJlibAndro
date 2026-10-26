@@ -32,13 +32,15 @@ import com.djlibandro.ui.theme.ArtworkBorder
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.RadiusMiniPlayer
 import com.djlibandro.ui.theme.RadiusPill
-import com.djlibandro.ui.theme.SurfaceDark
+import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
+import androidx.compose.foundation.layout.sizeIn
 
 /**
  * Bottom action bar shown when tracks are selected in Inbox (FIX-15 P3).
  * Floats above bottom tab bar and above player mini capsule if active.
+ * Uses SurfaceRaised background matching mini player capsule pattern.
  */
 @Composable
 fun SelectionBar(
@@ -60,7 +62,7 @@ fun SelectionBar(
             .padding(horizontal = 16.dp)
             .shadow(elevation = 8.dp, shape = shape)
             .clip(shape)
-            .background(SurfaceDark)
+            .background(SurfaceRaised)
             .border(width = 0.5.dp, color = ArtworkBorder, shape = shape)
             .height(52.dp)
             .padding(horizontal = 16.dp),
@@ -89,6 +91,7 @@ fun SelectionBar(
                             onClick = onClearClick
                         )
                         .alpha(if (isClearPressed) 0.6f else 1f)
+                        .sizeIn(minWidth = 48.dp, minHeight = 36.dp)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
