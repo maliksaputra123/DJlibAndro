@@ -27,3 +27,14 @@ skills/
 /ui-ux-pro-max-skill-2.15.0/
 /no-ai-slop-plugin-1.0.6/
 /*.zip
+
+# Test evidence and backups
+/_uji_adb/
+*.ab
+
+# Desktop app artifacts
+/desktop/.venv/
+/desktop/dist/
+/desktop/build/
+/desktop/evidence/
+__pycache__/
