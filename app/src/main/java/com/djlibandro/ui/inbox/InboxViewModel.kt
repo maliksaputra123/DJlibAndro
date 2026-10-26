@@ -30,7 +30,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class InboxViewModel(
@@ -152,6 +154,7 @@ class InboxViewModel(
     fun selectAccount(account: InboxAccountItem?) {
         _selectedAccount.value = account
         _selectedKind.value = null
+        clearSelection()
     }
 
     fun setSelectedKind(kind: String?) {
@@ -183,6 +186,34 @@ class InboxViewModel(
     fun undoMoveToQueue(trackId: Long) {
         viewModelScope.launch(ioDispatcher) {
             repository.updateTrackState(trackId, "inbox")
+        }
+    }
+
+    private val _selectedIds = MutableStateFlow<Set<Long>>(emptySet())
+    val selectedIds: StateFlow<Set<Long>> = _selectedIds.asStateFlow()
+
+    fun toggleSelection(trackId: Long, hasDownloadLink: Boolean): Boolean {
+        if (!hasDownloadLink && trackId !in _selectedIds.value) return false
+        _selectedIds.update { if (trackId in it) it - trackId else it + trackId }
+        return true
+    }
+
+    fun clearSelection() {
+        _selectedIds.value = emptySet()
+    }
+
+    /** hasil: id yang dipindah, untuk Undo */
+    suspend fun moveSelectedToQueue(): List<Long> {
+        val ids = _selectedIds.value.toList()
+        if (ids.isEmpty()) return emptyList()
+        withContext(ioDispatcher) { repository.updateTracksState(ids, "queue", "inbox") }
+        _selectedIds.value = emptySet()
+        return ids
+    }
+
+    fun undoBulkMove(ids: List<Long>) {
+        viewModelScope.launch(ioDispatcher) {
+            repository.updateTracksState(ids, "inbox", "queue")
         }
     }
 

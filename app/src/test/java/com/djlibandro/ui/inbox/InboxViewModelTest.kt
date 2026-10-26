@@ -441,10 +441,80 @@ class InboxViewModelTest {
         val afterQueueSkrillex = viewModel.orderedIds.first { it.size == 2 }
         assertFalse(afterQueueSkrillex.contains(tC))
 
-        // Disappears from Diplo view as well:
         viewModel.selectAccount(diploAccount)
         kotlinx.coroutines.delay(100)
         val afterQueueDiplo = viewModel.orderedIds.first { it.isEmpty() }
         assertTrue(afterQueueDiplo.isEmpty())
+    }
+
+    @Test
+    fun testBulkSelectionAndMoveToQueue() = runBlocking {
+        val now = System.currentTimeMillis()
+        val t1 = repository.insertTrack(
+            TrackEntity(scTrackId = 101L, title = "T1", artist = "A", permalinkUrl = "p1", durationMs = 1000, state = "inbox", addedAt = now, stateChangedAt = now)
+        )
+        val t2 = repository.insertTrack(
+            TrackEntity(scTrackId = 102L, title = "T2", artist = "A", permalinkUrl = "p2", durationMs = 1000, state = "inbox", addedAt = now, stateChangedAt = now)
+        )
+        val tNoLink = repository.insertTrack(
+            TrackEntity(scTrackId = 103L, title = "T3", artist = "A", permalinkUrl = "p3", durationMs = 1000, state = "inbox", addedAt = now, stateChangedAt = now)
+        )
+
+        // 1. toggleSelection: rejecting track without download link
+        val acceptedNoLink = viewModel.toggleSelection(tNoLink, hasDownloadLink = false)
+        assertFalse(acceptedNoLink)
+        assertFalse(viewModel.selectedIds.value.contains(tNoLink))
+
+        // 2. toggleSelection: adding and removing id
+        val accepted1 = viewModel.toggleSelection(t1, hasDownloadLink = true)
+        assertTrue(accepted1)
+        assertTrue(viewModel.selectedIds.value.contains(t1))
+        assertEquals(1, viewModel.selectedIds.value.size)
+
+        val accepted2 = viewModel.toggleSelection(t2, hasDownloadLink = true)
+        assertTrue(accepted2)
+        assertEquals(setOf(t1, t2), viewModel.selectedIds.value)
+
+        // Untoggle t1
+        val unselected1 = viewModel.toggleSelection(t1, hasDownloadLink = true)
+        assertTrue(unselected1)
+        assertEquals(setOf(t2), viewModel.selectedIds.value)
+
+        // Re-toggle t1
+        viewModel.toggleSelection(t1, hasDownloadLink = true)
+        assertEquals(setOf(t2, t1), viewModel.selectedIds.value)
+
+        // 3. clearSelection
+        viewModel.clearSelection()
+        assertTrue(viewModel.selectedIds.value.isEmpty())
+
+        // 4. moveSelectedToQueue
+        viewModel.toggleSelection(t1, hasDownloadLink = true)
+        viewModel.toggleSelection(t2, hasDownloadLink = true)
+
+        val movedIds = viewModel.moveSelectedToQueue()
+        assertEquals(2, movedIds.size)
+        assertTrue(movedIds.contains(t1))
+        assertTrue(movedIds.contains(t2))
+        assertTrue(viewModel.selectedIds.value.isEmpty())
+
+        assertEquals("queue", repository.getTrackById(t1)?.state)
+        assertEquals("queue", repository.getTrackById(t2)?.state)
+        assertEquals("inbox", repository.getTrackById(tNoLink)?.state)
+
+        // 5. undoBulkMove
+        viewModel.undoBulkMove(movedIds)
+        kotlinx.coroutines.delay(100)
+        assertEquals("inbox", repository.getTrackById(t1)?.state)
+        assertEquals("inbox", repository.getTrackById(t2)?.state)
+    }
+
+    @Test
+    fun testSelectionClearedOnAccountChange() {
+        viewModel.toggleSelection(999L, hasDownloadLink = true)
+        assertEquals(setOf(999L), viewModel.selectedIds.value)
+
+        viewModel.selectAccount(null)
+        assertTrue(viewModel.selectedIds.value.isEmpty())
     }
 }
