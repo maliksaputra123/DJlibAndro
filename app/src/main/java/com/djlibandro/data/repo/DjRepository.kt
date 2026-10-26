@@ -140,6 +140,18 @@ class DjRepository(private val database: AppDatabase) {
         trackDao.updateTrackState(trackId, newState, System.currentTimeMillis())
     }
 
+    suspend fun updateTracksState(ids: Collection<Long>, newState: String, fromState: String): Int {
+        if (ids.isEmpty()) return 0
+        val now = System.currentTimeMillis()
+        return inTransaction {
+            var changed = 0
+            ids.chunked(500).forEach { chunk ->
+                changed += trackDao.updateTracksState(chunk, newState, fromState, now)
+            }
+            changed
+        }
+    }
+
     suspend fun reconcileRecentUnlikes(
         sourceId: Long,
         activeScTrackIds: Set<Long>,

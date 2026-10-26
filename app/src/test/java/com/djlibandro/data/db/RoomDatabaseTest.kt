@@ -786,4 +786,60 @@ class RoomDatabaseTest {
         fetched1 = repository.getAllSources().first().find { it.id == id1 }!!
         assertEquals(999L, fetched1.newestSeenScTrackId)
     }
+
+    @Test
+    fun updateTracksState_movesOnlyMatchingFromState() = runBlocking {
+        val now = 1000L
+        val t1 = TrackEntity(scTrackId = 101L, title = "T1", artist = "A", permalinkUrl = "p1", durationMs = 1000, state = "inbox", addedAt = now, stateChangedAt = now)
+        val t2 = TrackEntity(scTrackId = 102L, title = "T2", artist = "A", permalinkUrl = "p2", durationMs = 1000, state = "queue", addedAt = now, stateChangedAt = now)
+        val t3 = TrackEntity(scTrackId = 103L, title = "T3", artist = "A", permalinkUrl = "p3", durationMs = 1000, state = "inbox", addedAt = now, stateChangedAt = now)
+        val id1 = trackDao.insertTrack(t1)
+        val id2 = trackDao.insertTrack(t2)
+        val id3 = trackDao.insertTrack(t3)
+
+        val updatedCount = repository.updateTracksState(listOf(id1, id2, id3), newState = "queue", fromState = "inbox")
+        assertEquals(2, updatedCount)
+
+        val fetched1 = trackDao.getTrackById(id1)!!
+        val fetched2 = trackDao.getTrackById(id2)!!
+        val fetched3 = trackDao.getTrackById(id3)!!
+
+        assertEquals("queue", fetched1.state)
+        assertTrue(fetched1.stateChangedAt > now)
+
+        assertEquals("queue", fetched2.state)
+        assertEquals(now, fetched2.stateChangedAt)
+
+        assertEquals("queue", fetched3.state)
+        assertTrue(fetched3.stateChangedAt > now)
+        assertEquals(fetched1.stateChangedAt, fetched3.stateChangedAt)
+    }
+
+    @Test
+    fun updateTracksState_handlesMoreThan999Ids() = runBlocking {
+        val now = 1000L
+        val ids = mutableListOf<Long>()
+        repository.inTransaction {
+            for (i in 1..1200) {
+                val t = TrackEntity(
+                    scTrackId = 100000L + i,
+                    title = "Track $i",
+                    artist = "Artist",
+                    permalinkUrl = "p$i",
+                    durationMs = 1000,
+                    state = "inbox",
+                    addedAt = now,
+                    stateChangedAt = now
+                )
+                ids.add(trackDao.insertTrack(t))
+            }
+        }
+        assertEquals(1200, ids.size)
+
+        val updatedCount = repository.updateTracksState(ids, newState = "queue", fromState = "inbox")
+        assertEquals(1200, updatedCount)
+
+        val queueCount = trackDao.getTracksByState("queue").first().size
+        assertEquals(1200, queueCount)
+    }
 }
