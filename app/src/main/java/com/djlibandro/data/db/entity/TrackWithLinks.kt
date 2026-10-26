@@ -13,3 +13,15 @@ data class TrackWithLinks(
     )
     val links: List<LinkEntity> = emptyList()
 )
+
+fun isDownloadLinkActive(category: String?, status: String?): Boolean {
+    return category == "download" && status != "dead"
+}
+
+fun TrackWithLinks.hasActiveDownloadLink(): Boolean {
+    return links.any { isDownloadLinkActive(it.category, it.status) }
+}
+
+fun Collection<LinkEntity>.hasActiveDownloadLink(): Boolean {
+    return any { isDownloadLinkActive(it.category, it.status) }
+}

@@ -525,4 +525,12 @@ class InboxViewModelTest {
         assertTrue(movedIds.isEmpty())
         assertTrue(viewModel.selectedIds.value.isEmpty())
     }
+
+    @Test
+    fun testToggleSelection_rejectedWhenHasDownloadLinkIsFalse() {
+        val trackId = 12345L
+        val accepted = viewModel.toggleSelection(trackId, hasDownloadLink = false)
+        assertFalse(accepted)
+        assertFalse(viewModel.selectedIds.value.contains(trackId))
+    }
 }

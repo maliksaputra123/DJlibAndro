@@ -30,6 +30,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
+import com.djlibandro.data.db.entity.hasActiveDownloadLink
 import com.djlibandro.ui.components.ListStateStore
 import com.djlibandro.ui.components.LocalListBottomInset
 import androidx.compose.foundation.shape.CircleShape
@@ -426,7 +427,7 @@ fun InboxScreen(
                                         derivedStateOf { selectedIds.isNotEmpty() }
                                     }
                                     val hasDownloadLink = remember(trackWithLinks.links) {
-                                        trackWithLinks.links.any { it.category == "download" && it.status != "dead" }
+                                        trackWithLinks.hasActiveDownloadLink()
                                     }
 
                                     SwipeSelectRow(
