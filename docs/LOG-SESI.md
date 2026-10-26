@@ -1293,8 +1293,18 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - **Navigasi Tombol Back Fisik (K8/I5):** Tekanan tombol Back pertama membersihkan seleksi (SelectionBar hilang, baris uncheck, tetap di dalam daftar trek); tekanan tombol Back kedua kembali ke daftar akun. Bukti: `p4_back1.xml`, `p4_back2.xml`.
   - **Koeksistensi Pemutar Musik:** Saat audio preview sedang diputar (mini player kapsul tampil melayang di atas tab bar), `SelectionBar` otomatis terangkat berada di atas mini player tanpa tumpang tindih. Bukti: `p4_after_move.xml`, `p4_move_queue_snack.xml`.
   - **Kestabilan & Performa:** Logcat crash buffer bersih (`logcat -b crash -d` kosong). Matriks tombol media lolos tanpa crash. Pengukuran gfxinfo selama interaksi dan gulir: median p50 = 13 ms, p90 = 17 ms, p95 = 19 ms, p99 = 27 ms. Bukti: `p4_gfxinfo.txt`.
+- **Uji Beban 50 Lagu di HP via ADB (F15-R4):**
+  - **Perangkat & Versi:** Samsung Galaxy J7 Prime (SM-G610F, Android 8.1.0, API 27), rilis **1.3.1 build 19** (`djlibandro-v1.3.1-build19-release.apk`, Signed Scheme v2, 3.548.990 bytes).
+  - **Fokus Jendela:** Sebelum setiap operasi dump UI, fokus jendela diverifikasi melalui `dumpsys window` memastikan `com.djlibandro/com.djlibandro.MainActivity` aktif di layar. Berkas lama `p4_load_sel.xml` yang memuat `com.google.android.gm` telah dihapus.
+  - **Hasil Seleksi 50 Lagu:** Menggunakan `adb input swipe` otomatis di Inbox akun `pukimakssss's Likes` (26 putaran swipe dan scroll). Terpilih tepat 50 lagu (`50 selected`) dalam waktu 384,9 detik (0 stall, 0 crash).
+  - **Hasil Move to Queue (50 lagu):** Menekan tombol `Move to Queue` pada floating bar memindahkan 50 lagu sekaligus ke `queue` dalam waktu 1,79 detik dan memunculkan Snackbar *"50 moved to Queue"* dengan tombol *"Undo"*.
+  - **Hasil Undo (50 lagu):** Mengetuk *"Undo"* pada Snackbar mengembalikan 50 lagu kembali ke status `inbox` dalam waktu 2,09 detik.
+  - **Kestabilan & Diagnostik:**
+    - `logcat -b crash -d`: 0 baris (kosong, tidak ada uncaught exception / crash).
+    - ANR check (`dumpsys activity exit-info`): Tidak ada ANR (None).
+    - Berkas bukti XML terverifikasi paket `com.djlibandro`: `_uji_adb/fix15/r4/p4_50_selected.xml`, `_uji_adb/fix15/r4/p4_50_moved_snack.xml`, `_uji_adb/fix15/r4/p4_50_undo_verified.xml`, `p4_crash.log`, `p4_anr_check.txt`, `p4_load_report.txt`.
 - **Daftar Belum Diverifikasi di HP / PERLU MALIK:**
-  - [ ] Pasang APK 1.3.0 build 18 di atas versi lama; cek keutuhan Inbox, Queue, Library.
+  - [ ] Pasang APK 1.3.1 build 19 di atas versi lama; cek keutuhan Inbox, Queue, Library.
   - [ ] Uji gestur swipe to select pada baris track di Inbox menggunakan jari tangan di layar fisik J7 Prime.
   - [ ] Uji ketuk tombol Move to Queue dan Undo di layar sentuh fisik.
   - [ ] Uji kenyamanan ergonomi posisi floating SelectionBar terhadap mini player kapsul saat lagu sedang diputar.
