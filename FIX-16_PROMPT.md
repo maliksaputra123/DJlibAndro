@@ -1,8 +1,8 @@
 # FIX 16 — MyTag: aturan dari PDF, wizard pertanyaan, penyimpanan tag (Room v3 → v4)
 
-> **Cara pakai:** taruh `Cheat_Sheet_My_Tag_rekordbox.pdf` di `D:\08_VIBECODE_PROJECT\djlibandro\docs\referensi\`, lalu taruh prompt ini di `D:\08_VIBECODE_PROJECT\djlibandro\FIX-16_PROMPT.md` bersama `RENCANA_FITUR_BARU.md`. Perintah: *"Baca ACUAN.md dan RENCANA_FITUR_BARU.md, lalu kerjakan FIX-16_PROMPT.md."*
+> **Cara pakai:** taruh `Cheat_Sheet_My_Tag_rekordbox.md` di `D:\08_VIBECODE_PROJECT\djlibandro\docs\referensi\`, lalu taruh prompt ini di `D:\08_VIBECODE_PROJECT\djlibandro\FIX-16_PROMPT.md` bersama `RENCANA_FITUR_BARU.md`. Perintah: *"Baca ACUAN.md dan RENCANA_FITUR_BARU.md, lalu kerjakan FIX-16_PROMPT.md."*
 >
-> **Dasar:** `Cheat_Sheet_My_Tag_rekordbox.pdf` (sumber kebenaran aturan; teks pertanyaan di bawah disalin dari PDF) dan `djlibandro.zip` build 17 (1.2.2, Room v3). Nomor baris dari zip itu; **verifikasi dulu**. Gradle dan HP tidak dijalankan saat prompt ditulis.
+> **Dasar:** `Cheat_Sheet_My_Tag_rekordbox.md` (sumber kebenaran aturan; teks pertanyaan di bawah disalin dari PDF) dan `djlibandro.zip` build 17 (1.2.2, Room v3). Nomor baris dari zip itu; **verifikasi dulu**. Gradle dan HP tidak dijalankan saat prompt ditulis.
 >
 > **Keputusan terkunci:** K4 (tag hanya ditampilkan; tanpa impor/tulis rekordbox), K5 (tag diisi di HP), K6 (ENERGY dipilih langsung, **BPM tidak diaktifkan**), I1–I4 di `RENCANA_FITUR_BARU.md` §8. **Perlu keputusan Malik (I2):** sub-pertanyaan berisi BPM dibuang; Afro dan House jadi hanya 2 pertanyaan sehingga keduanya harus Ya semua. Satu tabel data memudahkan perubahan.
 

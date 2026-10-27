@@ -2,7 +2,7 @@
 
 > Dokumen induk untuk empat prompt: `FIX-15_PROMPT.md` (HP: bulk select), `FIX-16_PROMPT.md` (HP: MyTag), `FIX-17_PROMPT.md` (HP: crate download + export), `DESKTOP-1_PROMPT.md` (aplikasi desktop baru). Setiap prompt menyuruh agent membaca dokumen ini lebih dulu.
 >
-> **Dasar:** permintaan Malik, jawaban tanya-jawab, `Cheat_Sheet_My_Tag_rekordbox.pdf`, dan kode `djlibandro.zip` (build 17 (1.2.2, Room v3); nomor baris dari sana, agent wajib verifikasi). Gradle dan HP **tidak dijalankan** saat dokumen ini ditulis.
+> **Dasar:** permintaan Malik, jawaban tanya-jawab, `Cheat_Sheet_My_Tag_rekordbox.md`, dan kode `djlibandro.zip` (build 17 (1.2.2, Room v3); nomor baris dari sana, agent wajib verifikasi). Gradle dan HP **tidak dijalankan** saat dokumen ini ditulis.
 
 ## 1. Keputusan Malik (dari tanya-jawab)
 
@@ -119,7 +119,7 @@ BPM/key (tetap nonaktif), sync akun/server, Wi-Fi lokal, tulis ke rekordbox (XML
 | I12 | Impor ulang crate yang sama (`crate.id` sama) | **Ganti** isi crate; tanda "sudah dibuka" dipertahankan untuk `scTrackId` yang sama |
 | I13 | Pembatalan (undo) setelah pindah massal | Pola yang sama dengan pindah satu lagu yang sudah ada (`undoMoveToQueue`): satu aksi **Undo** mengembalikan **tepat** id yang baru dipindah |
 | I16 | Repo git desktop | **Satu repo dengan `djlibandro`** (desktop = subfolder `desktop\`; prefiks commit `D1-Pn`; `.gitignore` induk ditambah di FIX 15 P0) |
-| I17 | Lokasi bukti uji ADB dan cadangan `.ab` | **`D:\08_VIBECODE_PROJECT\djlibandro\_uji_adb\fixN\`** (di dalam folder inti, tetapi di-`.gitignore`); jalur lama `D:\\08_VIBECODE_PROJECT\\_uji_adb\\` tidak dipakai lagi untuk paket ini |\n\n**Aturan lokasi (permintaan Malik):** semua berkas dan folder yang berhubungan dengan aplikasi ini, yang sudah ada maupun yang belum dibuat, berada di `D:\08_VIBECODE_PROJECT\djlibandro\`. Peta: `app\\` (Android) · `desktop\\` (DJ Crate) · `docs\\` · `_uji_adb\\` (bukti, di-ignore) · prompt `FIX-*.md`, `DESKTOP-1_PROMPT.md`, `RENCANA_FITUR_BARU.md` di akar · `Cheat_Sheet_My_Tag_rekordbox.pdf` di `docs\\referensi\\`.\n\n## 9. Cara menjalankan (urutan)
+| I17 | Lokasi bukti uji ADB dan cadangan `.ab` | **`D:\08_VIBECODE_PROJECT\djlibandro\_uji_adb\fixN\`** (di dalam folder inti, tetapi di-`.gitignore`); jalur lama `D:\\08_VIBECODE_PROJECT\\_uji_adb\\` tidak dipakai lagi untuk paket ini |\n\n**Aturan lokasi (permintaan Malik):** semua berkas dan folder yang berhubungan dengan aplikasi ini, yang sudah ada maupun yang belum dibuat, berada di `D:\08_VIBECODE_PROJECT\djlibandro\`. Peta: `app\\` (Android) · `desktop\\` (DJ Crate) · `docs\\` · `_uji_adb\\` (bukti, di-ignore) · prompt `FIX-*.md`, `DESKTOP-1_PROMPT.md`, `RENCANA_FITUR_BARU.md` di akar · `Cheat_Sheet_My_Tag_rekordbox.md` di `docs\\referensi\\`.\n\n## 9. Cara menjalankan (urutan)
 
 **Sekali di awal:** salin `RENCANA_FITUR_BARU.md`, `FIX-15/16/17_PROMPT.md`, `DESKTOP-1_PROMPT.md` ke `D:\08_VIBECODE_PROJECT\djlibandro\` dan PDF ke `docs\referensi\`. Ubah ISIAN (§8) bila perlu. Prasyarat: `git status --short` bersih, tes lulus.
 
