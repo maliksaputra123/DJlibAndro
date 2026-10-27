@@ -100,5 +100,17 @@ class TestApi(unittest.TestCase):
             # sample.djcrate has 6 tracks, 1 has link: null -> 5 unopened items
             self.assertEqual(res["count"], 5)
 
+    def test_import_unexpected_error_sanitized(self):
+        with patch.object(self.store, "save_crate", side_effect=OSError("Disk full [Errno 28]")):
+            res = self.api.import_file(self.sample_path)
+            self.assertFalse(res["success"])
+            self.assertEqual(res["error"], "Import failed: could not save the crate")
+
+            with open(self.sample_path, "r", encoding="utf-8") as f:
+                content = f.read()
+            res2 = self.api.import_content(content)
+            self.assertFalse(res2["success"])
+            self.assertEqual(res2["error"], "Import failed: could not save the crate")
+
 if __name__ == '__main__':
     unittest.main()

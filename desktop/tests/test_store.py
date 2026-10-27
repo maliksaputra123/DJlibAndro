@@ -156,5 +156,45 @@ class TestCrateStore(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.store.save_crate(bad_crate)
 
+    def test_invalid_crate_id_path_traversal_protection(self):
+        parent_dir = os.path.dirname(self.test_dir)
+        parent_files_before = set(os.listdir(parent_dir))
+
+        invalid_ids = [
+            "../../evil",
+            "..\\evil",
+            "a/b",
+            "a\\b",
+            "a:b",
+            "con",
+            "NUL",
+            "",
+            "x" * 65,
+            ".hidden"
+        ]
+        for bad_id in invalid_ids:
+            with self.subTest(bad_id=bad_id):
+                # save_crate raises ValueError
+                bad_crate = {
+                    "format": "djcrate",
+                    "schemaVersion": 1,
+                    "crate": {"id": bad_id, "name": "Bad Crate"},
+                    "tracks": []
+                }
+                with self.assertRaises(ValueError):
+                    self.store.save_crate(bad_crate)
+
+                # get_crate returns None
+                self.assertIsNone(self.store.get_crate(bad_id))
+
+                # delete_crate returns False
+                self.assertFalse(self.store.delete_crate(bad_id))
+
+        # Verify no files were created outside crates_dir (in test_dir or parent_dir)
+        parent_files_after = set(os.listdir(parent_dir))
+        self.assertEqual(parent_files_before, parent_files_after)
+        crates_files = os.listdir(self.store.crates_dir)
+        self.assertEqual(len(crates_files), 0)
+
 if __name__ == '__main__':
     unittest.main()

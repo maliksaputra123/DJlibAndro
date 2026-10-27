@@ -59,9 +59,9 @@ class Api:
             }
         except CrateFileError as e:
             return {"success": False, "error": str(e)}
-        except Exception as e:
+        except Exception:
             logger.exception("Unexpected error importing crate")
-            return {"success": False, "error": f"Import failed: {e}"}
+            return {"success": False, "error": "Import failed: could not save the crate"}
 
     def import_content(self, content_str: str) -> Dict[str, Any]:
         """Parses and imports a .djcrate JSON string directly (e.g. from drag & drop)."""
@@ -83,9 +83,9 @@ class Api:
             }
         except CrateFileError as e:
             return {"success": False, "error": str(e)}
-        except Exception as e:
+        except Exception:
             logger.exception("Unexpected error importing content")
-            return {"success": False, "error": f"Import failed: {e}"}
+            return {"success": False, "error": "Import failed: could not save the crate"}
 
     def list_crates(self) -> List[Dict[str, Any]]:
         """Lists all imported crates."""

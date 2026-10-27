@@ -8,7 +8,8 @@ from app.core.crate_file import (
     CrateFileError,
     format_copy_tags,
     format_chip_tag,
-    format_status_with_marker
+    format_status_with_marker,
+    is_valid_crate_id
 )
 
 class TestCrateFile(unittest.TestCase):
@@ -315,6 +316,38 @@ class TestCrateFile(unittest.TestCase):
         self.assertIsNone(data['tracks'][0]['permalinkUrl'])
         self.assertEqual(data['tracks'][1]['artworkUrl'], "https://i1.sndcdn.com/artworks-1.jpg")
         self.assertEqual(data['tracks'][1]['permalinkUrl'], "https://soundcloud.com/artist/good")
+
+    def test_invalid_crate_ids_rejected(self):
+        invalid_ids = [
+            "../../evil",
+            "..\\evil",
+            "a/b",
+            "a\\b",
+            "a:b",
+            "con",
+            "NUL",
+            "",
+            "x" * 65,
+            ".hidden"
+        ]
+        for bad_id in invalid_ids:
+            with self.subTest(bad_id=bad_id):
+                self.assertFalse(is_valid_crate_id(bad_id), f"ID '{bad_id}' should be invalid")
+                payload = {
+                    "format": "djcrate",
+                    "schemaVersion": 1,
+                    "crate": {"id": bad_id, "name": "Test"},
+                    "tracks": []
+                }
+                with self.assertRaises(CrateFileError) as ctx:
+                    parse_crate_dict(payload)
+                self.assertEqual(str(ctx.exception), "Crate id is not valid")
+
+        # Also verify valid IDs pass
+        valid_ids = ["1", "test-id", "crate-uuid-1", "local-links-40-tracks", "88d94ecd-3b10-4a3f-9dfe-86d6aa9808bd"]
+        for good_id in valid_ids:
+            with self.subTest(good_id=good_id):
+                self.assertTrue(is_valid_crate_id(good_id), f"ID '{good_id}' should be valid")
 
 if __name__ == '__main__':
     unittest.main()

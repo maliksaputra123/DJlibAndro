@@ -4,6 +4,8 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
 
+from app.core.crate_file import is_valid_crate_id
+
 logger = logging.getLogger(__name__)
 
 class CrateStore:
@@ -20,6 +22,20 @@ class CrateStore:
         self.state_file = os.path.join(self.base_dir, "state.json")
 
         os.makedirs(self.crates_dir, exist_ok=True)
+
+    def _crate_path(self, crate_id: Any) -> Optional[str]:
+        """Validates crate_id and ensures target path is strictly within crates_dir."""
+        if not is_valid_crate_id(crate_id):
+            return None
+        cid = str(crate_id)
+        crates_abs = os.path.abspath(self.crates_dir)
+        target = os.path.abspath(os.path.join(crates_abs, f"{cid}.djcrate"))
+        try:
+            if os.path.commonpath([crates_abs, target]) != crates_abs or target == crates_abs:
+                return None
+        except Exception:
+            return None
+        return target
 
     def _load_state(self) -> Dict[str, Any]:
         """Loads state.json safely, returning empty state on corrupt or missing file."""
@@ -61,9 +77,10 @@ class CrateStore:
         raw_id = crate_info.get("id")
         if not raw_id:
             raise ValueError("Crate is missing an 'id'")
-        crate_id = str(raw_id)
+        dest_file = self._crate_path(raw_id)
+        if not dest_file:
+            raise ValueError(f"Invalid crate id: {raw_id}")
 
-        dest_file = os.path.join(self.crates_dir, f"{crate_id}.djcrate")
         tmp_file = dest_file + ".tmp"
 
         with open(tmp_file, "w", encoding="utf-8") as f:
@@ -120,8 +137,8 @@ class CrateStore:
 
     def get_crate(self, crate_id: str) -> Optional[Dict[str, Any]]:
         """Reads a crate and augments its tracks with opened status."""
-        file_path = os.path.join(self.crates_dir, f"{crate_id}.djcrate")
-        if not os.path.isfile(file_path):
+        file_path = self._crate_path(crate_id)
+        if not file_path or not os.path.isfile(file_path):
             return None
 
         try:
@@ -144,7 +161,10 @@ class CrateStore:
 
     def delete_crate(self, crate_id: str) -> bool:
         """Deletes the crate file and removes its opened state."""
-        file_path = os.path.join(self.crates_dir, f"{crate_id}.djcrate")
+        file_path = self._crate_path(crate_id)
+        if not file_path:
+            return False
+
         deleted = False
         if os.path.isfile(file_path):
             try:

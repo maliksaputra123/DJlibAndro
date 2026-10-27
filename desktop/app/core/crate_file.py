@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import logging
 from urllib.parse import urlparse
@@ -8,6 +9,25 @@ logger = logging.getLogger(__name__)
 
 MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_TRACKS_COUNT = 5000
+
+CRATE_ID_REGEX = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+WINDOWS_RESERVED_NAMES = {
+    "CON", "PRN", "AUX", "NUL",
+    "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+    "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+}
+
+def is_valid_crate_id(value: Any) -> bool:
+    """Validates crate ID against regex and Windows reserved device names."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        value = str(value)
+    if not isinstance(value, str):
+        return False
+    if not CRATE_ID_REGEX.match(value):
+        return False
+    if value.upper() in WINDOWS_RESERVED_NAMES:
+        return False
+    return True
 
 class CrateFileError(Exception):
     """Exception raised when .djcrate file is invalid or cannot be parsed."""
@@ -105,8 +125,10 @@ def parse_crate_dict(data: dict) -> dict:
 
     crate_id = crate.get("id")
     crate_name = crate.get("name")
-    if not crate_id or not crate_name:
-        raise CrateFileError("Crate must have 'id' and 'name'")
+    if not crate_name:
+        raise CrateFileError("Crate must have 'name'")
+    if not is_valid_crate_id(crate_id):
+        raise CrateFileError("Crate id is not valid")
 
     tracks_raw = data.get("tracks")
     if not isinstance(tracks_raw, list):
