@@ -31,7 +31,7 @@ desktop/
   build.ps1                 # Skrip build kemasan PyInstaller
   DJCrate.spec              # Spesifikasi PyInstaller
   app/
-    __init__.py             # Package marker
+    __init__.py             # Package marker dan deklarasi VERSION = "0.1.0"
     main.py                 # Entrypoint GUI pywebview dan bridge Api
     core/
       __init__.py           # Package marker
@@ -48,18 +48,21 @@ desktop/
       real_t4_sample.djcrate# Berkas export asli dari HP FIX 17 (3 lagu)
       sample.djcrate        # Fixture buatan tangan lengkap (6 lagu, Unicode, tag campur)
       local_links.djcrate   # Fixture 40 lagu untuk pengujian server lokal
-    test_crate_file.py      # Unit test parsing dan validasi berkas (10 tes)
-    test_store.py           # Unit test penyimpanan dan state (6 tes)
-    test_opener.py          # Unit test pembuka link terinjeksi (4 tes)
-    test_api.py             # Unit test bridge Api tanpa peramban sungguhan (10 tes)
-    run_p4_validation.py    # Skrip validasi menyeluruh server lokal P4
+    test_crate_file.py      # Unit test parsing dan validasi berkas (17 tes, 1 skipped)
+    test_store.py           # Unit test penyimpanan dan state (10 tes)
+    test_opener.py          # Unit test pembuka link terinjeksi (5 tes)
+    test_api.py             # Unit test bridge Api tanpa peramban sungguhan (18 tes)
+    run_e2e_openall.py      # Skrip validasi e2e batch open tautan server lokal
   evidence/
     2026-10-27/
-      app_window.png        # Tangkapan layar antarmuka aplikasi
-      server_access.log     # Log akses server lokal (81 baris request)
+      app_window.png        # Tangkapan layar antarmuka aplikasi awal (Sesi 2)
+      app_window_v2.png     # Tangkapan layar antarmuka aplikasi v0.1.0 (Sesi 3)
+      server_access.log     # Log akses server lokal simulasi Sesi 1 (81 baris request)
+      server_access_full.log # Log akses server lokal skenario full 40 link autentik
+      server_access_stop_resume.log # Log akses server lokal skenario stop-resume (15 lalu 25)
   dist/
     DJCrate/
-      DJCrate.exe           # Executable biner (ukuran bundle: 40.21 MB)
+      DJCrate.exe           # Executable biner (ukuran bundle: 40.22 MB)
 ```
 
 ## 4. Salinan Spesifikasi Berkas `.djcrate` v1 (`RENCANA_FITUR_BARU.md` §4)
@@ -100,18 +103,26 @@ Berkas JSON UTF-8, ekstensi `.djcrate`, nama `<nama-crate>_<yyyyMMdd-HHmm>.djcra
 - **I12:** Impor ulang crate yang sama (`crate.id` sama) mengganti isi dan mempertahankan status opened untuk track ID yang sama.
 - **I15:** Kemasan biner executable PyInstaller diaktifkan.
 
-## 6. Log Sesi
+## 6. Status Pengerjaan
+
+### Sedang dikerjakan
+- Tidak ada (tahap implementasi kode dan tes otomatis selesai).
+
+### Belum dikerjakan
+- Tahap pengujian manual oleh Malik di lingkungan fisik Windows nyata (lihat daftar checklist `PERLU MALIK` pada laporan akhir).
+
+## 7. Log Sesi
 - **Sesi 1 (2026-10-27):**
   - **P0:** Verifikasi lingkungan (Python 3.14.7, pip 26.2.1, pywebview 6.2.1, WebView2 `edgechromium`). Kerangka struktur folder desktop, `.gitignore`, pin `requirements.txt`, kerangka jendela gelap. Commit `D1-P0`.
   - **P1:** TDD `crate_file.py`: parsing format `.djcrate` v1, batasan ukuran 10 MB, 5.000 trek, sanitasi URL aman http/https, fixture buatan tangan `sample.djcrate` (6 lagu, Unicode, kutip, `&`, tag null, status kustom), dan verifikasi parsing berkas asli HP `real_t4_sample.djcrate`. Commit `D1-P1`.
   - **P2:** TDD `store.py` dan `opener.py`: manajemen penyimpanan `%APPDATA%\djcrate`, penulisan atomik, toleransi `state.json` rusak, orkestrasi pembuka tautan dengan jeda 300 ms dan pembatalan `should_stop`. Commit `D1-P2`.
   - **P3:** Implementasi bridge `Api` di `main.py` dan antarmuka web Apple Music dark (`index.html`, `style.css`, `app.js`). Eliminasi total `innerHTML` pada teks data berkas, pintasan keyboard `Ctrl+O`, navigasi keyboard, interaksi chip tag dan copy tags. Commit `D1-P3`.
-  - **P4:** Validasi menyeluruh tanpa internet nyata: 30 tes unit lulus (0 gagal), fixture 40 tautan `local_links.djcrate` terhadap HTTP server lokal `127.0.0.1:8765`, verifikasi penghentian di tengah dan pembukaan sisa tanpa duplikat (81 request unik tercatat di `evidence/2026-10-27/server_access.log`), penolakan URL `javascript:` dan `file:`, penanganan berkas rusak/versi 2/ukuran berlebih, retensi tanda opened pada re-impor, clipboard Copy tags, tangkapan layar `evidence/2026-10-27/app_window.png`. Commit `D1-P4`.
+  - **P4:** Validasi awal: 30 tes unit, fixture 40 tautan `local_links.djcrate` terhadap HTTP server lokal `127.0.0.1:8765`. *Catatan:* log awal mencatat 81 baris request (bukan 81 request unik, melainkan dua kali t01–t40 ditambah `t_safe`). Penolakan URL `javascript:` dan `file:`, penanganan berkas rusak/versi 2/ukuran berlebih, retensi tanda opened pada re-impor, clipboard Copy tags, tangkapan layar `evidence/2026-10-27/app_window.png`. Commit `D1-P4`.
   - **P5:** Pembuatan skrip kemasan `build.ps1` via PyInstaller, integrasi `get_web_dir()` mode frozen, pembuatan biner `dist\DJCrate\DJCrate.exe` (40.21 MB), dan verifikasi peluncuran jendela. Commit `D1-P5`.
   - **P6:** Dokumentasi final `ACUAN.md` dan `README.md`. Commit `D1-P6`.
 - **Sesi 2 (2026-10-27 - Review & Hardening):**
   - **Review & Fix:**
-    - Perbaikan tangkapan layar `evidence/2026-10-27/app_window.png`: sebelumnya GDI `CopyFromScreen` merekam layar hitam (0 byte pixel) dan merekam seluruh layar (3440x1440), diperbaiki menggunakan `CoreWebView2.CapturePreviewAsync` pada UI thread untuk menangkap tepat jendela aplikasi (1080x720) dengan konten nyata (76,5 KB).
+    - Perbaikan tangkapan layar `evidence/2026-10-27/app_window.png`: diperbaiki menggunakan `CoreWebView2.CapturePreviewAsync` pada UI thread untuk menangkap tepat jendela aplikasi (1080x720) dengan konten nyata (76,5 KB).
     - Desain chip tag diselaraskan dengan token HP `TagSummaryRow`: format satu kesatuan `GENRE · ENERGY · VOCAL · STATUS` dengan pemisah interpunct ` · `, melewati nilai null, dan menambahkan penanda teks eksplisit untuk status selain Untested (`★ Proven`, `✕ Flopped`, `• <CustomStatus>`).
     - Penambahan logika Python terpusat `format_copy_tags` dan `format_chip_tag` di `crate_file.py` dengan tes unit komprehensif pada `sample.djcrate` dan `real_t4_sample.djcrate`.
     - Sanitasi URL keamanan pada `artworkUrl` dan `permalinkUrl` (hanya http/https).
@@ -119,4 +130,11 @@ Berkas JSON UTF-8, ekstensi `.djcrate`, nama `<nama-crate>_<yyyyMMdd-HHmm>.djcra
     - Perbaikan validasi `save_crate` di `store.py` bila `crate.id` bernilai None.
     - Pencegahan bug bubbling tombol Enter/Space pada baris lagu yang sebelumnya membuka tautan ketika tombol "Copy tags" ditekan lewat keyboard.
     - Eliminasi DOM churn pada sidebar: pembaruan counter crate dilakukan in-place tanpa menghapus seluruh list sidebar tiap 300 ms.
-    - Total unit test meningkat dari 30 menjadi 37 tes (semua lulus dalam 0.22 detik).
+    - Total unit test meningkat dari 30 menjadi 37 tes.
+- **Sesi 3 (2026-10-27 - DESKTOP-2 Hardening & Verification):**
+  - **P1:** Validasi `crate.id` ketat (`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$` dan penolakan nama device Windows) pada parser dan store `_crate_path` via `os.path.commonpath`, penanganan error ramah pada `Api.import_file` / `import_content`. Commit `D2-P1`.
+  - **P2:** Robust parsing data abnormal: `title`/`artist` non-string/null dikonversi aman, `scTrackId` null/invalid fallback ke `idx-<n>`, deduplikasi track dengan `scTrackId` kembar (pertama disimpan, sisanya diabaikan), fallback `app` ke `{}`. Commit `D2-P2`.
+  - **P3:** Honest link opener: pembuka return `False` dihitung failed dan tidak ditandai opened, konsolidasi `is_safe_http_url` ke `crate_file.py` (hapus duplikasi di `opener.py`), thread-safety pada `CrateStore` (`threading.RLock`) dan `Api` (`_opening_lock`, `self._worker`). Commit `D2-P3`.
+  - **P4:** Penyempurnaan antarmuka: feedback teks copy tags ("Copied!" / "Copy failed"), validasi `api` di awal `handleOpenAll`, penyelarasan warna status tag (hanya teks tebal tanpa merah/hijau), pembatasan lebar chip container 240px dengan text truncation dan tooltip `title`, versi `v0.1.0`, tangkapan layar `evidence/2026-10-27/app_window_v2.png`. Commit `D2-P4`.
+  - **P5:** Bukti uji autentik: tes `test_t5_tagged_if_available` menggunakan `self.skipTest`, 3 tes unit thread pekerja di `test_api.py` (40 sequential delay 39x0.3s, stop 15 & resume 25, handling failure), penggantian skrip simulasi dengan `tests/run_e2e_openall.py` (server HTTP lokal `127.0.0.1:8765`, delay asli >=0.25s, log terpisah `server_access_full.log` dan `server_access_stop_resume.log`). Total 50 tes unit (18 `test_api.py`, 17 `test_crate_file.py` [1 skipped], 5 `test_opener.py`, 10 `test_store.py`). Commit `D2-P5`.
+  - **P6:** Pembuatan ulang executable `dist\DJCrate\DJCrate.exe` (40.22 MB), verifikasi proses hidup dan window title Win32 `DJ Crate`, pembaruan dokumentasi `ACUAN.md` dan `README.md`. Commit `D2-P6`.

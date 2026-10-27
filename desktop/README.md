@@ -1,4 +1,4 @@
-# DJ Crate — Desktop Application
+# DJ Crate — Desktop Application (v0.1.0)
 
 Companion desktop application for `djlibandro` (Windows) to import exported `.djcrate` files, inspect tagged tracks, and batch open download links in the default web browser.
 
@@ -36,9 +36,9 @@ python -m unittest discover tests
 ```
 All unit tests execute without opening an actual browser window.
 
-To run the offline local server validation suite:
+To run the offline local server end-to-end batch open validation suite:
 ```powershell
-python tests/run_p4_validation.py
+python tests/run_e2e_openall.py
 ```
 
 ## Features
