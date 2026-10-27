@@ -29,6 +29,14 @@ def is_valid_crate_id(value: Any) -> bool:
         return False
     return True
 
+def _clean_track_text(val: Any) -> str:
+    """Converts text or numbers to string, returning empty string for None or other types."""
+    if isinstance(val, str):
+        return val
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        return str(val)
+    return ""
+
 class CrateFileError(Exception):
     """Exception raised when .djcrate file is invalid or cannot be parsed."""
     pass
@@ -138,14 +146,27 @@ def parse_crate_dict(data: dict) -> dict:
         raise CrateFileError(f"Track count exceeds 5000 limit ({len(tracks_raw)} tracks)")
 
     cleaned_tracks = []
+    seen_track_ids = set()
     for idx, raw_track in enumerate(tracks_raw):
         if not isinstance(raw_track, dict):
             continue
 
         raw_id = raw_track.get("scTrackId")
-        sc_track_id = raw_id if raw_id is not None else idx
-        title = str(raw_track.get("title", ""))
-        artist = str(raw_track.get("artist", ""))
+        if isinstance(raw_id, int) and not isinstance(raw_id, bool):
+            sc_track_id = raw_id
+        elif isinstance(raw_id, str) and raw_id.strip() != "":
+            sc_track_id = raw_id.strip()
+        else:
+            sc_track_id = f"idx-{idx}"
+
+        sc_track_key = str(sc_track_id)
+        if sc_track_key in seen_track_ids:
+            logger.warning("Duplicate scTrackId %s encountered in track index %s, ignoring duplicate", sc_track_id, idx)
+            continue
+        seen_track_ids.add(sc_track_key)
+
+        title = _clean_track_text(raw_track.get("title"))
+        artist = _clean_track_text(raw_track.get("artist"))
         raw_artwork = raw_track.get("artworkUrl")
         raw_permalink = raw_track.get("permalinkUrl")
 
@@ -197,6 +218,9 @@ def parse_crate_dict(data: dict) -> dict:
             "tags": cleaned_tags
         })
 
+    raw_app = data.get("app")
+    app_info = raw_app if isinstance(raw_app, dict) else {}
+
     return {
         "format": "djcrate",
         "schemaVersion": 1,
@@ -206,6 +230,6 @@ def parse_crate_dict(data: dict) -> dict:
             "createdAt": crate.get("createdAt"),
             "exportedAt": crate.get("exportedAt")
         },
-        "app": data.get("app", {"name": "djlibandro", "versionName": "1.5.0"}),
+        "app": app_info,
         "tracks": cleaned_tracks
     }

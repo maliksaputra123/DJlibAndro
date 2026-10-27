@@ -286,8 +286,83 @@ class TestCrateFile(unittest.TestCase):
             ]
         }
         data = parse_crate_dict(payload)
-        self.assertEqual(data['tracks'][0]['scTrackId'], 0)
+        self.assertEqual(data['tracks'][0]['scTrackId'], "idx-0")
         self.assertEqual(data['tracks'][1]['scTrackId'], 99999)
+
+    def test_modified_or_unusual_data_handling(self):
+        payload = {
+            "format": "djcrate",
+            "schemaVersion": 1,
+            "crate": {"id": "test-id", "name": "Test Crate"},
+            # app field is intentionally omitted
+            "tracks": [
+                {
+                    "scTrackId": None,
+                    "title": None,
+                    "artist": None
+                },
+                {
+                    "scTrackId": 1001,
+                    "title": 99999,
+                    "artist": "Artist Numeric Title"
+                },
+                {
+                    "scTrackId": 2002,
+                    "title": "First Duplicate",
+                    "artist": "Artist Alpha"
+                },
+                {
+                    "scTrackId": 2002,
+                    "title": "Second Duplicate (Should be ignored)",
+                    "artist": "Artist Beta"
+                },
+                {
+                    "scTrackId": 3,
+                    "title": "Real ID 3 at index 3",
+                    "artist": "Artist Real 3"
+                },
+                {
+                    "scTrackId": None,
+                    "title": "Null ID at index 4",
+                    "artist": "Artist Fallback"
+                }
+            ]
+        }
+        data = parse_crate_dict(payload)
+
+        # 1. app omitted -> {}
+        self.assertEqual(data["app"], {})
+
+        # 2. Check title/artist null -> ""
+        t0 = data["tracks"][0]
+        self.assertEqual(t0["title"], "")
+        self.assertEqual(t0["artist"], "")
+        self.assertEqual(t0["scTrackId"], "idx-0")
+
+        # 3. Check numeric title converted to string
+        t1 = data["tracks"][1]
+        self.assertEqual(t1["title"], "99999")
+
+        # 4. Check duplicate scTrackId 2002: only first is kept
+        # Total tracks: 6 submitted, 1 duplicate -> 5 kept
+        self.assertEqual(len(data["tracks"]), 5)
+        t2 = data["tracks"][2]
+        self.assertEqual(t2["scTrackId"], 2002)
+        self.assertEqual(t2["title"], "First Duplicate")
+        # Ensure second duplicate is not present
+        titles = [t["title"] for t in data["tracks"]]
+        self.assertNotIn("Second Duplicate (Should be ignored)", titles)
+
+        # 5. Check real ID 3 and fallback index collision avoidance
+        t3 = data["tracks"][3]
+        self.assertEqual(t3["scTrackId"], 3)
+        self.assertEqual(t3["title"], "Real ID 3 at index 3")
+
+        t4 = data["tracks"][4]
+        # index in original array was 5
+        self.assertEqual(t4["scTrackId"], "idx-5")
+        self.assertNotEqual(t4["scTrackId"], 3)
+
 
     def test_artwork_and_permalink_security_sanitization(self):
         payload = {
