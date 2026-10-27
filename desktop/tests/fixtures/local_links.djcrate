@@ -1,0 +1,776 @@
+{
+  "format": "djcrate",
+  "schemaVersion": 1,
+  "crate": {
+    "id": "local-links-40-tracks",
+    "name": "Local Links 40 Batch",
+    "createdAt": "2026-10-27T12:00:00Z",
+    "exportedAt": "2026-10-27T12:05:00Z"
+  },
+  "app": {
+    "name": "djlibandro",
+    "versionName": "1.5.0"
+  },
+  "tracks": [
+    {
+      "scTrackId": 2001,
+      "title": "Local Track 01",
+      "artist": "Artist 01",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/1",
+      "link": {
+        "url": "http://127.0.0.1:8765/t01",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2002,
+      "title": "Local Track 02",
+      "artist": "Artist 02",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/2",
+      "link": {
+        "url": "http://127.0.0.1:8765/t02",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2003,
+      "title": "Local Track 03",
+      "artist": "Artist 03",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/3",
+      "link": {
+        "url": "http://127.0.0.1:8765/t03",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "High",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2004,
+      "title": "Local Track 04",
+      "artist": "Artist 04",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/4",
+      "link": {
+        "url": "http://127.0.0.1:8765/t04",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": "Rap",
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2005,
+      "title": "Local Track 05",
+      "artist": "Artist 05",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/5",
+      "link": {
+        "url": "http://127.0.0.1:8765/t05",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2006,
+      "title": "Local Track 06",
+      "artist": "Artist 06",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/6",
+      "link": {
+        "url": "http://127.0.0.1:8765/t06",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "High",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2007,
+      "title": "Local Track 07",
+      "artist": "Artist 07",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/7",
+      "link": {
+        "url": "http://127.0.0.1:8765/t07",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2008,
+      "title": "Local Track 08",
+      "artist": "Artist 08",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/8",
+      "link": {
+        "url": "http://127.0.0.1:8765/t08",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": "Rap",
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2009,
+      "title": "Local Track 09",
+      "artist": "Artist 09",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/9",
+      "link": {
+        "url": "http://127.0.0.1:8765/t09",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "High",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2010,
+      "title": "Local Track 10",
+      "artist": "Artist 10",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/10",
+      "link": {
+        "url": "http://127.0.0.1:8765/t10",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2011,
+      "title": "Local Track 11",
+      "artist": "Artist 11",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/11",
+      "link": {
+        "url": "http://127.0.0.1:8765/t11",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2012,
+      "title": "Local Track 12",
+      "artist": "Artist 12",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/12",
+      "link": {
+        "url": "http://127.0.0.1:8765/t12",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "High",
+        "vocal": "Rap",
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2013,
+      "title": "Local Track 13",
+      "artist": "Artist 13",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/13",
+      "link": {
+        "url": "http://127.0.0.1:8765/t13",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2014,
+      "title": "Local Track 14",
+      "artist": "Artist 14",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/14",
+      "link": {
+        "url": "http://127.0.0.1:8765/t14",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2015,
+      "title": "Local Track 15",
+      "artist": "Artist 15",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/15",
+      "link": {
+        "url": "http://127.0.0.1:8765/t15",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "High",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2016,
+      "title": "Local Track 16",
+      "artist": "Artist 16",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/16",
+      "link": {
+        "url": "http://127.0.0.1:8765/t16",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": "Rap",
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2017,
+      "title": "Local Track 17",
+      "artist": "Artist 17",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/17",
+      "link": {
+        "url": "http://127.0.0.1:8765/t17",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2018,
+      "title": "Local Track 18",
+      "artist": "Artist 18",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/18",
+      "link": {
+        "url": "http://127.0.0.1:8765/t18",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "High",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2019,
+      "title": "Local Track 19",
+      "artist": "Artist 19",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/19",
+      "link": {
+        "url": "http://127.0.0.1:8765/t19",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2020,
+      "title": "Local Track 20",
+      "artist": "Artist 20",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/20",
+      "link": {
+        "url": "http://127.0.0.1:8765/t20",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": "Rap",
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2021,
+      "title": "Local Track 21",
+      "artist": "Artist 21",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/21",
+      "link": {
+        "url": "http://127.0.0.1:8765/t21",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "High",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2022,
+      "title": "Local Track 22",
+      "artist": "Artist 22",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/22",
+      "link": {
+        "url": "http://127.0.0.1:8765/t22",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2023,
+      "title": "Local Track 23",
+      "artist": "Artist 23",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/23",
+      "link": {
+        "url": "http://127.0.0.1:8765/t23",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2024,
+      "title": "Local Track 24",
+      "artist": "Artist 24",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/24",
+      "link": {
+        "url": "http://127.0.0.1:8765/t24",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "High",
+        "vocal": "Rap",
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2025,
+      "title": "Local Track 25",
+      "artist": "Artist 25",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/25",
+      "link": {
+        "url": "http://127.0.0.1:8765/t25",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2026,
+      "title": "Local Track 26",
+      "artist": "Artist 26",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/26",
+      "link": {
+        "url": "http://127.0.0.1:8765/t26",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2027,
+      "title": "Local Track 27",
+      "artist": "Artist 27",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/27",
+      "link": {
+        "url": "http://127.0.0.1:8765/t27",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "High",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2028,
+      "title": "Local Track 28",
+      "artist": "Artist 28",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/28",
+      "link": {
+        "url": "http://127.0.0.1:8765/t28",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": "Rap",
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2029,
+      "title": "Local Track 29",
+      "artist": "Artist 29",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/29",
+      "link": {
+        "url": "http://127.0.0.1:8765/t29",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2030,
+      "title": "Local Track 30",
+      "artist": "Artist 30",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/30",
+      "link": {
+        "url": "http://127.0.0.1:8765/t30",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "High",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2031,
+      "title": "Local Track 31",
+      "artist": "Artist 31",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/31",
+      "link": {
+        "url": "http://127.0.0.1:8765/t31",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2032,
+      "title": "Local Track 32",
+      "artist": "Artist 32",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/32",
+      "link": {
+        "url": "http://127.0.0.1:8765/t32",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": "Rap",
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2033,
+      "title": "Local Track 33",
+      "artist": "Artist 33",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/33",
+      "link": {
+        "url": "http://127.0.0.1:8765/t33",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "High",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2034,
+      "title": "Local Track 34",
+      "artist": "Artist 34",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/34",
+      "link": {
+        "url": "http://127.0.0.1:8765/t34",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2035,
+      "title": "Local Track 35",
+      "artist": "Artist 35",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/35",
+      "link": {
+        "url": "http://127.0.0.1:8765/t35",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2036,
+      "title": "Local Track 36",
+      "artist": "Artist 36",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/36",
+      "link": {
+        "url": "http://127.0.0.1:8765/t36",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "High",
+        "vocal": "Rap",
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2037,
+      "title": "Local Track 37",
+      "artist": "Artist 37",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/37",
+      "link": {
+        "url": "http://127.0.0.1:8765/t37",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2038,
+      "title": "Local Track 38",
+      "artist": "Artist 38",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/38",
+      "link": {
+        "url": "http://127.0.0.1:8765/t38",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2039,
+      "title": "Local Track 39",
+      "artist": "Artist 39",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/39",
+      "link": {
+        "url": "http://127.0.0.1:8765/t39",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "High",
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2040,
+      "title": "Local Track 40",
+      "artist": "Artist 40",
+      "artworkUrl": null,
+      "permalinkUrl": "http://127.0.0.1:8765/permalink/40",
+      "link": {
+        "url": "http://127.0.0.1:8765/t40",
+        "kind": "download_button",
+        "host": "127.0.0.1:8765",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": "Rap",
+        "status": "Untested"
+      }
+    }
+  ]
+}
