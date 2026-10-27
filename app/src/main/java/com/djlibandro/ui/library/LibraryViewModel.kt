@@ -6,6 +6,7 @@ import com.djlibandro.data.db.entity.CrateEntity
 import com.djlibandro.data.db.entity.CrateTrackCrossRef
 import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.repo.DjRepository
+import com.djlibandro.mytag.TrackTags
 import com.djlibandro.data.soundcloud.SoundCloudClient
 import com.djlibandro.data.soundcloud.StreamResolutionResult
 import com.djlibandro.data.soundcloud.StreamResolver
@@ -245,6 +246,12 @@ class LibraryViewModel(
     fun undoDeleteFromLibrary(trackId: Long) {
         viewModelScope.launch(ioDispatcher) {
             repository.updateTrackState(trackId, "library")
+        }
+    }
+
+    fun saveTags(trackId: Long, tags: TrackTags) {
+        viewModelScope.launch(ioDispatcher) {
+            repository.updateTags(trackId, tags)
         }
     }
 }

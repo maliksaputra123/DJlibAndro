@@ -6,6 +6,7 @@ import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.db.entity.TrackWithLinks
 import com.djlibandro.data.links.LinkValidator
 import com.djlibandro.data.repo.DjRepository
+import com.djlibandro.mytag.TrackTags
 import com.djlibandro.data.soundcloud.SoundCloudClient
 import com.djlibandro.data.soundcloud.StreamResolutionResult
 import com.djlibandro.data.soundcloud.StreamResolver
@@ -103,6 +104,12 @@ class QueueViewModel(
     fun undoMove(trackId: Long) {
         viewModelScope.launch(ioDispatcher) {
             repository.updateTrackState(trackId, "queue")
+        }
+    }
+
+    fun saveTags(trackId: Long, tags: TrackTags) {
+        viewModelScope.launch(ioDispatcher) {
+            repository.updateTags(trackId, tags)
         }
     }
 

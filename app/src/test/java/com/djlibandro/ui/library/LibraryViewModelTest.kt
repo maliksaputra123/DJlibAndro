@@ -22,6 +22,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import com.djlibandro.mytag.TrackTags
 import org.junit.Before
 import org.junit.Rule
 import org.junit.rules.Timeout
@@ -445,4 +446,28 @@ class LibraryViewModelTest {
         assertEquals(t1, player.playerState.value.currentTrack?.id)
     }
 
+    @Test
+    fun testSaveTags() = runBlocking {
+        val now = System.currentTimeMillis()
+        val trackId = repository.insertTrack(
+            TrackEntity(
+                scTrackId = 55513L,
+                title = "Library Track For Tagging",
+                artist = "Artist",
+                permalinkUrl = "https://soundcloud.com/ltrack",
+                durationMs = 180000L,
+                state = "library",
+                addedAt = now,
+                stateChangedAt = now
+            )
+        )
+        val tags = TrackTags(genre = "Afro", energy = "Mid", vocal = "Indo", status = "Proven")
+        viewModel.saveTags(trackId, tags)
+        val updated = repository.getTrackById(trackId)
+        assertNotNull(updated)
+        assertEquals("Afro", updated?.tagGenre)
+        assertEquals("Mid", updated?.tagEnergy)
+        assertEquals("Indo", updated?.tagVocal)
+        assertEquals("Proven", updated?.tagStatus)
+    }
 }

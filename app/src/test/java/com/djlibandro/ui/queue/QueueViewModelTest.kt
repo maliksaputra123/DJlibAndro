@@ -21,7 +21,9 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import com.djlibandro.mytag.TrackTags
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -331,5 +333,30 @@ class QueueViewModelTest {
             player.playerState.first { it.currentTrack?.id == t1 }
         }
         assertEquals(t1, player.playerState.value.currentTrack?.id)
+    }
+
+    @Test
+    fun testSaveTags() = runBlocking {
+        val now = System.currentTimeMillis()
+        val trackId = repository.insertTrack(
+            TrackEntity(
+                scTrackId = 55512L,
+                title = "Queue Track For Tagging",
+                artist = "Artist",
+                permalinkUrl = "https://soundcloud.com/qtrack",
+                durationMs = 180000L,
+                state = "queue",
+                addedAt = now,
+                stateChangedAt = now
+            )
+        )
+        val tags = TrackTags(genre = "UK Garage", energy = "High", vocal = "Rap", status = "Untested")
+        viewModel.saveTags(trackId, tags)
+        val updated = repository.getTrackById(trackId)
+        assertNotNull(updated)
+        assertEquals("UK Garage", updated?.tagGenre)
+        assertEquals("High", updated?.tagEnergy)
+        assertEquals("Rap", updated?.tagVocal)
+        assertEquals("Untested", updated?.tagStatus)
     }
 }

@@ -1,0 +1,940 @@
+package com.djlibandro.ui.mytag
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.djlibandro.data.db.entity.TrackEntity
+import com.djlibandro.mytag.EnergyOption
+import com.djlibandro.mytag.GenreWizard
+import com.djlibandro.mytag.MyTagDescriptions
+import com.djlibandro.mytag.MyTagValues
+import com.djlibandro.mytag.TrackTags
+import com.djlibandro.mytag.VocalWizard
+import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.Hairline
+import com.djlibandro.ui.theme.HairlineThickness
+import com.djlibandro.ui.theme.MusicRed
+import com.djlibandro.ui.theme.RadiusPill
+import com.djlibandro.ui.theme.StrokeGray
+import com.djlibandro.ui.theme.SurfaceDark
+import com.djlibandro.ui.theme.SurfaceRaised
+import com.djlibandro.ui.theme.TextPrimary
+import com.djlibandro.ui.theme.TextSecondary
+import com.djlibandro.ui.theme.TextTertiary
+
+enum class MyTagStep(val title: String) {
+    GENRE("GENRE"),
+    ENERGY("ENERGY"),
+    VOCAL("VOCAL"),
+    STATUS("STATUS"),
+    RINGKASAN("RINGKASAN")
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MyTagSheet(
+    track: TrackEntity,
+    onDismiss: () -> Unit,
+    onSave: (TrackTags) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    MyTagSheet(
+        title = track.title,
+        artist = track.artist,
+        initialTags = TrackTags(
+            genre = track.tagGenre,
+            energy = track.tagEnergy,
+            vocal = track.tagVocal,
+            status = track.tagStatus
+        ),
+        onDismiss = onDismiss,
+        onSave = onSave,
+        modifier = modifier
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun MyTagSheet(
+    title: String,
+    artist: String,
+    initialTags: TrackTags,
+    onDismiss: () -> Unit,
+    onSave: (TrackTags) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    val isAlreadyTagged = remember {
+        initialTags.genre != null || initialTags.energy != null || initialTags.vocal != null
+    }
+
+    var currentStep by remember {
+        mutableStateOf(if (isAlreadyTagged) MyTagStep.RINGKASAN else MyTagStep.GENRE)
+    }
+
+    var returnToSummaryAfterEdit by remember {
+        mutableStateOf(isAlreadyTagged)
+    }
+
+    // Working tag values
+    var selectedGenre by remember { mutableStateOf(initialTags.genre) }
+    var selectedEnergy by remember { mutableStateOf(initialTags.energy) }
+    var selectedVocal by remember { mutableStateOf(initialTags.vocal) }
+    var selectedStatus by remember { mutableStateOf(initialTags.status.ifBlank { "Untested" }) }
+
+    // Wizards
+    val genreWizard = remember { GenreWizard() }
+    val vocalWizard = remember { VocalWizard() }
+    var genreOverrideMode by remember { mutableStateOf(false) }
+    var vocalDetermined by remember { mutableStateOf(initialTags.vocal != null) }
+    var vocalOverrideMode by remember { mutableStateOf(false) }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = SurfaceDark,
+        contentColor = TextPrimary,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = StrokeGray) },
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+        ) {
+            // Track Info Header
+            Text(
+                text = title,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = artist,
+                fontSize = 14.sp,
+                color = TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Step Indicator Header
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = currentStep.title,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MusicRed,
+                    letterSpacing = 1.sp
+                )
+                if (currentStep != MyTagStep.RINGKASAN && isAlreadyTagged) {
+                    Text(
+                        text = "Ringkasan",
+                        fontSize = 13.sp,
+                        color = MusicRed,
+                        modifier = Modifier
+                            .clickable(role = Role.Button) {
+                                currentStep = MyTagStep.RINGKASAN
+                            }
+                            .padding(4.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Step Content
+            when (currentStep) {
+                MyTagStep.GENRE -> {
+                    val genreDone = selectedGenre != null || genreWizard.result != null
+                    if (!genreDone && !genreOverrideMode) {
+                        // Answering genre wizard questions
+                        val currentQ = genreWizard.current
+                        if (currentQ != null) {
+                            Text(
+                                text = MyTagValues.GENRE_NOTE,
+                                fontSize = 12.sp,
+                                color = TextSecondary,
+                                modifier = Modifier.padding(bottom = 12.dp)
+                            )
+
+                            // Question Card
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(SurfaceRaised)
+                                    .padding(16.dp)
+                            ) {
+                                Column {
+                                    Text(
+                                        text = "${currentQ.ruleName} · ${currentQ.questionNumber}/${currentQ.totalQuestions}",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MusicRed
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = currentQ.text,
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = TextPrimary,
+                                        lineHeight = 22.sp
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                            // Action buttons: Ya, Tidak, Kembali
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                // Tombol Tidak
+                                SheetSecondaryButton(
+                                    text = "Tidak",
+                                    onClick = {
+                                        genreWizard.answer(false)
+                                        if (genreWizard.result != null) {
+                                            selectedGenre = genreWizard.result
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+
+                                // Tombol Ya
+                                SheetPrimaryButton(
+                                    text = "Ya",
+                                    onClick = {
+                                        genreWizard.answer(true)
+                                        if (genreWizard.result != null) {
+                                            selectedGenre = genreWizard.result
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                SheetTextButton(
+                                    text = "Kembali",
+                                    onClick = { genreWizard.back() }
+                                )
+
+                                SheetTextButton(
+                                    text = "Pilih Manual",
+                                    onClick = { genreOverrideMode = true }
+                                )
+                            }
+                        }
+                    } else {
+                        // Genre determined or manual selection
+                        val activeGenre = selectedGenre ?: genreWizard.result ?: MyTagValues.GENRE_FALLBACK
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(SurfaceRaised)
+                                .padding(16.dp)
+                        ) {
+                            Column {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column {
+                                        Text(
+                                            text = "GENRE",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = TextSecondary
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = activeGenre,
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = TextPrimary
+                                        )
+                                    }
+
+                                    SheetSecondaryButton(
+                                        text = if (genreOverrideMode) "Selesai Ubah" else "Ubah",
+                                        onClick = { genreOverrideMode = !genreOverrideMode }
+                                    )
+                                }
+
+                                if (genreOverrideMode) {
+                                    Spacer(modifier = Modifier.height(14.dp))
+                                    HorizontalDivider(color = Hairline, thickness = HairlineThickness)
+                                    Spacer(modifier = Modifier.height(14.dp))
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        MyTagValues.GENRES.forEach { g ->
+                                            TagFilterChip(
+                                                label = g,
+                                                isSelected = (selectedGenre ?: activeGenre) == g,
+                                                onClick = {
+                                                    selectedGenre = g
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            if (returnToSummaryAfterEdit) {
+                                SheetPrimaryButton(
+                                    text = "Simpan ke Ringkasan",
+                                    onClick = {
+                                        if (selectedGenre == null) selectedGenre = activeGenre
+                                        currentStep = MyTagStep.RINGKASAN
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            } else {
+                                SheetPrimaryButton(
+                                    text = "Lanjut ke ENERGY",
+                                    onClick = {
+                                        if (selectedGenre == null) selectedGenre = activeGenre
+                                        currentStep = MyTagStep.ENERGY
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                MyTagStep.ENERGY -> {
+                    // 4 Energy Cards
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MyTagDescriptions.ENERGIES.forEach { option ->
+                            EnergyCard(
+                                option = option,
+                                isSelected = selectedEnergy == option.level,
+                                onClick = { selectedEnergy = option.level }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        SheetSecondaryButton(
+                            text = "Kembali",
+                            onClick = {
+                                if (returnToSummaryAfterEdit) {
+                                    currentStep = MyTagStep.RINGKASAN
+                                } else {
+                                    currentStep = MyTagStep.GENRE
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        SheetPrimaryButton(
+                            text = if (returnToSummaryAfterEdit) "Simpan ke Ringkasan" else "Lanjut ke VOCAL",
+                            onClick = {
+                                if (returnToSummaryAfterEdit) {
+                                    currentStep = MyTagStep.RINGKASAN
+                                } else {
+                                    currentStep = MyTagStep.VOCAL
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+
+                MyTagStep.VOCAL -> {
+                    val vocalDone = vocalDetermined || selectedVocal != null
+                    if (!vocalDone && !vocalOverrideMode) {
+                        val currentQ = vocalWizard.current
+                        if (currentQ != null) {
+                            // Vocal Question Card
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(SurfaceRaised)
+                                    .padding(16.dp)
+                            ) {
+                                Column {
+                                    Text(
+                                        text = "${currentQ.ruleName} · ${currentQ.questionNumber}/${currentQ.totalQuestions}",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MusicRed
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = currentQ.text,
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = TextPrimary,
+                                        lineHeight = 22.sp
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                SheetSecondaryButton(
+                                    text = "Tidak",
+                                    onClick = {
+                                        vocalWizard.answer(false)
+                                        if (vocalWizard.current == null) {
+                                            selectedVocal = vocalWizard.result
+                                            vocalDetermined = true
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+
+                                SheetPrimaryButton(
+                                    text = "Ya",
+                                    onClick = {
+                                        vocalWizard.answer(true)
+                                        selectedVocal = vocalWizard.result
+                                        vocalDetermined = true
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                SheetTextButton(
+                                    text = "Kembali",
+                                    onClick = {
+                                        if (currentQ.questionIndex == 0) {
+                                            currentStep = MyTagStep.ENERGY
+                                        } else {
+                                            vocalWizard.back()
+                                        }
+                                    }
+                                )
+
+                                SheetTextButton(
+                                    text = "Kosongkan",
+                                    onClick = {
+                                        selectedVocal = null
+                                        vocalDetermined = true
+                                    }
+                                )
+                            }
+                        }
+                    } else {
+                        // Vocal Determined or Chip Selection View
+                        val displayVocal = selectedVocal ?: "Kosong"
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(SurfaceRaised)
+                                .padding(16.dp)
+                        ) {
+                            Column {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column {
+                                        Text(
+                                            text = "VOCAL",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = TextSecondary
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = displayVocal,
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = TextPrimary
+                                        )
+                                    }
+
+                                    SheetSecondaryButton(
+                                        text = if (vocalOverrideMode) "Selesai Ubah" else "Ubah",
+                                        onClick = { vocalOverrideMode = !vocalOverrideMode }
+                                    )
+                                }
+
+                                if (vocalOverrideMode) {
+                                    Spacer(modifier = Modifier.height(14.dp))
+                                    HorizontalDivider(color = Hairline, thickness = HairlineThickness)
+                                    Spacer(modifier = Modifier.height(14.dp))
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        TagFilterChip(
+                                            label = "Kosong",
+                                            isSelected = selectedVocal == null,
+                                            onClick = { selectedVocal = null }
+                                        )
+                                        MyTagValues.VOCALS.forEach { v ->
+                                            TagFilterChip(
+                                                label = v,
+                                                isSelected = selectedVocal == v,
+                                                onClick = { selectedVocal = v }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            SheetSecondaryButton(
+                                text = "Kembali",
+                                onClick = {
+                                    if (returnToSummaryAfterEdit) {
+                                        currentStep = MyTagStep.RINGKASAN
+                                    } else {
+                                        currentStep = MyTagStep.ENERGY
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            SheetPrimaryButton(
+                                text = if (returnToSummaryAfterEdit) "Simpan ke Ringkasan" else "Lanjut ke STATUS",
+                                onClick = {
+                                    if (returnToSummaryAfterEdit) {
+                                        currentStep = MyTagStep.RINGKASAN
+                                    } else {
+                                        currentStep = MyTagStep.STATUS
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+
+                MyTagStep.STATUS -> {
+                    // Status Chips
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(SurfaceRaised)
+                            .padding(16.dp)
+                    ) {
+                        Column {
+                            Text(
+                                text = "Pilih status pengujian lagu:",
+                                fontSize = 14.sp,
+                                color = TextSecondary
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                MyTagValues.STATUSES.forEach { s ->
+                                    TagFilterChip(
+                                        label = s,
+                                        isSelected = selectedStatus == s,
+                                        onClick = { selectedStatus = s }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        SheetSecondaryButton(
+                            text = "Kembali",
+                            onClick = {
+                                if (returnToSummaryAfterEdit) {
+                                    currentStep = MyTagStep.RINGKASAN
+                                } else {
+                                    currentStep = MyTagStep.VOCAL
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        SheetPrimaryButton(
+                            text = if (returnToSummaryAfterEdit) "Simpan ke Ringkasan" else "Lanjut ke RINGKASAN",
+                            onClick = {
+                                currentStep = MyTagStep.RINGKASAN
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+
+                MyTagStep.RINGKASAN -> {
+                    // 4-line summary
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(SurfaceRaised)
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        Column {
+                            SummaryLineRow(
+                                label = "GENRE",
+                                value = selectedGenre ?: MyTagValues.GENRE_FALLBACK,
+                                onUbahClick = {
+                                    returnToSummaryAfterEdit = true
+                                    genreOverrideMode = true
+                                    currentStep = MyTagStep.GENRE
+                                }
+                            )
+                            HorizontalDivider(color = Hairline, thickness = HairlineThickness)
+
+                            SummaryLineRow(
+                                label = "ENERGY",
+                                value = selectedEnergy ?: "-",
+                                onUbahClick = {
+                                    returnToSummaryAfterEdit = true
+                                    currentStep = MyTagStep.ENERGY
+                                }
+                            )
+                            HorizontalDivider(color = Hairline, thickness = HairlineThickness)
+
+                            SummaryLineRow(
+                                label = "VOCAL",
+                                value = selectedVocal ?: "Kosong",
+                                onUbahClick = {
+                                    returnToSummaryAfterEdit = true
+                                    vocalOverrideMode = true
+                                    currentStep = MyTagStep.VOCAL
+                                }
+                            )
+                            HorizontalDivider(color = Hairline, thickness = HairlineThickness)
+
+                            SummaryLineRow(
+                                label = "STATUS",
+                                value = selectedStatus,
+                                onUbahClick = {
+                                    returnToSummaryAfterEdit = true
+                                    currentStep = MyTagStep.STATUS
+                                }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // Final Action Buttons: Simpan & Batal
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        SheetSecondaryButton(
+                            text = "Batal",
+                            onClick = onDismiss,
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        SheetPrimaryButton(
+                            text = "Simpan",
+                            onClick = {
+                                val finalTags = TrackTags(
+                                    genre = selectedGenre ?: MyTagValues.GENRE_FALLBACK,
+                                    energy = selectedEnergy,
+                                    vocal = selectedVocal,
+                                    status = selectedStatus.ifBlank { "Untested" }
+                                )
+                                onSave(finalTags)
+                                onDismiss()
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun SummaryLineRow(
+    label: String,
+    value: String,
+    onUbahClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column {
+            Text(
+                text = label,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = TextSecondary
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = value,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                color = TextPrimary
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .clip(RadiusPill)
+                .background(Color.White.copy(alpha = 0.08f))
+                .clickable(role = Role.Button, onClick = onUbahClick)
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+        ) {
+            Text(
+                text = "Ubah",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MusicRed
+            )
+        }
+    }
+}
+
+@Composable
+private fun EnergyCard(
+    option: EnergyOption,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    val borderColor = if (isSelected) MusicRed else StrokeGray
+    val bgColor = if (isSelected) Color(0xFF2C1619) else SurfaceRaised
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(bgColor)
+            .border(
+                border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, borderColor),
+                shape = RoundedCornerShape(10.dp)
+            )
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(14.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = option.level,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isSelected) MusicRed else TextPrimary
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                Text(
+                    text = "\"${option.feel}\" · ${option.fit}",
+                    fontSize = 13.sp,
+                    color = TextSecondary
+                )
+            }
+
+            if (isSelected) {
+                Icon(
+                    imageVector = Icons.Outlined.Check,
+                    contentDescription = "Selected",
+                    tint = MusicRed,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TagFilterChip(
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    val bg = if (isSelected) MusicRed else SurfaceRaised
+    val border = if (isSelected) MusicRed else StrokeGray
+    val textColor = if (isSelected) TextPrimary else TextSecondary
+
+    Box(
+        modifier = Modifier
+            .clip(RadiusPill)
+            .background(bg)
+            .border(BorderStroke(1.dp, border), RadiusPill)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    ) {
+        Text(
+            text = label,
+            fontSize = 13.sp,
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            color = textColor
+        )
+    }
+}
+
+@Composable
+private fun SheetPrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .height(48.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(MusicRed)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White
+        )
+    }
+}
+
+@Composable
+private fun SheetSecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .height(48.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(SurfaceRaised)
+            .border(BorderStroke(1.dp, StrokeGray), RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = TextPrimary
+        )
+    }
+}
+
+@Composable
+private fun SheetTextButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
+    ) {
+        Text(
+            text = text,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = MusicRed
+        )
+    }
+}

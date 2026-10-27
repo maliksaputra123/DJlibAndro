@@ -33,9 +33,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.djlibandro.DjLibAndroApplication
+import com.djlibandro.mytag.TrackTags
+import com.djlibandro.ui.mytag.MyTagSheet
+import com.djlibandro.ui.mytag.TagSummaryRow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
@@ -75,9 +83,11 @@ fun LibraryTrackRow(
     onAddToCrateClick: () -> Unit,
     onDeleteFromLibraryClick: () -> Unit,
     modifier: Modifier = Modifier,
-    isActive: Boolean = isPlaying
+    isActive: Boolean = isPlaying,
+    onSaveTags: ((TrackTags) -> Unit)? = null
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
+    var showTagSheet by remember(track.id) { mutableStateOf(false) }
 
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -138,6 +148,16 @@ fun LibraryTrackRow(
                     style = RowSubtitle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
+                )
+
+                Spacer(modifier = Modifier.height(2.dp))
+
+                TagSummaryRow(
+                    genre = track.tagGenre,
+                    energy = track.tagEnergy,
+                    vocal = track.tagVocal,
+                    status = track.tagStatus,
+                    onClick = { showTagSheet = true }
                 )
             }
 
@@ -211,6 +231,29 @@ fun LibraryTrackRow(
             color = Hairline,
             thickness = HairlineThickness,
             modifier = Modifier.padding(start = 76.dp)
+        )
+    }
+
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    if (showTagSheet) {
+        MyTagSheet(
+            track = track,
+            onDismiss = { showTagSheet = false },
+            onSave = { newTags ->
+                showTagSheet = false
+                if (onSaveTags != null) {
+                    onSaveTags(newTags)
+                } else {
+                    val app = context.applicationContext as? DjLibAndroApplication
+                    val repo = app?.container?.repository
+                    if (repo != null) {
+                        coroutineScope.launch(Dispatchers.IO) {
+                            repo.updateTags(track.id, newTags)
+                        }
+                    }
+                }
+            }
         )
     }
 }
