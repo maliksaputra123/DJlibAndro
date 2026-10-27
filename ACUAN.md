@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 16 SELESAI (Rilis 1.4.0 build 20: MyTag mesin aturan PDF [GenreWizard, VocalWizard], wizard pertanyaan bottom sheet ModalBottomSheet [I1], penyimpanan tag di Room v4 [MIGRATION_3_4, TrackTags], ringkasan tag TagSummaryRow di baris Queue dan Library [I4], K4-K6, I1-I4). VersionCode = 20, VersionName = "1.4.0" (Build 20). Database Room v4 non-destruktif (0 data loss, skema v4). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.4.0-build20-release.apk` (Signed Scheme v2). Unit tests passing (295/295 tes lolos, 100%).
+- **Status Saat Ini:** FIX 16 SELESAI (Rilis 1.4.0 build 20: MyTag mesin aturan PDF [GenreWizard, VocalWizard], wizard pertanyaan bottom sheet ModalBottomSheet [I1], penyimpanan tag di Room v4 [MIGRATION_3_4, TrackTags], ringkasan tag TagSummaryRow di baris Queue dan Library [I4], K4-K6, I1-I4). VersionCode = 20, VersionName = "1.4.0" (Build 20). Database Room v4 non-destruktif (0 data loss, skema v4). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.4.0-build20-release.apk` (Signed Scheme v2). Unit tests passing (305/305 tes lolos, 100%).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).

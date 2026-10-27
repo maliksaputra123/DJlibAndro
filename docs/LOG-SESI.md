@@ -1342,9 +1342,10 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - Validasi Jalur 5 (Buka ulang lagu bertag langsung membuka layar RINGKASAN; edit ENERGY menjadi Peak -> baris Queue terupdate menjadi `Jersey Club · Peak · Untested`): lolos (`jalur5_reopen_sheet.xml`, `jalur5_after_peak_saved.xml`).
     - Validasi tombol Back fisik: menutup sheet tanpa menyimpan perubahan (`after_back_pressed.xml`).
     - Validasi pemindahan ke Library: tombol "Done" ditekan, lagu berpindah ke Library, baris Library menampilkan chip tag identik `Jersey Club · Peak · Untested` (`library_with_tagged_track.xml`).
-  - `F16-P5` (commit saat ini): Kenaikan versi ke 1.4.0 build 20 (`versionCode = 20`, `versionName = "1.4.0"`), pembaruan dokumentasi `ACUAN.md` dan `docs/LOG-SESI.md`.
+  - `F16-P5` (`e3b4751`): Kenaikan versi ke 1.4.0 build 20 (`versionCode = 20`, `versionName = "1.4.0"`), pembaruan dokumentasi `ACUAN.md` dan `docs/LOG-SESI.md`.
+  - `F16-R1` (`a1ea459`): Perbaikan penanganan status non-Untested pada `TagSummaryRow` dan `MyTagSheet`, penambahan padding sentuh 25dp/75px pada `TagSummaryRow`, serta 10 unit test tambahan edge cases (305 tes lolos 100%).
 - **Hasil Pengujian Unit & Build:**
-  - `.\gradlew.bat testDebugUnitTest`: **295/295 unit tests passing (100% Lolos, 0 failed, 0 skipped across 47 test suites)**.
+  - `.\gradlew.bat testDebugUnitTest`: **305/305 unit tests passing (100% Lolos, 0 failed, 0 skipped across 47 test suites)**.
   - Verifikasi tanda tangan: `apksigner verify --verbose` Scheme v2 True.
   - AAPT2 badging: `package: name='com.djlibandro' versionCode='20' versionName='1.4.0'`.
 - **Hasil Verifikasi di Perangkat Fisik (Samsung Galaxy J7 Prime, Android 8.1.0):**
