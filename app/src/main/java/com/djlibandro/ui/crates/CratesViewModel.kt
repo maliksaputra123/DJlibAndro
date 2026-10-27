@@ -66,6 +66,12 @@ class CratesViewModel(
         }
     }
 
+    fun saveTags(trackId: Long, tags: com.djlibandro.mytag.TrackTags) {
+        viewModelScope.launch(ioDispatcher) {
+            repository.updateTags(trackId, tags)
+        }
+    }
+
     suspend fun exportCrate(
         context: Context,
         uri: Uri,

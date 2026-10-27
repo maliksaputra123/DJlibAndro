@@ -135,7 +135,7 @@ class QueueViewModel(
             return false
         }
         val insertResult = repository.addTrackToDownloadCrate(crateId, trackId)
-        return insertResult > 0 || repository.getDownloadCrateIdsForTrackSync(trackId).contains(crateId)
+        return insertResult > 0
     }
 
     suspend fun createDownloadCrateAndAddTrack(crateName: String, trackId: Long): Long {

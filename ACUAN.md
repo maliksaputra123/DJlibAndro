@@ -4,7 +4,7 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 17 SELESAI (Rilis 1.5.0 build 21: Crate download sementara, tombol "Add to crate" di Queue, dialog pemilihan dan pembuatan crate baru, layar daftar dan detail Crate, ekspor berkas `.djcrate` JSON v1 via Storage Access Framework [SAF CreateDocument] tanpa izin baru, persistensi Room v5 MIGRATION_4_5 tabel `download_crates` dan `download_crate_tracks`, DjCrateExporter murni Kotlin, K2, K7, K9, I5-I9). VersionCode = 21, VersionName = "1.5.0" (Build 21). Database Room v5 non-destruktif (0 data loss, skema v5). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.5.0-build21-release.apk` (Signed Scheme v2). Unit tests passing (330/330 tes lolos, 100%).
+- **Status Saat Ini:** FIX 17 SELESAI (Rilis 1.5.0 build 21: Crate download sementara, tombol "Add to crate" di Queue, dialog pemilihan dan pembuatan crate baru, layar daftar dan detail Crate, ekspor berkas `.djcrate` JSON v1 via Storage Access Framework [SAF CreateDocument] tanpa izin baru, persistensi Room v5 MIGRATION_4_5 tabel `download_crates` dan `download_crate_tracks`, DjCrateExporter murni Kotlin, K2, K7, K9, I5-I9). VersionCode = 21, VersionName = "1.5.0" (Build 21). Database Room v5 non-destruktif (0 data loss, skema v5). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.5.0-build21-release.apk` (Signed Scheme v2). Unit tests passing (333/333 tes lolos, 100%).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -97,7 +97,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | MyTag Modal Bottom Sheet | `app/src/main/java/com/djlibandro/ui/mytag/MyTagSheet.kt` | Selesai & Teruji (FIX 16 P3) |
 | Tag Summary Row Component | `app/src/main/java/com/djlibandro/ui/components/TagSummaryRow.kt` | Selesai & Teruji (FIX 16 P3) |
 | Pembentuk JSON .djcrate | `app/src/main/java/com/djlibandro/crate/DjCrateExporter.kt` | Selesai & Teruji (FIX 17 P2: murni Kotlin, golden test) |
-| Crate Screens & ViewModel | `app/src/main/java/com/djlibandro/ui/crate/` | Selesai & Teruji (FIX 17 P3: CratesScreen, CrateDetailScreen, CrateViewModel) |
+| Crate Screens & ViewModel | `app/src/main/java/com/djlibandro/ui/crates/` | Selesai & Teruji (FIX 17 P3: CratesScreen, CrateDetailScreen, CratesViewModel) |
 | Baseline Profile | `app/src/main/baseline-prof.txt` | Selesai & Teruji |
 | Keystore Configuration | `keystore.properties` & `app/build.gradle.kts` | Selesai & Teruji (Privat, gitignored) |
 | Track Playback Launcher & Order | `app/src/main/java/com/djlibandro/player/TrackPlaybackLauncher.kt`, `PlaybackOrder.kt` | Selesai & Teruji (FIX 10 P4) |
@@ -237,7 +237,7 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
   - **Versi Aplikasi:** VersionCode = 21, VersionName = "1.5.0" (Build 21).
   - **Ukuran APK Rilis:** **3.60 MB** (3.598.148 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
   - **Verifikasi Tanda Tangan:** **Lolos 100%** via `apksigner` dengan **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
-  - **Hasil Pengujian Unit:** **330/330 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 50 test suites).
+  - **Hasil Pengujian Unit:** **333/333 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 50 test suites).
   - **Verifikasi Fisik di Samsung Galaxy J7 Prime (device 3300dae0968f937b):**
     - Cadangan database pra-uji: `cadangan_fix17.ab` berukuran 504.978 bytes (504 KB > 1 KB, sukses).
     - Pemasangan: `adb install -r` sukses tanpa uninstal; data 1709 trek utuh; tag lama tetap terjaga; logcat crash buffer bersih (0 crash).
@@ -313,7 +313,7 @@ Semua 5 skill terpasang di folder `.agent/skills/` dan diduplikasi rapi di folde
 5. `superpowers`: [ANDROID-ADAPTATION.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/.agent/skills/superpowers/ANDROID-ADAPTATION.md)
 
 ## 13. Log sesi
-Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 19) telah diarsipkan secara rapi di:
+Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 27) telah diarsipkan secara rapi di:
 **[docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md)**
 
 ## 13b. Batas dan Aturan Jangka Panjang

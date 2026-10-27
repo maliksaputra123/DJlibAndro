@@ -91,9 +91,9 @@ object DjCrateExporter {
                 )
             }
             val tagsObj = DjCrateTrackTags(
-                genre = t.tagGenre,
-                energy = t.tagEnergy,
-                vocal = t.tagVocal,
+                genre = t.tagGenre?.takeIf { it.isNotBlank() },
+                energy = t.tagEnergy?.takeIf { it.isNotBlank() },
+                vocal = t.tagVocal?.takeIf { it.isNotBlank() },
                 status = if (t.tagStatus.isBlank()) "Untested" else t.tagStatus
             )
             DjCrateTrack(
@@ -134,8 +134,8 @@ object DjCrateExporter {
         val suffix = "_$dateStr.djcrate"
         val maxBaseNameLength = 80 - suffix.length
 
-        // Sanitize reserved characters: \ / : * ? " < > | -> _
-        val sanitized = crateName.replace(Regex("""[\\/:*?"<>|]"""), "_")
+        // Sanitize reserved characters: \ / : * ? " < > | and control characters (0x00-0x1F) -> _
+        val sanitized = crateName.replace(Regex("""[\\/:*?"<>|\x00-\x1F]"""), "_")
 
         var baseName = if (sanitized.length > maxBaseNameLength) {
             sanitized.take(maxBaseNameLength)
@@ -146,6 +146,10 @@ object DjCrateExporter {
         // Avoid splitting surrogate pairs at boundary
         if (baseName.isNotEmpty() && baseName.last().isHighSurrogate()) {
             baseName = baseName.dropLast(1)
+        }
+
+        if (baseName.isBlank()) {
+            baseName = "Crate"
         }
 
         return baseName + suffix

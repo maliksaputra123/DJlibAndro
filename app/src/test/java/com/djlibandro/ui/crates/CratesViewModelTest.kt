@@ -8,6 +8,7 @@ import com.djlibandro.data.db.AppDatabase
 import com.djlibandro.data.db.entity.LinkEntity
 import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.repo.DjRepository
+import com.djlibandro.mytag.TrackTags
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -215,5 +216,40 @@ class CratesViewModelTest {
         assertTrue(content.contains("\"schemaVersion\": 1"))
         assertTrue(content.contains("\"title\": \"Export Track\""))
         assertTrue(content.contains("https://hypeddit.com/track"))
+    }
+
+    @Test
+    fun testSaveTags_updatesTrackTagsInCrate() = runBlocking {
+        val now = System.currentTimeMillis()
+        val trackId = repository.insertTrack(
+            TrackEntity(
+                scTrackId = 777L,
+                title = "Tagged Track",
+                artist = "DJ Tagger",
+                permalinkUrl = "https://soundcloud.com/tagger",
+                durationMs = 210000L,
+                state = "queue",
+                addedAt = now,
+                stateChangedAt = now
+            )
+        )
+        val crateId = repository.insertDownloadCrate("Tag Test Crate")
+        repository.addTrackToDownloadCrate(crateId, trackId)
+
+        val newTags = TrackTags(
+            genre = "House",
+            energy = "Peak",
+            vocal = "Pop",
+            status = "Proven"
+        )
+        viewModel.saveTags(trackId, newTags)
+
+        val tracksInCrate = viewModel.getTracksForCrate(crateId).first()
+        assertEquals(1, tracksInCrate.size)
+        val updatedTrack = tracksInCrate[0].track
+        assertEquals("House", updatedTrack.tagGenre)
+        assertEquals("Peak", updatedTrack.tagEnergy)
+        assertEquals("Pop", updatedTrack.tagVocal)
+        assertEquals("Proven", updatedTrack.tagStatus)
     }
 }

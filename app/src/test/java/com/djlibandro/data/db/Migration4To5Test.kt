@@ -196,6 +196,17 @@ class Migration4To5Test {
         assertNotNull(roomDb.trackDao().getTrackById(1L))
         assertNotNull(roomDb.trackDao().getTrackById(2L))
 
+        // Verify deleting a track from tracks table cascades to download_crate_tracks
+        val track2Entity = roomDb.trackDao().getTrackById(2L)
+        assertNotNull(track2Entity)
+        roomDb.trackDao().deleteTrack(track2Entity!!)
+
+        val c1TracksAfterTrackDelete = roomDb.downloadCrateDao().getCrateTracksWithLinks(crate1Id).first()
+        assertTrue(c1TracksAfterTrackDelete.isEmpty())
+
+        val c1CountAfterTrackDelete = roomDb.downloadCrateDao().getCratesWithCount().first().first { it.id == crate1Id }
+        assertEquals(0, c1CountAfterTrackDelete.trackCount)
+
         roomDb.close()
     }
 

@@ -1363,17 +1363,18 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
 
 ---
 
-## Sesi 21 — 27 Oktober 2026 (FIX 17: Crate Download Sementara & Ekspor Berkas `.djcrate`)
+### Sesi 27 — 27 Oktober 2026 (FIX 17: Crate Download Sementara & Ekspor Berkas `.djcrate`)
 
 - **Tujuan Utama:** Menambahkan fitur crate download sementara dari Queue, tombol "Add to crate" per lagu, dialog pembuatan/pemilihan crate, layar daftar crate dan detail crate, pembentukan berkas `.djcrate` JSON v1, dan ekspor SAF (`CreateDocument`) ke penyimpanan pilihan Malik tanpa izin baru. Skema Room v4 → v5 (MIGRATION_4_5) tanpa menyentuh tabel `crates` dan `crate_tracks` milik Library. Rilis versi 1.5.0 build 21.
 - **Rincian Paket Kerja:**
   - `F17-P1` (`2ada478`): Skema Room v4 → v5: entitas `DownloadCrateEntity` (tabel `download_crates`) dan `DownloadCrateTrackCrossRef` (tabel `download_crate_tracks`), `MIGRATION_4_5`, `DownloadCrateDao`, integrasi ke `AppDatabase` dan `DjRepository`. TDD: `Migration4To5Test` dan `DownloadCrateDaoTest` menguji pembuatan crate, penambahan track, pencegahan duplikasi track dalam satu crate, cascade delete crate tanpa menghapus tracks, cascade delete track menghapus relasi di crate, dan urutan `added_at ASC`. Skema `app/schemas/com.djlibandro.data.db.AppDatabase/5.json` diekspor dan dicommit.
-  - `F17-P2` (`548f8c7`): Pembentuk JSON `.djcrate` `DjCrateExporter` murni Kotlin (tanpa ketergantungan `android.*`). Serialisasi menggunakan `kotlinx.serialization` dengan struktur JSON v1: format, schemaVersion, crate (id, name, createdAt, exportedAt ISO-8601 UTC), app (name, versionName), dan tracks (scTrackId, title, artist, artworkUrl, permalinkUrl, link download pertama, tags). Sanitasi nama berkas Windows (`\ / : * ? " < > |` -> `_`) dan batas panjang nama ≤ 80 karakter. TDD: `DjCrateExporterTest` dengan golden file `src/test/resources/golden/sample.djcrate`, uji karakter Unicode/spesial, dan uji performa 1.000 trek (< 1 detik di JVM).
+  - `F17-P2` (`548f8c7`): Pembentuk JSON `.djcrate` `DjCrateExporter` murni Kotlin (tanpa ketergantungan `android.*`). Serialisasi menggunakan `kotlinx.serialization` dengan struktur JSON v1: format, schemaVersion, crate (id, name, createdAt, exportedAt ISO-8601 UTC), app (name, versionName), dan tracks (scTrackId, title, artist, artworkUrl, permalinkUrl, link download pertama, tags). Sanitasi nama berkas Windows (`\ / : * ? " < > |` dan karakter kontrol `0x00-0x1F` -> `_`) dan batas panjang nama ≤ 80 karakter (dengan fallback "Crate" bila kosong). TDD: `DjCrateExporterTest` dengan golden file `src/test/resources/golden/sample.djcrate`, uji karakter Unicode/spesial/kontrol/blank, dan uji performa 1.000 trek (< 1 detik di JVM).
   - `F17-P3` (`d940111`): Komponen UI & Navigasi:
     - Tombol "Add to crate" di `QueueTrackRow` (di samping Done dan Not done, tanpa mengubah tata letak lama).
     - Dialog pembuatan crate baru (nama bawaan `Crate <yyyy-MM-dd HH:mm>`) dan bottom sheet pemilihan crate saat crate sudah ada.
     - Proteksi lagu tanpa link download aktif (`!hasActiveDownloadLink()`): ditolak dengan Toast *"No download link"*.
-    - Layar daftar Crate (`CratesScreen.kt`) dan layar detail Crate (`CrateDetailScreen.kt`) terdaftar di `Navigation.kt` (`CratesNavKey`, `CrateDetailNavKey`), diakses via tombol "Crates" di header Queue.
+    - Layar daftar Crate (`CratesScreen.kt`) dan layar detail Crate (`CrateDetailScreen.kt`) terdaftar di `Navigation.kt` (`CratesNavKey`, `CrateDetailNavKey`), diakses via tombol "Crates" di header Queue. Baris track di detail crate mendukung inspeksi/pengeditan tag via `MyTagSheet` (I4).
+    - Pencegahan duplikasi di `QueueViewModel.addTrackToDownloadCrate` diperkuat untuk mencegah false positive pada race conflict.
     - Ekspor SAF via `ActivityResultContracts.CreateDocument("application/json")` menulis konten lewat `contentResolver.openOutputStream` di `Dispatchers.IO`, menampilkan Toast *"Exported N tracks"*. Crate dan lagu tetap ada setelah ekspor (I8).
   - `F17-P4` (Validasi di HP via ADB):
     - Cadangan database pra-uji tersimpan di `_uji_adb\fix17\cadangan_fix17.ab` (504.978 bytes > 1 KB, sukses).
@@ -1384,9 +1385,9 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - Ekspor SAF: berkas `.djcrate` tersimpan di Download, ditarik via `adb pull` ke `_uji_adb\fix17\2026-10-27\t4_sample.djcrate`. Validasi: format `djcrate`, schemaVersion 1, JSON valid, urutan lagu cocok, link pertama download cocok, tags Untested terbawa.
     - Pembatalan export di SAF: tombol kembali sistem menutup picker tanpa crash dan tanpa berkas sampah.
     - Matriks kontrol media (5 kunci × 3 skenario: Playing, Paused, Idle) lolos 15/15 tanpa crash.
-  - `F17-P5` (commit saat ini): Rilis versi 1.5.0 build 21, `testDebugUnitTest` (330/330 lulus), `assembleRelease`, `apksigner verify`, `aapt2 dump badging`, pembaruan `ACUAN.md` (§1, §4, §5, §9, §11, §13c spesifikasi .djcrate v1, §14), dan `docs/LOG-SESI.md`.
+  - `F17-P5` (commit saat ini): Rilis versi 1.5.0 build 21, `testDebugUnitTest` (333/333 lulus), `assembleRelease`, `apksigner verify`, `aapt2 dump badging`, pembaruan `ACUAN.md` (§1, §4, §5, §9, §11, §13c spesifikasi .djcrate v1, §14), dan `docs/LOG-SESI.md`.
 - **Hasil Pengujian Unit & Build:**
-  - `.\gradlew.bat testDebugUnitTest --rerun-tasks`: **330/330 unit tests passing (100% Lolos, 0 failed, 0 skipped across 50 test suites)**.
+  - `.\gradlew.bat testDebugUnitTest --rerun-tasks`: **333/333 unit tests passing (100% Lolos, 0 failed, 0 skipped across 50 test suites)**.
   - Verifikasi tanda tangan: `apksigner verify --verbose` Scheme v2 True.
   - AAPT2 badging: `package: name='com.djlibandro' versionCode='21' versionName='1.5.0'`.
 - **Hasil Verifikasi di Perangkat Fisik (Samsung Galaxy J7 Prime, Android 8.1.0):**

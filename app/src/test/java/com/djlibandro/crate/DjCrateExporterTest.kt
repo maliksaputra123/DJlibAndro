@@ -340,4 +340,53 @@ class DjCrateExporterTest {
         println("Export 1000 tracks took: ${elapsed}ms")
         assertTrue("Export 1000 tracks took $elapsed ms (must be < 1000ms)", elapsed < 1000L)
     }
+
+    @Test
+    fun testBlankTagsSerializedAsNull() {
+        val crate = DownloadCrateEntity(id = 1, uuid = "uuid", name = "Test", createdAt = 0L)
+        val track = TrackWithLinks(
+            track = TrackEntity(
+                id = 1,
+                scTrackId = 12345L,
+                title = "Test Track",
+                artist = "Artist",
+                artworkUrl = null,
+                permalinkUrl = "https://sc/123",
+                durationMs = 120000,
+                state = "queue",
+                addedAt = 100,
+                stateChangedAt = 100,
+                tagGenre = "   ",
+                tagEnergy = "",
+                tagVocal = "\t",
+                tagStatus = ""
+            )
+        )
+
+        val jsonStr = DjCrateExporter.exportToJson(crate, listOf(track), "1.5.0")
+        val parsed = json.decodeFromString<DjCrateFile>(jsonStr)
+        val tags = parsed.tracks[0].tags
+        assertNull(tags.genre)
+        assertNull(tags.energy)
+        assertNull(tags.vocal)
+        assertEquals("Untested", tags.status)
+    }
+
+    @Test
+    fun testGenerateFileName_sanitizesControlCharactersAndFallsBackWhenBlank() {
+        val time = Instant.parse("2026-10-27T10:40:00Z").toEpochMilli()
+
+        // Control characters: newline, carriage return, tab
+        val nameWithControlChars = "My\nCrate\r\tName"
+        val sanitized = DjCrateExporter.generateFileName(nameWithControlChars, time)
+        assertEquals("My_Crate__Name_20261027-1040.djcrate", sanitized)
+
+        // Completely blank or empty name falls back to "Crate"
+        val emptyResult = DjCrateExporter.generateFileName("", time)
+        assertEquals("Crate_20261027-1040.djcrate", emptyResult)
+
+        val spacesResult = DjCrateExporter.generateFileName("   ", time)
+        assertEquals("Crate_20261027-1040.djcrate", spacesResult)
+    }
 }
+

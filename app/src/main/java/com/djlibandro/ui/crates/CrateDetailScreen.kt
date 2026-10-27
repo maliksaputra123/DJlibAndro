@@ -53,10 +53,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.crate.DjCrateExporter
 import com.djlibandro.data.db.entity.DownloadCrateEntity
+import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.db.entity.TrackWithLinks
 import com.djlibandro.ui.components.ArtworkView
 import com.djlibandro.ui.components.EmptyState
 import com.djlibandro.ui.components.NavBar
+import com.djlibandro.ui.mytag.MyTagSheet
 import com.djlibandro.ui.mytag.TagSummaryRow
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.Hairline
@@ -88,6 +90,7 @@ fun CrateDetailScreen(
 
     var crateEntity by remember { mutableStateOf<DownloadCrateEntity?>(null) }
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
+    var taggingTrack by remember { mutableStateOf<TrackEntity?>(null) }
 
     val tracksWithLinks by viewModel.getTracksForCrate(crateId).collectAsState(initial = emptyList())
 
@@ -262,7 +265,7 @@ fun CrateDetailScreen(
                                     energy = track.tagEnergy,
                                     vocal = track.tagVocal,
                                     status = track.tagStatus,
-                                    onClick = {}
+                                    onClick = { taggingTrack = track }
                                 )
                             }
 
@@ -330,6 +333,18 @@ fun CrateDetailScreen(
                 }
             },
             containerColor = SurfaceDark
+        )
+    }
+
+    val trackForTagging = taggingTrack
+    if (trackForTagging != null) {
+        MyTagSheet(
+            track = trackForTagging,
+            onDismiss = { taggingTrack = null },
+            onSave = { newTags ->
+                viewModel.saveTags(trackForTagging.id, newTags)
+                taggingTrack = null
+            }
         )
     }
 }
