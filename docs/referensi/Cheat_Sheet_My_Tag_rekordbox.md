@@ -1,6 +1,6 @@
 # Cheat Sheet My Tag rekordbox
 
-> Sumber: `Cheat_Sheet_My_Tag_rekordbox.md` (5 halaman). Isi disalin apa adanya. Bagian "Catatan implementasi" di akhir adalah keputusan Malik, bukan bagian PDF.
+> Sumber: disalin dari Cheat_Sheet_My_Tag_rekordbox.pdf (5 halaman, berkas PDF sudah dihapus; berkas ini sekarang acuan tunggal).
 
 Panduan cepat menentukan 4 My Tag: GENRE, ENERGY, VOCAL, STATUS. Dengarkan lagu 20-30 detik di bagian drop, lalu jawab pertanyaannya.
 

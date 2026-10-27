@@ -1321,13 +1321,14 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - Mengekspor dan memvalidasi skema Room `app/schemas/com.djlibandro.data.db.AppDatabase/4.json`.
     - Menambahkan pengujian migrasi otomatis `testMigration3To4_preservesDataAndAddsTagColumns` di `MigrationTest.kt` (memverifikasi data lama utuh dan kolom baru bertipe null).
   - `F16-P2` (`40572fd`): Mesin aturan MyTag murni Kotlin:
-    - Membuat model pertanyaan `TagQuestion.kt` dan nilai literal `TagValues.kt` (`GenreValues`, `EnergyValues`, `VocalValues`, `StatusValues`).
-    - Mengimplementasikan `GenreWizard.kt`: mesin keputusan terpandu berbasis pohon biner pertanyaan dari PDF rekordbox (Q1 `Is this track for DJ tools or pure sample?`, Q2 `Main purpose: pure sample/acapella?`, Q3 `High energy club rhythm with stutter beats?`, Q4 `Does it have distinctive 5-beat bouncy kick pattern?`, Q5 `Classic four-on-the-floor beat?`, Q6 `Tempo fast (140-150+) with bouncy, joyful energy?`, Q7 `Hard thumping distorted kick with rave synth stabs?`, Q8 `Fast, relentless, raw driving techno groove?`), menghasilkan tag literal: `Sample`, `DJ Tool`, `Jersey Club`, `Bouncy / Happy Hardcore`, `Hard Dance`, `Raw / Hard Techno`, `House / Tech House`, `Pop / Dance`.
-    - Mengimplementasikan `VocalWizard.kt`: pemilih opsi vokal rekordbox (`Kosongkan`, `Instrumental`, `Female Vocal`, `Male Vocal`, `Rap / MC`, `Chant / Shout`, `Choir`, `Vocoder / Robot`).
-    - Menambahkan unit test komprehensif `GenreWizardTest.kt` (18 pengujian pohon keputusan lolos 100%).
+    - Menetapkan nilai literal di `MyTagValues.kt`: GENRE 11 nilai (`GENRES`), ENERGY 4 nilai (`ENERGIES`), VOCAL 5 nilai (`VOCALS`), STATUS 3 nilai (`STATUSES`: Untested, Proven, Flopped), serta deskripsi rasa/kecocokan energi (`MyTagDescriptions`).
+    - Mengimplementasikan `GenreWizard` di `MyTagRules.kt`: mesin keputusan terpandu berbasis lembar My Tag rekordbox dengan GENRE 11 nilai (urutan evaluasi Sample, Jersey Club, Baile/Miami, UK Garage, Afro, Bass, Breaks, House, Hip-Hop, R&B, fallback Pop/Dance; minimal 2 Ya; pertanyaan BPM dibuang; Afro, Breaks, House 2 dari 2 Ya).
+    - Mengimplementasikan `VocalWizard` di `MyTagRules.kt`: pemilih opsi vokal dengan VOCAL 5 nilai (urutan Instrumental, Indo, Rap, R&B, Pop; Ya pertama langsung terpilih; boleh kosong bila dilewati/ragu).
+    - ENERGY 4 nilai dipilih manual (Low, Mid, High, Peak) dan STATUS 3 nilai (Untested, Proven, Flopped) dengan nilai bawaan Untested.
+    - Menambahkan unit test komprehensif di `MyTagRulesTest.kt` dan `MyTagValuesTest.kt`.
   - `F16-P3` (`34e71ac`): Wizard UI, TagSummaryRow, dan integrasi ViewModel:
     - Membuat `TagSummaryRow.kt`: baris tag ringkas dengan titik pemisah (`·`) bergaya Apple Music, warna `TextSecondary`, dan tombol "+ Add tags" bila belum memiliki tag.
-    - Membuat `MyTagSheet.kt`: komponen modal bottom sheet interaktif dengan transisi antar tahap (GENRE -> VOCAL -> ENERGY -> STATUS -> RINGKASAN), tombol "Ya" / "Tidak" pada wizard pertanyaan, kartu pilihan level energi (Low, Mid, High, Peak), kartu status (Untested, Ready, Needs Fix, Approved), tombol "Kosongkan" / "Lewati", penanganan tombol Back hardware (kembali ke pertanyaan sebelumnya atau menutup sheet tanpa menyimpan), dan navigasi instan ke layar RINGKASAN dengan tombol ubah (pensil) jika lagu sudah bertag.
+    - Membuat `MyTagSheet.kt`: komponen modal bottom sheet interaktif dengan transisi antar tahap (GENRE -> VOCAL -> ENERGY -> STATUS -> RINGKASAN), tombol "Ya" / "Tidak" pada wizard pertanyaan, kartu pilihan level energi (Low, Mid, High, Peak), kartu status (Untested, Proven, Flopped), tombol "Kosongkan" / "Lewati", penanganan tombol Back hardware (kembali ke pertanyaan sebelumnya atau menutup sheet tanpa menyimpan), dan navigasi instan ke layar RINGKASAN dengan tombol ubah (pensil) jika lagu sudah bertag.
     - Mengintegrasikan `TagSummaryRow` ke dalam `QueueTrackRow.kt` dan `LibraryTrackRow.kt`.
     - Menambahkan fungsi `saveTags(trackId, tags)` pada `QueueViewModel` dan `LibraryViewModel` yang mendelegasikan ke `repository.updateTags` di `Dispatchers.IO`.
     - Menambahkan pengujian unit ViewModel di `QueueViewModelTest.kt` dan `LibraryViewModelTest.kt`.
@@ -1335,9 +1336,9 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
     - Percobaan pencadangan database `cadangan_fix16.ab` menghasilkan 0 byte (≤ 1 KB; konfirmasi fisik sistem Samsung).
     - Kompilasi `djlibandro-v1.4.0-build20-release.apk` (Signed Scheme v2, 3.578.472 bytes).
     - Pemasangan `adb install -r` sukses tanpa kehilangan data (1709 lagu utuh, crash logcat kosong).
-    - Validasi Jalur 1 (Q1-Q8 "Tidak" -> `Pop/Dance`): lolos (`jalur1_popdance.xml`).
-    - Validasi Jalur 2 (Q1 "Ya", Q2 "Ya" -> `Sample`, Q3 terlewati): lolos (`jalur2_sample.xml`).
-    - Validasi Jalur 3 (Q1 "Tidak", Q2 "Tidak", Q3 "Ya", Q4 "Ya" -> `Jersey Club`): lolos (`jalur3_jersey.xml`).
+    - Validasi Jalur 1 (seluruh genre dijawab Tidak -> fallback `Pop/Dance`): lolos (`jalur1_popdance.xml`).
+    - Validasi Jalur 2 (Sample dua Ya -> `Sample` langsung terpilih): lolos (`jalur2_sample.xml`).
+    - Validasi Jalur 3 (Sample Tidak, Jersey Club dua Ya -> `Jersey Club`): lolos (`jalur3_jersey.xml`).
     - Validasi Jalur 4 (Penyimpanan dan tampilan Queue: `Jersey Club · High · Untested` disimpan; tetap persisten setelah restart aplikasi): lolos (`jalur4_after_save_queue.xml`, `jalur4_reopen_app.xml`).
     - Validasi Jalur 5 (Buka ulang lagu bertag langsung membuka layar RINGKASAN; edit ENERGY menjadi Peak -> baris Queue terupdate menjadi `Jersey Club · Peak · Untested`): lolos (`jalur5_reopen_sheet.xml`, `jalur5_after_peak_saved.xml`).
     - Validasi tombol Back fisik: menutup sheet tanpa menyimpan perubahan (`after_back_pressed.xml`).

@@ -228,9 +228,9 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
   - **Verifikasi Fisik di Samsung Galaxy J7 Prime (device 3300dae0968f937b):**
     - Cadangan database pra-uji: `cadangan_fix16.ab` berukuran 0 bytes (≤ 1 KB; cadangan gagal dicatat jujur sesuai instruksi).
     - Pemasangan: `adb install -r` sukses tanpa uninstal; data 1709 trek utuh (Queue 2, Library 10, Inbox 1697); logcat crash bersih.
-    - Jalur 1 (Q1-Q8 "Tidak" → Pop/Dance): teruji lolos via dump UI `jalur1_popdance.xml`.
-    - Jalur 2 (Q1 "Ya", Q2 "Ya" → Sample, Q3 terlewati): teruji lolos via dump UI `jalur2_sample.xml`.
-    - Jalur 3 (Q1 "Tidak", Q2 "Tidak", Q3 "Ya", Q4 "Ya" → Jersey Club): teruji lolos via dump UI `jalur3_jersey.xml`.
+    - Jalur 1 (seluruh genre dijawab Tidak → fallback Pop/Dance): teruji lolos via dump UI `jalur1_popdance.xml`.
+    - Jalur 2 (Sample dua Ya → Sample langsung terpilih): teruji lolos via dump UI `jalur2_sample.xml`.
+    - Jalur 3 (Sample Tidak, Jersey Club dua Ya → Jersey Club): teruji lolos via dump UI `jalur3_jersey.xml`.
     - Jalur 4 (Penyimpanan dan tampilan Queue): GENRE Jersey Club, ENERGY High, VOCAL Kosongkan, STATUS Untested disimpan; baris Queue menampilkan chip tag `Jersey Club · High · Untested`; tetap persisten setelah restart aplikasi (bukti: `jalur4_after_save_queue.xml`, `jalur4_reopen_app.xml`).
     - Jalur 5 (Buka ulang dan modifikasi tag): Trek bertag langsung membuka layar RINGKASAN; ubah ENERGY menjadi Peak dan simpan; chip tag langsung terbarukan menjadi `Jersey Club · Peak · Untested` (bukti: `jalur5_reopen_sheet.xml`, `jalur5_after_peak_saved.xml`).
     - Tombol Back hardware: Menutup bottom sheet tanpa menyimpan perubahan; verifikasi lolos (bukti: `after_back_pressed.xml`).
@@ -373,7 +373,7 @@ File APK rilis **v1.4.0 (Build 20)** telah selesai dikompilasi, dioptimasi denga
     - Jawab pertanyaan bertahap (tombol "Ya" / "Tidak"). Genre otomatis ditentukan saat cabang berakhir.
     - Pada tahap VOCAL, pilih opsi vocal ("Kosongkan" / "Instrumental" / dll).
     - Pada tahap ENERGY, pilih tingkat energi ("Low" / "Mid" / "High" / "Peak").
-    - Pada tahap STATUS, pilih status kurasi ("Untested" / "Ready" / dll).
+    - Pada tahap STATUS, pilih status kurasi ("Untested" / "Proven" / "Flopped").
     - Periksa layar RINGKASAN: seluruh tag terpilih tampil rapi dengan tombol ubah (pensil) di samping masing-masing tag.
     - Tekan "Simpan": sheet tertutup, baris lagu di Queue menampilkan ringkasan tag (mis. "Jersey Club · High · Untested").
     - Tekan tombol "Done" untuk memindahkan lagu ke Library: buka tab Library dan pastikan ringkasan tag yang sama persis muncul di baris lagu tersebut.
