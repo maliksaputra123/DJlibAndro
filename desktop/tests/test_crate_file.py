@@ -272,8 +272,7 @@ class TestCrateFile(unittest.TestCase):
                 chip_line = format_chip_tag(track.get('tags'))
                 self.assertTrue(len(chip_line) > 0)
         else:
-            # Expected when t5_tagged.djcrate is not yet placed in _uji_adb/fix17
-            self.assertIsNone(t5_path)
+            self.skipTest("t5_tagged.djcrate tidak ditemukan")
 
     def test_sc_track_id_null_fallback(self):
         payload = {

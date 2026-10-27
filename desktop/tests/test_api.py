@@ -151,5 +151,161 @@ class TestApi(unittest.TestCase):
         self.assertEqual(VERSION, "0.1.0")
         self.assertEqual(self.api.get_version(), "0.1.0")
 
+    def test_open_all_40_links_sequential_and_callbacks(self):
+        local_path = os.path.join(self.fixtures_dir, 'local_links.djcrate')
+        res_import = self.api.import_file(local_path)
+        self.assertTrue(res_import["success"])
+        crate_id = res_import["crateId"]
+
+        opened_urls = []
+        sleep_durations = []
+
+        def fake_open(url):
+            opened_urls.append(url)
+            return True
+
+        def fake_sleep(duration):
+            sleep_durations.append(duration)
+
+        class MockWindow:
+            def __init__(self):
+                self.calls = []
+            def evaluate_js(self, js):
+                self.calls.append(js)
+
+        window = MockWindow()
+        api = Api(store=self.store, open_fn=fake_open, sleep_fn=fake_sleep)
+        api.set_window(window)
+
+        res_open = api.open_all(crate_id)
+        self.assertTrue(res_open["started"])
+        self.assertEqual(res_open["count"], 40)
+
+        # Worker thread should be running and joinable
+        self.assertIsNotNone(api._worker)
+        api._worker.join(timeout=5)
+        self.assertFalse(api._worker.is_alive())
+
+        # 40 links opened in exact order
+        expected_urls = [f"http://127.0.0.1:8765/t{i:02d}" for i in range(1, 41)]
+        self.assertEqual(opened_urls, expected_urls)
+
+        # sleep_fn called exactly 39 times with 0.3 (not before 1st link)
+        self.assertEqual(len(sleep_durations), 39)
+        self.assertEqual(sleep_durations, [0.3] * 39)
+
+        # evaluate_js calls: 40 onLinkOpened and 1 onOpenAllFinished
+        link_opened_calls = [c for c in window.calls if "onLinkOpened" in c]
+        finished_calls = [c for c in window.calls if "onOpenAllFinished" in c]
+        self.assertEqual(len(link_opened_calls), 40)
+        self.assertEqual(len(finished_calls), 1)
+        self.assertIn("false, 0, 0", finished_calls[0])
+
+    def test_open_all_stop_at_15_and_resume_remaining_25(self):
+        local_path = os.path.join(self.fixtures_dir, 'local_links.djcrate')
+        res_import = self.api.import_file(local_path)
+        crate_id = res_import["crateId"]
+
+        opened_urls = []
+
+        class MockWindow:
+            def __init__(self):
+                self.calls = []
+            def evaluate_js(self, js):
+                self.calls.append(js)
+
+        window = MockWindow()
+
+        api = None
+        def fake_open(url):
+            opened_urls.append(url)
+            if len(opened_urls) == 15:
+                api.stop_open()
+            return True
+
+        api = Api(store=self.store, open_fn=fake_open, sleep_fn=lambda d: None)
+        api.set_window(window)
+
+        # First run: stops at 15
+        res1 = api.open_all(crate_id)
+        self.assertTrue(res1["started"])
+        self.assertEqual(res1["count"], 40)
+        api._worker.join(timeout=5)
+        self.assertFalse(api._worker.is_alive())
+
+        self.assertEqual(len(opened_urls), 15)
+        finished_calls_1 = [c for c in window.calls if "onOpenAllFinished" in c]
+        self.assertEqual(len(finished_calls_1), 1)
+        self.assertIn("true, 25, 0", finished_calls_1[0])
+
+        # Second run: open remaining 25
+        window.calls.clear()
+        res2 = api.open_all(crate_id)
+        self.assertTrue(res2["started"])
+        self.assertEqual(res2["count"], 25)
+        api._worker.join(timeout=5)
+        self.assertFalse(api._worker.is_alive())
+
+        self.assertEqual(len(opened_urls), 40)
+        self.assertEqual(len(set(opened_urls)), 40)
+
+        finished_calls_2 = [c for c in window.calls if "onOpenAllFinished" in c]
+        self.assertEqual(len(finished_calls_2), 1)
+        self.assertIn("false, 0, 0", finished_calls_2[0])
+
+        # Verify state.json has exactly 40 entries
+        state = self.store._load_state()
+        opened_map = state.get("opened", {}).get(crate_id, {})
+        self.assertEqual(len(opened_map), 40)
+
+    def test_open_all_link_failure_or_false_in_middle(self):
+        local_path = os.path.join(self.fixtures_dir, 'local_links.djcrate')
+        res_import = self.api.import_file(local_path)
+        crate_id = res_import["crateId"]
+
+        opened_urls = []
+        failed_urls = []
+
+        def fake_open(url):
+            if "t10" in url:
+                failed_urls.append(url)
+                return False
+            if "t20" in url:
+                failed_urls.append(url)
+                raise RuntimeError("Network down")
+            opened_urls.append(url)
+            return True
+
+        class MockWindow:
+            def __init__(self):
+                self.calls = []
+            def evaluate_js(self, js):
+                self.calls.append(js)
+
+        window = MockWindow()
+        api = Api(store=self.store, open_fn=fake_open, sleep_fn=lambda d: None)
+        api.set_window(window)
+
+        res = api.open_all(crate_id)
+        self.assertTrue(res["started"])
+        self.assertEqual(res["count"], 40)
+        api._worker.join(timeout=5)
+        self.assertFalse(api._worker.is_alive())
+
+        # 38 opened, 2 failed
+        self.assertEqual(len(opened_urls), 38)
+        self.assertEqual(len(failed_urls), 2)
+
+        finished_calls = [c for c in window.calls if "onOpenAllFinished" in c]
+        self.assertEqual(len(finished_calls), 1)
+        self.assertIn("false, 0, 2", finished_calls[0])
+
+        # Verify track 2010 (t10) and 2020 (t20) are NOT marked opened
+        crate = api.get_crate(crate_id)
+        t10 = next(t for t in crate["tracks"] if t["scTrackId"] == 2010)
+        t20 = next(t for t in crate["tracks"] if t["scTrackId"] == 2020)
+        self.assertFalse(t10["isOpened"])
+        self.assertFalse(t20["isOpened"])
+
 if __name__ == '__main__':
     unittest.main()
