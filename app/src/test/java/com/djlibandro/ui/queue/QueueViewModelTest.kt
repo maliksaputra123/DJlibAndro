@@ -359,4 +359,51 @@ class QueueViewModelTest {
         assertEquals("Rap", updated?.tagVocal)
         assertEquals("Untested", updated?.tagStatus)
     }
+
+    @Test
+    fun testAddTrackToDownloadCrate_successAndDuplicate() = runBlocking {
+        val now = System.currentTimeMillis()
+        val trackId = repository.insertTrack(
+            TrackEntity(
+                scTrackId = 66601L,
+                title = "Queue Track 1",
+                artist = "Artist",
+                permalinkUrl = "https://soundcloud.com/q1",
+                durationMs = 180000L,
+                state = "queue",
+                addedAt = now,
+                stateChangedAt = now
+            )
+        )
+        val crateId = repository.insertDownloadCrate("Test Crate")
+
+        val firstAdd = viewModel.addTrackToDownloadCrate(crateId, trackId)
+        assertTrue(firstAdd)
+
+        val secondAdd = viewModel.addTrackToDownloadCrate(crateId, trackId)
+        org.junit.Assert.assertFalse(secondAdd)
+    }
+
+    @Test
+    fun testCreateDownloadCrateAndAddTrack() = runBlocking {
+        val now = System.currentTimeMillis()
+        val trackId = repository.insertTrack(
+            TrackEntity(
+                scTrackId = 66602L,
+                title = "Queue Track 2",
+                artist = "Artist",
+                permalinkUrl = "https://soundcloud.com/q2",
+                durationMs = 180000L,
+                state = "queue",
+                addedAt = now,
+                stateChangedAt = now
+            )
+        )
+        val newCrateId = viewModel.createDownloadCrateAndAddTrack("New Crate 2", trackId)
+        assertTrue(newCrateId > 0)
+
+        val crateTracks = repository.getDownloadCrateTracksWithLinks(newCrateId).first()
+        assertEquals(1, crateTracks.size)
+        assertEquals(trackId, crateTracks[0].track.id)
+    }
 }

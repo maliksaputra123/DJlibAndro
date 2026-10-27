@@ -10,3 +10,10 @@ data object HomeNavKey : AppNavKey
 
 @Serializable
 data object SourcesNavKey : AppNavKey
+
+@Serializable
+data object CratesNavKey : AppNavKey
+
+@Serializable
+data class CrateDetailNavKey(val crateId: Long) : AppNavKey
+

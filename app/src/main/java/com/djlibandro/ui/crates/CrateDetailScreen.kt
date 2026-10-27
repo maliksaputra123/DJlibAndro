@@ -1,0 +1,335 @@
+package com.djlibandro.ui.crates
+
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.djlibandro.crate.DjCrateExporter
+import com.djlibandro.data.db.entity.DownloadCrateEntity
+import com.djlibandro.data.db.entity.TrackWithLinks
+import com.djlibandro.ui.components.ArtworkView
+import com.djlibandro.ui.components.EmptyState
+import com.djlibandro.ui.components.NavBar
+import com.djlibandro.ui.mytag.TagSummaryRow
+import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.Hairline
+import com.djlibandro.ui.theme.HairlineThickness
+import com.djlibandro.ui.theme.HeaderPillHeight
+import com.djlibandro.ui.theme.MusicRed
+import com.djlibandro.ui.theme.RadiusArtworkMini
+import com.djlibandro.ui.theme.RadiusPill
+import com.djlibandro.ui.theme.RowArtworkGap
+import com.djlibandro.ui.theme.RowArtworkSize
+import com.djlibandro.ui.theme.RowHorizontalPadding
+import com.djlibandro.ui.theme.RowSubtitle
+import com.djlibandro.ui.theme.RowTitle
+import com.djlibandro.ui.theme.SurfaceDark
+import com.djlibandro.ui.theme.SurfaceRaised
+import com.djlibandro.ui.theme.TextPrimary
+import com.djlibandro.ui.theme.TextSecondary
+import kotlinx.coroutines.launch
+
+@Composable
+fun CrateDetailScreen(
+    crateId: Long,
+    viewModel: CratesViewModel,
+    onNavigateBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+
+    var crateEntity by remember { mutableStateOf<DownloadCrateEntity?>(null) }
+    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
+
+    val tracksWithLinks by viewModel.getTracksForCrate(crateId).collectAsState(initial = emptyList())
+
+    LaunchedEffect(crateId) {
+        crateEntity = viewModel.getCrateById(crateId)
+    }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            coroutineScope.launch {
+                val result = viewModel.exportCrate(context, uri, crateId)
+                if (result.isSuccess) {
+                    val count = result.getOrDefault(0)
+                    Toast.makeText(context, "Exported $count tracks", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(
+                        context,
+                        "Export failed: ${result.exceptionOrNull()?.message ?: "Unknown error"}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
+
+    Scaffold(
+        containerColor = BgBlack,
+        modifier = modifier
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .statusBarsPadding()
+        ) {
+            NavBar(
+                title = crateEntity?.name ?: "Crate",
+                navigationIcon = {
+                    IconButton(
+                        onClick = onNavigateBack,
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                            contentDescription = "Back",
+                            tint = TextPrimary
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(
+                        onClick = { showDeleteConfirmDialog = true },
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Delete,
+                            contentDescription = "Delete crate",
+                            tint = MusicRed
+                        )
+                    }
+                }
+            )
+
+            // Action Row: Export Button & Track Count
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val trackCountText = if (tracksWithLinks.size == 1) "1 track" else "${tracksWithLinks.size} tracks"
+                Text(
+                    text = trackCountText,
+                    color = TextSecondary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium
+                )
+
+                // Export Button (SurfaceRaised capsule)
+                Box(
+                    modifier = Modifier
+                        .height(HeaderPillHeight)
+                        .clip(RadiusPill)
+                        .background(if (tracksWithLinks.isEmpty()) SurfaceRaised.copy(alpha = 0.5f) else SurfaceRaised)
+                        .clickable(
+                            role = Role.Button,
+                            enabled = tracksWithLinks.isNotEmpty()
+                        ) {
+                            val baseName = crateEntity?.name ?: "Crate"
+                            val fileName = DjCrateExporter.generateFileName(baseName)
+                            exportLauncher.launch(fileName)
+                        }
+                        .padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.FileDownload,
+                            contentDescription = null,
+                            tint = if (tracksWithLinks.isEmpty()) TextSecondary.copy(alpha = 0.5f) else MusicRed,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "Export",
+                            color = if (tracksWithLinks.isEmpty()) TextSecondary.copy(alpha = 0.5f) else MusicRed,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+
+            HorizontalDivider(
+                color = Hairline,
+                thickness = HairlineThickness
+            )
+
+            if (tracksWithLinks.isEmpty()) {
+                EmptyState(
+                    title = "Crate is empty",
+                    subtitle = "Add tracks to this crate from Queue.",
+                    icon = Icons.Outlined.FolderOpen,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(
+                        items = tracksWithLinks,
+                        key = { it.track.id }
+                    ) { trackWithLinks ->
+                        val track = trackWithLinks.track
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = RowHorizontalPadding, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            ArtworkView(
+                                artworkUrl = track.artworkUrl,
+                                size = RowArtworkSize
+                            )
+
+                            Spacer(modifier = Modifier.width(RowArtworkGap))
+
+                            Column(
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = track.title,
+                                    style = RowTitle,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = track.artist,
+                                    style = RowSubtitle,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                TagSummaryRow(
+                                    genre = track.tagGenre,
+                                    energy = track.tagEnergy,
+                                    vocal = track.tagVocal,
+                                    status = track.tagStatus,
+                                    onClick = {}
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(8.dp))
+
+                            IconButton(
+                                onClick = {
+                                    viewModel.removeTrackFromCrate(crateId, track.id)
+                                },
+                                modifier = Modifier.size(44.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Close,
+                                    contentDescription = "Remove from crate",
+                                    tint = TextSecondary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+
+                        HorizontalDivider(
+                            color = Hairline,
+                            thickness = HairlineThickness,
+                            modifier = Modifier.padding(start = 76.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showDeleteConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmDialog = false },
+            title = {
+                Text(
+                    text = "Delete crate?",
+                    color = TextPrimary,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = "Are you sure you want to delete this crate? Tracks in Queue will not be affected.",
+                    color = TextSecondary,
+                    fontSize = 14.sp
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteConfirmDialog = false
+                        viewModel.deleteCrate(crateId) {
+                            onNavigateBack()
+                        }
+                    }
+                ) {
+                    Text("Delete", color = MusicRed, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirmDialog = false }) {
+                    Text("Cancel", color = TextSecondary)
+                }
+            },
+            containerColor = SurfaceDark
+        )
+    }
+}

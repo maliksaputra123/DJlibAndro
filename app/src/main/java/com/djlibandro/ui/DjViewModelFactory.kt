@@ -49,6 +49,11 @@ class DjViewModelFactory(
                     scanner = container.soundCloudScanner
                 ) as T
             }
+            modelClass.isAssignableFrom(com.djlibandro.ui.crates.CratesViewModel::class.java) -> {
+                com.djlibandro.ui.crates.CratesViewModel(
+                    repository = container.repository
+                ) as T
+            }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
     }

@@ -47,6 +47,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.widget.Toast
+import com.djlibandro.data.db.entity.TrackEntity
+import com.djlibandro.data.db.entity.TrackWithLinks
+import com.djlibandro.data.db.entity.hasActiveDownloadLink
+import com.djlibandro.ui.components.AppTextButton
+import com.djlibandro.ui.crates.AddToCrateSelectionDialog
+import com.djlibandro.ui.crates.CreateCrateAndAddDialog
 import com.djlibandro.ui.components.BackToTopButton
 import com.djlibandro.ui.components.EmptyState
 import com.djlibandro.ui.components.LargeTitle
@@ -63,6 +70,7 @@ import kotlinx.coroutines.launch
 fun QueueScreen(
     viewModel: QueueViewModel,
     listState: LazyListState = rememberLazyListState(),
+    onNavigateToCrates: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -73,6 +81,11 @@ fun QueueScreen(
     val items = viewModel.pagedTracks.collectAsLazyPagingItems()
     val isTracksEmpty = items.loadState.refresh is LoadState.NotLoading && items.itemCount == 0
     val playerState by viewModel.playerState.collectAsState()
+    val downloadCrates by viewModel.downloadCrates.collectAsState()
+    val trackCrateCounts by viewModel.trackCrateCounts.collectAsState()
+
+    var crateDialogTrack by remember { mutableStateOf<TrackWithLinks?>(null) }
+    var showNewCrateDialogForTrack by remember { mutableStateOf<TrackWithLinks?>(null) }
 
     val density = LocalDensity.current
     val titleHeightPx = with(density) { LargeTitleRowHeight.toPx() }
@@ -97,7 +110,13 @@ fun QueueScreen(
         ) {
             NavBar(
                 title = "Queue",
-                titleAlpha = { if (isTracksEmpty) 0f else queueTitleAlpha.value }
+                titleAlpha = { if (isTracksEmpty) 0f else queueTitleAlpha.value },
+                actions = {
+                    AppTextButton(
+                        text = "Crates",
+                        onClick = onNavigateToCrates
+                    )
+                }
             )
 
             if (isTracksEmpty) {
@@ -191,6 +210,19 @@ fun QueueScreen(
                                         context.startActivity(browserIntent)
                                     } catch (_: Exception) {}
                                 },
+                                onSaveTags = { tags -> viewModel.saveTags(track.id, tags) },
+                                onAddToCrateClick = {
+                                    if (!trackWithLinks.hasActiveDownloadLink()) {
+                                        Toast.makeText(context, "No download link", Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        if (downloadCrates.isEmpty()) {
+                                            showNewCrateDialogForTrack = trackWithLinks
+                                        } else {
+                                            crateDialogTrack = trackWithLinks
+                                        }
+                                    }
+                                },
+                                crateCount = trackCrateCounts[track.id] ?: 0,
                                 onExpandedChange = { expanded ->
                                     revealJob?.cancel()
                                     if (expanded) {
@@ -223,6 +255,52 @@ fun QueueScreen(
                 }
             }
         }
+    }
+
+    val currentCrateTarget = crateDialogTrack
+    if (currentCrateTarget != null) {
+        AddToCrateSelectionDialog(
+            crates = downloadCrates,
+            onSelectCrate = { crateId ->
+                val trackId = currentCrateTarget.track.id
+                crateDialogTrack = null
+                coroutineScope.launch {
+                    val added = viewModel.addTrackToDownloadCrate(crateId, trackId)
+                    if (added) {
+                        Toast.makeText(context, "Added to crate", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(context, "Already in crate", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            },
+            onNewCrateClick = {
+                val forNew = currentCrateTarget
+                crateDialogTrack = null
+                showNewCrateDialogForTrack = forNew
+            },
+            onDismiss = {
+                crateDialogTrack = null
+            }
+        )
+    }
+
+    val newCrateTarget = showNewCrateDialogForTrack
+    if (newCrateTarget != null) {
+        CreateCrateAndAddDialog(
+            onConfirm = { name ->
+                val trackId = newCrateTarget.track.id
+                showNewCrateDialogForTrack = null
+                coroutineScope.launch {
+                    val newId = viewModel.createDownloadCrateAndAddTrack(name, trackId)
+                    if (newId > 0) {
+                        Toast.makeText(context, "Added to crate", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            },
+            onDismiss = {
+                showNewCrateDialogForTrack = null
+            }
+        )
     }
 }
 

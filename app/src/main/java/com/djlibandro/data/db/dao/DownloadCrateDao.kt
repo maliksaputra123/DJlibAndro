@@ -63,4 +63,12 @@ interface DownloadCrateDao {
 
     @Query("SELECT crate_id FROM download_crate_tracks WHERE track_id = :trackId")
     suspend fun getCrateIdsForTrackSync(trackId: Long): List<Long>
+
+    @Query("SELECT track_id, COUNT(crate_id) AS crate_count FROM download_crate_tracks GROUP BY track_id")
+    fun getTrackCrateCounts(): Flow<List<TrackCrateCount>>
 }
+
+data class TrackCrateCount(
+    @ColumnInfo(name = "track_id") val trackId: Long,
+    @ColumnInfo(name = "crate_count") val crateCount: Int
+)

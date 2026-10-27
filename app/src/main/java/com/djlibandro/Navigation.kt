@@ -45,6 +45,9 @@ import com.djlibandro.ui.components.ExpandablePlayer
 import com.djlibandro.ui.components.LocalListBottomInset
 import com.djlibandro.ui.components.ListStateStore
 import com.djlibandro.ui.components.shouldMoveToQueueOnDownload
+import com.djlibandro.ui.crates.CratesScreen
+import com.djlibandro.ui.crates.CrateDetailScreen
+import com.djlibandro.ui.crates.CratesViewModel
 import com.djlibandro.ui.inbox.InboxScreen
 import com.djlibandro.ui.inbox.InboxViewModel
 import com.djlibandro.ui.library.LibraryScreen
@@ -71,6 +74,7 @@ fun MainNavigation(
     val sourcesViewModel: SourcesViewModel = viewModel(factory = factory)
     val queueViewModel: com.djlibandro.ui.queue.QueueViewModel = viewModel(factory = factory)
     val libraryViewModel: com.djlibandro.ui.library.LibraryViewModel = viewModel(factory = factory)
+    val cratesViewModel: CratesViewModel = viewModel(factory = factory)
 
     val playerState by container.audioPreviewPlayer.playerState.collectAsState()
     val hasTrack by remember { derivedStateOf { playerState.currentTrack != null } }
@@ -147,7 +151,10 @@ fun MainNavigation(
                                     )
                                     AppTab.QUEUE -> QueueScreen(
                                         viewModel = queueViewModel,
-                                        listState = queueListState
+                                        listState = queueListState,
+                                        onNavigateToCrates = {
+                                            backStack.add(CratesNavKey)
+                                        }
                                     )
                                     AppTab.LIBRARY -> LibraryScreen(
                                         viewModel = libraryViewModel,
@@ -194,6 +201,28 @@ fun MainNavigation(
             entry<SourcesNavKey> {
                 SourcesScreen(
                     viewModel = sourcesViewModel,
+                    onNavigateBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+
+            entry<CratesNavKey> {
+                CratesScreen(
+                    viewModel = cratesViewModel,
+                    onNavigateBack = {
+                        backStack.removeLastOrNull()
+                    },
+                    onNavigateToDetail = { crateId ->
+                        backStack.add(CrateDetailNavKey(crateId))
+                    }
+                )
+            }
+
+            entry<CrateDetailNavKey> { key ->
+                CrateDetailScreen(
+                    crateId = key.crateId,
+                    viewModel = cratesViewModel,
                     onNavigateBack = {
                         backStack.removeLastOrNull()
                     }

@@ -16,6 +16,7 @@ import com.djlibandro.ui.library.LibrarySortOrder
 import androidx.room.withTransaction
 import com.djlibandro.mytag.TrackTags
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /**
  * Thin repository bridging Room database and data layer components.
@@ -300,6 +301,9 @@ class DjRepository(private val database: AppDatabase) {
 
     suspend fun getDownloadCrateIdsForTrackSync(trackId: Long): List<Long> =
         downloadCrateDao.getCrateIdsForTrackSync(trackId)
+
+    fun getTrackCrateCounts(): Flow<Map<Long, Int>> =
+        downloadCrateDao.getTrackCrateCounts().map { list -> list.associate { it.trackId to it.crateCount } }
 
     // Settings
     suspend fun getSetting(key: String): String? = settingsDao.get(key)

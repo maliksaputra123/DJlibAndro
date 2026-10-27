@@ -113,6 +113,39 @@ class QueueViewModel(
         }
     }
 
+    val downloadCrates: StateFlow<List<com.djlibandro.data.db.dao.DownloadCrateWithCount>> =
+        repository.getDownloadCratesWithCount()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList()
+            )
+
+    val trackCrateCounts: StateFlow<Map<Long, Int>> =
+        repository.getTrackCrateCounts()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyMap()
+            )
+
+    suspend fun addTrackToDownloadCrate(crateId: Long, trackId: Long): Boolean {
+        val existingCrateIds = repository.getDownloadCrateIdsForTrackSync(trackId)
+        if (existingCrateIds.contains(crateId)) {
+            return false
+        }
+        val insertResult = repository.addTrackToDownloadCrate(crateId, trackId)
+        return insertResult > 0 || repository.getDownloadCrateIdsForTrackSync(trackId).contains(crateId)
+    }
+
+    suspend fun createDownloadCrateAndAddTrack(crateName: String, trackId: Long): Long {
+        val newCrateId = repository.insertDownloadCrate(crateName)
+        if (newCrateId > 0) {
+            repository.addTrackToDownloadCrate(newCrateId, trackId)
+        }
+        return newCrateId
+    }
+
     fun onTrackExpanded(trackWithLinks: TrackWithLinks) {
         val sevenDaysMs = 7L * 24 * 60 * 60 * 1000L
         val now = System.currentTimeMillis()

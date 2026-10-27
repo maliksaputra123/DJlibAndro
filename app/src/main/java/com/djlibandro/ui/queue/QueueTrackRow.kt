@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -105,7 +106,9 @@ fun QueueTrackRow(
     modifier: Modifier = Modifier,
     isActive: Boolean = isPlaying,
     onExpandedChange: ((Boolean) -> Unit)? = null,
-    onSaveTags: ((TrackTags) -> Unit)? = null
+    onSaveTags: ((TrackTags) -> Unit)? = null,
+    onAddToCrateClick: (() -> Unit)? = null,
+    crateCount: Int = 0
 ) {
     var isExpanded by remember(trackWithLinks.track.id) { mutableStateOf(false) }
     var actionTriggered by remember(trackWithLinks.track.id) { mutableStateOf(false) }
@@ -303,6 +306,42 @@ fun QueueTrackRow(
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
                     )
+                }
+            }
+
+            // Add to crate Button (without changing Done / Not done buttons)
+            if (onAddToCrateClick != null) {
+                Box(
+                    modifier = Modifier
+                        .height(HeaderPillHeight)
+                        .clip(RadiusPill)
+                        .background(SurfaceRaised)
+                        .clickable(role = Role.Button) {
+                            onAddToCrateClick()
+                        }
+                        .padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Folder,
+                            contentDescription = "Add to crate",
+                            tint = if (crateCount > 0) MusicRed else TextSecondary,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        if (crateCount > 0) {
+                            Text(
+                                text = "$crateCount",
+                                color = MusicRed,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                        }
+                    }
                 }
             }
         }
