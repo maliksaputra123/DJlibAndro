@@ -214,5 +214,51 @@ class TestCrateStore(unittest.TestCase):
         for i in range(20):
             self.assertIn(f"track-{i}", opened_tracks)
 
+    def test_crate_id_zero_supported(self):
+        zero_crate = {
+            "format": "djcrate",
+            "schemaVersion": 1,
+            "crate": {"id": 0, "name": "Zero Crate"},
+            "tracks": []
+        }
+        saved = self.store.save_crate(zero_crate)
+        self.assertEqual(saved["crate"]["id"], 0)
+        loaded = self.store.get_crate(0)
+        self.assertIsNotNone(loaded)
+        self.assertEqual(loaded["crate"]["name"], "Zero Crate")
+
+    def test_concurrent_mark_opened_and_read(self):
+        self.store.save_crate(self.sample_crate)
+        errors = []
+        threads = []
+
+        def writer(i):
+            try:
+                self.store.mark_opened("crate-uuid-1", f"track-rw-{i}")
+            except Exception as e:
+                errors.append(e)
+
+        def reader():
+            try:
+                self.store.list_crates()
+                self.store.get_crate("crate-uuid-1")
+            except Exception as e:
+                errors.append(e)
+
+        for i in range(15):
+            threads.append(threading.Thread(target=writer, args=(i,)))
+            threads.append(threading.Thread(target=reader))
+
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+
+        self.assertEqual(errors, [])
+        crate = self.store.get_crate("crate-uuid-1")
+        self.assertIsNotNone(crate)
+
 if __name__ == '__main__':
     unittest.main()
+
+

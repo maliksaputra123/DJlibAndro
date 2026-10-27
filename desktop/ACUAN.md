@@ -49,7 +49,7 @@ desktop/
       sample.djcrate        # Fixture buatan tangan lengkap (6 lagu, Unicode, tag campur)
       local_links.djcrate   # Fixture 40 lagu untuk pengujian server lokal
     test_crate_file.py      # Unit test parsing dan validasi berkas (17 tes, 1 skipped)
-    test_store.py           # Unit test penyimpanan dan state (10 tes)
+    test_store.py           # Unit test penyimpanan dan state (12 tes)
     test_opener.py          # Unit test pembuka link terinjeksi (5 tes)
     test_api.py             # Unit test bridge Api tanpa peramban sungguhan (18 tes)
     run_e2e_openall.py      # Skrip validasi e2e batch open tautan server lokal
@@ -136,5 +136,10 @@ Berkas JSON UTF-8, ekstensi `.djcrate`, nama `<nama-crate>_<yyyyMMdd-HHmm>.djcra
   - **P2:** Robust parsing data abnormal: `title`/`artist` non-string/null dikonversi aman, `scTrackId` null/invalid fallback ke `idx-<n>`, deduplikasi track dengan `scTrackId` kembar (pertama disimpan, sisanya diabaikan), fallback `app` ke `{}`. Commit `D2-P2`.
   - **P3:** Honest link opener: pembuka return `False` dihitung failed dan tidak ditandai opened, konsolidasi `is_safe_http_url` ke `crate_file.py` (hapus duplikasi di `opener.py`), thread-safety pada `CrateStore` (`threading.RLock`) dan `Api` (`_opening_lock`, `self._worker`). Commit `D2-P3`.
   - **P4:** Penyempurnaan antarmuka: feedback teks copy tags ("Copied!" / "Copy failed"), validasi `api` di awal `handleOpenAll`, penyelarasan warna status tag (hanya teks tebal tanpa merah/hijau), pembatasan lebar chip container 240px dengan text truncation dan tooltip `title`, versi `v0.1.0`, tangkapan layar `evidence/2026-10-27/app_window_v2.png`. Commit `D2-P4`.
-  - **P5:** Bukti uji autentik: tes `test_t5_tagged_if_available` menggunakan `self.skipTest`, 3 tes unit thread pekerja di `test_api.py` (40 sequential delay 39x0.3s, stop 15 & resume 25, handling failure), penggantian skrip simulasi dengan `tests/run_e2e_openall.py` (server HTTP lokal `127.0.0.1:8765`, delay asli >=0.25s, log terpisah `server_access_full.log` dan `server_access_stop_resume.log`). Total 50 tes unit (18 `test_api.py`, 17 `test_crate_file.py` [1 skipped], 5 `test_opener.py`, 10 `test_store.py`). Commit `D2-P5`.
+  - **P5:** Bukti uji autentik: tes `test_t5_tagged_if_available` menggunakan `self.skipTest`, 3 tes unit thread pekerja di `test_api.py` (40 sequential delay 39x0.3s, stop 15 & resume 25, handling failure), penggantian skrip simulasi dengan `tests/run_e2e_openall.py` (server HTTP lokal `127.0.0.1:8765`, delay asli >=0.25s, log terpisah `server_access_full.log` dan `server_access_stop_resume.log`). Total 52 tes unit (18 `test_api.py`, 17 `test_crate_file.py` [1 skipped], 5 `test_opener.py`, 12 `test_store.py`). Commit `D2-P5`.
   - **P6:** Pembuatan ulang executable `dist\DJCrate\DJCrate.exe` (40.22 MB), verifikasi proses hidup dan window title Win32 `DJ Crate`, pembaruan dokumentasi `ACUAN.md` dan `README.md`. Commit `D2-P6`.
+- **Review & Hardening Lanjutan:**
+  - Perbaikan `store.save_crate` untuk mendukung `id: 0` (int/str) tanpa salah anggap kosong.
+  - Sinkronisasi penuh `_load_state` dan `_save_state` dengan `_state_lock` agar pembacaan konkuren kebal konflik berkas Windows.
+  - Perbaikan CSS `.tag-chip` menjadi `inline-block` agar pemotongan teks elipsis (`text-overflow: ellipsis`) aktif secara native di WebView2/Chromium.
+  - Pengamanan tombol "Copy tags" terhadap klik cepat beruntun (debounce) agar teks tombol tidak tertimpa permanen.

@@ -374,25 +374,25 @@ body {
 }
 
 .tag-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  display: inline-block;
+  vertical-align: middle;
   padding: 3px 10px;
   background-color: var(--surface-raised);
   border-radius: var(--radius-pill);
   font-size: 11px;
-  line-height: 1.2;
+  line-height: 1.3;
   color: var(--text-secondary);
   white-space: nowrap;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+  box-sizing: border-box;
 }
 
 .tag-dot {
   color: var(--text-tertiary);
   font-weight: 400;
-  padding: 0 1px;
+  margin: 0 4px;
 }
 
 .tag-part {

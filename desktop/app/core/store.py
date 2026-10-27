@@ -41,43 +41,45 @@ class CrateStore:
 
     def _load_state(self) -> Dict[str, Any]:
         """Loads state.json safely, returning empty state on corrupt or missing file."""
-        if not os.path.exists(self.state_file):
-            return {"opened": {}}
-
-        try:
-            with open(self.state_file, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            if not isinstance(data, dict):
+        with self._state_lock:
+            if not os.path.exists(self.state_file):
                 return {"opened": {}}
-            if "opened" not in data or not isinstance(data["opened"], dict):
-                data["opened"] = {}
-            return data
-        except Exception as e:
-            logger.warning("Error reading state.json (%s), starting fresh", e)
-            return {"opened": {}}
+
+            try:
+                with open(self.state_file, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if not isinstance(data, dict):
+                    return {"opened": {}}
+                if "opened" not in data or not isinstance(data["opened"], dict):
+                    data["opened"] = {}
+                return data
+            except Exception as e:
+                logger.warning("Error reading state.json (%s), starting fresh", e)
+                return {"opened": {}}
 
     def _save_state(self, state: Dict[str, Any]) -> None:
         """Atomically saves state.json using a temporary file and replace."""
-        os.makedirs(os.path.dirname(self.state_file), exist_ok=True)
-        tmp_file = self.state_file + ".tmp"
-        try:
-            with open(tmp_file, "w", encoding="utf-8") as f:
-                json.dump(state, f, indent=2, ensure_ascii=False)
-            os.replace(tmp_file, self.state_file)
-        except Exception as e:
-            logger.error("Failed to write state.json: %s", e)
-            if os.path.exists(tmp_file):
-                try:
-                    os.remove(tmp_file)
-                except OSError:
-                    pass
-            raise
+        with self._state_lock:
+            os.makedirs(os.path.dirname(self.state_file), exist_ok=True)
+            tmp_file = self.state_file + ".tmp"
+            try:
+                with open(tmp_file, "w", encoding="utf-8") as f:
+                    json.dump(state, f, indent=2, ensure_ascii=False)
+                os.replace(tmp_file, self.state_file)
+            except Exception as e:
+                logger.error("Failed to write state.json: %s", e)
+                if os.path.exists(tmp_file):
+                    try:
+                        os.remove(tmp_file)
+                    except OSError:
+                        pass
+                raise
 
     def save_crate(self, crate_data: Dict[str, Any]) -> Dict[str, Any]:
         """Saves or overwrites a crate file atomically in the crates directory."""
         crate_info = crate_data.get("crate", {})
         raw_id = crate_info.get("id")
-        if not raw_id:
+        if raw_id is None or raw_id == "":
             raise ValueError("Crate is missing an 'id'")
         dest_file = self._crate_path(raw_id)
         if not dest_file:

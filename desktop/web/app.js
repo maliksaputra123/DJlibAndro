@@ -546,14 +546,23 @@
     }
 
     if (buttonEl) {
-      const origText = buttonEl.textContent;
+      if (!buttonEl.dataset.origText) {
+        buttonEl.dataset.origText = buttonEl.textContent;
+      }
+      if (buttonEl._copyTimer) {
+        clearTimeout(buttonEl._copyTimer);
+      }
       if (copied) {
         buttonEl.textContent = 'Copied!';
       } else {
         buttonEl.textContent = 'Copy failed';
       }
-      setTimeout(function() {
-        buttonEl.textContent = origText;
+      buttonEl._copyTimer = setTimeout(function() {
+        if (buttonEl.dataset.origText) {
+          buttonEl.textContent = buttonEl.dataset.origText;
+          delete buttonEl.dataset.origText;
+        }
+        buttonEl._copyTimer = null;
       }, 1500);
     }
   }
