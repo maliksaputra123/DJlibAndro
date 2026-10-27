@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DJ Crate</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1 class="app-title">DJ Crate</h1>
+        <button id="btn-import" class="btn btn-primary" aria-label="Import .djcrate file">Import</button>
+      </div>
+      <div id="crates-list" class="crates-list" role="navigation" aria-label="Crates list">
+        <!-- Crates list populated by app.js -->
+      </div>
+    </aside>
+    <main class="main-panel">
+      <div id="crate-empty" class="empty-state">
+        <p class="empty-text">Select or import a .djcrate file</p>
+      </div>
+      <div id="crate-content" class="crate-content hidden">
+        <header class="detail-header">
+          <div class="header-titles">
+            <h2 id="crate-title" class="crate-title">Crate Name</h2>
+            <p id="crate-summary" class="crate-summary">0 tracks · 0 links</p>
+          </div>
+          <div class="header-actions">
+            <button id="btn-open-all" class="btn btn-accent" aria-label="Open all links">Open all links</button>
+            <button id="btn-delete-crate" class="btn btn-secondary" aria-label="Delete crate">Delete crate</button>
+          </div>
+        </header>
+        <div id="progress-bar-container" class="progress-bar-container hidden">
+          <div class="progress-row">
+            <span id="progress-text" class="progress-text">Opening tabs...</span>
+            <button id="btn-stop-open" class="btn btn-sm btn-secondary" aria-label="Stop opening tabs">Stop</button>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+        <section id="tracks-container" class="tracks-container" aria-label="Tracks list">
+          <!-- Tracks rendered here -->
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

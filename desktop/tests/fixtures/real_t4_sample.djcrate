@@ -1,0 +1,73 @@
+{
+  "format": "djcrate",
+  "schemaVersion": 1,
+  "crate": {
+    "id": "88d94ecd-3b10-4a3f-9dfe-86d6aa9808bd",
+    "name": "Crate 2026-10-27 15:03",
+    "createdAt": "2026-10-27T08:04:06.414Z",
+    "exportedAt": "2026-10-27T08:07:12.340Z"
+  },
+  "app": {
+    "name": "djlibandro",
+    "versionName": "1.5.0"
+  },
+  "tracks": [
+    {
+      "scTrackId": 2317127567,
+      "title": "I CRY HARDER IN BRAZIL (ZYS EDIT) *preview due to copyright*",
+      "artist": "DJ ZYS",
+      "artworkUrl": "https://i1.sndcdn.com/artworks-VDrIHcfVHVR5JUQt-MzVrBA-large.png",
+      "permalinkUrl": "https://soundcloud.com/djzys/icry",
+      "link": {
+        "url": "https://pumpyoursound.com/f/zys/i-cry-harder-in-brazil/225011",
+        "kind": "buy_link",
+        "host": "pumpyoursound.com",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": null,
+        "energy": null,
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2343839180,
+      "title": "LOVE FOUND LOVE (RIL BLEND)",
+      "artist": "PARADIDDLE",
+      "artworkUrl": "https://i1.sndcdn.com/artworks-lptOD5ayizdFJR3o-WZOVZg-large.png",
+      "permalinkUrl": "https://soundcloud.com/user-54231689/love-found-love-ril-blend",
+      "link": {
+        "url": "https://pumpyoursound.com/f/paradiddle/love-found-love-ril-blend/228535",
+        "kind": "buy_link",
+        "host": "pumpyoursound.com",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": null,
+        "energy": null,
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 2317097138,
+      "title": "Pitbul, Ke$ha - Timber ( Yeri Thumbak Edit ) Vocal Filter",
+      "artist": "YERI THUMBAK",
+      "artworkUrl": "https://i1.sndcdn.com/artworks-vUGit4Tyadf7gvwt-wBTJTg-large.png",
+      "permalinkUrl": "https://soundcloud.com/yerii-tangkut/pitbul-ke-ha-timber-yeri",
+      "link": {
+        "url": "https://pumpyoursound.com/f/pys/pitbul-ke-ha-timber-yeri-thumbak-edit/225008",
+        "kind": "buy_link",
+        "host": "pumpyoursound.com",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": null,
+        "energy": null,
+        "vocal": null,
+        "status": "Untested"
+      }
+    }
+  ]
+}
