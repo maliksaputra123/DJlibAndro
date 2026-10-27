@@ -112,5 +112,39 @@ class TestApi(unittest.TestCase):
             self.assertFalse(res2["success"])
             self.assertEqual(res2["error"], "Import failed: could not save the crate")
 
+    @patch("webbrowser.open_new_tab", return_value=False)
+    def test_open_link_returns_false_fails_and_not_marked(self, mock_open):
+        self.api.import_file(self.sample_path)
+        res = self.api.open_link("e8a93b45-1234-4567-89ab-cdef01234567", 10000001)
+        self.assertFalse(res["success"])
+        self.assertEqual(res["error"], "Could not open the browser")
+
+        crate = self.api.get_crate("e8a93b45-1234-4567-89ab-cdef01234567")
+        self.assertFalse(crate["tracks"][0]["isOpened"])
+
+    def test_api_injection_and_open_link_false(self):
+        fake_opened = []
+        def fake_open(url):
+            if "10000001" in url:
+                return False
+            fake_opened.append(url)
+            return True
+
+        api = Api(store=self.store, open_fn=fake_open, sleep_fn=lambda s: None)
+        api.import_file(self.sample_path)
+        res = api.open_link("e8a93b45-1234-4567-89ab-cdef01234567", 10000001)
+        self.assertFalse(res["success"])
+        self.assertEqual(res["error"], "Could not open the browser")
+        crate = api.get_crate("e8a93b45-1234-4567-89ab-cdef01234567")
+        self.assertFalse(crate["tracks"][0]["isOpened"])
+
+    def test_open_all_second_attempt_rejected_while_running(self):
+        self.api.import_file(self.sample_path)
+        self.api._is_opening = True
+        res = self.api.open_all("e8a93b45-1234-4567-89ab-cdef01234567")
+        self.assertFalse(res["started"])
+        self.assertEqual(res["error"], "Batch open is already in progress")
+        self.api._is_opening = False
+
 if __name__ == '__main__':
     unittest.main()

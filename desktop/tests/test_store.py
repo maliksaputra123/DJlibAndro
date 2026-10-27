@@ -3,6 +3,7 @@ import unittest
 import tempfile
 import shutil
 import json
+import threading
 from app.core.store import CrateStore
 
 class TestCrateStore(unittest.TestCase):
@@ -195,6 +196,23 @@ class TestCrateStore(unittest.TestCase):
         self.assertEqual(parent_files_before, parent_files_after)
         crates_files = os.listdir(self.store.crates_dir)
         self.assertEqual(len(crates_files), 0)
+
+    def test_concurrent_mark_opened(self):
+        self.store.save_crate(self.sample_crate)
+        threads = []
+        for i in range(20):
+            t = threading.Thread(target=self.store.mark_opened, args=("crate-uuid-1", f"track-{i}"))
+            threads.append(t)
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+
+        state = self.store._load_state()
+        opened_tracks = state.get("opened", {}).get("crate-uuid-1", {})
+        self.assertEqual(len(opened_tracks), 20)
+        for i in range(20):
+            self.assertIn(f"track-{i}", opened_tracks)
 
 if __name__ == '__main__':
     unittest.main()

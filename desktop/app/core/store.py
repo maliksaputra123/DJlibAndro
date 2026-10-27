@@ -1,6 +1,7 @@
 import os
 import json
 import logging
+import threading
 from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
 
@@ -20,6 +21,7 @@ class CrateStore:
 
         self.crates_dir = os.path.join(self.base_dir, "crates")
         self.state_file = os.path.join(self.base_dir, "state.json")
+        self._state_lock = threading.RLock()
 
         os.makedirs(self.crates_dir, exist_ok=True)
 
@@ -174,25 +176,27 @@ class CrateStore:
                 logger.error("Error removing crate file %s: %s", file_path, e)
 
         # Remove from state
-        state = self._load_state()
-        if str(crate_id) in state.get("opened", {}):
-            del state["opened"][str(crate_id)]
-            self._save_state(state)
-            deleted = True
+        with self._state_lock:
+            state = self._load_state()
+            if str(crate_id) in state.get("opened", {}):
+                del state["opened"][str(crate_id)]
+                self._save_state(state)
+                deleted = True
 
         return deleted
 
     def mark_opened(self, crate_id: str, sc_track_id: Any, timestamp: Optional[str] = None) -> None:
         """Marks a track within a crate as opened."""
-        if not timestamp:
-            timestamp = datetime.now(timezone.utc).isoformat()
+        with self._state_lock:
+            if not timestamp:
+                timestamp = datetime.now(timezone.utc).isoformat()
 
-        state = self._load_state()
-        cid = str(crate_id)
-        tid = str(sc_track_id)
+            state = self._load_state()
+            cid = str(crate_id)
+            tid = str(sc_track_id)
 
-        if cid not in state["opened"]:
-            state["opened"][cid] = {}
+            if cid not in state["opened"]:
+                state["opened"][cid] = {}
 
-        state["opened"][cid][tid] = timestamp
-        self._save_state(state)
+            state["opened"][cid][tid] = timestamp
+            self._save_state(state)

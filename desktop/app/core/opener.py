@@ -1,20 +1,11 @@
 import time
 import logging
 import webbrowser
-from urllib.parse import urlparse
 from typing import Callable, Optional, List, Dict, Any, Union
 
-logger = logging.getLogger(__name__)
+from app.core.crate_file import is_safe_http_url
 
-def is_safe_http_url(url: Any) -> bool:
-    """Verifies that a URL has a valid http or https scheme and a host."""
-    if not isinstance(url, str):
-        return False
-    try:
-        parsed = urlparse(url.strip())
-        return parsed.scheme in ("http", "https") and bool(parsed.netloc)
-    except Exception:
-        return False
+logger = logging.getLogger(__name__)
 
 def open_links(
     items: List[Union[Dict[str, Any], str]],
@@ -87,10 +78,17 @@ def open_links(
                 break
 
         try:
-            open_fn(item["url"])
-            opened.append(item)
-            if on_progress:
-                on_progress(len(opened), total_valid, item)
+            res = open_fn(item["url"])
+            if res is False:
+                failed.append({
+                    "id": item["id"],
+                    "url": item["url"],
+                    "error": "Opener returned False"
+                })
+            else:
+                opened.append(item)
+                if on_progress:
+                    on_progress(len(opened), total_valid, item)
         except Exception as e:
             logger.error("Error opening link for item %s (%s): %s", item["id"], item["url"], e)
             failed.append({

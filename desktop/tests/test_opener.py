@@ -139,5 +139,33 @@ class TestOpener(unittest.TestCase):
         self.assertIn("Failed to spawn", result["failed"][0]["error"])
         self.assertEqual(opened_urls, ["https://example.com/1", "https://example.com/3"])
 
+    def test_open_fn_returns_false_marks_failed(self):
+        progress_items = []
+        def fake_open(url):
+            if "fail" in url:
+                return False
+            return True
+
+        def fake_progress(opened_count, total_count, item):
+            progress_items.append(item["id"])
+
+        items = [
+            {"id": 1, "url": "https://example.com/1"},
+            {"id": 2, "url": "https://example.com/fail"},
+            {"id": 3, "url": "https://example.com/3"}
+        ]
+
+        result = open_links(
+            items=items,
+            open_fn=fake_open,
+            sleep_fn=lambda d: None,
+            on_progress=fake_progress
+        )
+
+        self.assertEqual(len(result["opened"]), 2)
+        self.assertEqual(len(result["failed"]), 1)
+        self.assertEqual(result["failed"][0]["id"], 2)
+        self.assertEqual(progress_items, [1, 3])
+
 if __name__ == '__main__':
     unittest.main()

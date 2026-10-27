@@ -10,20 +10,29 @@ from typing import Optional, Dict, Any, List
 
 import webview
 
-from app.core.crate_file import parse_crate_file, CrateFileError
+from app.core.crate_file import parse_crate_file, CrateFileError, is_safe_http_url
 from app.core.store import CrateStore
-from app.core.opener import open_links, is_safe_http_url
+from app.core.opener import open_links
 
 logger = logging.getLogger(__name__)
 
 class Api:
     """JS-Python bridge API exposed to the frontend."""
 
-    def __init__(self, store: Optional[CrateStore] = None):
+    def __init__(
+        self,
+        store: Optional[CrateStore] = None,
+        open_fn: Optional[Any] = None,
+        sleep_fn: Optional[Any] = None
+    ):
         self.store = store or CrateStore()
+        self._open_fn = open_fn
+        self._sleep_fn = sleep_fn
         self._window = None
         self._stop_requested = False
         self._is_opening = False
+        self._opening_lock = threading.Lock()
+        self._worker: Optional[threading.Thread] = None
 
     def set_window(self, window):
         self._window = window
@@ -136,7 +145,11 @@ class Api:
             if not is_safe_http_url(url):
                 return {"success": False, "error": "Invalid or unsafe URL"}
 
-            webbrowser.open_new_tab(url)
+            opener = self._open_fn or webbrowser.open_new_tab
+            opened_res = opener(url)
+            if opened_res is False:
+                return {"success": False, "error": "Could not open the browser"}
+
             self.store.mark_opened(crate_id, sc_track_id)
             return {"success": True, "trackId": sc_track_id}
         except Exception as e:
@@ -145,40 +158,41 @@ class Api:
 
     def open_all(self, crate_id: str) -> Dict[str, Any]:
         """Starts background worker to open all un-opened links sequentially."""
-        if self._is_opening:
-            return {"started": False, "error": "Batch open is already in progress"}
+        with self._opening_lock:
+            if self._is_opening:
+                return {"started": False, "error": "Batch open is already in progress"}
 
-        crate = self.store.get_crate(crate_id)
-        if not crate:
-            return {"started": False, "error": "Crate not found"}
+            crate = self.store.get_crate(crate_id)
+            if not crate:
+                return {"started": False, "error": "Crate not found"}
 
-        unopened_items = []
-        for track in crate.get("tracks", []):
-            sc_id = track.get("scTrackId")
-            link = track.get("link")
-            is_opened = track.get("isOpened", False)
-            if not is_opened and link and isinstance(link, dict):
-                url = link.get("url")
-                if is_safe_http_url(url):
-                    unopened_items.append({
-                        "id": sc_id,
-                        "url": url
-                    })
+            unopened_items = []
+            for track in crate.get("tracks", []):
+                sc_id = track.get("scTrackId")
+                link = track.get("link")
+                is_opened = track.get("isOpened", False)
+                if not is_opened and link and isinstance(link, dict):
+                    url = link.get("url")
+                    if is_safe_http_url(url):
+                        unopened_items.append({
+                            "id": sc_id,
+                            "url": url
+                        })
 
-        if not unopened_items:
-            return {"started": False, "count": 0, "message": "No unopened links to process"}
+            if not unopened_items:
+                return {"started": False, "count": 0, "message": "No unopened links to process"}
 
-        self._stop_requested = False
-        self._is_opening = True
+            self._stop_requested = False
+            self._is_opening = True
 
-        thread = threading.Thread(
-            target=self._run_open_all,
-            args=(crate_id, unopened_items),
-            daemon=True
-        )
-        thread.start()
+            self._worker = threading.Thread(
+                target=self._run_open_all,
+                args=(crate_id, unopened_items),
+                daemon=True
+            )
+            self._worker.start()
 
-        return {"started": True, "count": len(unopened_items)}
+            return {"started": True, "count": len(unopened_items)}
 
     def _run_open_all(self, crate_id: str, items: List[Dict[str, Any]]) -> None:
         """Sequential link opening worker thread."""
@@ -203,8 +217,8 @@ class Api:
         try:
             res = open_links(
                 items=items,
-                open_fn=webbrowser.open_new_tab,
-                sleep_fn=time.sleep,
+                open_fn=self._open_fn or webbrowser.open_new_tab,
+                sleep_fn=self._sleep_fn or time.sleep,
                 on_progress=on_progress,
                 should_stop=lambda: self._stop_requested,
                 delay=0.3
@@ -218,7 +232,8 @@ class Api:
             remaining_count = 0
             failed_count = 0
         finally:
-            self._is_opening = False
+            with self._opening_lock:
+                self._is_opening = False
             if self._window:
                 stopped_str = "true" if stopped else "false"
                 js = (
