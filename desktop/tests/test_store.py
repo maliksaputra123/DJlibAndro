@@ -1,0 +1,150 @@
+import os
+import unittest
+import tempfile
+import shutil
+import json
+from app.core.store import CrateStore
+
+class TestCrateStore(unittest.TestCase):
+    def setUp(self):
+        self.test_dir = tempfile.mkdtemp()
+        self.store = CrateStore(base_dir=self.test_dir)
+        self.sample_crate = {
+            "format": "djcrate",
+            "schemaVersion": 1,
+            "crate": {
+                "id": "crate-uuid-1",
+                "name": "Test Crate",
+                "createdAt": "2026-10-27T10:00:00Z",
+                "exportedAt": "2026-10-27T10:30:00Z"
+            },
+            "tracks": [
+                {
+                    "scTrackId": 101,
+                    "title": "Track 1",
+                    "artist": "Artist 1",
+                    "link": {"url": "https://example.com/1", "host": "example.com", "status": "alive"},
+                    "tags": {"genre": "House", "energy": "Mid", "vocal": None, "status": "Untested"}
+                },
+                {
+                    "scTrackId": 102,
+                    "title": "Track 2",
+                    "artist": "Artist 2",
+                    "link": None,
+                    "tags": {"genre": None, "energy": None, "vocal": None, "status": "Untested"}
+                }
+            ]
+        }
+
+    def tearDown(self):
+        shutil.rmtree(self.test_dir, ignore_errors=True)
+
+    def test_save_and_get_crate(self):
+        self.store.save_crate(self.sample_crate)
+        crate = self.store.get_crate("crate-uuid-1")
+        self.assertIsNotNone(crate)
+        self.assertEqual(crate["crate"]["name"], "Test Crate")
+        self.assertEqual(len(crate["tracks"]), 2)
+        # By default not opened
+        self.assertFalse(crate["tracks"][0].get("isOpened", False))
+
+    def test_list_crates(self):
+        self.store.save_crate(self.sample_crate)
+        crates = self.store.list_crates()
+        self.assertEqual(len(crates), 1)
+        self.assertEqual(crates[0]["id"], "crate-uuid-1")
+        self.assertEqual(crates[0]["name"], "Test Crate")
+        self.assertEqual(crates[0]["trackCount"], 2)
+        self.assertEqual(crates[0]["linkCount"], 1)
+        self.assertEqual(crates[0]["openedCount"], 0)
+
+    def test_mark_opened_and_persistence(self):
+        self.store.save_crate(self.sample_crate)
+        self.store.mark_opened("crate-uuid-1", 101)
+
+        crate = self.store.get_crate("crate-uuid-1")
+        self.assertTrue(crate["tracks"][0]["isOpened"])
+        self.assertIsNotNone(crate["tracks"][0]["openedAt"])
+        self.assertFalse(crate["tracks"][1]["isOpened"])
+
+        # Check in list_crates
+        crates = self.store.list_crates()
+        self.assertEqual(crates[0]["openedCount"], 1)
+
+    def test_reimport_overwrites_content_preserves_opened(self):
+        self.store.save_crate(self.sample_crate)
+        self.store.mark_opened("crate-uuid-1", 101)
+
+        # Updated crate with modified track title and a new track
+        updated_crate = {
+            "format": "djcrate",
+            "schemaVersion": 1,
+            "crate": {
+                "id": "crate-uuid-1",
+                "name": "Updated Test Crate",
+                "createdAt": "2026-10-27T10:00:00Z",
+                "exportedAt": "2026-10-27T11:00:00Z"
+            },
+            "tracks": [
+                {
+                    "scTrackId": 101,
+                    "title": "Track 1 Modified",
+                    "artist": "Artist 1",
+                    "link": {"url": "https://example.com/1", "host": "example.com", "status": "alive"},
+                    "tags": {"genre": "UK Garage", "energy": "High", "vocal": "Rap", "status": "Proven"}
+                },
+                {
+                    "scTrackId": 103,
+                    "title": "Track 3 New",
+                    "artist": "Artist 3",
+                    "link": {"url": "https://example.com/3", "host": "example.com", "status": "alive"},
+                    "tags": {"genre": "Afro", "energy": "Peak", "vocal": None, "status": "Untested"}
+                }
+            ]
+        }
+        self.store.save_crate(updated_crate)
+
+        crate = self.store.get_crate("crate-uuid-1")
+        self.assertEqual(crate["crate"]["name"], "Updated Test Crate")
+        self.assertEqual(len(crate["tracks"]), 2)
+        # Track 101 is still marked as opened
+        self.assertEqual(crate["tracks"][0]["title"], "Track 1 Modified")
+        self.assertTrue(crate["tracks"][0]["isOpened"])
+        # Track 103 is not opened
+        self.assertFalse(crate["tracks"][1]["isOpened"])
+
+    def test_corrupt_state_starts_empty_without_crash(self):
+        state_file = os.path.join(self.test_dir, "state.json")
+        with open(state_file, "w", encoding="utf-8") as f:
+            f.write("{ invalid json state ...")
+
+        # Loading or marking opened should handle corrupt state gracefully
+        store2 = CrateStore(base_dir=self.test_dir)
+        store2.save_crate(self.sample_crate)
+        crate = store2.get_crate("crate-uuid-1")
+        self.assertIsNotNone(crate)
+        self.assertFalse(crate["tracks"][0]["isOpened"])
+
+    def test_delete_crate(self):
+        self.store.save_crate(self.sample_crate)
+        self.store.mark_opened("crate-uuid-1", 101)
+        self.assertEqual(len(self.store.list_crates()), 1)
+
+        result = self.store.delete_crate("crate-uuid-1")
+        self.assertTrue(result)
+        self.assertEqual(len(self.store.list_crates()), 0)
+        self.assertIsNone(self.store.get_crate("crate-uuid-1"))
+
+    def test_atomic_write_simulation(self):
+        # Verify writing state does not leave leftover corrupt file
+        self.store.save_crate(self.sample_crate)
+        self.store.mark_opened("crate-uuid-1", 101)
+        state_path = os.path.join(self.test_dir, "state.json")
+        self.assertTrue(os.path.exists(state_path))
+        with open(state_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertIn("opened", data)
+        self.assertIn("crate-uuid-1", data["opened"])
+
+if __name__ == '__main__':
+    unittest.main()
