@@ -146,5 +146,10 @@ class TestApi(unittest.TestCase):
         self.assertEqual(res["error"], "Batch open is already in progress")
         self.api._is_opening = False
 
+    def test_get_version(self):
+        from app import VERSION
+        self.assertEqual(VERSION, "0.1.0")
+        self.assertEqual(self.api.get_version(), "0.1.0")
+
 if __name__ == '__main__':
     unittest.main()

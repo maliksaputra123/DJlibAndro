@@ -50,11 +50,13 @@
       handleFileDrop(e);
     });
 
-    // Load initial crates when pywebview is ready
+    // Load initial crates and version when pywebview is ready
     if (window.pywebview && window.pywebview.api) {
+      loadVersion();
       refreshCrates();
     } else {
       window.addEventListener('pywebviewready', function() {
+        loadVersion();
         refreshCrates();
       });
     }
@@ -62,6 +64,20 @@
 
   function getApi() {
     return window.pywebview ? window.pywebview.api : null;
+  }
+
+  async function loadVersion() {
+    const api = getApi();
+    if (!api || !api.get_version) return;
+    try {
+      const ver = await api.get_version();
+      const verEl = document.getElementById('app-version');
+      if (verEl && ver) {
+        verEl.textContent = 'v' + ver;
+      }
+    } catch (e) {
+      console.debug('Failed to load version:', e);
+    }
   }
 
   async function handleImport() {
@@ -386,6 +402,7 @@
 
       const chipTag = document.createElement('div');
       chipTag.className = 'tag-chip';
+      chipTag.title = tagParts.map(function(p) { return p.text; }).join(' · ');
 
       tagParts.forEach(function(item, idx) {
         if (idx > 0) {
@@ -530,7 +547,11 @@
 
     if (buttonEl) {
       const origText = buttonEl.textContent;
-      buttonEl.textContent = 'Copied!';
+      if (copied) {
+        buttonEl.textContent = 'Copied!';
+      } else {
+        buttonEl.textContent = 'Copy failed';
+      }
       setTimeout(function() {
         buttonEl.textContent = origText;
       }, 1500);
@@ -539,6 +560,9 @@
 
   async function handleOpenAll() {
     if (!currentCrateData || !currentCrateId || isOpeningBatch) return;
+
+    const api = getApi();
+    if (!api) return;
 
     const tracks = currentCrateData.tracks || [];
     let unopenedCount = 0;
@@ -561,9 +585,6 @@
     progressFillEl.style.width = '0%';
     btnStopOpen.disabled = false;
     btnOpenAll.disabled = true;
-
-    const api = getApi();
-    if (!api) return;
 
     try {
       const res = await api.open_all(currentCrateId);

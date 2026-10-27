@@ -10,6 +10,7 @@ from typing import Optional, Dict, Any, List
 
 import webview
 
+from app import VERSION
 from app.core.crate_file import parse_crate_file, CrateFileError, is_safe_http_url
 from app.core.store import CrateStore
 from app.core.opener import open_links
@@ -33,6 +34,10 @@ class Api:
         self._is_opening = False
         self._opening_lock = threading.Lock()
         self._worker: Optional[threading.Thread] = None
+
+    def get_version(self) -> str:
+        """Returns the application version."""
+        return VERSION
 
     def set_window(self, window):
         self._window = window

@@ -107,6 +107,17 @@ body {
   justify-content: space-between;
 }
 
+.sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--hairline);
+  margin-top: auto;
+}
+
+.app-version {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -353,8 +364,13 @@ body {
 .track-chips {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  width: 240px;
+  min-width: 240px;
+  max-width: 240px;
   margin-right: 12px;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .tag-chip {
@@ -368,6 +384,9 @@ body {
   line-height: 1.2;
   color: var(--text-secondary);
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tag-dot {
@@ -384,19 +403,11 @@ body {
   color: var(--text-secondary);
 }
 
-.tag-status-proven {
-  color: #30D158;
-  font-weight: 600;
-}
-
-.tag-status-flopped {
-  color: #FF453A;
-  font-weight: 600;
-}
-
+.tag-status-proven,
+.tag-status-flopped,
 .tag-status-custom {
   color: var(--text-primary);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .track-link-meta {
