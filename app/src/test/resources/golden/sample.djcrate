@@ -1,0 +1,49 @@
+{
+  "format": "djcrate",
+  "schemaVersion": 1,
+  "crate": {
+    "id": "c7a6e13b-2856-42a1-8d2a-7bc9910e52b2",
+    "name": "Friday batch",
+    "createdAt": "2026-10-27T10:15:00Z",
+    "exportedAt": "2026-10-27T10:40:00Z"
+  },
+  "app": {
+    "name": "djlibandro",
+    "versionName": "1.5.0"
+  },
+  "tracks": [
+    {
+      "scTrackId": 2391621642,
+      "title": "Subway Line",
+      "artist": "Sammy Virji",
+      "artworkUrl": "https://i1.sndcdn.com/artworks-sample-large.jpg",
+      "permalinkUrl": "https://soundcloud.com/sammyvirji/subway-line",
+      "link": {
+        "url": "https://hypeddit.com/track/subway-line",
+        "kind": "download_button",
+        "host": "hypeddit.com",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "High",
+        "vocal": "Rap",
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 1827364521,
+      "title": "No Link & \"Special\" 'Chars' <Test>",
+      "artist": "Artist & Producer",
+      "artworkUrl": null,
+      "permalinkUrl": "https://soundcloud.com/artist/special-test",
+      "link": null,
+      "tags": {
+        "genre": null,
+        "energy": "Peak",
+        "vocal": null,
+        "status": "Proven"
+      }
+    }
+  ]
+}
