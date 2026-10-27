@@ -1,13 +1,659 @@
-// DJ Crate frontend logic
-window.addEventListener('pywebviewready', function() {
-  console.log('pywebview is ready');
-  if (window.pywebview && window.pywebview.api) {
-    if (typeof loadCrates === 'function') {
-      loadCrates();
+// DJ Crate - Frontend Logic
+
+(function() {
+  'use strict';
+
+  let currentCrateId = null;
+  let cratesList = [];
+  let currentCrateData = null;
+  let isOpeningBatch = false;
+
+  // DOM Elements
+  const btnImport = document.getElementById('btn-import');
+  const cratesListEl = document.getElementById('crates-list');
+  const crateEmptyEl = document.getElementById('crate-empty');
+  const crateContentEl = document.getElementById('crate-content');
+  const crateTitleEl = document.getElementById('crate-title');
+  const crateSummaryEl = document.getElementById('crate-summary');
+  const btnOpenAll = document.getElementById('btn-open-all');
+  const btnDeleteCrate = document.getElementById('btn-delete-crate');
+  const progressBarContainer = document.getElementById('progress-bar-container');
+  const progressTextEl = document.getElementById('progress-text');
+  const progressFillEl = document.getElementById('progress-fill');
+  const btnStopOpen = document.getElementById('btn-stop-open');
+  const tracksContainerEl = document.getElementById('tracks-container');
+
+  function init() {
+    // Button listeners
+    btnImport.addEventListener('click', handleImport);
+    btnOpenAll.addEventListener('click', handleOpenAll);
+    btnStopOpen.addEventListener('click', handleStopOpen);
+    btnDeleteCrate.addEventListener('click', handleDeleteCrate);
+
+    // Keyboard shortcut Ctrl+O
+    window.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'o' || e.key === 'O')) {
+        e.preventDefault();
+        handleImport();
+      }
+    });
+
+    // Drag & Drop
+    window.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    window.addEventListener('drop', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      handleFileDrop(e);
+    });
+
+    // Load initial crates when pywebview is ready
+    if (window.pywebview && window.pywebview.api) {
+      refreshCrates();
+    } else {
+      window.addEventListener('pywebviewready', function() {
+        refreshCrates();
+      });
     }
   }
-});
 
-document.addEventListener('DOMContentLoaded', function() {
-  console.log('DJ Crate DOM loaded');
-});
+  function getApi() {
+    return window.pywebview ? window.pywebview.api : null;
+  }
+
+  async function handleImport() {
+    const api = getApi();
+    if (!api) return;
+
+    try {
+      const selectedPath = await api.pick_file();
+      if (selectedPath) {
+        await importPath(selectedPath);
+      }
+    } catch (err) {
+      showError('Failed to open file picker: ' + err);
+    }
+  }
+
+  async function importPath(filePath) {
+    const api = getApi();
+    if (!api) return;
+
+    try {
+      const res = await api.import_file(filePath);
+      if (res && res.success) {
+        await refreshCrates(res.crateId);
+      } else {
+        showError(res ? res.error : 'Import failed');
+      }
+    } catch (err) {
+      showError('Import failed: ' + err);
+    }
+  }
+
+  async function handleFileDrop(e) {
+    const dt = e.dataTransfer;
+    if (!dt || !dt.files || dt.files.length === 0) return;
+
+    const file = dt.files[0];
+    const api = getApi();
+    if (!api) return;
+
+    // In desktop WebView2, file.path is usually populated
+    if (file.path) {
+      await importPath(file.path);
+    } else {
+      // Fallback: read text and call import_content
+      try {
+        const text = await file.text();
+        const res = await api.import_content(text);
+        if (res && res.success) {
+          await refreshCrates(res.crateId);
+        } else {
+          showError(res ? res.error : 'Import failed');
+        }
+      } catch (err) {
+        showError('Failed to read dropped file: ' + err);
+      }
+    }
+  }
+
+  async function refreshCrates(targetCrateId) {
+    if (typeof targetCrateId !== 'string') {
+      targetCrateId = null;
+    }
+    const api = getApi();
+    if (!api) return;
+
+    try {
+      cratesList = await api.list_crates();
+      renderSidebar();
+
+      if (targetCrateId) {
+        selectCrate(targetCrateId);
+      } else if (currentCrateId && cratesList.some(c => c.id === currentCrateId)) {
+        selectCrate(currentCrateId);
+      } else if (cratesList.length > 0) {
+        selectCrate(cratesList[0].id);
+      } else {
+        showEmptyState();
+      }
+    } catch (err) {
+      console.error('Failed to refresh crates:', err);
+    }
+  }
+
+  function renderSidebar() {
+    while (cratesListEl.firstChild) {
+      cratesListEl.removeChild(cratesListEl.firstChild);
+    }
+
+    cratesList.forEach(function(crate) {
+      const item = document.createElement('div');
+      item.className = 'crate-item' + (crate.id === currentCrateId ? ' active' : '');
+      item.tabIndex = 0;
+      item.setAttribute('role', 'button');
+      item.setAttribute('aria-label', crate.name + ', ' + crate.trackCount + ' tracks');
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'crate-item-name';
+      nameEl.textContent = crate.name;
+
+      const metaEl = document.createElement('div');
+      metaEl.className = 'crate-item-meta';
+
+      const tracksCountEl = document.createElement('span');
+      tracksCountEl.textContent = crate.trackCount + (crate.trackCount === 1 ? ' track' : ' tracks');
+
+      const progressEl = document.createElement('span');
+      progressEl.textContent = crate.openedCount + '/' + crate.trackCount + ' opened';
+
+      metaEl.appendChild(tracksCountEl);
+      metaEl.appendChild(progressEl);
+
+      item.appendChild(nameEl);
+      item.appendChild(metaEl);
+
+      item.addEventListener('click', function() {
+        selectCrate(crate.id);
+      });
+
+      item.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectCrate(crate.id);
+        }
+      });
+
+      cratesListEl.appendChild(item);
+    });
+  }
+
+  async function selectCrate(crateId) {
+    currentCrateId = crateId;
+    const api = getApi();
+    if (!api) return;
+
+    renderSidebar();
+
+    try {
+      const crate = await api.get_crate(crateId);
+      if (!crate) {
+        showEmptyState();
+        return;
+      }
+      currentCrateData = crate;
+      renderCrateDetail(crate);
+    } catch (err) {
+      showError('Failed to load crate: ' + err);
+    }
+  }
+
+  function showEmptyState() {
+    currentCrateId = null;
+    currentCrateData = null;
+    crateEmptyEl.classList.remove('hidden');
+    crateContentEl.classList.add('hidden');
+    progressBarContainer.classList.add('hidden');
+  }
+
+  function formatDate(isoString) {
+    if (!isoString) return '';
+    try {
+      const d = new Date(isoString);
+      if (isNaN(d.getTime())) return isoString;
+      const day = d.getDate();
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const month = monthNames[d.getMonth()];
+      const year = d.getFullYear();
+      return day + ' ' + month + ' ' + year;
+    } catch (e) {
+      return isoString;
+    }
+  }
+
+  function renderCrateDetail(crate) {
+    crateEmptyEl.classList.add('hidden');
+    crateContentEl.classList.remove('hidden');
+
+    const crateInfo = crate.crate || {};
+    crateTitleEl.textContent = crateInfo.name || 'Untitled Crate';
+
+    const tracks = crate.tracks || [];
+    const totalTracks = tracks.length;
+    let linksCount = 0;
+    let openedCount = 0;
+
+    tracks.forEach(function(t) {
+      if (t.link && t.link.url) linksCount++;
+      if (t.isOpened) openedCount++;
+    });
+
+    const noLinksCount = totalTracks - linksCount;
+    const dateFormatted = formatDate(crateInfo.exportedAt || crateInfo.createdAt);
+
+    let summaryParts = [
+      totalTracks + (totalTracks === 1 ? ' track' : ' tracks'),
+      linksCount + (linksCount === 1 ? ' link' : ' links')
+    ];
+    if (noLinksCount > 0) {
+      summaryParts.push(noLinksCount + ' without link');
+    }
+    if (dateFormatted) {
+      summaryParts.push('exported ' + dateFormatted);
+    }
+    crateSummaryEl.textContent = summaryParts.join(' · ');
+
+    // Update Open All button label
+    updateOpenAllButton(openedCount, linksCount);
+
+    // Render tracks
+    renderTracksList(tracks);
+  }
+
+  function updateOpenAllButton(openedCount, linksCount) {
+    const remaining = linksCount - openedCount;
+    if (linksCount === 0) {
+      btnOpenAll.textContent = 'Open all links';
+      btnOpenAll.disabled = true;
+    } else if (remaining <= 0) {
+      btnOpenAll.textContent = 'All links opened';
+      btnOpenAll.disabled = true;
+    } else if (openedCount > 0) {
+      btnOpenAll.textContent = 'Open remaining (' + remaining + ')';
+      btnOpenAll.disabled = false;
+    } else {
+      btnOpenAll.textContent = 'Open all links';
+      btnOpenAll.disabled = false;
+    }
+  }
+
+  function renderTracksList(tracks) {
+    while (tracksContainerEl.firstChild) {
+      tracksContainerEl.removeChild(tracksContainerEl.firstChild);
+    }
+
+    tracks.forEach(function(track) {
+      const row = document.createElement('div');
+      row.className = 'track-row';
+      row.id = 'track-row-' + track.scTrackId;
+      row.tabIndex = 0;
+      row.setAttribute('role', 'listitem');
+      row.setAttribute('aria-label', (track.title || '') + ' by ' + (track.artist || ''));
+
+      // Artwork slot
+      const artworkSlot = document.createElement('div');
+      artworkSlot.className = 'track-artwork-slot';
+
+      if (track.artworkUrl) {
+        const img = document.createElement('img');
+        img.className = 'track-artwork-img';
+        img.src = track.artworkUrl;
+        img.alt = '';
+        img.onerror = function() {
+          artworkSlot.removeChild(img);
+          const ph = createArtworkPlaceholder();
+          artworkSlot.appendChild(ph);
+        };
+        artworkSlot.appendChild(img);
+      } else {
+        artworkSlot.appendChild(createArtworkPlaceholder());
+      }
+      row.appendChild(artworkSlot);
+
+      // Info
+      const infoEl = document.createElement('div');
+      infoEl.className = 'track-info';
+
+      const titleRow = document.createElement('div');
+      titleRow.className = 'track-title-row';
+
+      const titleEl = document.createElement('span');
+      titleEl.className = 'track-title';
+      titleEl.textContent = track.title || 'Unknown Title';
+      titleRow.appendChild(titleEl);
+
+      const checkEl = document.createElement('span');
+      checkEl.className = 'track-opened-check';
+      checkEl.id = 'check-' + track.scTrackId;
+      if (track.isOpened) {
+        checkEl.textContent = '✓';
+      }
+      titleRow.appendChild(checkEl);
+
+      const artistEl = document.createElement('span');
+      artistEl.className = 'track-artist';
+      artistEl.textContent = track.artist || 'Unknown Artist';
+
+      infoEl.appendChild(titleRow);
+      infoEl.appendChild(artistEl);
+      row.appendChild(infoEl);
+
+      // Chips
+      const chipsEl = document.createElement('div');
+      chipsEl.className = 'track-chips';
+
+      const tags = track.tags || {};
+      if (tags.genre) {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip';
+        chip.textContent = tags.genre;
+        chipsEl.appendChild(chip);
+      }
+      if (tags.energy) {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip';
+        chip.textContent = tags.energy;
+        chipsEl.appendChild(chip);
+      }
+      if (tags.vocal) {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip';
+        chip.textContent = tags.vocal;
+        chipsEl.appendChild(chip);
+      }
+      if (tags.status) {
+        const chip = document.createElement('span');
+        const stLower = tags.status.toLowerCase();
+        let stClass = 'tag-chip-status-untested';
+        if (stLower === 'proven') stClass = 'tag-chip-status-proven';
+        else if (stLower === 'flopped') stClass = 'tag-chip-status-flopped';
+
+        chip.className = 'tag-chip ' + stClass;
+        chip.textContent = tags.status;
+        chipsEl.appendChild(chip);
+      }
+      row.appendChild(chipsEl);
+
+      // Link host with status dot
+      const linkMetaEl = document.createElement('div');
+      linkMetaEl.className = 'track-link-meta';
+
+      if (track.link && track.link.url) {
+        const dot = document.createElement('span');
+        dot.className = 'status-dot' + (track.link.status === 'alive' ? ' alive' : '');
+        dot.setAttribute('aria-hidden', 'true');
+
+        const hostEl = document.createElement('span');
+        hostEl.className = 'link-host-text';
+        hostEl.textContent = track.link.host || 'link';
+
+        linkMetaEl.appendChild(dot);
+        linkMetaEl.appendChild(hostEl);
+      } else {
+        const noLinkText = document.createElement('span');
+        noLinkText.className = 'link-host-text';
+        noLinkText.style.opacity = '0.5';
+        noLinkText.textContent = 'No link';
+        linkMetaEl.appendChild(noLinkText);
+      }
+      row.appendChild(linkMetaEl);
+
+      // Actions
+      const actionsEl = document.createElement('div');
+      actionsEl.className = 'track-actions';
+
+      const btnOpen = document.createElement('button');
+      btnOpen.className = 'btn btn-sm btn-secondary';
+      btnOpen.textContent = 'Open';
+      btnOpen.setAttribute('aria-label', 'Open download link for ' + (track.title || ''));
+      if (!track.link || !track.link.url) {
+        btnOpen.disabled = true;
+      } else {
+        btnOpen.addEventListener('click', function(e) {
+          e.stopPropagation();
+          handleOpenSingleLink(track.scTrackId);
+        });
+      }
+
+      const btnCopyTags = document.createElement('button');
+      btnCopyTags.className = 'btn btn-sm btn-secondary';
+      btnCopyTags.textContent = 'Copy tags';
+      btnCopyTags.setAttribute('aria-label', 'Copy tags for ' + (track.title || ''));
+      btnCopyTags.addEventListener('click', function(e) {
+        e.stopPropagation();
+        handleCopyTags(track, btnCopyTags);
+      });
+
+      actionsEl.appendChild(btnOpen);
+      actionsEl.appendChild(btnCopyTags);
+      row.appendChild(actionsEl);
+
+      // Enter key opens link
+      row.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          if (track.link && track.link.url) {
+            handleOpenSingleLink(track.scTrackId);
+          }
+        }
+      });
+
+      tracksContainerEl.appendChild(row);
+    });
+  }
+
+  function createArtworkPlaceholder() {
+    const ph = document.createElement('div');
+    ph.className = 'track-artwork-placeholder';
+    ph.textContent = '♪';
+    ph.setAttribute('aria-hidden', 'true');
+    return ph;
+  }
+
+  async function handleOpenSingleLink(scTrackId) {
+    if (!currentCrateId) return;
+    const api = getApi();
+    if (!api) return;
+
+    try {
+      const res = await api.open_link(currentCrateId, scTrackId);
+      if (res && res.success) {
+        markTrackAsOpened(scTrackId);
+      } else {
+        showError(res ? res.error : 'Failed to open link');
+      }
+    } catch (err) {
+      showError('Failed to open link: ' + err);
+    }
+  }
+
+  async function handleCopyTags(track, buttonEl) {
+    const tags = track.tags || {};
+    const genre = tags.genre || '-';
+    const energy = tags.energy || '-';
+    const vocal = tags.vocal || '-';
+    const status = tags.status || 'Untested';
+
+    const text = 'GENRE: ' + genre + ' | ENERGY: ' + energy + ' | VOCAL: ' + vocal + ' | STATUS: ' + status;
+
+    let copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch (e) {
+        // Fallback to pywebview API
+      }
+    }
+
+    if (!copied) {
+      const api = getApi();
+      if (api && api.copy_text) {
+        await api.copy_text(text);
+        copied = true;
+      }
+    }
+
+    if (buttonEl) {
+      const origText = buttonEl.textContent;
+      buttonEl.textContent = 'Copied!';
+      setTimeout(function() {
+        buttonEl.textContent = origText;
+      }, 1500);
+    }
+  }
+
+  async function handleOpenAll() {
+    if (!currentCrateData || !currentCrateId || isOpeningBatch) return;
+
+    const tracks = currentCrateData.tracks || [];
+    let unopenedCount = 0;
+    tracks.forEach(function(t) {
+      if (t.link && t.link.url && !t.isOpened) {
+        unopenedCount++;
+      }
+    });
+
+    if (unopenedCount === 0) return;
+
+    if (unopenedCount > 25) {
+      const ok = confirm('Open ' + unopenedCount + ' tabs?');
+      if (!ok) return;
+    }
+
+    isOpeningBatch = true;
+    progressBarContainer.classList.remove('hidden');
+    progressTextEl.textContent = 'Opening links (0/' + unopenedCount + ')...';
+    progressFillEl.style.width = '0%';
+    btnStopOpen.disabled = false;
+    btnOpenAll.disabled = true;
+
+    const api = getApi();
+    if (!api) return;
+
+    try {
+      const res = await api.open_all(currentCrateId);
+      if (!res || !res.started) {
+        isOpeningBatch = false;
+        progressBarContainer.classList.add('hidden');
+        btnOpenAll.disabled = false;
+        if (res && res.error) showError(res.error);
+      }
+    } catch (err) {
+      isOpeningBatch = false;
+      progressBarContainer.classList.add('hidden');
+      btnOpenAll.disabled = false;
+      showError('Failed to start open all: ' + err);
+    }
+  }
+
+  async function handleStopOpen() {
+    btnStopOpen.disabled = true;
+    progressTextEl.textContent = 'Stopping...';
+    const api = getApi();
+    if (api && api.stop_open) {
+      await api.stop_open();
+    }
+  }
+
+  async function handleDeleteCrate() {
+    if (!currentCrateId || !currentCrateData) return;
+    const crateName = currentCrateData.crate ? currentCrateData.crate.name : 'this crate';
+    const ok = confirm('Delete "' + crateName + '"?');
+    if (!ok) return;
+
+    const api = getApi();
+    if (!api) return;
+
+    try {
+      const res = await api.delete_crate(currentCrateId);
+      if (res && res.success) {
+        await refreshCrates();
+      } else {
+        showError(res ? res.error : 'Failed to delete crate');
+      }
+    } catch (err) {
+      showError('Failed to delete crate: ' + err);
+    }
+  }
+
+  function markTrackAsOpened(scTrackId) {
+    const checkEl = document.getElementById('check-' + scTrackId);
+    if (checkEl) {
+      checkEl.textContent = '✓';
+    }
+
+    if (currentCrateData && currentCrateData.tracks) {
+      for (let t of currentCrateData.tracks) {
+        if (String(t.scTrackId) === String(scTrackId)) {
+          t.isOpened = true;
+          break;
+        }
+      }
+
+      // Update sidebar counter
+      const crateInList = cratesList.find(c => c.id === currentCrateId);
+      if (crateInList) {
+        let openedCount = 0;
+        let linksCount = 0;
+        currentCrateData.tracks.forEach(function(t) {
+          if (t.isOpened) openedCount++;
+          if (t.link && t.link.url) linksCount++;
+        });
+        crateInList.openedCount = openedCount;
+        renderSidebar();
+        updateOpenAllButton(openedCount, linksCount);
+      }
+    }
+  }
+
+  function showError(msg) {
+    console.error('DJ Crate Error:', msg);
+    alert(msg);
+  }
+
+  // Window callbacks called from Python
+  window.onLinkOpened = function(crateId, scTrackId, openedCount, totalCount) {
+    if (crateId === currentCrateId) {
+      markTrackAsOpened(scTrackId);
+      progressTextEl.textContent = 'Opened ' + openedCount + '/' + totalCount;
+      const pct = Math.round((openedCount / totalCount) * 100);
+      progressFillEl.style.width = pct + '%';
+    }
+  };
+
+  window.onOpenAllFinished = function(crateId, stopped, remainingCount) {
+    isOpeningBatch = false;
+    btnStopOpen.disabled = true;
+
+    if (crateId === currentCrateId) {
+      if (stopped) {
+        progressTextEl.textContent = 'Stopped. ' + remainingCount + ' remaining.';
+        updateOpenAllButton(currentCrateData ? currentCrateData.tracks.filter(t => t.isOpened).length : 0, currentCrateData ? currentCrateData.tracks.filter(t => t.link && t.link.url).length : 0);
+      } else {
+        progressTextEl.textContent = 'All links opened.';
+        progressFillEl.style.width = '100%';
+        updateOpenAllButton(currentCrateData ? currentCrateData.tracks.filter(t => t.isOpened).length : 0, currentCrateData ? currentCrateData.tracks.filter(t => t.link && t.link.url).length : 0);
+        setTimeout(function() {
+          progressBarContainer.classList.add('hidden');
+        }, 2000);
+      }
+    }
+  };
+
+  // Start app
+  document.addEventListener('DOMContentLoaded', init);
+})();
