@@ -235,10 +235,22 @@ class Api:
             logger.error("Failed to copy to clipboard: %s", e)
             return {"success": False, "error": str(e)}
 
+def get_web_dir() -> str:
+    """Returns absolute path to the web assets directory, handling PyInstaller frozen mode."""
+    if getattr(sys, 'frozen', False):
+        meipass = getattr(sys, '_MEIPASS', None)
+        if meipass and os.path.exists(os.path.join(meipass, 'web')):
+            return os.path.join(meipass, 'web')
+        exe_dir = os.path.dirname(sys.executable)
+        if os.path.exists(os.path.join(exe_dir, 'web')):
+            return os.path.join(exe_dir, 'web')
+
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    return os.path.abspath(os.path.join(base_dir, '..', 'web'))
+
 def create_app(store: Optional[CrateStore] = None):
     """Creates the pywebview window and configures the API bridge."""
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-    web_dir = os.path.join(base_dir, '..', 'web')
+    web_dir = get_web_dir()
     index_path = os.path.abspath(os.path.join(web_dir, 'index.html'))
 
     api = Api(store=store)
