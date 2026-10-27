@@ -146,5 +146,15 @@ class TestCrateStore(unittest.TestCase):
         self.assertIn("opened", data)
         self.assertIn("crate-uuid-1", data["opened"])
 
+    def test_save_crate_missing_id_raises_error(self):
+        bad_crate = {
+            "format": "djcrate",
+            "schemaVersion": 1,
+            "crate": {"name": "No ID Crate"},
+            "tracks": []
+        }
+        with self.assertRaises(ValueError):
+            self.store.save_crate(bad_crate)
+
 if __name__ == '__main__':
     unittest.main()

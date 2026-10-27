@@ -85,5 +85,20 @@ class TestApi(unittest.TestCase):
         res = self.api.stop_open()
         self.assertTrue(res["stopped"])
 
+    def test_open_all(self):
+        self.api.import_file(self.sample_path)
+        with patch("app.main.open_links") as mock_open_links:
+            mock_open_links.return_value = {
+                "opened": [{"id": 1, "url": "https://example.com/1"}],
+                "failed": [],
+                "skipped": [],
+                "remaining": [],
+                "stopped": False
+            }
+            res = self.api.open_all("e8a93b45-1234-4567-89ab-cdef01234567")
+            self.assertTrue(res["started"])
+            # sample.djcrate has 6 tracks, 1 has link: null -> 5 unopened items
+            self.assertEqual(res["count"], 5)
+
 if __name__ == '__main__':
     unittest.main()

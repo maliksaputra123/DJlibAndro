@@ -40,6 +40,7 @@ class CrateStore:
 
     def _save_state(self, state: Dict[str, Any]) -> None:
         """Atomically saves state.json using a temporary file and replace."""
+        os.makedirs(os.path.dirname(self.state_file), exist_ok=True)
         tmp_file = self.state_file + ".tmp"
         try:
             with open(tmp_file, "w", encoding="utf-8") as f:
@@ -57,9 +58,10 @@ class CrateStore:
     def save_crate(self, crate_data: Dict[str, Any]) -> Dict[str, Any]:
         """Saves or overwrites a crate file atomically in the crates directory."""
         crate_info = crate_data.get("crate", {})
-        crate_id = str(crate_info.get("id"))
-        if not crate_id:
+        raw_id = crate_info.get("id")
+        if not raw_id:
             raise ValueError("Crate is missing an 'id'")
+        crate_id = str(raw_id)
 
         dest_file = os.path.join(self.crates_dir, f"{crate_id}.djcrate")
         tmp_file = dest_file + ".tmp"

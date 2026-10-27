@@ -2,7 +2,14 @@ import os
 import unittest
 import tempfile
 import json
-from app.core.crate_file import parse_crate_file, parse_crate_dict, CrateFileError
+from app.core.crate_file import (
+    parse_crate_file,
+    parse_crate_dict,
+    CrateFileError,
+    format_copy_tags,
+    format_chip_tag,
+    format_status_with_marker
+)
 
 class TestCrateFile(unittest.TestCase):
     def setUp(self):
@@ -175,6 +182,139 @@ class TestCrateFile(unittest.TestCase):
         self.assertIsNone(data['tracks'][1]['link'])
         self.assertIsNotNone(data['tracks'][2]['link'])
         self.assertEqual(data['tracks'][2]['link']['url'], "https://example.com/download")
+
+    def test_format_copy_tags_and_chips_sample(self):
+        data = parse_crate_file(self.sample_path)
+        tracks = data['tracks']
+
+        # Track 0: fully tagged Untested
+        self.assertEqual(
+            format_copy_tags(tracks[0]['tags']),
+            "GENRE: UK Garage | ENERGY: High | VOCAL: Rap | STATUS: Untested"
+        )
+        self.assertEqual(
+            format_chip_tag(tracks[0]['tags']),
+            "UK Garage · High · Rap · Untested"
+        )
+
+        # Track 2: Proven (with Unicode text in title/artist)
+        self.assertEqual(
+            format_copy_tags(tracks[2]['tags']),
+            "GENRE: Baile/Miami | ENERGY: Peak | VOCAL: Pop | STATUS: Proven"
+        )
+        self.assertEqual(
+            format_chip_tag(tracks[2]['tags']),
+            "Baile/Miami · Peak · Pop · ★ Proven"
+        )
+
+        # Track 3: null energy
+        self.assertEqual(
+            format_copy_tags(tracks[3]['tags']),
+            "GENRE: Afro | ENERGY: - | VOCAL: Indo | STATUS: Untested"
+        )
+        self.assertEqual(
+            format_chip_tag(tracks[3]['tags']),
+            "Afro · Indo · Untested"
+        )
+
+        # Track 4: Flopped
+        self.assertEqual(
+            format_copy_tags(tracks[4]['tags']),
+            "GENRE: Jersey Club | ENERGY: Peak | VOCAL: Instrumental | STATUS: Flopped"
+        )
+        self.assertEqual(
+            format_chip_tag(tracks[4]['tags']),
+            "Jersey Club · Peak · Instrumental · ✕ Flopped"
+        )
+
+        # Track 5: Custom status
+        self.assertEqual(
+            format_copy_tags(tracks[5]['tags']),
+            "GENRE: Bass | ENERGY: Low | VOCAL: - | STATUS: CustomStatus"
+        )
+        self.assertEqual(
+            format_chip_tag(tracks[5]['tags']),
+            "Bass · Low · • CustomStatus"
+        )
+
+    def test_format_copy_tags_and_chips_real_t4(self):
+        data = parse_crate_file(self.real_t4_path)
+        tracks = data['tracks']
+        self.assertEqual(len(tracks), 3)
+
+        # Real phone export has all tags null except status Untested
+        for track in tracks:
+            self.assertEqual(
+                format_copy_tags(track['tags']),
+                "GENRE: - | ENERGY: - | VOCAL: - | STATUS: Untested"
+            )
+            self.assertEqual(
+                format_chip_tag(track['tags']),
+                "Untested"
+            )
+
+    def test_t5_tagged_if_available(self):
+        # Look for t5_tagged.djcrate in _uji_adb/fix17 if Malik generated it
+        project_root = os.path.abspath(os.path.join(self.fixtures_dir, '..', '..', '..'))
+        t5_candidates = [
+            os.path.join(project_root, '_uji_adb', 'fix17', 't5_tagged.djcrate'),
+            os.path.join(project_root, '_uji_adb', 'fix17', '2026-10-27', 't5_tagged.djcrate')
+        ]
+        t5_path = next((p for p in t5_candidates if os.path.exists(p)), None)
+        if t5_path:
+            data = parse_crate_file(t5_path)
+            self.assertTrue(len(data['tracks']) > 0)
+            for track in data['tracks']:
+                copy_line = format_copy_tags(track.get('tags'))
+                self.assertTrue(copy_line.startswith("GENRE:"))
+                self.assertIn("STATUS:", copy_line)
+                chip_line = format_chip_tag(track.get('tags'))
+                self.assertTrue(len(chip_line) > 0)
+        else:
+            # Expected when t5_tagged.djcrate is not yet placed in _uji_adb/fix17
+            self.assertIsNone(t5_path)
+
+    def test_sc_track_id_null_fallback(self):
+        payload = {
+            "format": "djcrate",
+            "schemaVersion": 1,
+            "crate": {"id": "test-id", "name": "Test"},
+            "tracks": [
+                {"scTrackId": None, "title": "Track Null ID", "artist": "Artist"},
+                {"scTrackId": 99999, "title": "Track Int ID", "artist": "Artist"}
+            ]
+        }
+        data = parse_crate_dict(payload)
+        self.assertEqual(data['tracks'][0]['scTrackId'], 0)
+        self.assertEqual(data['tracks'][1]['scTrackId'], 99999)
+
+    def test_artwork_and_permalink_security_sanitization(self):
+        payload = {
+            "format": "djcrate",
+            "schemaVersion": 1,
+            "crate": {"id": "test-id", "name": "Test"},
+            "tracks": [
+                {
+                    "scTrackId": 1,
+                    "title": "Bad Media Track",
+                    "artist": "Artist",
+                    "artworkUrl": "javascript:alert('xss')",
+                    "permalinkUrl": "file:///C:/secret.txt"
+                },
+                {
+                    "scTrackId": 2,
+                    "title": "Good Media Track",
+                    "artist": "Artist",
+                    "artworkUrl": "https://i1.sndcdn.com/artworks-1.jpg",
+                    "permalinkUrl": "https://soundcloud.com/artist/good"
+                }
+            ]
+        }
+        data = parse_crate_dict(payload)
+        self.assertIsNone(data['tracks'][0]['artworkUrl'])
+        self.assertIsNone(data['tracks'][0]['permalinkUrl'])
+        self.assertEqual(data['tracks'][1]['artworkUrl'], "https://i1.sndcdn.com/artworks-1.jpg")
+        self.assertEqual(data['tracks'][1]['permalinkUrl'], "https://soundcloud.com/artist/good")
 
 if __name__ == '__main__':
     unittest.main()

@@ -10,7 +10,13 @@ import shutil
 import subprocess
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from app.core.crate_file import parse_crate_file, parse_crate_dict, CrateFileError
+from app.core.crate_file import (
+    parse_crate_file,
+    parse_crate_dict,
+    CrateFileError,
+    format_copy_tags,
+    format_chip_tag
+)
 from app.core.store import CrateStore
 from app.core.opener import open_links
 from app.main import Api, create_app
@@ -233,9 +239,10 @@ def main():
             "title": "Test Track",
             "tags": {"genre": "UK Garage", "energy": "High", "vocal": "Rap", "status": "Untested"}
         }
-        tags = sample_track["tags"]
-        tag_line = f"GENRE: {tags.get('genre') or '-'} | ENERGY: {tags.get('energy') or '-'} | VOCAL: {tags.get('vocal') or '-'} | STATUS: {tags.get('status') or 'Untested'}"
+        tag_line = format_copy_tags(sample_track["tags"])
         assert tag_line == "GENRE: UK Garage | ENERGY: High | VOCAL: Rap | STATUS: Untested"
+        chip_line = format_chip_tag(sample_track["tags"])
+        assert chip_line == "UK Garage · High · Rap · Untested"
 
         # Verify clipboard copy
         api.copy_text(tag_line)
@@ -251,28 +258,60 @@ def main():
         assert len(real_data["tracks"]) == 3
         print(f"[P4.9] Real export real_t4_sample.djcrate parsed successfully: 3 tracks, crate ID '{real_data['crate']['id']}'")
         for i, trk in enumerate(real_data["tracks"], 1):
-            print(f"       Track {i}: {trk['title']} - {trk['artist']} (status: {trk['tags']['status']})")
+            trk_copy = format_copy_tags(trk['tags'])
+            trk_chip = format_chip_tag(trk['tags'])
+            assert trk_copy == "GENRE: - | ENERGY: - | VOCAL: - | STATUS: Untested"
+            assert trk_chip == "Untested"
+            print(f"       Track {i}: {trk['title']} - {trk['artist']} (chip: '{trk_chip}', copy: '{trk_copy}')")
 
-        # 9. P4.8: Screenshot capture
+        # 9. P4.8: Screenshot capture (window only, verified via WebView2 native preview)
         screenshot_path = os.path.join(evidence_dir, 'app_window.png')
         print(f"[P4.8] Taking screenshot of application window...")
         import webview
         store_gui = CrateStore(base_dir=test_dir)
         store_gui.save_crate(real_data)
+        sample_fixture = os.path.join(fixtures_dir, 'sample.djcrate')
+        sample_data = parse_crate_file(sample_fixture)
+        store_gui.save_crate(sample_data)
         window, _ = create_app(store=store_gui)
 
         def on_gui_ready(win):
-            time.sleep(3)
-            try:
-                capture_window_screenshot(screenshot_path)
-                print(f"[P4.8] Screenshot successfully saved to: {screenshot_path}")
-            except Exception as e:
-                print(f"[P4.8] Error capturing screenshot: {e}")
-            finally:
-                time.sleep(0.5)
+            time.sleep(2)
+            form = win.native
+            if form:
+                from System import Action, EventHandler
+                from System.Windows.Forms import Timer
+                from System.IO import FileStream, FileMode
+                from Microsoft.Web.WebView2.Core import CoreWebView2CapturePreviewImageFormat
+
+                def do_capture():
+                    try:
+                        wv = form.webview
+                        fs = FileStream(screenshot_path, FileMode.Create)
+                        task = wv.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, fs)
+
+                        timer = Timer()
+                        timer.Interval = 100
+                        def check_done(sender, e):
+                            if task.IsCompleted:
+                                timer.Stop()
+                                timer.Dispose()
+                                fs.Close()
+                                print(f"[P4.8] Screenshot successfully saved to: {screenshot_path} ({os.path.getsize(screenshot_path)} bytes)")
+                                form.Close()
+
+                        timer.Tick += EventHandler(check_done)
+                        timer.Start()
+                    except Exception as e:
+                        print(f"[P4.8] Error capturing preview: {e}")
+                        form.Close()
+
+                form.Invoke(Action(do_capture))
+            else:
                 win.destroy()
 
-        webview.start(on_gui_ready, window, gui='edgechromium')
+        window.events.loaded += lambda: on_gui_ready(window)
+        webview.start(gui='edgechromium')
 
         # Save server log snippet to evidence
         log_file = os.path.join(evidence_dir, 'server_access.log')

@@ -109,3 +109,14 @@ Berkas JSON UTF-8, ekstensi `.djcrate`, nama `<nama-crate>_<yyyyMMdd-HHmm>.djcra
   - **P4:** Validasi menyeluruh tanpa internet nyata: 30 tes unit lulus (0 gagal), fixture 40 tautan `local_links.djcrate` terhadap HTTP server lokal `127.0.0.1:8765`, verifikasi penghentian di tengah dan pembukaan sisa tanpa duplikat (81 request unik tercatat di `evidence/2026-10-27/server_access.log`), penolakan URL `javascript:` dan `file:`, penanganan berkas rusak/versi 2/ukuran berlebih, retensi tanda opened pada re-impor, clipboard Copy tags, tangkapan layar `evidence/2026-10-27/app_window.png`. Commit `D1-P4`.
   - **P5:** Pembuatan skrip kemasan `build.ps1` via PyInstaller, integrasi `get_web_dir()` mode frozen, pembuatan biner `dist\DJCrate\DJCrate.exe` (40.21 MB), dan verifikasi peluncuran jendela. Commit `D1-P5`.
   - **P6:** Dokumentasi final `ACUAN.md` dan `README.md`. Commit `D1-P6`.
+- **Sesi 2 (2026-10-27 - Review & Hardening):**
+  - **Review & Fix:**
+    - Perbaikan tangkapan layar `evidence/2026-10-27/app_window.png`: sebelumnya GDI `CopyFromScreen` merekam layar hitam (0 byte pixel) dan merekam seluruh layar (3440x1440), diperbaiki menggunakan `CoreWebView2.CapturePreviewAsync` pada UI thread untuk menangkap tepat jendela aplikasi (1080x720) dengan konten nyata (76,5 KB).
+    - Desain chip tag diselaraskan dengan token HP `TagSummaryRow`: format satu kesatuan `GENRE · ENERGY · VOCAL · STATUS` dengan pemisah interpunct ` · `, melewati nilai null, dan menambahkan penanda teks eksplisit untuk status selain Untested (`★ Proven`, `✕ Flopped`, `• <CustomStatus>`).
+    - Penambahan logika Python terpusat `format_copy_tags` dan `format_chip_tag` di `crate_file.py` dengan tes unit komprehensif pada `sample.djcrate` dan `real_t4_sample.djcrate`.
+    - Sanitasi URL keamanan pada `artworkUrl` dan `permalinkUrl` (hanya http/https).
+    - Penanganan `scTrackId: null` agar fallback ke indeks sehingga tidak bertabrakan dengan ID track lain.
+    - Perbaikan validasi `save_crate` di `store.py` bila `crate.id` bernilai None.
+    - Pencegahan bug bubbling tombol Enter/Space pada baris lagu yang sebelumnya membuka tautan ketika tombol "Copy tags" ditekan lewat keyboard.
+    - Eliminasi DOM churn pada sidebar: pembaruan counter crate dilakukan in-place tanpa menghapus seluruh list sidebar tiap 300 ms.
+    - Total unit test meningkat dari 30 menjadi 37 tes (semua lulus dalam 0.22 detik).

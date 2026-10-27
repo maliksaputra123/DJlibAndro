@@ -2,6 +2,7 @@ import os
 import json
 import logging
 from urllib.parse import urlparse
+from typing import Any, Optional, Dict, List
 
 logger = logging.getLogger(__name__)
 
@@ -11,6 +12,60 @@ MAX_TRACKS_COUNT = 5000
 class CrateFileError(Exception):
     """Exception raised when .djcrate file is invalid or cannot be parsed."""
     pass
+
+def is_safe_http_url(url: Any) -> bool:
+    """Verifies that a URL has a valid http or https scheme and a host."""
+    if not isinstance(url, str):
+        return False
+    try:
+        parsed = urlparse(url.strip())
+        return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+    except Exception:
+        return False
+
+def clean_tag_value(val: Any) -> Optional[str]:
+    """Cleans a tag value, stripping whitespace and returning None if blank."""
+    if isinstance(val, str):
+        s = val.strip()
+        return s if s else None
+    return None
+
+def format_copy_tags(tags: Optional[dict]) -> str:
+    """Formats track tags into Rekordbox My Tag clipboard line."""
+    if not isinstance(tags, dict):
+        tags = {}
+    genre = clean_tag_value(tags.get("genre")) or "-"
+    energy = clean_tag_value(tags.get("energy")) or "-"
+    vocal = clean_tag_value(tags.get("vocal")) or "-"
+    status = clean_tag_value(tags.get("status")) or "Untested"
+    return f"GENRE: {genre} | ENERGY: {energy} | VOCAL: {vocal} | STATUS: {status}"
+
+def format_status_with_marker(status: Optional[str]) -> str:
+    """Applies textual marker to status values other than Untested."""
+    st = clean_tag_value(status) or "Untested"
+    st_lower = st.lower()
+    if st_lower == "untested":
+        return st
+    elif st_lower == "proven":
+        return f"★ {st}"
+    elif st_lower == "flopped":
+        return f"✕ {st}"
+    else:
+        return f"• {st}"
+
+def format_chip_tag(tags: Optional[dict]) -> str:
+    """Formats tag items for the chip tag, joined by ' · ' and skipping nulls."""
+    if not isinstance(tags, dict):
+        return "Untested"
+
+    genre = clean_tag_value(tags.get("genre"))
+    energy = clean_tag_value(tags.get("energy"))
+    vocal = clean_tag_value(tags.get("vocal"))
+    status_raw = clean_tag_value(tags.get("status")) or "Untested"
+    status_marked = format_status_with_marker(status_raw)
+
+    parts = [p for p in [genre, energy, vocal, status_marked] if p is not None]
+    return " · ".join(parts) if parts else "Untested"
 
 def parse_crate_file(file_path: str) -> dict:
     """Reads and parses a .djcrate file from the filesystem."""
@@ -65,39 +120,41 @@ def parse_crate_dict(data: dict) -> dict:
         if not isinstance(raw_track, dict):
             continue
 
-        sc_track_id = raw_track.get("scTrackId", idx)
+        raw_id = raw_track.get("scTrackId")
+        sc_track_id = raw_id if raw_id is not None else idx
         title = str(raw_track.get("title", ""))
         artist = str(raw_track.get("artist", ""))
-        artwork_url = raw_track.get("artworkUrl")
-        permalink_url = raw_track.get("permalinkUrl")
+        raw_artwork = raw_track.get("artworkUrl")
+        raw_permalink = raw_track.get("permalinkUrl")
+
+        # Sanitize artworkUrl and permalinkUrl (http/https only)
+        artwork_url = raw_artwork.strip() if is_safe_http_url(raw_artwork) else None
+        permalink_url = raw_permalink.strip() if is_safe_http_url(raw_permalink) else None
 
         # Validate link (HTTP/HTTPS only)
         link = raw_track.get("link")
         cleaned_link = None
         if isinstance(link, dict):
             url = link.get("url")
-            if isinstance(url, str):
+            if is_safe_http_url(url):
                 parsed = urlparse(url.strip())
-                if parsed.scheme in ("http", "https") and parsed.netloc:
-                    cleaned_link = {
-                        "url": url.strip(),
-                        "kind": link.get("kind", "download"),
-                        "host": link.get("host") or parsed.netloc,
-                        "status": link.get("status", "alive")
-                    }
-                else:
-                    logger.warning("Rejected non-http(s) URL in track %s: %s", sc_track_id, url)
+                cleaned_link = {
+                    "url": url.strip(),
+                    "kind": link.get("kind") or "download",
+                    "host": link.get("host") or parsed.netloc,
+                    "status": link.get("status") or "alive"
+                }
             else:
-                logger.warning("Track %s has non-string link url", sc_track_id)
+                logger.warning("Rejected non-http(s) URL in track %s: %s", sc_track_id, url)
 
         # Validate tags
         raw_tags = raw_track.get("tags")
         if isinstance(raw_tags, dict):
-            status = raw_tags.get("status")
+            status = clean_tag_value(raw_tags.get("status"))
             cleaned_tags = {
-                "genre": raw_tags.get("genre"),
-                "energy": raw_tags.get("energy"),
-                "vocal": raw_tags.get("vocal"),
+                "genre": clean_tag_value(raw_tags.get("genre")),
+                "energy": clean_tag_value(raw_tags.get("energy")),
+                "vocal": clean_tag_value(raw_tags.get("vocal")),
                 "status": status if status else "Untested"
             }
         else:
@@ -112,8 +169,8 @@ def parse_crate_dict(data: dict) -> dict:
             "scTrackId": sc_track_id,
             "title": title,
             "artist": artist,
-            "artworkUrl": artwork_url if isinstance(artwork_url, str) else None,
-            "permalinkUrl": permalink_url if isinstance(permalink_url, str) else None,
+            "artworkUrl": artwork_url,
+            "permalinkUrl": permalink_url,
             "link": cleaned_link,
             "tags": cleaned_tags
         })

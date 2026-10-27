@@ -352,32 +352,51 @@ body {
 
 .track-chips {
   display: flex;
-  gap: 6px;
   align-items: center;
   margin-right: 12px;
   flex-shrink: 0;
 }
 
 .tag-chip {
-  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
   background-color: var(--surface-raised);
   border-radius: var(--radius-pill);
   font-size: 11px;
+  line-height: 1.2;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.tag-dot {
+  color: var(--text-tertiary);
+  font-weight: 400;
+  padding: 0 1px;
+}
+
+.tag-part {
   color: var(--text-secondary);
 }
 
-.tag-chip-status-untested {
+.tag-status-untested {
   color: var(--text-secondary);
 }
 
-.tag-chip-status-proven {
+.tag-status-proven {
   color: #30D158;
   font-weight: 600;
 }
 
-.tag-chip-status-flopped {
+.tag-status-flopped {
   color: #FF453A;
   font-weight: 600;
+}
+
+.tag-status-custom {
+  color: var(--text-primary);
+  font-weight: 500;
 }
 
 .track-link-meta {

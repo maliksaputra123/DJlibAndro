@@ -169,6 +169,7 @@
       tracksCountEl.textContent = crate.trackCount + (crate.trackCount === 1 ? ' track' : ' tracks');
 
       const progressEl = document.createElement('span');
+      progressEl.id = 'crate-progress-' + crate.id;
       progressEl.textContent = crate.openedCount + '/' + crate.trackCount + ' opened';
 
       metaEl.appendChild(tracksCountEl);
@@ -352,40 +353,54 @@
       infoEl.appendChild(artistEl);
       row.appendChild(infoEl);
 
-      // Chips
+      // Chip tag: GENRE · ENERGY · VOCAL · STATUS (skip nulls, textual marker on status != Untested)
       const chipsEl = document.createElement('div');
       chipsEl.className = 'track-chips';
 
       const tags = track.tags || {};
-      if (tags.genre) {
-        const chip = document.createElement('span');
-        chip.className = 'tag-chip';
-        chip.textContent = tags.genre;
-        chipsEl.appendChild(chip);
-      }
-      if (tags.energy) {
-        const chip = document.createElement('span');
-        chip.className = 'tag-chip';
-        chip.textContent = tags.energy;
-        chipsEl.appendChild(chip);
-      }
-      if (tags.vocal) {
-        const chip = document.createElement('span');
-        chip.className = 'tag-chip';
-        chip.textContent = tags.vocal;
-        chipsEl.appendChild(chip);
-      }
-      if (tags.status) {
-        const chip = document.createElement('span');
-        const stLower = tags.status.toLowerCase();
-        let stClass = 'tag-chip-status-untested';
-        if (stLower === 'proven') stClass = 'tag-chip-status-proven';
-        else if (stLower === 'flopped') stClass = 'tag-chip-status-flopped';
+      const genre = tags.genre && tags.genre.trim();
+      const energy = tags.energy && tags.energy.trim();
+      const vocal = tags.vocal && tags.vocal.trim();
+      const rawStatus = (tags.status && tags.status.trim()) || 'Untested';
 
-        chip.className = 'tag-chip ' + stClass;
-        chip.textContent = tags.status;
-        chipsEl.appendChild(chip);
+      const tagParts = [];
+      if (genre) tagParts.push({ text: genre, cls: 'tag-part' });
+      if (energy) tagParts.push({ text: energy, cls: 'tag-part' });
+      if (vocal) tagParts.push({ text: vocal, cls: 'tag-part' });
+
+      // STATUS besides Untested gets a textual indicator
+      const stLower = rawStatus.toLowerCase();
+      let statusText = rawStatus;
+      let statusClass = 'tag-status-untested';
+      if (stLower === 'proven') {
+        statusText = '★ ' + rawStatus;
+        statusClass = 'tag-status-proven';
+      } else if (stLower === 'flopped') {
+        statusText = '✕ ' + rawStatus;
+        statusClass = 'tag-status-flopped';
+      } else if (stLower !== 'untested') {
+        statusText = '• ' + rawStatus;
+        statusClass = 'tag-status-custom';
       }
+      tagParts.push({ text: statusText, cls: statusClass });
+
+      const chipTag = document.createElement('div');
+      chipTag.className = 'tag-chip';
+
+      tagParts.forEach(function(item, idx) {
+        if (idx > 0) {
+          const sep = document.createElement('span');
+          sep.className = 'tag-dot';
+          sep.textContent = '·';
+          chipTag.appendChild(sep);
+        }
+        const span = document.createElement('span');
+        span.className = item.cls;
+        span.textContent = item.text;
+        chipTag.appendChild(span);
+      });
+
+      chipsEl.appendChild(chipTag);
       row.appendChild(chipsEl);
 
       // Link host with status dot
@@ -442,9 +457,10 @@
       actionsEl.appendChild(btnCopyTags);
       row.appendChild(actionsEl);
 
-      // Enter key opens link
+      // Enter or Space key on row activates link (ignoring inner button presses)
       row.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
+        if (e.target === row && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
           if (track.link && track.link.url) {
             handleOpenSingleLink(track.scTrackId);
           }
@@ -480,30 +496,35 @@
     }
   }
 
-  async function handleCopyTags(track, buttonEl) {
-    const tags = track.tags || {};
-    const genre = tags.genre || '-';
-    const energy = tags.energy || '-';
-    const vocal = tags.vocal || '-';
-    const status = tags.status || 'Untested';
+  function formatCopyTags(tags) {
+    tags = tags || {};
+    const genre = (tags.genre && tags.genre.trim()) || '-';
+    const energy = (tags.energy && tags.energy.trim()) || '-';
+    const vocal = (tags.vocal && tags.vocal.trim()) || '-';
+    const status = (tags.status && tags.status.trim()) || 'Untested';
+    return 'GENRE: ' + genre + ' | ENERGY: ' + energy + ' | VOCAL: ' + vocal + ' | STATUS: ' + status;
+  }
 
-    const text = 'GENRE: ' + genre + ' | ENERGY: ' + energy + ' | VOCAL: ' + vocal + ' | STATUS: ' + status;
+  async function handleCopyTags(track, buttonEl) {
+    const text = formatCopyTags(track.tags);
 
     let copied = false;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+    const api = getApi();
+    if (api && api.copy_text) {
+      try {
+        const res = await api.copy_text(text);
+        if (res && res.success) copied = true;
+      } catch (e) {
+        console.warn('api.copy_text failed, trying clipboard API:', e);
+      }
+    }
+
+    if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
       try {
         await navigator.clipboard.writeText(text);
         copied = true;
       } catch (e) {
-        // Fallback to pywebview API
-      }
-    }
-
-    if (!copied) {
-      const api = getApi();
-      if (api && api.copy_text) {
-        await api.copy_text(text);
-        copied = true;
+        console.warn('navigator.clipboard failed:', e);
       }
     }
 
@@ -590,6 +611,13 @@
     }
   }
 
+  function updateSidebarProgress(crateId, openedCount, totalCount) {
+    const el = document.getElementById('crate-progress-' + crateId);
+    if (el) {
+      el.textContent = openedCount + '/' + totalCount + ' opened';
+    }
+  }
+
   function markTrackAsOpened(scTrackId) {
     const checkEl = document.getElementById('check-' + scTrackId);
     if (checkEl) {
@@ -604,7 +632,7 @@
         }
       }
 
-      // Update sidebar counter
+      // Update sidebar counter in place without full list rebuild
       const crateInList = cratesList.find(c => c.id === currentCrateId);
       if (crateInList) {
         let openedCount = 0;
@@ -614,7 +642,7 @@
           if (t.link && t.link.url) linksCount++;
         });
         crateInList.openedCount = openedCount;
-        renderSidebar();
+        updateSidebarProgress(currentCrateId, openedCount, crateInList.trackCount);
         updateOpenAllButton(openedCount, linksCount);
       }
     }
@@ -635,18 +663,24 @@
     }
   };
 
-  window.onOpenAllFinished = function(crateId, stopped, remainingCount) {
+  window.onOpenAllFinished = function(crateId, stopped, remainingCount, failedCount) {
     isOpeningBatch = false;
     btnStopOpen.disabled = true;
 
     if (crateId === currentCrateId) {
+      const openedCount = currentCrateData ? currentCrateData.tracks.filter(t => t.isOpened).length : 0;
+      const linksCount = currentCrateData ? currentCrateData.tracks.filter(t => t.link && t.link.url).length : 0;
+      const remaining = linksCount - openedCount;
+
+      updateOpenAllButton(openedCount, linksCount);
+
       if (stopped) {
-        progressTextEl.textContent = 'Stopped. ' + remainingCount + ' remaining.';
-        updateOpenAllButton(currentCrateData ? currentCrateData.tracks.filter(t => t.isOpened).length : 0, currentCrateData ? currentCrateData.tracks.filter(t => t.link && t.link.url).length : 0);
+        progressTextEl.textContent = 'Stopped. ' + remaining + ' remaining.';
+      } else if (remaining > 0 || (failedCount && failedCount > 0)) {
+        progressTextEl.textContent = 'Finished with ' + remaining + ' unopened links.';
       } else {
         progressTextEl.textContent = 'All links opened.';
         progressFillEl.style.width = '100%';
-        updateOpenAllButton(currentCrateData ? currentCrateData.tracks.filter(t => t.isOpened).length : 0, currentCrateData ? currentCrateData.tracks.filter(t => t.link && t.link.url).length : 0);
         setTimeout(function() {
           progressBarContainer.classList.add('hidden');
         }, 2000);

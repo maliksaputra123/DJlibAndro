@@ -188,9 +188,18 @@ class Api:
             track_id = str(current_item["id"])
             self.store.mark_opened(crate_id, track_id)
             if self._window:
-                js = f"if (window.onLinkOpened) window.onLinkOpened('{crate_id}', '{track_id}', {opened_count}, {total_count});"
-                self._window.evaluate_js(js)
+                js = (
+                    f"if (window.onLinkOpened) window.onLinkOpened("
+                    f"{json.dumps(crate_id)}, {json.dumps(track_id)}, {opened_count}, {total_count});"
+                )
+                try:
+                    self._window.evaluate_js(js)
+                except Exception as e:
+                    logger.debug("Failed evaluate_js on onLinkOpened: %s", e)
 
+        stopped = False
+        remaining_count = 0
+        failed_count = 0
         try:
             res = open_links(
                 items=items,
@@ -202,16 +211,24 @@ class Api:
             )
             stopped = res["stopped"]
             remaining_count = len(res["remaining"])
+            failed_count = len(res["failed"])
         except Exception as e:
             logger.exception("Error in open_all worker thread")
             stopped = True
             remaining_count = 0
+            failed_count = 0
         finally:
             self._is_opening = False
             if self._window:
                 stopped_str = "true" if stopped else "false"
-                js = f"if (window.onOpenAllFinished) window.onOpenAllFinished('{crate_id}', {stopped_str}, {remaining_count});"
-                self._window.evaluate_js(js)
+                js = (
+                    f"if (window.onOpenAllFinished) window.onOpenAllFinished("
+                    f"{json.dumps(crate_id)}, {stopped_str}, {remaining_count}, {failed_count});"
+                )
+                try:
+                    self._window.evaluate_js(js)
+                except Exception as e:
+                    logger.debug("Failed evaluate_js on onOpenAllFinished: %s", e)
 
     def stop_open(self) -> Dict[str, Any]:
         """Signals the background open worker to stop."""
