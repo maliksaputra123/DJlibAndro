@@ -68,7 +68,7 @@ class MyTagRulesTest {
     }
 
     @Test
-    fun testAfro_oneYesOutOfTwo_notAfro() {
+    fun testAfro_oneYesOutOfTwo_advancesToBass() {
         val wizard = GenreWizard()
         // Skip Sample, Jersey, Baile, UK Garage
         while (wizard.current?.ruleName != "Afro") {
@@ -88,7 +88,7 @@ class MyTagRulesTest {
     }
 
     @Test
-    fun testHouse_oneYesOutOfTwo_notHouse() {
+    fun testHouse_oneYesOutOfTwo_advancesToHipHop() {
         val wizard = GenreWizard()
         while (wizard.current?.ruleName != "House") {
             wizard.answer(false)
@@ -294,5 +294,166 @@ class MyTagRulesTest {
         wizard.answer(true)  // Pop: Yes
         assertEquals("Pop", wizard.result)
         assertNull(wizard.current)
+    }
+
+    @Test
+    fun testAfro_twoYes_selectsAfro() {
+        val wizard = GenreWizard()
+        while (wizard.current?.ruleName != "Afro") {
+            wizard.answer(false)
+        }
+        assertEquals("Afro", wizard.current?.ruleName)
+        wizard.answer(true)
+        wizard.answer(true)
+        assertEquals("Afro", wizard.result)
+        assertNull(wizard.current)
+    }
+
+    @Test
+    fun testBass_twoYes_selectsBass() {
+        val wizard = GenreWizard()
+        while (wizard.current?.ruleName != "Bass") {
+            wizard.answer(false)
+        }
+        assertEquals("Bass", wizard.current?.ruleName)
+        wizard.answer(true)
+        wizard.answer(true)
+        assertEquals("Bass", wizard.result)
+        assertNull(wizard.current)
+    }
+
+    @Test
+    fun testBass_oneYesOutOfThree_advancesToBreaks() {
+        val wizard = GenreWizard()
+        while (wizard.current?.ruleName != "Bass") {
+            wizard.answer(false)
+        }
+        assertEquals("Bass", wizard.current?.ruleName)
+        wizard.answer(true)  // Q0: Ya
+        wizard.answer(false) // Q1: Tidak
+        wizard.answer(false) // Q2: Tidak -> total 1 Ya (< 2) -> advances to Breaks
+        assertEquals("Breaks", wizard.current?.ruleName)
+    }
+
+    @Test
+    fun testHouse_twoYes_selectsHouse() {
+        val wizard = GenreWizard()
+        while (wizard.current?.ruleName != "House") {
+            wizard.answer(false)
+        }
+        assertEquals("House", wizard.current?.ruleName)
+        wizard.answer(true)
+        wizard.answer(true)
+        assertEquals("House", wizard.result)
+        assertNull(wizard.current)
+    }
+
+    @Test
+    fun testHipHop_twoYes_selectsHipHop() {
+        val wizard = GenreWizard()
+        while (wizard.current?.ruleName != "Hip-Hop") {
+            wizard.answer(false)
+        }
+        assertEquals("Hip-Hop", wizard.current?.ruleName)
+        wizard.answer(true)
+        wizard.answer(true)
+        assertEquals("Hip-Hop", wizard.result)
+        assertNull(wizard.current)
+    }
+
+    @Test
+    fun testHipHop_oneYesOutOfThree_advancesToRnB() {
+        val wizard = GenreWizard()
+        while (wizard.current?.ruleName != "Hip-Hop") {
+            wizard.answer(false)
+        }
+        assertEquals("Hip-Hop", wizard.current?.ruleName)
+        wizard.answer(true)  // Q0: Ya
+        wizard.answer(false) // Q1: Tidak
+        wizard.answer(false) // Q2: Tidak -> total 1 Ya (< 2) -> advances to R&B
+        assertEquals("R&B", wizard.current?.ruleName)
+    }
+
+    @Test
+    fun testRnB_twoYes_selectsRnB() {
+        val wizard = GenreWizard()
+        while (wizard.current?.ruleName != "R&B") {
+            wizard.answer(false)
+        }
+        assertEquals("R&B", wizard.current?.ruleName)
+        wizard.answer(true)
+        wizard.answer(true)
+        assertEquals("R&B", wizard.result)
+        assertNull(wizard.current)
+    }
+
+    @Test
+    fun testRnB_oneYesOutOfThree_fallsBackToPopDance() {
+        val wizard = GenreWizard()
+        while (wizard.current?.ruleName != "R&B") {
+            wizard.answer(false)
+        }
+        assertEquals("R&B", wizard.current?.ruleName)
+        wizard.answer(true)  // Q0: Ya
+        wizard.answer(false) // Q1: Tidak
+        wizard.answer(false) // Q2: Tidak -> total 1 Ya (< 2) -> advances past all rules to fallback
+        assertEquals("Pop/Dance", wizard.result)
+        assertNull(wizard.current)
+    }
+
+    @Test
+    fun testVocalWizard_thirdOptionRapSelected() {
+        val wizard = VocalWizard()
+        wizard.answer(false) // Instrumental: No
+        wizard.answer(false) // Indo: No
+        wizard.answer(true)  // Rap: Yes
+        assertEquals("Rap", wizard.result)
+        assertNull(wizard.current)
+    }
+
+    @Test
+    fun testVocalWizard_fourthOptionRnBSelected() {
+        val wizard = VocalWizard()
+        wizard.answer(false) // Instrumental: No
+        wizard.answer(false) // Indo: No
+        wizard.answer(false) // Rap: No
+        wizard.answer(true)  // R&B: Yes
+        assertEquals("R&B", wizard.result)
+        assertNull(wizard.current)
+    }
+
+    @Test
+    fun testAllElevenGenres_canBeReachedInPriorityOrder() {
+        val expectedGenres = listOf(
+            "Sample",
+            "Jersey Club",
+            "Baile/Miami",
+            "UK Garage",
+            "Afro",
+            "Bass",
+            "Breaks",
+            "House",
+            "Hip-Hop",
+            "R&B",
+            "Pop/Dance"
+        )
+
+        for (targetGenre in expectedGenres) {
+            val wizard = GenreWizard()
+            if (targetGenre == "Pop/Dance") {
+                while (wizard.current != null) {
+                    wizard.answer(false)
+                }
+            } else {
+                while (wizard.current != null && wizard.current?.ruleName != targetGenre) {
+                    wizard.answer(false)
+                }
+                assertEquals("Should arrive at target rule", targetGenre, wizard.current?.ruleName)
+                wizard.answer(true)
+                wizard.answer(true)
+            }
+            assertEquals("Target genre $targetGenre must be selected", targetGenre, wizard.result)
+            assertNull("Wizard must be complete after selection", wizard.current)
+        }
     }
 }
