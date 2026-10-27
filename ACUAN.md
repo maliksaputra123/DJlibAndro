@@ -4,14 +4,14 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 16 SELESAI (Rilis 1.4.0 build 20: MyTag mesin aturan PDF [GenreWizard, VocalWizard], wizard pertanyaan bottom sheet ModalBottomSheet [I1], penyimpanan tag di Room v4 [MIGRATION_3_4, TrackTags], ringkasan tag TagSummaryRow di baris Queue dan Library [I4], K4-K6, I1-I4). VersionCode = 20, VersionName = "1.4.0" (Build 20). Database Room v4 non-destruktif (0 data loss, skema v4). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.4.0-build20-release.apk` (Signed Scheme v2). Unit tests passing (305/305 tes lolos, 100%).
+- **Status Saat Ini:** FIX 17 SELESAI (Rilis 1.5.0 build 21: Crate download sementara, tombol "Add to crate" di Queue, dialog pemilihan dan pembuatan crate baru, layar daftar dan detail Crate, ekspor berkas `.djcrate` JSON v1 via Storage Access Framework [SAF CreateDocument] tanpa izin baru, persistensi Room v5 MIGRATION_4_5 tabel `download_crates` dan `download_crate_tracks`, DjCrateExporter murni Kotlin, K2, K7, K9, I5-I9). VersionCode = 21, VersionName = "1.5.0" (Build 21). Database Room v5 non-destruktif (0 data loss, skema v5). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.5.0-build21-release.apk` (Signed Scheme v2). Unit tests passing (330/330 tes lolos, 100%).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
 - **UI:** Jetpack Compose (BOM 2026.03.01, minSdk 27), dioptimalkan dengan release build, Baseline Profile, dan R8.
-- **Navigasi:** Navigation Compose (3 tab: Inbox, Queue, Library).
+- **Navigasi:** Navigation Compose (3 tab: Inbox, Queue, Library; layar sekunder: Sources, Crates, CrateDetail).
 - **Arsitektur:** MVVM sederhana (ViewModel + StateFlow) dengan `AppContainer` manual (tanpa framework Hilt/Dagger untuk menghemat overhead build dan memori).
-- **Database:** SQLite via Room (Room v4 non-destruktif; `MIGRATION_3_4`, kolom `tag_genre`, `tag_energy`, `tag_vocal`, `tag_status` di tabel `tracks`, struktur kolom kompatibel mundur, 0 data loss).
+- **Database:** SQLite via Room (Room v5 non-destruktif; `MIGRATION_4_5`, tabel `download_crates` dan `download_crate_tracks` terpisah dari crate Library, struktur kolom kompatibel mundur, 0 data loss).
 - **Jaringan:** OkHttp (concurrency rendah, timeout ketat untuk scraping api-v2 SoundCloud & validasi link HEAD/GET dengan deteksi soft-404).
 - **Parsing:** kotlinx.serialization (ringan, tanpa refleksi).
 - **Gambar:** Coil (thumbnail ukuran kecil 48-64dp via `-large` 100x100, full-screen player tajam via `-t500x500`, disk cache dibatasi 25 MB RGB_565).
@@ -66,7 +66,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 |---|---|---|
 | App Container | `app/src/main/java/com/djlibandro/AppContainer.kt` | Selesai & Teruji |
 | Application Class | `app/src/main/java/com/djlibandro/DjLibAndroApplication.kt` | Selesai & Teruji |
-| Database & DAO (v4) | `app/src/main/java/com/djlibandro/data/db/` | Selesai & Teruji (`MIGRATION_3_4`, 7 Entity + 5 DAO) |
+| Database & DAO (v5) | `app/src/main/java/com/djlibandro/data/db/` | Selesai & Teruji (`MIGRATION_4_5`, 9 Entity + 6 DAO) |
 | Repository Layer | `app/src/main/java/com/djlibandro/data/repo/DjRepository.kt` | Selesai & Teruji |
 | SoundCloud Scraper & Resumable Scan | `app/src/main/java/com/djlibandro/data/soundcloud/` | Selesai & Teruji (SoundCloudClient [F13-P2 playlist stub hydration], SoundCloudScanner, StreamResolver) |
 | Link Validator & Soft-404 | `app/src/main/java/com/djlibandro/data/links/` | Selesai & Teruji (LinkExtractor, LinkValidator) |
@@ -96,6 +96,8 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | MyTag Rule Engine (Pure Kotlin) | `app/src/main/java/com/djlibandro/mytag/` | Selesai & Teruji (FIX 16 P2: GenreWizard, VocalWizard, TrackTags) |
 | MyTag Modal Bottom Sheet | `app/src/main/java/com/djlibandro/ui/mytag/MyTagSheet.kt` | Selesai & Teruji (FIX 16 P3) |
 | Tag Summary Row Component | `app/src/main/java/com/djlibandro/ui/components/TagSummaryRow.kt` | Selesai & Teruji (FIX 16 P3) |
+| Pembentuk JSON .djcrate | `app/src/main/java/com/djlibandro/crate/DjCrateExporter.kt` | Selesai & Teruji (FIX 17 P2: murni Kotlin, golden test) |
+| Crate Screens & ViewModel | `app/src/main/java/com/djlibandro/ui/crate/` | Selesai & Teruji (FIX 17 P3: CratesScreen, CrateDetailScreen, CrateViewModel) |
 | Baseline Profile | `app/src/main/baseline-prof.txt` | Selesai & Teruji |
 | Keystore Configuration | `keystore.properties` & `app/build.gradle.kts` | Selesai & Teruji (Privat, gitignored) |
 | Track Playback Launcher & Order | `app/src/main/java/com/djlibandro/player/TrackPlaybackLauncher.kt`, `PlaybackOrder.kt` | Selesai & Teruji (FIX 10 P4) |
@@ -105,16 +107,18 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Crate Name Length Limit | `app/src/main/java/com/djlibandro/ui/library/CrateName.kt` | Selesai & Teruji (FIX 10 P12c) |
 | ListStateStore (Hoisted State) | `app/src/main/java/com/djlibandro/ui/components/ListStateStore.kt` | Selesai & Teruji (FIX 7 P4) |
 | List Insets (Extended Lists) | `app/src/main/java/com/djlibandro/ui/components/ListInsets.kt` | Selesai & Teruji (FIX 8 P2) |
-| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.4.0-build20-release.apk` | Siap Sideload (Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.5.0-build21-release.apk` | Siap Sideload (Signed Scheme v2) |
 
 ## 5. Database
-Skema SQLite aktual (Room v4 — Migrasi non-destruktif `MIGRATION_3_4`):
+Skema SQLite aktual (Room v5 — Migrasi non-destruktif `MIGRATION_4_5`):
 - `sources`: id, sc_id, kind, title, url, active, newest_seen_sc_track_id, last_scan_at, `resume_cursor` (TEXT, nullable), `pending_newest_sc_track_id` (INTEGER, nullable)
 - `tracks`: id, sc_track_id, title, artist, artwork_url, permalink_url, duration_ms, state, added_at, state_changed_at, bpm, bpm_manual, key_camelot, key_musical, key_manual, analysis_status, `liked_at`, `analysis_note`, `tag_genre` (TEXT, nullable), `tag_energy` (TEXT, nullable), `tag_vocal` (TEXT, nullable), `tag_status` (TEXT, nullable)
 - `track_sources`: track_id, source_id, `acted_at`
 - `links`: id, track_id, url, kind, category ('download' | 'social'), host, status, http_code, final_url, checked_at
-- `crates`: id, name, created_at
-- `crate_tracks`: crate_id, track_id, added_at
+- `crates`: id, name, created_at *(Crate Library — tidak diubah)*
+- `crate_tracks`: crate_id, track_id, added_at *(Crate Library — tidak diubah)*
+- `download_crates`: id (INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL), uuid (TEXT NOT NULL UNIQUE), name (TEXT NOT NULL), created_at (INTEGER NOT NULL)
+- `download_crate_tracks`: crate_id (INTEGER NOT NULL), track_id (INTEGER NOT NULL), added_at (INTEGER NOT NULL), PRIMARY KEY(crate_id, track_id), FOREIGN KEY(crate_id) REFERENCES download_crates(id) ON DELETE CASCADE, FOREIGN KEY(track_id) REFERENCES tracks(id) ON DELETE CASCADE, INDEX on track_id
 - `settings`: key, value
 
 ## 6. Desain & Atribusi MIT
@@ -183,6 +187,15 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
     - **I7 (Persistensi Seleksi Lintas Filter & Scroll):** Kumpulan `selectedIds` disimpan di `InboxViewModel` dalam bentuk `Set<Long>`. Seleksi tetap utuh saat pengguna beralih antar filter chip (`All` / `Has link`) maupun saat menggulir daftar ratusan baris ke atas dan ke bawah. Seleksi dibersihkan secara otomatis hanya saat pengguna: (1) berganti akun sumber, (2) menekan tombol `Clear`, (3) menekan tombol `Back` sistem (ditangani oleh `BackHandler` prioritas pertama), atau (4) berhasil mengeksekusi `Move to Queue`.
     - **I13 (Undo Single-Step):** Menekan `Move to Queue` memindahkan seluruh trek yang dipilih ke tabel `queue` dan menampilkan Snackbar *"N moved to Queue"* dengan aksi *"Undo"*. Satu `Undo` mengembalikan tepat id yang dipindah kembali ke status `inbox` dalam satu transaksi Room. Jika pengguna berpindah atau waktu habis, pemindahan bersifat permanen.
     - **Batch Room Database Chunking:** Operasi `updateTracksState` di `TrackDao` dan `DjRepository` membagi daftar ID ke dalam potongan maksimal 500 ID per chunk di dalam `inTransaction` untuk mencegah batas ekspresi SQLite 999 variabel (`too many SQL variables`).
+45. **2026-10-27 (FIX 17 P1–P5):** Crate Download Sementara dan Ekspor Berkas `.djcrate` (K2, K7, K9, I5–I9). *Alasan:* Malik memerlukan alur kurasi cepat dari Queue ke komputer DJ tanpa server dan tanpa menyentuh crate Library.
+    - **K2 (File Export Berkas Tanpa Server):** Ekspor berkas `.djcrate` berformat JSON UTF-8 via Storage Access Framework (`ActivityResultContracts.CreateDocument("application/json")`), tanpa menambah izin penyimpanan baru (minSdk 27 mendukung SAF), tanpa sync server, tanpa FileProvider atau ACTION_SEND.
+    - **K7 (Crate Sementara Terpisah dari Crate Library):** Crate download disimpan di tabel `download_crates` dan `download_crate_tracks`, sama sekali tidak menyentuh tabel `crates` dan `crate_tracks` milik Library.
+    - **K9 (Tombol Add to Crate di Baris Queue):** Setiap lagu di tab Queue memiliki tombol "Add to crate" di samping tombol Done/Not done. Mengetuk tombol saat belum ada crate langsung memunculkan dialog pembuatan crate baru; jika sudah ada crate, memunculkan modal sheet untuk memilih crate yang ada atau membuat crate baru.
+    - **I5 (Proteksi Lagu Tanpa Download Link):** Lagu tanpa tautan download aktif (`!hasActiveDownloadLink()`) tidak dapat ditambahkan ke crate dan memicu Toast *"No download link"*.
+    - **I6 (Link Pertama Download Sebagai Target Ekspor):** Ekspor mengambil elemen pertama `links.filter { category == "download" }` menurut urutan relasi Room (sama dengan dropdown TrackRow), menyertakan `url`, `kind`, `host`, dan `status`.
+    - **I7 (Persistensi Seleksi & Data):** Data crate dan trek tersimpan persisten di Room v5 dengan cascade delete.
+    - **I8 (Crate dan Lagu Tetap Ada Setelah Ekspor):** Setelah ekspor sukses, crate dan lagu di Queue tetap utuh tanpa berubah status Done/Not done. Crate hanya dihapus manual oleh pengguna melalui tombol Delete crate.
+    - **I9 (Nama Crate Bawaan & Sanitasi):** Nama crate bawaan berformat `Crate <yyyy-MM-dd HH:mm>`. Karakter terlarang pada nama berkas Windows (`\ / : * ? " < > |`) diganti dengan `_` dan panjang nama dibatasi maksimal 80 karakter.
 
 ## 10. Masalah diketahui & Solusi Ditemukan
 *(Untuk daftar masalah Sesi 1–15, lihat [docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md))*
@@ -220,6 +233,20 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
 - **Notifikasi tombol media saat idle:** **tidak terbukti** tertinggal (PNG t3 + `services (nothing)`); bila Malik melihatnya di HP, buka FIX baru dengan `dumpsys notification | findstr "NotificationRecord"`.
 
 ## 11. Hasil uji dan benchmark
+- **Rilis & Verifikasi FIX 17 (27 Okt 2026):**
+  - **Versi Aplikasi:** VersionCode = 21, VersionName = "1.5.0" (Build 21).
+  - **Ukuran APK Rilis:** **3.60 MB** (3.598.148 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
+  - **Verifikasi Tanda Tangan:** **Lolos 100%** via `apksigner` dengan **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
+  - **Hasil Pengujian Unit:** **330/330 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 50 test suites).
+  - **Verifikasi Fisik di Samsung Galaxy J7 Prime (device 3300dae0968f937b):**
+    - Cadangan database pra-uji: `cadangan_fix17.ab` berukuran 504.978 bytes (504 KB > 1 KB, sukses).
+    - Pemasangan: `adb install -r` sukses tanpa uninstal; data 1709 trek utuh; tag lama tetap terjaga; logcat crash buffer bersih (0 crash).
+    - Uji Add to crate 3 lagu dari Queue: urutan lagu ditambahkan terjaga sempurna (`I CRY HARDER IN BRAZIL`, `LOVE FOUND LOVE`, `Pitbul Timber`).
+    - Uji penolakan duplikasi: penambahan lagu yang sama ditolak (status tetap 3 lagu, tanpa ganda).
+    - Uji hapus lagu dari crate: menghapus 1 lagu menyisakan 2 lagu; menghapus crate tidak menghapus lagu dari Queue (lagu tetap utuh di Queue).
+    - Uji ekspor SAF: berkas `.djcrate` tersimpan di `/sdcard/Download/` ditarik via `adb pull` ke `_uji_adb/fix17/2026-10-27/t4_sample.djcrate`; tervalidasi JSON valid, `format == "djcrate"`, `schemaVersion == 1`, jumlah dan urutan 3 lagu benar, link download pertama cocok, tags Untested terbawa benar.
+    - Uji pembatalan SAF: menekan tombol kembali saat pemilih dokumen terbuka tidak menimbulkan crash dan tidak menghasilkan berkas sampah.
+    - Matriks kontrol media: 15/15 pengujian (5 kunci × 3 skenario: Playing, Paused, Idle) lolos dengan 0 crash.
 - **Rilis & Verifikasi FIX 16 (27 Okt 2026):**
   - **Versi Aplikasi:** VersionCode = 20, VersionName = "1.4.0" (Build 20).
   - **Ukuran APK Rilis:** **3.58 MB** (3.578.472 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
@@ -298,18 +325,47 @@ Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 1
 6. **Auto Backup Bawaan Android:** Pengaturan `allowBackup="true"` dibiarkan aktif sesuai keputusan Malik; data database Room dapat dicadangkan oleh sistem Android ke Google Drive pengguna jika fitur cadangan aktif di HP.
 7. **Batas Visual & Aksesibilitas Terencana:** Batas nama crate 40 karakter, tombol ikon header 44dp, dan tinggi tombol pil Queue 40dp adalah keputusan sadar Malik untuk efisiensi ruang layar.
 
+## 13c. Spesifikasi Berkas `.djcrate` v1 (Dibekukan)
+
+Berkas JSON UTF-8, ekstensi `.djcrate`, nama `<nama-crate>_<yyyyMMdd-HHmm>.djcrate` (karakter terlarang di Windows `\ / : * ? " < > |` diganti `_`, panjang maksimal 80 karakter).
+
+```json
+{
+  "format": "djcrate",
+  "schemaVersion": 1,
+  "crate": { "id": "uuid-v4", "name": "Friday batch", "createdAt": "2026-10-27T10:15:00Z", "exportedAt": "2026-10-27T10:40:00Z" },
+  "app": { "name": "djlibandro", "versionName": "1.5.0" },
+  "tracks": [
+    {
+      "scTrackId": 2391621642,
+      "title": "…", "artist": "…",
+      "artworkUrl": "https://… atau null",
+      "permalinkUrl": "https://soundcloud.com/…",
+      "link": { "url": "https://…", "kind": "download_button", "host": "…", "status": "alive" },
+      "tags": { "genre": "UK Garage", "energy": "High", "vocal": "Rap", "status": "Untested" }
+    }
+  ]
+}
+```
+
+- `link` = **link pertama** dengan `category == "download"` menurut urutan relasi Room (urutan yang sama dengan dropdown TrackRow); `null` bila tidak ada (I6).
+- `tags.genre|energy|vocal` bisa `null` (belum diisi/dikosongkan). `tags.status` selalu salah satu dari `Untested|Proven|Flopped`.
+- Nilai tag **persis** label acuan: genre `House, Afro, UK Garage, Jersey Club, Baile/Miami, Hip-Hop, R&B, Pop/Dance, Bass, Breaks, Sample`; energy `Low, Mid, High, Peak`; vocal `Pop, R&B, Rap, Indo, Instrumental`.
+- Urutan `tracks` = urutan lagu ditambahkan ke crate. Waktu ISO-8601 UTC.
+- Desktop **menolak** `format != "djcrate"` atau `schemaVersion` yang tidak dikenal dengan pesan jelas; field tak dikenal diabaikan.
+
 ---
 
-## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.4.0 (Build 20)
+## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.5.0 (Build 21)
 
-File APK rilis **v1.4.0 (Build 20)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.4.0 ini menghadirkan fitur MyTag (K4-K6, I1-I4: wizard pertanyaan penentuan genre dan vocal berbasis PDF rekordbox, tag Energy/Status, modal bottom sheet dengan ringkasan dan edit instan, tag summary row di Queue dan Library, persistensi Room v4 MIGRATION_3_4), serta memverifikasi kestabilan sistem di HP Samsung Galaxy J7 Prime dengan 0 data loss.
+File APK rilis **v1.5.0 (Build 21)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.5.0 ini menghadirkan fitur Crate Download sementara dan ekspor berkas `.djcrate` (K2, K7, K9, I5-I9: tombol Add to crate di baris Queue, dialog pembuatan dan pemilihan crate, layar daftar dan detail Crate, ekspor SAF CreateDocument tanpa izin baru, persistensi Room v5 MIGRATION_4_5 tabel `download_crates` dan `download_crate_tracks`), serta memverifikasi kestabilan sistem di HP Samsung Galaxy J7 Prime dengan 0 data loss.
 
 > [!IMPORTANT]
-> **Pembaruan Langsung (In-Place Update):** Jangan hapus (uninstall) aplikasi lama! Cukup pasang file APK baru ini langsung di atas versi sebelumnya. Database Room v4 akan mempertahankan seluruh ~1709 trek yang sudah tersimpan maupun crate yang sudah dibuat secara utuh 100% via migrasi otomatis MIGRATION_3_4.
+> **Pembaruan Langsung (In-Place Update):** Jangan hapus (uninstall) aplikasi lama! Cukup pasang file APK baru ini langsung di atas versi sebelumnya. Database Room v5 akan mempertahankan seluruh ~1709 trek yang sudah tersimpan, tag MyTag, maupun crate Library secara utuh 100% via migrasi otomatis MIGRATION_4_5.
 
 ### 14.1 Lokasi File APK
-- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.4.0-build20-release.apk`
-- **Versi:** `1.4.0` (versionCode = `20`)
+- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.5.0-build21-release.apk`
+- **Versi:** `1.5.0` (versionCode = `21`)
 - **Tanda Tangan:** APK Signature Scheme v2 (Valid hingga tahun 2054 dengan keystore resmi `app/release.jks`)
 
 ### 14.2 Cara Mentransfer File ke HP Samsung J7 Prime
@@ -317,18 +373,18 @@ File APK rilis **v1.4.0 (Build 20)** telah selesai dikompilasi, dioptimasi denga
    - Hubungkan HP Samsung Galaxy J7 Prime ke laptop dengan kabel USB.
    - Pada layar HP, pilih **Transferring files (MTP)**.
    - Buka File Explorer di laptop, masuk ke penyimpanan HP (*Samsung Galaxy J7 Prime* -> *Phone* -> folder *Download*).
-   - Salin file `djlibandro-v1.4.0-build20-release.apk` ke folder *Download* tersebut.
+   - Salin file `djlibandro-v1.5.0-build21-release.apk` ke folder *Download* tersebut.
 2. **Alternatif Server Lokal (Wi-Fi Satu Jaringan):**
    - Di terminal laptop, jalankan:
      ```powershell
      python -m http.server 8000 --directory "D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release"
      ```
-   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.4.0-build20-release.apk` untuk mengunduh seketika.
+   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.5.0-build21-release.apk` untuk mengunduh seketika.
 
 ### 14.3 Melakukan Pemasangan Update (In-Place Update)
 1. Buka aplikasi **My Files** (File Saya) bawaan Samsung di HP J7 Prime.
 2. Buka folder **Internal Storage** -> **Download**.
-3. Ketuk file `djlibandro-v1.4.0-build20-release.apk`.
+3. Ketuk file `djlibandro-v1.5.0-build21-release.apk`.
 4. Tekan tombol **Install** (Pasang).
 5. Tunggu beberapa detik hingga proses instalasi selesai, lalu tekan **Open** (Buka).
 
@@ -360,23 +416,19 @@ File APK rilis **v1.4.0 (Build 20)** telah selesai dikompilasi, dioptimasi denga
 24. **Tambah Playlist:** Sources -> Add source, tempel link set/playlist SoundCloud (playlist A, mis. `https://soundcloud.com/officialmonomusic/sets/mono-usb-001`): resolve berhasil dan scan berhasil mengimpor seluruh trek playlist ke Inbox tanpa serialisation error.
 25. **Bulk Selection di Inbox (FIX 15):**
     - Masuk ke salah satu akun atau baris "All" di Inbox.
-    - Geser/swipe satu baris ke kiri: baris membal kembali dan bar mengambang "1 selected" muncul di atas tab bar (atau di atas mini player jika lagu sedang diputar).
-    - Sentuh baris lain untuk menambah/mengurangi pilihan (angka di bar berubah real-time).
-    - Coba sapu baris lagu yang bertuliskan "No link": lagu tidak boleh terpilih dan muncul Toast *"No download link"*.
+    - Geser/swipe satu baris ke kiri: baris membal kembali dan bar mengambang "1 selected" muncul di atas tab bar.
+    - Sentuh baris lain untuk menambah/mengurangi pilihan.
     - Tekan tombol "Move to Queue": lagu terpilih hilang dari Inbox, muncul notifikasi singkat *"N moved to Queue"* dengan tombol "Undo".
-    - Tekan "Undo" sebelum notifikasi hilang: seluruh lagu yang dipindahkan kembali seketika ke Inbox.
-    - Coba ganti filter chip (All / Has link) atau gulir jauh ke bawah saat ada lagu yang terpilih: status seleksi tetap aman tidak hilang.
-    - Tekan tombol Back fisik di HP saat seleksi aktif: seleksi dibersihkan terlebih dahulu; tekan Back sekali lagi untuk kembali ke daftar akun.
 26. **MyTag & Wizard Pertanyaan (FIX 16):**
-    - Buka tab Queue. Pada lagu yang belum memiliki tag, ketuk tombol "+ Add tags" (atau ikon tag).
-    - Modal bottom sheet MyTag muncul menampilkan wizard pertanyaan.
-    - Jawab pertanyaan bertahap (tombol "Ya" / "Tidak"). Genre otomatis ditentukan saat cabang berakhir.
-    - Pada tahap VOCAL, pilih opsi vocal ("Kosongkan" / "Instrumental" / dll).
-    - Pada tahap ENERGY, pilih tingkat energi ("Low" / "Mid" / "High" / "Peak").
-    - Pada tahap STATUS, pilih status kurasi ("Untested" / "Proven" / "Flopped").
-    - Periksa layar RINGKASAN: seluruh tag terpilih tampil rapi dengan tombol ubah (pensil) di samping masing-masing tag.
-    - Tekan "Simpan": sheet tertutup, baris lagu di Queue menampilkan ringkasan tag (mis. "Jersey Club · High · Untested").
-    - Tekan tombol "Done" untuk memindahkan lagu ke Library: buka tab Library dan pastikan ringkasan tag yang sama persis muncul di baris lagu tersebut.
-    - Ketuk tag pada lagu bertag: sheet langsung terbuka ke layar RINGKASAN tanpa mengulang wizard. Coba ubah salah satu tag lalu simpan.
-    - Coba buka wizard dan tekan tombol Back fisik di HP: sheet menutup dan tag lama tetap tidak berubah.
+    - Buka tab Queue. Pada lagu yang belum memiliki tag, ketuk tombol "+ Add tags".
+    - Jawab pertanyaan bertahap hingga selesai dan simpan. Chip tag tampil di baris Queue dan Library.
+27. **Crate Download Sementara & Export `.djcrate` (FIX 17):**
+    - Buka tab Queue. Di baris lagu yang memiliki link download, ketuk tombol **Add to crate** (di samping tombol Done/Not done).
+    - Jika belum ada crate, dialog "New Crate" muncul dengan nama bawaan `Crate yyyy-MM-dd HH:mm`. Ketuk Add: crate terbentuk dan lagu masuk ke crate.
+    - Coba ketuk Add to crate pada lagu lain: bottom sheet muncul menampilkan daftar crate yang ada serta opsi "New Crate". Pilih crate yang diinginkan.
+    - Ketuk tombol **Crates** di header tab Queue: layar Crates terbuka menampilkan daftar crate dan jumlah lagunya.
+    - Ketuk salah satu crate untuk masuk ke layar detail: periksa daftar lagu tersusun sesuai urutan ditambahkan.
+    - Ketuk tombol **Export**: pemilih berkas SAF muncul dengan nama default `<nama-crate>_<timestamp>.djcrate`. Pilih lokasi (misal folder Download) dan simpan.
+    - Setelah diekspor, crate dan lagu tetap ada di aplikasi.
+    - Coba hapus 1 lagu dari crate via tombol tempat sampah; atau hapus seluruh crate melalui tombol Delete crate (lagu di Queue tidak terhapus).
 
