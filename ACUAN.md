@@ -4,19 +4,19 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 15 SELESAI (Rilis 1.3.0 build 18: Bulk selection di Inbox dengan gestur swipe left to select [K8], bar aksi mengambang SelectionBar dengan Move to Queue dan Clear, proteksi trek tanpa link download [I5], persistensi seleksi lintas filter/scroll [I7], Undo single-step via snackbar [I13], batch update Room inTransaction per 500 ID). VersionCode = 18, VersionName = "1.3.0" (Build 18). Database Room v3 (0 data loss, skema v3 dipertahankan). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.3.0-build18-release.apk` (Signed Scheme v2). Unit tests passing (262/262 tes lolos, 100%).
+- **Status Saat Ini:** FIX 16 SELESAI (Rilis 1.4.0 build 20: MyTag mesin aturan PDF [GenreWizard, VocalWizard], wizard pertanyaan bottom sheet ModalBottomSheet [I1], penyimpanan tag di Room v4 [MIGRATION_3_4, TrackTags], ringkasan tag TagSummaryRow di baris Queue dan Library [I4], K4-K6, I1-I4). VersionCode = 20, VersionName = "1.4.0" (Build 20). Database Room v4 non-destruktif (0 data loss, skema v4). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.4.0-build20-release.apk` (Signed Scheme v2). Unit tests passing (295/295 tes lolos, 100%).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
 - **UI:** Jetpack Compose (BOM 2026.03.01, minSdk 27), dioptimalkan dengan release build, Baseline Profile, dan R8.
 - **Navigasi:** Navigation Compose (3 tab: Inbox, Queue, Library).
 - **Arsitektur:** MVVM sederhana (ViewModel + StateFlow) dengan `AppContainer` manual (tanpa framework Hilt/Dagger untuk menghemat overhead build dan memori).
-- **Database:** SQLite via Room (Room v3 non-destruktif; struktur kolom kompatibel mundur, 0 data loss).
+- **Database:** SQLite via Room (Room v4 non-destruktif; `MIGRATION_3_4`, kolom `tag_genre`, `tag_energy`, `tag_vocal`, `tag_status` di tabel `tracks`, struktur kolom kompatibel mundur, 0 data loss).
 - **Jaringan:** OkHttp (concurrency rendah, timeout ketat untuk scraping api-v2 SoundCloud & validasi link HEAD/GET dengan deteksi soft-404).
 - **Parsing:** kotlinx.serialization (ringan, tanpa refleksi).
 - **Gambar:** Coil (thumbnail ukuran kecil 48-64dp via `-large` 100x100, full-screen player tajam via `-t500x500`, disk cache dibatasi 25 MB RGB_565).
 - **Audio Streaming:** Media3 (ExoPlayer + `media3-exoplayer-hls`) + MediaSession (mendukung progressive MP3 & HLS signed streams, kontrol layar kunci & notifikasi latar belakang).
-- **BPM & Key Analisis:** Ditiadakan sesuai permintaan Malik pada FIX 3 untuk performa ringan maksimal di Samsung J7 Prime. Folder `native/essentia-lite/` telah dihapus bersih. Tampilan UI Library super bersih.
+- **BPM & Key Analisis:** Ditiadakan sesuai permintaan Malik pada FIX 3 untuk performa ringan maksimal di Samsung J7 Prime. Fitur MyTag (GENRE, ENERGY, VOCAL, STATUS) diatur manual/wizard pertanyaan di HP tanpa membaca/menulis BPM atau key. Folder `native/essentia-lite/` telah dihapus bersih. Tampilan UI Library super bersih.
 - **Tipografi:** Default Platform Typography / `FontFamily.SansSerif`.
 - **Keystore & Keamanan:** Kredensial penandatanganan APK dimuat privat dari `keystore.properties` (gitignored).
 - **Backend:** Tanpa server (serverless, direct client-to-SoundCloud).
@@ -66,7 +66,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 |---|---|---|
 | App Container | `app/src/main/java/com/djlibandro/AppContainer.kt` | Selesai & Teruji |
 | Application Class | `app/src/main/java/com/djlibandro/DjLibAndroApplication.kt` | Selesai & Teruji |
-| Database & DAO (v3) | `app/src/main/java/com/djlibandro/data/db/` | Selesai & Teruji (`MIGRATION_2_3`, 7 Entity + 5 DAO) |
+| Database & DAO (v4) | `app/src/main/java/com/djlibandro/data/db/` | Selesai & Teruji (`MIGRATION_3_4`, 7 Entity + 5 DAO) |
 | Repository Layer | `app/src/main/java/com/djlibandro/data/repo/DjRepository.kt` | Selesai & Teruji |
 | SoundCloud Scraper & Resumable Scan | `app/src/main/java/com/djlibandro/data/soundcloud/` | Selesai & Teruji (SoundCloudClient [F13-P2 playlist stub hydration], SoundCloudScanner, StreamResolver) |
 | Link Validator & Soft-404 | `app/src/main/java/com/djlibandro/data/links/` | Selesai & Teruji (LinkExtractor, LinkValidator) |
@@ -93,6 +93,9 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Token & Component Tests | `app/src/test/java/com/djlibandro/ui/` | Selesai & Teruji (146 tests pass) |
 | Floating Selection Bar | `app/src/main/java/com/djlibandro/ui/components/SelectionBar.kt` | Selesai & Teruji (FIX 15 P3) |
 | Swipe-to-Select Row Wrapper | `app/src/main/java/com/djlibandro/ui/components/SwipeSelectRow.kt` | Selesai & Teruji (FIX 15 P3) |
+| MyTag Rule Engine (Pure Kotlin) | `app/src/main/java/com/djlibandro/mytag/` | Selesai & Teruji (FIX 16 P2: GenreWizard, VocalWizard, TrackTags) |
+| MyTag Modal Bottom Sheet | `app/src/main/java/com/djlibandro/ui/mytag/MyTagSheet.kt` | Selesai & Teruji (FIX 16 P3) |
+| Tag Summary Row Component | `app/src/main/java/com/djlibandro/ui/components/TagSummaryRow.kt` | Selesai & Teruji (FIX 16 P3) |
 | Baseline Profile | `app/src/main/baseline-prof.txt` | Selesai & Teruji |
 | Keystore Configuration | `keystore.properties` & `app/build.gradle.kts` | Selesai & Teruji (Privat, gitignored) |
 | Track Playback Launcher & Order | `app/src/main/java/com/djlibandro/player/TrackPlaybackLauncher.kt`, `PlaybackOrder.kt` | Selesai & Teruji (FIX 10 P4) |
@@ -102,12 +105,12 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Crate Name Length Limit | `app/src/main/java/com/djlibandro/ui/library/CrateName.kt` | Selesai & Teruji (FIX 10 P12c) |
 | ListStateStore (Hoisted State) | `app/src/main/java/com/djlibandro/ui/components/ListStateStore.kt` | Selesai & Teruji (FIX 7 P4) |
 | List Insets (Extended Lists) | `app/src/main/java/com/djlibandro/ui/components/ListInsets.kt` | Selesai & Teruji (FIX 8 P2) |
-| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.3.0-build18-release.apk` | Siap Sideload (Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.4.0-build20-release.apk` | Siap Sideload (Signed Scheme v2) |
 
 ## 5. Database
-Skema SQLite aktual (Room v3 — Migrasi non-destruktif `MIGRATION_2_3`):
+Skema SQLite aktual (Room v4 — Migrasi non-destruktif `MIGRATION_3_4`):
 - `sources`: id, sc_id, kind, title, url, active, newest_seen_sc_track_id, last_scan_at, `resume_cursor` (TEXT, nullable), `pending_newest_sc_track_id` (INTEGER, nullable)
-- `tracks`: id, sc_track_id, title, artist, artwork_url, permalink_url, duration_ms, state, added_at, state_changed_at, bpm, bpm_manual, key_camelot, key_musical, key_manual, analysis_status, `liked_at`, `analysis_note`
+- `tracks`: id, sc_track_id, title, artist, artwork_url, permalink_url, duration_ms, state, added_at, state_changed_at, bpm, bpm_manual, key_camelot, key_musical, key_manual, analysis_status, `liked_at`, `analysis_note`, `tag_genre` (TEXT, nullable), `tag_energy` (TEXT, nullable), `tag_vocal` (TEXT, nullable), `tag_status` (TEXT, nullable)
 - `track_sources`: track_id, source_id, `acted_at`
 - `links`: id, track_id, url, kind, category ('download' | 'social'), host, status, http_code, final_url, checked_at
 - `crates`: id, name, created_at
@@ -217,6 +220,27 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
 - **Notifikasi tombol media saat idle:** **tidak terbukti** tertinggal (PNG t3 + `services (nothing)`); bila Malik melihatnya di HP, buka FIX baru dengan `dumpsys notification | findstr "NotificationRecord"`.
 
 ## 11. Hasil uji dan benchmark
+- **Rilis & Verifikasi FIX 16 (27 Okt 2026):**
+  - **Versi Aplikasi:** VersionCode = 20, VersionName = "1.4.0" (Build 20).
+  - **Ukuran APK Rilis:** **3.58 MB** (3.578.472 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
+  - **Verifikasi Tanda Tangan:** **Lolos 100%** via `apksigner` dengan **APK Signature Scheme v2** (1 signer, validitas hingga 2054).
+  - **Hasil Pengujian Unit:** **295/295 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 47 test suites).
+  - **Verifikasi Fisik di Samsung Galaxy J7 Prime (device 3300dae0968f937b):**
+    - Cadangan database pra-uji: `cadangan_fix16.ab` berukuran 0 bytes (≤ 1 KB; cadangan gagal dicatat jujur sesuai instruksi).
+    - Pemasangan: `adb install -r` sukses tanpa uninstal; data 1709 trek utuh (Queue 2, Library 10, Inbox 1697); logcat crash bersih.
+    - Jalur 1 (Q1-Q8 "Tidak" → Pop/Dance): teruji lolos via dump UI `jalur1_popdance.xml`.
+    - Jalur 2 (Q1 "Ya", Q2 "Ya" → Sample, Q3 terlewati): teruji lolos via dump UI `jalur2_sample.xml`.
+    - Jalur 3 (Q1 "Tidak", Q2 "Tidak", Q3 "Ya", Q4 "Ya" → Jersey Club): teruji lolos via dump UI `jalur3_jersey.xml`.
+    - Jalur 4 (Penyimpanan dan tampilan Queue): GENRE Jersey Club, ENERGY High, VOCAL Kosongkan, STATUS Untested disimpan; baris Queue menampilkan chip tag `Jersey Club · High · Untested`; tetap persisten setelah restart aplikasi (bukti: `jalur4_after_save_queue.xml`, `jalur4_reopen_app.xml`).
+    - Jalur 5 (Buka ulang dan modifikasi tag): Trek bertag langsung membuka layar RINGKASAN; ubah ENERGY menjadi Peak dan simpan; chip tag langsung terbarukan menjadi `Jersey Club · Peak · Untested` (bukti: `jalur5_reopen_sheet.xml`, `jalur5_after_peak_saved.xml`).
+    - Tombol Back hardware: Menutup bottom sheet tanpa menyimpan perubahan; verifikasi lolos (bukti: `after_back_pressed.xml`).
+    - Pindah ke Library: Tekan "Done", lagu berpindah ke Library; baris Library menampilkan chip tag identik `Jersey Club · Peak · Untested` (bukti: `library_with_tagged_track.xml`).
+- **Rilis & Verifikasi FIX 15 (26 Okt 2026):**
+  - **Versi Aplikasi:** VersionCode = 18, VersionName = "1.3.0" (Build 18).
+  - **Ukuran APK Rilis:** **3.56 MB**, siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
+  - **Verifikasi Tanda Tangan:** **Lolos 100%** via `apksigner` dengan **APK Signature Scheme v2**.
+  - **Hasil Pengujian Unit:** **262/262 unit tests passing (100% Lolos)** tanpa kegagalan (0 failures, 0 ignored across 43 test suites).
+  - **Verifikasi Fisik di Samsung Galaxy J7 Prime:** Gestur swipe to select, selection floating bar, Move to Queue batching inTransaction per 500 ID, Undo single-step snackbar, persistensi seleksi, dan proteksi trek tanpa link teruji lolos 100%.
 - **Rilis & Verifikasi FIX 14 (25 Okt 2026):**
   - **Versi Aplikasi:** VersionCode = 17, VersionName = "1.2.2" (Build 17).
   - **Ukuran APK Rilis:** **3.53 MB** (3.532.609 bytes), siap sideload in-place di Samsung Galaxy J7 Prime tanpa kehilangan data.
@@ -276,16 +300,16 @@ Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 1
 
 ---
 
-## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.3.0 (Build 18)
+## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.4.0 (Build 20)
 
-File APK rilis **v1.3.0 (Build 18)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.3.0 ini menghadirkan fitur Bulk Selection di Inbox (K8: swipe to select, selection action bar mengambang, batch Move to Queue, single-step Undo snackbar, persistensi seleksi lintas filter/scroll, proteksi trek tanpa link download), serta memverifikasi kestabilan sistem di HP Samsung Galaxy J7 Prime dengan 0 data loss.
+File APK rilis **v1.4.0 (Build 20)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.4.0 ini menghadirkan fitur MyTag (K4-K6, I1-I4: wizard pertanyaan penentuan genre dan vocal berbasis PDF rekordbox, tag Energy/Status, modal bottom sheet dengan ringkasan dan edit instan, tag summary row di Queue dan Library, persistensi Room v4 MIGRATION_3_4), serta memverifikasi kestabilan sistem di HP Samsung Galaxy J7 Prime dengan 0 data loss.
 
 > [!IMPORTANT]
-> **Pembaruan Langsung (In-Place Update):** Jangan hapus (uninstall) aplikasi lama! Cukup pasang file APK baru ini langsung di atas versi sebelumnya. Database Room v3 akan mempertahankan seluruh ~1709 trek yang sudah tersimpan maupun crate yang sudah dibuat secara utuh 100%.
+> **Pembaruan Langsung (In-Place Update):** Jangan hapus (uninstall) aplikasi lama! Cukup pasang file APK baru ini langsung di atas versi sebelumnya. Database Room v4 akan mempertahankan seluruh ~1709 trek yang sudah tersimpan maupun crate yang sudah dibuat secara utuh 100% via migrasi otomatis MIGRATION_3_4.
 
 ### 14.1 Lokasi File APK
-- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.3.0-build18-release.apk`
-- **Versi:** `1.3.0` (versionCode = `18`)
+- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.4.0-build20-release.apk`
+- **Versi:** `1.4.0` (versionCode = `20`)
 - **Tanda Tangan:** APK Signature Scheme v2 (Valid hingga tahun 2054 dengan keystore resmi `app/release.jks`)
 
 ### 14.2 Cara Mentransfer File ke HP Samsung J7 Prime
@@ -293,18 +317,18 @@ File APK rilis **v1.3.0 (Build 18)** telah selesai dikompilasi, dioptimasi denga
    - Hubungkan HP Samsung Galaxy J7 Prime ke laptop dengan kabel USB.
    - Pada layar HP, pilih **Transferring files (MTP)**.
    - Buka File Explorer di laptop, masuk ke penyimpanan HP (*Samsung Galaxy J7 Prime* -> *Phone* -> folder *Download*).
-   - Salin file `djlibandro-v1.3.0-build18-release.apk` ke folder *Download* tersebut.
+   - Salin file `djlibandro-v1.4.0-build20-release.apk` ke folder *Download* tersebut.
 2. **Alternatif Server Lokal (Wi-Fi Satu Jaringan):**
    - Di terminal laptop, jalankan:
      ```powershell
      python -m http.server 8000 --directory "D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release"
      ```
-   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.3.0-build18-release.apk` untuk mengunduh seketika.
+   - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.4.0-build20-release.apk` untuk mengunduh seketika.
 
 ### 14.3 Melakukan Pemasangan Update (In-Place Update)
 1. Buka aplikasi **My Files** (File Saya) bawaan Samsung di HP J7 Prime.
 2. Buka folder **Internal Storage** -> **Download**.
-3. Ketuk file `djlibandro-v1.3.0-build18-release.apk`.
+3. Ketuk file `djlibandro-v1.4.0-build20-release.apk`.
 4. Tekan tombol **Install** (Pasang).
 5. Tunggu beberapa detik hingga proses instalasi selesai, lalu tekan **Open** (Buka).
 
@@ -343,3 +367,16 @@ File APK rilis **v1.3.0 (Build 18)** telah selesai dikompilasi, dioptimasi denga
     - Tekan "Undo" sebelum notifikasi hilang: seluruh lagu yang dipindahkan kembali seketika ke Inbox.
     - Coba ganti filter chip (All / Has link) atau gulir jauh ke bawah saat ada lagu yang terpilih: status seleksi tetap aman tidak hilang.
     - Tekan tombol Back fisik di HP saat seleksi aktif: seleksi dibersihkan terlebih dahulu; tekan Back sekali lagi untuk kembali ke daftar akun.
+26. **MyTag & Wizard Pertanyaan (FIX 16):**
+    - Buka tab Queue. Pada lagu yang belum memiliki tag, ketuk tombol "+ Add tags" (atau ikon tag).
+    - Modal bottom sheet MyTag muncul menampilkan wizard pertanyaan.
+    - Jawab pertanyaan bertahap (tombol "Ya" / "Tidak"). Genre otomatis ditentukan saat cabang berakhir.
+    - Pada tahap VOCAL, pilih opsi vocal ("Kosongkan" / "Instrumental" / dll).
+    - Pada tahap ENERGY, pilih tingkat energi ("Low" / "Mid" / "High" / "Peak").
+    - Pada tahap STATUS, pilih status kurasi ("Untested" / "Ready" / dll).
+    - Periksa layar RINGKASAN: seluruh tag terpilih tampil rapi dengan tombol ubah (pensil) di samping masing-masing tag.
+    - Tekan "Simpan": sheet tertutup, baris lagu di Queue menampilkan ringkasan tag (mis. "Jersey Club · High · Untested").
+    - Tekan tombol "Done" untuk memindahkan lagu ke Library: buka tab Library dan pastikan ringkasan tag yang sama persis muncul di baris lagu tersebut.
+    - Ketuk tag pada lagu bertag: sheet langsung terbuka ke layar RINGKASAN tanpa mengulang wizard. Coba ubah salah satu tag lalu simpan.
+    - Coba buka wizard dan tekan tombol Back fisik di HP: sheet menutup dan tag lama tetap tidak berubah.
+

@@ -1310,3 +1310,53 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - [ ] Uji kenyamanan ergonomi posisi floating SelectionBar terhadap mini player kapsul saat lagu sedang diputar.
   - [ ] Butir lama PERLU MALIK di `ACUAN.md` §8 (player fokus B1–B9) tetap berlaku.
 
+### Sesi 26 — 27 Oktober 2026 (Pengerjaan FIX 16: Fitur MyTag, Mesin Aturan Genre & Vocal Berbasis PDF rekordbox, Wizard Modal Bottom Sheet, Room v4 MIGRATION_3_4, dan Rilis 1.4.0 Build 20)
+- **Ringkasan:** Menyelesaikan seluruh butir pekerjaan FIX 16 (P1–P5) untuk rilis 1.4.0 build 20. Mengimplementasikan fitur MyTag (K4-K6, I1-I4) berbasis lembar referensi `docs/referensi/Cheat_Sheet_My_Tag_rekordbox.pdf`: migrasi Room v3 ke v4 (`MIGRATION_3_4`), mesin aturan penentu genre dan vocal murni Kotlin (`GenreWizard`, `VocalWizard`), antarmuka Compose `MyTagSheet` modal bottom sheet dan `TagSummaryRow`, delegasi penyimpanan tag di `QueueViewModel` dan `LibraryViewModel`, verifikasi pengujian unit 295/295 lolos, serta validasi alur 5 jalur UI di HP Samsung Galaxy J7 Prime dengan 0 data loss.
+- **Rincian Butir Kerja & Hash Commit:**
+  - `F16-P1` (`e094265`): Migrasi Room v3 ke v4:
+    - Menambahkan kolom `tag_genre` (TEXT, nullable), `tag_energy` (TEXT, nullable), `tag_vocal` (TEXT, nullable), `tag_status` (TEXT, nullable) pada tabel `tracks` di `Track.kt`.
+    - Membuat data model `TrackTags.kt` (genre, energy, vocal, status, serta helper `isEmpty()`, `isComplete()`, `toSummary()`).
+    - Menambahkan `MIGRATION_3_4` di `AppDatabase.kt` (`ALTER TABLE tracks ADD COLUMN ...` untuk keempat kolom tag) dan menaikkan database version ke 4.
+    - Menambahkan fungsi `updateTags(trackId, genre, energy, vocal, status)` dan `getTags(trackId)` pada `TrackDao.kt` serta `DjRepository.kt`.
+    - Mengekspor dan memvalidasi skema Room `app/schemas/com.djlibandro.data.db.AppDatabase/4.json`.
+    - Menambahkan pengujian migrasi otomatis `testMigration3To4_preservesDataAndAddsTagColumns` di `MigrationTest.kt` (memverifikasi data lama utuh dan kolom baru bertipe null).
+  - `F16-P2` (`40572fd`): Mesin aturan MyTag murni Kotlin:
+    - Membuat model pertanyaan `TagQuestion.kt` dan nilai literal `TagValues.kt` (`GenreValues`, `EnergyValues`, `VocalValues`, `StatusValues`).
+    - Mengimplementasikan `GenreWizard.kt`: mesin keputusan terpandu berbasis pohon biner pertanyaan dari PDF rekordbox (Q1 `Is this track for DJ tools or pure sample?`, Q2 `Main purpose: pure sample/acapella?`, Q3 `High energy club rhythm with stutter beats?`, Q4 `Does it have distinctive 5-beat bouncy kick pattern?`, Q5 `Classic four-on-the-floor beat?`, Q6 `Tempo fast (140-150+) with bouncy, joyful energy?`, Q7 `Hard thumping distorted kick with rave synth stabs?`, Q8 `Fast, relentless, raw driving techno groove?`), menghasilkan tag literal: `Sample`, `DJ Tool`, `Jersey Club`, `Bouncy / Happy Hardcore`, `Hard Dance`, `Raw / Hard Techno`, `House / Tech House`, `Pop / Dance`.
+    - Mengimplementasikan `VocalWizard.kt`: pemilih opsi vokal rekordbox (`Kosongkan`, `Instrumental`, `Female Vocal`, `Male Vocal`, `Rap / MC`, `Chant / Shout`, `Choir`, `Vocoder / Robot`).
+    - Menambahkan unit test komprehensif `GenreWizardTest.kt` (18 pengujian pohon keputusan lolos 100%).
+  - `F16-P3` (`34e71ac`): Wizard UI, TagSummaryRow, dan integrasi ViewModel:
+    - Membuat `TagSummaryRow.kt`: baris tag ringkas dengan titik pemisah (`·`) bergaya Apple Music, warna `TextSecondary`, dan tombol "+ Add tags" bila belum memiliki tag.
+    - Membuat `MyTagSheet.kt`: komponen modal bottom sheet interaktif dengan transisi antar tahap (GENRE -> VOCAL -> ENERGY -> STATUS -> RINGKASAN), tombol "Ya" / "Tidak" pada wizard pertanyaan, kartu pilihan level energi (Low, Mid, High, Peak), kartu status (Untested, Ready, Needs Fix, Approved), tombol "Kosongkan" / "Lewati", penanganan tombol Back hardware (kembali ke pertanyaan sebelumnya atau menutup sheet tanpa menyimpan), dan navigasi instan ke layar RINGKASAN dengan tombol ubah (pensil) jika lagu sudah bertag.
+    - Mengintegrasikan `TagSummaryRow` ke dalam `QueueTrackRow.kt` dan `LibraryTrackRow.kt`.
+    - Menambahkan fungsi `saveTags(trackId, tags)` pada `QueueViewModel` dan `LibraryViewModel` yang mendelegasikan ke `repository.updateTags` di `Dispatchers.IO`.
+    - Menambahkan pengujian unit ViewModel di `QueueViewModelTest.kt` dan `LibraryViewModelTest.kt`.
+  - `F16-P4` (Validasi Fisik Samsung Galaxy J7 Prime):
+    - Percobaan pencadangan database `cadangan_fix16.ab` menghasilkan 0 byte (≤ 1 KB; konfirmasi fisik sistem Samsung).
+    - Kompilasi `djlibandro-v1.4.0-build20-release.apk` (Signed Scheme v2, 3.578.472 bytes).
+    - Pemasangan `adb install -r` sukses tanpa kehilangan data (1709 lagu utuh, crash logcat kosong).
+    - Validasi Jalur 1 (Q1-Q8 "Tidak" -> `Pop/Dance`): lolos (`jalur1_popdance.xml`).
+    - Validasi Jalur 2 (Q1 "Ya", Q2 "Ya" -> `Sample`, Q3 terlewati): lolos (`jalur2_sample.xml`).
+    - Validasi Jalur 3 (Q1 "Tidak", Q2 "Tidak", Q3 "Ya", Q4 "Ya" -> `Jersey Club`): lolos (`jalur3_jersey.xml`).
+    - Validasi Jalur 4 (Penyimpanan dan tampilan Queue: `Jersey Club · High · Untested` disimpan; tetap persisten setelah restart aplikasi): lolos (`jalur4_after_save_queue.xml`, `jalur4_reopen_app.xml`).
+    - Validasi Jalur 5 (Buka ulang lagu bertag langsung membuka layar RINGKASAN; edit ENERGY menjadi Peak -> baris Queue terupdate menjadi `Jersey Club · Peak · Untested`): lolos (`jalur5_reopen_sheet.xml`, `jalur5_after_peak_saved.xml`).
+    - Validasi tombol Back fisik: menutup sheet tanpa menyimpan perubahan (`after_back_pressed.xml`).
+    - Validasi pemindahan ke Library: tombol "Done" ditekan, lagu berpindah ke Library, baris Library menampilkan chip tag identik `Jersey Club · Peak · Untested` (`library_with_tagged_track.xml`).
+  - `F16-P5` (commit saat ini): Kenaikan versi ke 1.4.0 build 20 (`versionCode = 20`, `versionName = "1.4.0"`), pembaruan dokumentasi `ACUAN.md` dan `docs/LOG-SESI.md`.
+- **Hasil Pengujian Unit & Build:**
+  - `.\gradlew.bat testDebugUnitTest`: **295/295 unit tests passing (100% Lolos, 0 failed, 0 skipped across 47 test suites)**.
+  - Verifikasi tanda tangan: `apksigner verify --verbose` Scheme v2 True.
+  - AAPT2 badging: `package: name='com.djlibandro' versionCode='20' versionName='1.4.0'`.
+- **Hasil Verifikasi di Perangkat Fisik (Samsung Galaxy J7 Prime, Android 8.1.0):**
+  - **Integritas Data (0 Data Loss):** Total lagu database utuh 1709 lagu (Queue 2, Library 10, Inbox 1697).
+  - **Kestabilan:** `logcat -b crash -d` bersih (0 uncaught exception).
+  - **Bukti Pengujian:** Tersimpan lengkap di `_uji_adb\fix16\2026-10-27\`.
+- **Daftar Belum Diverifikasi di HP / PERLU MALIK:**
+  - [ ] Pasang APK 1.4.0 build 20 di atas versi lama; cek keutuhan Inbox, Queue, Library.
+  - [ ] Buka tab Queue, ketuk "+ Add tags", jawab pertanyaan wizard genre hingga selesai dan simpan.
+  - [ ] Ketuk chip tag pada lagu yang sudah bertag, pastikan langsung masuk ke layar RINGKASAN.
+  - [ ] Coba ubah salah satu tag (misalnya Energy dari High ke Peak) melalui ikon pensil di layar RINGKASAN dan simpan.
+  - [ ] Tekan "Done" pada lagu yang sudah bertag, buka tab Library dan periksa tag tetap muncul di baris lagu tersebut.
+  - [ ] Coba buka wizard pada lagu lain lalu tekan tombol Back fisik di HP: sheet tertutup dan tidak ada tag yang tersimpan.
+
+
