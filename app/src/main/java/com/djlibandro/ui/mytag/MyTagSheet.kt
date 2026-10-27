@@ -106,7 +106,10 @@ fun MyTagSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val isAlreadyTagged = remember {
-        initialTags.genre != null || initialTags.energy != null || initialTags.vocal != null
+        initialTags.genre != null ||
+            initialTags.energy != null ||
+            initialTags.vocal != null ||
+            (initialTags.status.isNotBlank() && initialTags.status != "Untested")
     }
 
     var currentStep by remember {
@@ -178,7 +181,7 @@ fun MyTagSheet(
                     color = MusicRed,
                     letterSpacing = 1.sp
                 )
-                if (currentStep != MyTagStep.RINGKASAN && isAlreadyTagged) {
+                if (currentStep != MyTagStep.RINGKASAN && (isAlreadyTagged || returnToSummaryAfterEdit)) {
                     Text(
                         text = "Ringkasan",
                         fontSize = 13.sp,

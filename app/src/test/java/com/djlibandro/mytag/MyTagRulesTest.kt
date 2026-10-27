@@ -196,4 +196,103 @@ class MyTagRulesTest {
         wizard.back()
         assertEquals("Instrumental", wizard.current?.ruleName)
     }
+
+    @Test
+    fun testUKGarage_fourQuestions_reachTwoYesOnLastQuestion() {
+        val wizard = GenreWizard()
+        // Skip Sample, Jersey, Baile
+        while (wizard.current?.ruleName != "UK Garage") {
+            wizard.answer(false)
+        }
+        assertEquals("UK Garage", wizard.current?.ruleName)
+        assertEquals(0, wizard.current?.questionIndex)
+
+        // Q0: Tidak
+        wizard.answer(false)
+        assertEquals(1, wizard.current?.questionIndex)
+
+        // Q1: Ya
+        wizard.answer(true)
+        assertEquals(2, wizard.current?.questionIndex)
+
+        // Q2: Tidak
+        wizard.answer(false)
+        assertEquals(3, wizard.current?.questionIndex)
+
+        // Q3: Ya -> reaches 2 Yes!
+        wizard.answer(true)
+        assertEquals("UK Garage", wizard.result)
+        assertNull(wizard.current)
+    }
+
+    @Test
+    fun testUKGarage_fourQuestions_failsOnLastQuestion_advancesToAfro() {
+        val wizard = GenreWizard()
+        while (wizard.current?.ruleName != "UK Garage") {
+            wizard.answer(false)
+        }
+        wizard.answer(false) // Q0: No
+        wizard.answer(true)  // Q1: Yes
+        wizard.answer(false) // Q2: No
+        wizard.answer(false) // Q3: No -> cannot reach 2 Yes -> advances to Afro
+        assertEquals("Afro", wizard.current?.ruleName)
+        assertEquals(0, wizard.current?.questionIndex)
+    }
+
+    @Test
+    fun testBaileMiami_threeQuestions_yesNoYesSelectsBaile() {
+        val wizard = GenreWizard()
+        while (wizard.current?.ruleName != "Baile/Miami") {
+            wizard.answer(false)
+        }
+        wizard.answer(true)  // Q0: Yes
+        wizard.answer(false) // Q1: No
+        wizard.answer(true)  // Q2: Yes -> reaches 2 Yes
+        assertEquals("Baile/Miami", wizard.result)
+        assertNull(wizard.current)
+    }
+
+    @Test
+    fun testGenreWizard_emptyHistoryBackAndPostCompletionAnswer_safe() {
+        val wizard = GenreWizard()
+        // Calling back on initial state
+        wizard.back()
+        assertEquals("Sample", wizard.current?.ruleName)
+
+        // Complete the wizard
+        wizard.answer(true)
+        wizard.answer(true)
+        assertEquals("Sample", wizard.result)
+
+        // Calling answer after completion
+        wizard.answer(false)
+        assertEquals("Sample", wizard.result)
+        assertNull(wizard.current)
+    }
+
+    @Test
+    fun testVocalWizard_emptyHistoryBackAndPostCompletionAnswer_safe() {
+        val wizard = VocalWizard()
+        wizard.back()
+        assertEquals("Instrumental", wizard.current?.ruleName)
+
+        wizard.answer(true)
+        assertEquals("Instrumental", wizard.result)
+
+        wizard.answer(false)
+        assertEquals("Instrumental", wizard.result)
+        assertNull(wizard.current)
+    }
+
+    @Test
+    fun testVocalWizard_fifthOptionPopSelected() {
+        val wizard = VocalWizard()
+        wizard.answer(false) // Instrumental: No
+        wizard.answer(false) // Indo: No
+        wizard.answer(false) // Rap: No
+        wizard.answer(false) // R&B: No
+        wizard.answer(true)  // Pop: Yes
+        assertEquals("Pop", wizard.result)
+        assertNull(wizard.current)
+    }
 }

@@ -42,4 +42,28 @@ class TagSummaryRowTest {
         val summary = formatTagSummary("Afro", "  ", "Indo", "Untested")
         assertEquals("Afro · Indo · Untested", summary)
     }
+
+    @Test
+    fun testFormatTagSummaryStatusProvenOnly_notNull() {
+        val summary = formatTagSummary(null, null, null, "Proven")
+        assertEquals("Proven", summary)
+    }
+
+    @Test
+    fun testFormatTagSummaryStatusFloppedOnly_notNull() {
+        val summary = formatTagSummary(null, null, null, "Flopped")
+        assertEquals("Flopped", summary)
+    }
+
+    @Test
+    fun testFormatTagSummaryEnergyOnly() {
+        val summary = formatTagSummary(null, "High", null, "Untested")
+        assertEquals("High · Untested", summary)
+    }
+
+    @Test
+    fun testFormatTagSummaryVocalOnly() {
+        val summary = formatTagSummary(null, null, "Rap", "Untested")
+        assertEquals("Rap · Untested", summary)
+    }
 }

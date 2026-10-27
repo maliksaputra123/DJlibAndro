@@ -12,8 +12,13 @@ import androidx.compose.ui.unit.sp
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.TextSecondary
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import com.djlibandro.ui.theme.RadiusPill
+
 fun formatTagSummary(genre: String?, energy: String?, vocal: String?, status: String?): String? {
-    if (genre == null && energy == null && vocal == null) {
+    if (genre == null && energy == null && vocal == null && (status == null || status == "Untested")) {
         return null
     }
     val parts = listOfNotNull(
@@ -37,10 +42,13 @@ fun TagSummaryRow(
     val summaryText = formatTagSummary(genre, energy, vocal, status)
 
     Box(
-        modifier = modifier.clickable(
-            role = Role.Button,
-            onClick = onClick
-        )
+        modifier = modifier
+            .clip(RadiusPill)
+            .clickable(
+                role = Role.Button,
+                onClick = onClick
+            )
+            .padding(vertical = 2.dp)
     ) {
         if (summaryText != null) {
             Text(
