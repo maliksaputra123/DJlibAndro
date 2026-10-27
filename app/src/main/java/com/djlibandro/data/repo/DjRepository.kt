@@ -29,6 +29,7 @@ class DjRepository(private val database: AppDatabase) {
     private val linkDao = database.linkDao()
     private val crateDao = database.crateDao()
     private val settingsDao = database.settingsDao()
+    private val downloadCrateDao = database.downloadCrateDao()
 
     // Sources
     fun getAllSources(): Flow<List<SourceEntity>> = sourceDao.getAllSources()
@@ -246,6 +247,59 @@ class DjRepository(private val database: AppDatabase) {
     suspend fun removeTrackFromCrate(crateId: Long, trackId: Long) {
         crateDao.removeTrackFromCrate(crateId, trackId)
     }
+
+    // Download Crates (Temporary download crates for .djcrate export)
+    fun getDownloadCratesWithCount(): Flow<List<com.djlibandro.data.db.dao.DownloadCrateWithCount>> =
+        downloadCrateDao.getCratesWithCount()
+
+    suspend fun insertDownloadCrate(
+        name: String,
+        uuid: String = java.util.UUID.randomUUID().toString(),
+        createdAt: Long = System.currentTimeMillis()
+    ): Long {
+        val trimmed = name.trim()
+        return downloadCrateDao.insertCrate(
+            com.djlibandro.data.db.entity.DownloadCrateEntity(
+                uuid = uuid,
+                name = trimmed,
+                createdAt = createdAt
+            )
+        )
+    }
+
+    suspend fun deleteDownloadCrate(id: Long) = downloadCrateDao.deleteCrate(id)
+
+    suspend fun getDownloadCrateById(id: Long): com.djlibandro.data.db.entity.DownloadCrateEntity? =
+        downloadCrateDao.getCrateById(id)
+
+    suspend fun getDownloadCrateByUuid(uuid: String): com.djlibandro.data.db.entity.DownloadCrateEntity? =
+        downloadCrateDao.getCrateByUuid(uuid)
+
+    suspend fun addTrackToDownloadCrate(
+        crateId: Long,
+        trackId: Long,
+        addedAt: Long = System.currentTimeMillis()
+    ): Long {
+        return downloadCrateDao.addTrack(
+            com.djlibandro.data.db.entity.DownloadCrateTrackCrossRef(
+                crateId = crateId,
+                trackId = trackId,
+                addedAt = addedAt
+            )
+        )
+    }
+
+    suspend fun removeTrackFromDownloadCrate(crateId: Long, trackId: Long) =
+        downloadCrateDao.removeTrack(crateId, trackId)
+
+    fun getDownloadCrateTracksWithLinks(crateId: Long): Flow<List<com.djlibandro.data.db.entity.TrackWithLinks>> =
+        downloadCrateDao.getCrateTracksWithLinks(crateId)
+
+    fun getDownloadCrateIdsForTrack(trackId: Long): Flow<List<Long>> =
+        downloadCrateDao.getCrateIdsForTrack(trackId)
+
+    suspend fun getDownloadCrateIdsForTrackSync(trackId: Long): List<Long> =
+        downloadCrateDao.getCrateIdsForTrackSync(trackId)
 
     // Settings
     suspend fun getSetting(key: String): String? = settingsDao.get(key)

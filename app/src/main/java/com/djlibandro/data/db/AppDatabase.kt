@@ -12,7 +12,10 @@ import com.djlibandro.data.db.dao.SettingsDao
 import com.djlibandro.data.db.dao.SourceDao
 import com.djlibandro.data.db.dao.TrackDao
 import com.djlibandro.data.db.entity.CrateEntity
+import com.djlibandro.data.db.dao.DownloadCrateDao
 import com.djlibandro.data.db.entity.CrateTrackCrossRef
+import com.djlibandro.data.db.entity.DownloadCrateEntity
+import com.djlibandro.data.db.entity.DownloadCrateTrackCrossRef
 import com.djlibandro.data.db.entity.LinkEntity
 import com.djlibandro.data.db.entity.SettingEntity
 import com.djlibandro.data.db.entity.SourceEntity
@@ -27,9 +30,11 @@ import com.djlibandro.data.db.entity.TrackSourceCrossRef
         LinkEntity::class,
         CrateEntity::class,
         CrateTrackCrossRef::class,
-        SettingEntity::class
+        SettingEntity::class,
+        DownloadCrateEntity::class,
+        DownloadCrateTrackCrossRef::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -39,6 +44,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun linkDao(): LinkDao
     abstract fun crateDao(): CrateDao
     abstract fun settingsDao(): SettingsDao
+    abstract fun downloadCrateDao(): DownloadCrateDao
 
     companion object {
         const val DATABASE_NAME = "djlibandro.db"
@@ -101,6 +107,15 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS download_crates (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, uuid TEXT NOT NULL, name TEXT NOT NULL, created_at INTEGER NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_download_crates_uuid ON download_crates (uuid)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS download_crate_tracks (crate_id INTEGER NOT NULL, track_id INTEGER NOT NULL, added_at INTEGER NOT NULL, PRIMARY KEY(crate_id, track_id), FOREIGN KEY(crate_id) REFERENCES download_crates(id) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY(track_id) REFERENCES tracks(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_download_crate_tracks_track_id ON download_crate_tracks (track_id)")
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -111,7 +126,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     DATABASE_NAME
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
                     .also { instance = it }
             }
