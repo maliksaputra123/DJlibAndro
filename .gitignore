@@ -19,6 +19,8 @@ build/
 release.jks
 keystore.properties
 .tmp*
+# Tool bundles and archival
+/_arsip/alat/
 skills/
 .agent/
 /caveman-3.0.0/

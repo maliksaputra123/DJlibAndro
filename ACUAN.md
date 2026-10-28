@@ -171,7 +171,7 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
 - [x] **Evaluasi Paging 3:** Selesai dikerjakan di FIX 10 (F10-P11) atas keputusan Malik. Room PagingSource + Pager Paging 3 diterapkan pada Inbox, Queue, dan Library untuk mencegah pemuatan ribuan baris sekaligus ke memori.
 
 ## 9. Keputusan dan alasan
-1–34. *Lihat [docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md) untuk catatan keputusan Sesi 1 s.d. 15.*
+1–34. *Lihat [docs/LOG-SESI.md](docs/LOG-SESI.md) untuk catatan keputusan Sesi 1 s.d. 15.*
 35. **2026-10-17 (FIX 4 U0–U7):** Adaptasi UI/UX Apple Music & Sim-Radio Alexey Vorobyov untuk Samsung Galaxy J7 Prime Android 8.1 Oreo.
 36. **2026-10-17 (FIX 4 U1):** Pembaruan token warna dan bentuk di `Color.kt` dan `Shape.kt`.
 37. **2026-10-17 (FIX 4 U2):** Mini Player Kapsul 48dp dan Tab Bar Fade.
@@ -198,7 +198,7 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
     - **I9 (Nama Crate Bawaan & Sanitasi):** Nama crate bawaan berformat `Crate <yyyy-MM-dd HH:mm>`. Karakter terlarang pada nama berkas Windows (`\ / : * ? " < > |`) diganti dengan `_` dan panjang nama dibatasi maksimal 80 karakter.
 
 ## 10. Masalah diketahui & Solusi Ditemukan
-*(Untuk daftar masalah Sesi 1–15, lihat [docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md))*
+*(Untuk daftar masalah Sesi 1–15, lihat [docs/LOG-SESI.md](docs/LOG-SESI.md))*
 - **Ketidakcocokan Tipe CornerRadius di ArtworkView:** `RadiusArtworkRow` bertipe `RoundedCornerShape` sedangkan `ArtworkView` membutuhkan `Dp`. Solusi: Gunakan token `RadiusArtworkMini` (5.dp) untuk parameter Dp `ArtworkView`.
 - **Glitch 1-Frame Saat Drag Selesai:** `isDragging = false` sebelum `snapTo` membaca nilai progressAnim lama. Solusi: `snapTo(dragProgress)` sebelum `isDragging = false` di dalam coroutine.
 - **Tombol Next MiniPlayer Terpotong Saat Collapsed:** Card Box membatasi lebar ke `parentWidth - 24.dp`, tetapi MiniPlayer di dalamnya menggunakan `fillMaxWidth()` dari constraint penuh `parentWidth` sehingga terpotong 24dp di sisi kanan. Solusi: Bungkus MiniPlayer dengan `Modifier.width(parentWidth - 24.dp)`.
@@ -306,15 +306,15 @@ Berikut hal-hal yang membutuhkan pengujian dan data dari perangkat fisik Malik:
 
 ## 12. Skill
 Semua 5 skill terpasang di folder `.agent/skills/` dan diduplikasi rapi di folder `skills/` sesuai PRD Bagian 6:
-1. `caveman`: [ANDROID-ADAPTATION.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/.agent/skills/caveman/ANDROID-ADAPTATION.md)
-2. `ponytail`: [ANDROID-ADAPTATION.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/.agent/skills/ponytail/ANDROID-ADAPTATION.md)
-3. `ui-ux-pro-max`: [ANDROID-ADAPTATION.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/.agent/skills/ui-ux-pro-max/ANDROID-ADAPTATION.md)
-4. `no-ai-slop`: [ANDROID-ADAPTATION.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/.agent/skills/no-ai-slop/ANDROID-ADAPTATION.md)
-5. `superpowers`: [ANDROID-ADAPTATION.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/.agent/skills/superpowers/ANDROID-ADAPTATION.md)
+1. `caveman`: [ANDROID-ADAPTATION.md](.agent/skills/caveman/ANDROID-ADAPTATION.md)
+2. `ponytail`: [ANDROID-ADAPTATION.md](.agent/skills/ponytail/ANDROID-ADAPTATION.md)
+3. `ui-ux-pro-max`: [ANDROID-ADAPTATION.md](.agent/skills/ui-ux-pro-max/ANDROID-ADAPTATION.md)
+4. `no-ai-slop`: [ANDROID-ADAPTATION.md](.agent/skills/no-ai-slop/ANDROID-ADAPTATION.md)
+5. `superpowers`: [ANDROID-ADAPTATION.md](.agent/skills/superpowers/ANDROID-ADAPTATION.md)
 
 ## 13. Log sesi
 Seluruh catatan log sesi historis dan kronologi pengembangan (Sesi 1 s.d. Sesi 27) telah diarsipkan secara rapi di:
-**[docs/LOG-SESI.md](file:///d:/08_VIBECODE_PROJECT/djlibandro/docs/LOG-SESI.md)**
+**[docs/LOG-SESI.md](docs/LOG-SESI.md)**
 
 ## 13b. Batas dan Aturan Jangka Panjang
 1. **Jangan pernah `fallbackToDestructiveMigration`:** Setiap perubahan skema Room wajib dibuatkan migrasi eksplisit dan diuji terhadap skema yang diekspor di `app/schemas/`.
