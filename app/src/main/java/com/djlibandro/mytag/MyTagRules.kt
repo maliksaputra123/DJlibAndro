@@ -1,5 +1,13 @@
 package com.djlibandro.mytag
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+
 data class GenreRule(
     val genre: String,
     val questions: List<String>,
@@ -119,12 +127,19 @@ val VOCAL_RULES: List<VocalRule> = listOf(
     VocalRule("Pop", "Ada hook catchy yang mudah dinyanyikan bareng?")
 )
 
-class GenreWizard {
-    private var ruleIndex: Int = 0
-    private var questionIndex: Int = 0
-    private var yesCountInCurrentRule: Int = 0
-
-    var result: String? = null
+class GenreWizard(
+    initialRuleIndex: Int = 0,
+    initialQuestionIndex: Int = 0,
+    initialYesCount: Int = 0,
+    initialResult: String? = null
+) {
+    var ruleIndex: Int by mutableIntStateOf(initialRuleIndex)
+        private set
+    var questionIndex: Int by mutableIntStateOf(initialQuestionIndex)
+        private set
+    var yesCountInCurrentRule: Int by mutableIntStateOf(initialYesCount)
+        private set
+    var result: String? by mutableStateOf(initialResult)
         private set
 
     val current: Question?
@@ -187,13 +202,34 @@ class GenreWizard {
     }
 }
 
-class VocalWizard {
-    private var currentIndex: Int = 0
+@Composable
+fun rememberGenreWizard(): GenreWizard = rememberSaveable(
+    saver = Saver(
+        save = { listOf(it.ruleIndex, it.questionIndex, it.yesCountInCurrentRule, it.result) },
+        restore = { list ->
+            GenreWizard(
+                initialRuleIndex = list[0] as Int,
+                initialQuestionIndex = list[1] as Int,
+                initialYesCount = list[2] as Int,
+                initialResult = list[3] as String?
+            )
+        }
+    )
+) {
+    GenreWizard()
+}
 
-    var result: String? = null
+class VocalWizard(
+    initialCurrentIndex: Int = 0,
+    initialResult: String? = null,
+    initialIsCompleted: Boolean = false
+) {
+    var currentIndex: Int by mutableIntStateOf(initialCurrentIndex)
         private set
-
-    private var isCompleted: Boolean = false
+    var result: String? by mutableStateOf(initialResult)
+        private set
+    var isCompleted: Boolean by mutableStateOf(initialIsCompleted)
+        private set
 
     val current: Question?
         get() {
@@ -240,4 +276,20 @@ class VocalWizard {
             isCompleted = prevState.isCompleted
         }
     }
+}
+
+@Composable
+fun rememberVocalWizard(): VocalWizard = rememberSaveable(
+    saver = Saver(
+        save = { listOf(it.currentIndex, it.result, it.isCompleted) },
+        restore = { list ->
+            VocalWizard(
+                initialCurrentIndex = list[0] as Int,
+                initialResult = list[1] as String?,
+                initialIsCompleted = list[2] as Boolean
+            )
+        }
+    )
+) {
+    VocalWizard()
 }

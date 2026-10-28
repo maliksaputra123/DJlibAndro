@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,6 +51,8 @@ import com.djlibandro.mytag.MyTagDescriptions
 import com.djlibandro.mytag.MyTagValues
 import com.djlibandro.mytag.TrackTags
 import com.djlibandro.mytag.VocalWizard
+import com.djlibandro.mytag.rememberGenreWizard
+import com.djlibandro.mytag.rememberVocalWizard
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.HairlineThickness
@@ -126,9 +129,18 @@ fun MyTagSheet(
     var selectedVocal by remember { mutableStateOf(initialTags.vocal) }
     var selectedStatus by remember { mutableStateOf(initialTags.status.ifBlank { "Untested" }) }
 
-    // Wizards
-    val genreWizard = remember { GenreWizard() }
-    val vocalWizard = remember { VocalWizard() }
+    // Debounce guard
+    var lastActionTime by remember { mutableLongStateOf(0L) }
+    fun allowAction(): Boolean {
+        val now = System.currentTimeMillis()
+        if (now - lastActionTime < 200L) return false
+        lastActionTime = now
+        return true
+    }
+
+    // Wizards backed by Compose Snapshot State
+    val genreWizard = rememberGenreWizard()
+    val vocalWizard = rememberVocalWizard()
     var genreOverrideMode by remember { mutableStateOf(false) }
     var vocalDetermined by remember { mutableStateOf(initialTags.vocal != null) }
     var vocalOverrideMode by remember { mutableStateOf(false) }
@@ -249,9 +261,11 @@ fun MyTagSheet(
                                 SheetSecondaryButton(
                                     text = "Tidak",
                                     onClick = {
-                                        genreWizard.answer(false)
-                                        if (genreWizard.result != null) {
-                                            selectedGenre = genreWizard.result
+                                        if (allowAction()) {
+                                            genreWizard.answer(false)
+                                            if (genreWizard.result != null) {
+                                                selectedGenre = genreWizard.result
+                                            }
                                         }
                                     },
                                     modifier = Modifier.weight(1f)
@@ -261,9 +275,11 @@ fun MyTagSheet(
                                 SheetPrimaryButton(
                                     text = "Ya",
                                     onClick = {
-                                        genreWizard.answer(true)
-                                        if (genreWizard.result != null) {
-                                            selectedGenre = genreWizard.result
+                                        if (allowAction()) {
+                                            genreWizard.answer(true)
+                                            if (genreWizard.result != null) {
+                                                selectedGenre = genreWizard.result
+                                            }
                                         }
                                     },
                                     modifier = Modifier.weight(1f)
@@ -279,7 +295,11 @@ fun MyTagSheet(
                             ) {
                                 SheetTextButton(
                                     text = "Kembali",
-                                    onClick = { genreWizard.back() }
+                                    onClick = {
+                                        if (allowAction()) {
+                                            genreWizard.back()
+                                        }
+                                    }
                                 )
 
                                 SheetTextButton(
@@ -461,10 +481,12 @@ fun MyTagSheet(
                                 SheetSecondaryButton(
                                     text = "Tidak",
                                     onClick = {
-                                        vocalWizard.answer(false)
-                                        if (vocalWizard.current == null) {
-                                            selectedVocal = vocalWizard.result
-                                            vocalDetermined = true
+                                        if (allowAction()) {
+                                            vocalWizard.answer(false)
+                                            if (vocalWizard.current == null) {
+                                                selectedVocal = vocalWizard.result
+                                                vocalDetermined = true
+                                            }
                                         }
                                     },
                                     modifier = Modifier.weight(1f)
@@ -473,9 +495,11 @@ fun MyTagSheet(
                                 SheetPrimaryButton(
                                     text = "Ya",
                                     onClick = {
-                                        vocalWizard.answer(true)
-                                        selectedVocal = vocalWizard.result
-                                        vocalDetermined = true
+                                        if (allowAction()) {
+                                            vocalWizard.answer(true)
+                                            selectedVocal = vocalWizard.result
+                                            vocalDetermined = true
+                                        }
                                     },
                                     modifier = Modifier.weight(1f)
                                 )
@@ -491,10 +515,12 @@ fun MyTagSheet(
                                 SheetTextButton(
                                     text = "Kembali",
                                     onClick = {
-                                        if (currentQ.questionIndex == 0) {
-                                            currentStep = MyTagStep.ENERGY
-                                        } else {
-                                            vocalWizard.back()
+                                        if (allowAction()) {
+                                            if (currentQ.questionIndex == 0) {
+                                                currentStep = MyTagStep.ENERGY
+                                            } else {
+                                                vocalWizard.back()
+                                            }
                                         }
                                     }
                                 )

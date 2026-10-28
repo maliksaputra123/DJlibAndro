@@ -1,33 +1,42 @@
 package com.djlibandro.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.MusicRed
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /**
- * Wraps row content with swipe-to-select functionality (FIX-15 P3).
- * Swiping left (EndToStart) triggers onSwipeSelect, but always snaps back (returns false).
- * Positional threshold is ~30% of width (FIX-15 prompt spec).
+ * Wraps row content with smooth swipe-to-select functionality.
+ * Swiping left triggers onSwipeSelect with subtle tactile haptic feedback,
+ * then smoothly spring-interpolates back to 0 without layout shifts or snap jank.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SwipeSelectRow(
     onSwipeSelect: () -> Unit,
@@ -35,44 +44,81 @@ fun SwipeSelectRow(
     content: @Composable () -> Unit
 ) {
     val currentOnSwipeSelect by rememberUpdatedState(onSwipeSelect)
-    val state = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            if (value == SwipeToDismissBoxValue.EndToStart) {
-                currentOnSwipeSelect()
-            }
-            false   // Baris selalu kembali ke posisi semula; yang berubah hanya status centang
-        },
-        positionalThreshold = { distance -> distance * 0.3f }
-    )
+    val haptic = LocalHapticFeedback.current
+    val offsetX = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val thresholdPx = with(density) { 56.dp.toPx() }
+    val maxSwipePx = with(density) { 84.dp.toPx() }
 
-    SwipeToDismissBox(
-        state = state,
-        modifier = modifier,
-        enableDismissFromStartToEnd = false,
-        backgroundContent = {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(BgBlack)
-                    .padding(end = 24.dp),
-                contentAlignment = Alignment.CenterEnd
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Check,
-                    contentDescription = null,
-                    tint = MusicRed,
-                    modifier = Modifier.size(24.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures(
+                    onDragEnd = {
+                        scope.launch {
+                            offsetX.animateTo(
+                                targetValue = 0f,
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioNoBouncy,
+                                    stiffness = Spring.StiffnessMedium
+                                )
+                            )
+                        }
+                    },
+                    onDragCancel = {
+                        scope.launch {
+                            offsetX.animateTo(0f)
+                        }
+                    },
+                    onHorizontalDrag = { change, dragAmount ->
+                        val currentVal = offsetX.value
+                        val newOffset = (currentVal + dragAmount).coerceIn(-maxSwipePx, 0f)
+                        if (currentVal > -thresholdPx && newOffset <= -thresholdPx) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            currentOnSwipeSelect()
+                        }
+                        if (newOffset != currentVal) {
+                            change.consume()
+                            scope.launch {
+                                offsetX.snapTo(newOffset)
+                            }
+                        }
+                    }
                 )
             }
-        },
-        content = {
-            Box(
+    ) {
+        // Background checkmark indicator
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(BgBlack)
+                .padding(end = 24.dp),
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            val progress = (-offsetX.value / thresholdPx).coerceIn(0f, 1f)
+            Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                tint = MusicRed.copy(alpha = progress),
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .background(BgBlack)
-            ) {
-                content()
-            }
+                    .size(24.dp)
+                    .graphicsLayer {
+                        scaleX = 0.8f + (0.2f * progress)
+                        scaleY = 0.8f + (0.2f * progress)
+                    }
+            )
         }
-    )
+
+        // Foreground content with smooth layout-safe offset
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset { IntOffset(offsetX.value.roundToInt(), 0) }
+                .background(BgBlack)
+        ) {
+            content()
+        }
+    }
 }

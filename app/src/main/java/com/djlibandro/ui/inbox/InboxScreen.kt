@@ -4,6 +4,12 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -405,7 +411,8 @@ fun InboxScreen(
                             onRefresh = { viewModel.triggerScan() },
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            val listBottomPadding = LocalListBottomInset.current + if (selectedIds.isNotEmpty()) 64.dp else 0.dp
+                            // Buffer konstan 64dp: LazyColumn tidak pernah relayout saat status seleksi berubah
+                            val listBottomPadding = LocalListBottomInset.current + 64.dp
                             LazyColumn(
                                 state = listState,
                                 contentPadding = PaddingValues(bottom = listBottomPadding),
@@ -512,7 +519,22 @@ fun InboxScreen(
                                 .padding(bottom = 12.dp + LocalListBottomInset.current)
                         )
 
-                        if (selectedIds.isNotEmpty()) {
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = selectedIds.isNotEmpty(),
+                            enter = fadeIn(animationSpec = tween(150, easing = FastOutSlowInEasing)) +
+                                    slideInVertically(
+                                        initialOffsetY = { it },
+                                        animationSpec = tween(200, easing = FastOutSlowInEasing)
+                                    ),
+                            exit = fadeOut(animationSpec = tween(150, easing = FastOutSlowInEasing)) +
+                                    slideOutVertically(
+                                        targetOffsetY = { it },
+                                        animationSpec = tween(200, easing = FastOutSlowInEasing)
+                                    ),
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 12.dp + LocalListBottomInset.current)
+                        ) {
                             SelectionBar(
                                 selectedCount = selectedIds.size,
                                 onMoveToQueueClick = {
@@ -533,10 +555,7 @@ fun InboxScreen(
                                 },
                                 onClearClick = {
                                     viewModel.clearSelection()
-                                },
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .padding(bottom = 12.dp + LocalListBottomInset.current)
+                                }
                             )
                         }
                     }
