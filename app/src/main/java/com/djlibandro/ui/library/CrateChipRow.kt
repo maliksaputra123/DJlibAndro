@@ -71,7 +71,7 @@ fun CrateChipRow(
                         .background(if (isAllSelected) MusicRed else SurfaceRaised)
                         .clickable(role = Role.Button) { onSelectCrate(null) }
                         .padding(horizontal = 14.dp, vertical = 7.dp)
-                        .sizeIn(minHeight = 40.dp),
+                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -91,7 +91,7 @@ fun CrateChipRow(
                             .background(if (isSelected) MusicRed else SurfaceRaised)
                             .clickable(role = Role.Button) { onSelectCrate(if (isSelected) null else crate.id) }
                             .padding(horizontal = 14.dp, vertical = 7.dp)
-                            .sizeIn(minHeight = 40.dp),
+                            .sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Row(
@@ -121,7 +121,7 @@ fun CrateChipRow(
                         .background(SurfaceDark)
                         .clickable(role = Role.Button, onClick = onCreateCrateClick)
                         .padding(horizontal = 12.dp, vertical = 7.dp)
-                        .sizeIn(minHeight = 40.dp),
+                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(

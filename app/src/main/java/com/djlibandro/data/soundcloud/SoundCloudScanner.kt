@@ -255,27 +255,38 @@ class SoundCloudScanner(
     fun parseIsoInstant(dateString: String?): Long? {
         if (dateString.isNullOrBlank()) return null
         val trimmed = dateString.trim()
+        // Sequential parse ladder across supported ISO-8601 and date-time variants
         try {
             return java.time.Instant.parse(trimmed).toEpochMilli()
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+            // Fall through to next pattern
+        }
         try {
             val formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss Z", java.util.Locale.US)
             return java.time.ZonedDateTime.parse(trimmed, formatter).toInstant().toEpochMilli()
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+            // Fall through to next pattern
+        }
         try {
             val formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss Z", java.util.Locale.US)
             return java.time.ZonedDateTime.parse(trimmed, formatter).toInstant().toEpochMilli()
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+            // Fall through to next pattern
+        }
         try {
             val sdf = java.text.SimpleDateFormat("yyyy/MM/dd HH:mm:ss Z", java.util.Locale.US)
             sdf.timeZone = java.util.TimeZone.getTimeZone("UTC")
             return sdf.parse(trimmed)?.time
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+            // Fall through to next pattern
+        }
         try {
             val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", java.util.Locale.US)
             sdf.timeZone = java.util.TimeZone.getTimeZone("UTC")
             return sdf.parse(trimmed)?.time
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+            // Fall through to next pattern
+        }
         return null
     }
 

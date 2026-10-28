@@ -180,7 +180,9 @@ fun MainNavigation(
                                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     }
                                     context.startActivity(browserIntent)
-                                } catch (_: Exception) {}
+                                } catch (_: Exception) {
+                                    Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
+                                }
 
                                 val trackId = playerState.currentTrack?.id
                                 if (trackId != null) {

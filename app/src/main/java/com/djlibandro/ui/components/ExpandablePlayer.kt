@@ -207,10 +207,18 @@ fun ExpandablePlayer(
         try {
             ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
         } catch (_: Exception) {
-            try { context.registerReceiver(receiver, filter) } catch (_: Exception) {}
+            try {
+                context.registerReceiver(receiver, filter)
+            } catch (e: Exception) {
+                android.util.Log.w("ExpandablePlayer", "Volume receiver registration skipped: ${e.message}")
+            }
         }
         onDispose {
-            try { context.unregisterReceiver(receiver) } catch (_: Exception) {}
+            try {
+                context.unregisterReceiver(receiver)
+            } catch (e: Exception) {
+                android.util.Log.w("ExpandablePlayer", "Volume receiver unregister skipped: ${e.message}")
+            }
         }
     }
 

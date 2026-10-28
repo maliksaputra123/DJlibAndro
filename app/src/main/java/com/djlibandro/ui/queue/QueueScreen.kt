@@ -200,7 +200,9 @@ fun QueueScreen(
                                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                         }
                                         context.startActivity(browserIntent)
-                                    } catch (_: Exception) {}
+                                    } catch (_: Exception) {
+                                        Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
+                                    }
                                 },
                                 onSocialLinkClick = { link ->
                                     try {
@@ -208,7 +210,9 @@ fun QueueScreen(
                                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                         }
                                         context.startActivity(browserIntent)
-                                    } catch (_: Exception) {}
+                                    } catch (_: Exception) {
+                                        Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
+                                    }
                                 },
                                 onSaveTags = { tags -> viewModel.saveTags(track.id, tags) },
                                 onAddToCrateClick = {
