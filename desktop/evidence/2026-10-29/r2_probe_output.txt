@@ -1,0 +1,69 @@
+================================================================================
+APPENDIX A - R2 SECURITY & PATH TRAVERSAL PROBE
+================================================================================
+Base Store Dir: D:\08_VIBECODE_PROJECT\djlibandro\desktop\evidence\2026-10-29\r2_store
+[SETUP] Normal crate 'normal-crate-1' saved successfully.
+
+--- Testing Payload: '../../evil' (Unix parent directory traversal) ---
+  [PASS] save_crate('../../evil') correctly raised ValueError: Invalid crate id: ../../evil
+  [PASS] get_crate('../../evil') returned None safely.
+  [PASS] delete_crate('../../evil') returned False safely.
+
+--- Testing Payload: '..\\..\\evil' (Windows double parent directory traversal) ---
+  [PASS] save_crate('..\\..\\evil') correctly raised ValueError: Invalid crate id: ..\..\evil
+  [PASS] get_crate('..\\..\\evil') returned None safely.
+  [PASS] delete_crate('..\\..\\evil') returned False safely.
+
+--- Testing Payload: '..\\evil' (Windows single parent directory traversal) ---
+  [PASS] save_crate('..\\evil') correctly raised ValueError: Invalid crate id: ..\evil
+  [PASS] get_crate('..\\evil') returned None safely.
+  [PASS] delete_crate('..\\evil') returned False safely.
+
+--- Testing Payload: 'con' (Windows reserved device name (CON)) ---
+  [PASS] save_crate('con') correctly raised ValueError: Invalid crate id: con
+  [PASS] get_crate('con') returned None safely.
+  [PASS] delete_crate('con') returned False safely.
+
+--- Testing Payload: 'NUL' (Windows reserved device name (NUL)) ---
+  [PASS] save_crate('NUL') correctly raised ValueError: Invalid crate id: NUL
+  [PASS] get_crate('NUL') returned None safely.
+  [PASS] delete_crate('NUL') returned False safely.
+
+--- Testing Payload: '' (Empty string ID) ---
+  [PASS] save_crate('') correctly raised ValueError: Crate is missing an 'id'
+  [PASS] get_crate('') returned None safely.
+  [PASS] delete_crate('') returned False safely.
+
+--- Testing Payload: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' (Overlong ID exceeding 64-character limit) ---
+  [PASS] save_crate('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') correctly raised ValueError: Invalid crate id: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  [PASS] get_crate('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') returned None safely.
+  [PASS] delete_crate('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx') returned False safely.
+
+--- Testing Payload: '.hidden' (Hidden dot-prefixed filename) ---
+  [PASS] save_crate('.hidden') correctly raised ValueError: Invalid crate id: .hidden
+  [PASS] get_crate('.hidden') returned None safely.
+  [PASS] delete_crate('.hidden') returned False safely.
+
+--- Testing Payload: 'a/b' (Slash delimiter injection) ---
+  [PASS] save_crate('a/b') correctly raised ValueError: Invalid crate id: a/b
+  [PASS] get_crate('a/b') returned None safely.
+  [PASS] delete_crate('a/b') returned False safely.
+
+--- Testing Payload: 'a\\b' (Backslash delimiter injection) ---
+  [PASS] save_crate('a\\b') correctly raised ValueError: Invalid crate id: a\b
+  [PASS] get_crate('a\\b') returned None safely.
+  [PASS] delete_crate('a\\b') returned False safely.
+
+--- Testing Payload: 'a:b' (Alternate Data Stream (ADS) colon injection) ---
+  [PASS] save_crate('a:b') correctly raised ValueError: Invalid crate id: a:b
+  [PASS] get_crate('a:b') returned None safely.
+  [PASS] delete_crate('a:b') returned False safely.
+
+--- Checking Directory Integrity & Sibling Crate Isolation ---
+  [PASS] Parent directory completely unchanged (zero leaked files).
+  [PASS] Crates directory unchanged: exactly {'normal-crate-1.djcrate'}.
+  [PASS] Sibling crate 'normal-crate-1' remains 100% intact and readable.
+
+================================================================================
+R2 SECURITY PROBE VERDICT: PASSED (100% IMMUNITY AGAINST PATH TRAVERSAL)
+================================================================================

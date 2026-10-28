@@ -1,0 +1,90 @@
+{
+  "format": "djcrate",
+  "schemaVersion": 1,
+  "crate": {
+    "id": "extreme-fixture-001",
+    "name": "Extreme Metadata Test Crate"
+  },
+  "tracks": [
+    {
+      "scTrackId": 1001,
+      "title": "Track 1 With Ultra-Long Custom Status",
+      "artist": "Stress Test Sound Lab",
+      "link": {
+        "url": "https://soundcloud.com/track/1001",
+        "host": "soundcloud.com",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "Techno",
+        "energy": "Peak",
+        "vocal": "Female",
+        "status": "UltraExtremeCustomStatusExceeding40CharactersWithoutBreakingTableLayout"
+      }
+    },
+    {
+      "scTrackId": 1002,
+      "title": "Track 2 With Combined Chips Exceeding 240px Width",
+      "artist": "Experimental Ambient Modular Synthesizer Project",
+      "link": {
+        "url": "https://soundcloud.com/track/1002",
+        "host": "soundcloud.com",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "Progressive Psychedelic Underground Techno",
+        "energy": "Very High Peak Energy Level",
+        "vocal": "Extended Melodic Rap Spoken Word Vocals",
+        "status": "Proven"
+      }
+    },
+    {
+      "scTrackId": 1003,
+      "title": "Track 3 With Null Tags Everywhere",
+      "artist": "Minimalist Producer",
+      "link": {
+        "url": "https://soundcloud.com/track/1003",
+        "host": "soundcloud.com",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": null,
+        "energy": null,
+        "vocal": null,
+        "status": null
+      }
+    },
+    {
+      "scTrackId": 1004,
+      "title": "An Exceptionally Long Track Title That Extends Beyond Normal Display Boundaries To Test Ellipsis Truncation And Horizontal Overflow Resistance In WebView2 Desktop UI",
+      "artist": "Very Long Artist Name Collaboration With Multiple Feature Artists And Remixer Credits",
+      "link": {
+        "url": "https://soundcloud.com/track/1004",
+        "host": "soundcloud.com",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "Afro House",
+        "energy": "Mid",
+        "vocal": "Male",
+        "status": "Flopped"
+      }
+    },
+    {
+      "scTrackId": 1005,
+      "title": "Track 5 Standard Untested Track",
+      "artist": "Standard Artist",
+      "link": {
+        "url": "https://soundcloud.com/track/1005",
+        "host": "soundcloud.com",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "Deep House",
+        "energy": "Low",
+        "vocal": "None",
+        "status": "Untested"
+      }
+    }
+  ]
+}

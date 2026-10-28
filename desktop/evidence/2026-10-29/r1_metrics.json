@@ -1,0 +1,87 @@
+{
+  "scrollWidth": 1064,
+  "clientWidth": 1064,
+  "hasNoHorizontalScroll": true,
+  "chipCount": 5,
+  "chips": [
+    {
+      "index": 0,
+      "title": "Techno \u00b7 Peak \u00b7 Female \u00b7 \u2022 UltraExtremeCustomStatusExceeding40CharactersWithoutBreakingTableLayout",
+      "text": "Techno\u00b7Peak\u00b7Female\u00b7\u2022 UltraExtremeCustomStatusExceeding40CharactersWithoutBreakingTableLayout",
+      "textOverflow": "ellipsis",
+      "overflow": "hidden",
+      "whiteSpace": "nowrap",
+      "width": 240,
+      "color": "rgb(134, 134, 139)"
+    },
+    {
+      "index": 1,
+      "title": "Progressive Psychedelic Underground Techno \u00b7 Very High Peak Energy Level \u00b7 Extended Melodic Rap Spoken Word Vocals \u00b7 \u2605 Proven",
+      "text": "Progressive Psychedelic Underground Techno\u00b7Very High Peak Energy Level\u00b7Extended Melodic Rap Spoken Word Vocals\u00b7\u2605 Proven",
+      "textOverflow": "ellipsis",
+      "overflow": "hidden",
+      "whiteSpace": "nowrap",
+      "width": 240,
+      "color": "rgb(134, 134, 139)"
+    },
+    {
+      "index": 2,
+      "title": "Untested",
+      "text": "Untested",
+      "textOverflow": "ellipsis",
+      "overflow": "hidden",
+      "whiteSpace": "nowrap",
+      "width": 63.890625,
+      "color": "rgb(134, 134, 139)"
+    },
+    {
+      "index": 3,
+      "title": "Afro House \u00b7 Mid \u00b7 Male \u00b7 \u2715 Flopped",
+      "text": "Afro House\u00b7Mid\u00b7Male\u00b7\u2715 Flopped",
+      "textOverflow": "ellipsis",
+      "overflow": "hidden",
+      "whiteSpace": "nowrap",
+      "width": 201.546875,
+      "color": "rgb(134, 134, 139)"
+    },
+    {
+      "index": 4,
+      "title": "Deep House \u00b7 Low \u00b7 None \u00b7 Untested",
+      "text": "Deep House\u00b7Low\u00b7None\u00b7Untested",
+      "textOverflow": "ellipsis",
+      "overflow": "hidden",
+      "whiteSpace": "nowrap",
+      "width": 200.90625,
+      "color": "rgb(134, 134, 139)"
+    }
+  ],
+  "statusColors": [
+    {
+      "className": "tag-status-custom",
+      "text": "\u2022 UltraExtremeCustomStatusExceeding40CharactersWithoutBreakingTableLayout",
+      "color": "rgb(245, 245, 247)"
+    },
+    {
+      "className": "tag-status-proven",
+      "text": "\u2605 Proven",
+      "color": "rgb(245, 245, 247)"
+    },
+    {
+      "className": "tag-status-untested",
+      "text": "Untested",
+      "color": "rgb(134, 134, 139)"
+    },
+    {
+      "className": "tag-status-flopped",
+      "text": "\u2715 Flopped",
+      "color": "rgb(245, 245, 247)"
+    },
+    {
+      "className": "tag-status-untested",
+      "text": "Untested",
+      "color": "rgb(134, 134, 139)"
+    }
+  ],
+  "hasGreenStatus": false,
+  "hasRedStatus": false
+}
