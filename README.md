@@ -35,7 +35,7 @@ flowchart LR
 djlibandro/
 ├── app/                        # Modul kode sumber Android (Kotlin, Jetpack Compose, Room)
 │   ├── src/main/java/          # Logika aplikasi, basis data, UI, player, exporter
-│   └── src/test/java/          # Rangkaian tes unit JVM (337 tes)
+│   └── src/test/java/          # Rangkaian tes unit JVM (352 tes)
 ├── desktop/                    # Modul kode sumber aplikasi desktop (Python, WebView2)
 │   ├── app/                    # Backend Python (API bridge, parser .djcrate, store, opener)
 │   ├── web/                    # Frontend aset web (HTML, CSS Apple Music dark, JavaScript)
@@ -55,8 +55,8 @@ djlibandro/
 ├── ACUAN.md                    # Dokumen acuan teknis Android
 ├── PRD.md                      # Product Requirements Document
 ├── RENCANA_FITUR_BARU.md       # Spesifikasi teknis fitur baru & skema .djcrate
-├── CHANGELOG.md                # Catatan rilis resmi
-└── PENYEMPURNAAN_PROMPT.md     # Rencana penyempurnaan komersial aktif
+├── CHANGELOG.md                # Catatan rilis resmi (v1.6.0 Build 22)
+└── PENYEMPURNAAN_PROMPT_V2.md  # Master spesifikasi eksekusi Cycle 2 aktif
 ```
 
 ---
@@ -82,7 +82,7 @@ djlibandro/
 
 ### 4.1 Modul Android (`djlibandro`)
 ```powershell
-# Menjalankan seluruh tes unit JVM (337 tes)
+# Menjalankan seluruh tes unit JVM (352 tes)
 .\gradlew testDebugUnitTest --offline
 
 # Mengompilasi APK debug

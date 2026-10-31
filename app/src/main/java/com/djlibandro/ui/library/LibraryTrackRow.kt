@@ -38,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.djlibandro.R
 import com.djlibandro.DjLibAndroApplication
 import com.djlibandro.mytag.TrackTags
 import com.djlibandro.ui.mytag.MyTagSheet
@@ -203,7 +205,7 @@ fun LibraryTrackRow(
                     modifier = Modifier.background(SurfaceDark)
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Add to Crate", color = TextPrimary) },
+                        text = { Text(stringResource(R.string.action_add_to_crate), color = TextPrimary) },
                         leadingIcon = {
                             Icon(Icons.Outlined.Folder, contentDescription = null, tint = TextPrimary)
                         },
@@ -214,7 +216,7 @@ fun LibraryTrackRow(
                     )
 
                     DropdownMenuItem(
-                        text = { Text("Delete from Library", color = MusicRed) },
+                        text = { Text(stringResource(R.string.action_delete_from_library), color = MusicRed) },
                         leadingIcon = {
                             Icon(Icons.Outlined.Delete, contentDescription = null, tint = MusicRed)
                         },

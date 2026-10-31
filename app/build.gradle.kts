@@ -25,11 +25,21 @@ android {
         applicationId = "com.djlibandro"
         minSdk = 27
         targetSdk = 36
-        versionCode = 21
-        versionName = "1.5.0"
+        versionCode = 22
+        versionName = "1.6.0"
 
+        val emulatorAbi = (project.findProperty("emulatorAbi") as? String)
+        val isReleaseRequested = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
         ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+            val abis = mutableListOf("armeabi-v7a", "arm64-v8a")
+            if (!isReleaseRequested) {
+                if (!emulatorAbi.isNullOrBlank()) {
+                    abis.add(emulatorAbi)
+                } else {
+                    abis.addAll(listOf("x86", "x86_64"))
+                }
+            }
+            abiFilters += abis
         }
     }
 

@@ -22,7 +22,8 @@ class DjViewModelFactory(
                     player = container.audioPreviewPlayer,
                     soundCloudClient = container.soundCloudClient,
                     linkValidator = container.linkValidator,
-                    streamResolver = container.streamResolver
+                    streamResolver = container.streamResolver,
+                    playbackController = container.playbackController
                 ) as T
             }
             modelClass.isAssignableFrom(QueueViewModel::class.java) -> {
@@ -31,7 +32,8 @@ class DjViewModelFactory(
                     player = container.audioPreviewPlayer,
                     soundCloudClient = container.soundCloudClient,
                     linkValidator = container.linkValidator,
-                    streamResolver = container.streamResolver
+                    streamResolver = container.streamResolver,
+                    playbackController = container.playbackController
                 ) as T
             }
             modelClass.isAssignableFrom(LibraryViewModel::class.java) -> {
@@ -39,7 +41,8 @@ class DjViewModelFactory(
                     repository = container.repository,
                     player = container.audioPreviewPlayer,
                     soundCloudClient = container.soundCloudClient,
-                    streamResolver = container.streamResolver
+                    streamResolver = container.streamResolver,
+                    playbackController = container.playbackController
                 ) as T
             }
             modelClass.isAssignableFrom(SourcesViewModel::class.java) -> {
@@ -51,7 +54,11 @@ class DjViewModelFactory(
             }
             modelClass.isAssignableFrom(com.djlibandro.ui.crates.CratesViewModel::class.java) -> {
                 com.djlibandro.ui.crates.CratesViewModel(
-                    repository = container.repository
+                    repository = container.repository,
+                    player = container.audioPreviewPlayer,
+                    soundCloudClient = container.soundCloudClient,
+                    streamResolver = container.streamResolver,
+                    playbackController = container.playbackController
                 ) as T
             }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

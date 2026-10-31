@@ -44,8 +44,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.FastRewind
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -83,7 +86,9 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.djlibandro.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -139,6 +144,8 @@ fun ExpandablePlayer(
     bottomBarHeight: Dp = 86.dp, // 56dp bottom bar + navigation bar padding
     downloadLinks: List<LinkEntity> = emptyList(),
     onDownloadLinkClick: (LinkEntity) -> Unit = {},
+    isShuffleEnabled: Boolean = false,
+    onToggleShuffle: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val track = playerState.currentTrack ?: return
@@ -459,6 +466,8 @@ fun ExpandablePlayer(
                         onSeekTo = onSeekTo,
                         downloadLinks = downloadLinks,
                         onDownloadLinkClick = onDownloadLinkClick,
+                        isShuffleEnabled = isShuffleEnabled,
+                        onToggleShuffle = onToggleShuffle,
                         onVolumeChange = { vol ->
                             audioManager?.setStreamVolume(AudioManager.STREAM_MUSIC, vol.toInt(), 0)
                             currentVolume = vol
@@ -582,6 +591,8 @@ private fun RegularNowPlayingContent(
     onSeekTo: (Long) -> Unit,
     downloadLinks: List<LinkEntity> = emptyList(),
     onDownloadLinkClick: (LinkEntity) -> Unit = {},
+    isShuffleEnabled: Boolean = false,
+    onToggleShuffle: () -> Unit = {},
     onVolumeChange: (Float) -> Unit,
     onCollapse: () -> Unit
 ) {
@@ -805,8 +816,8 @@ private fun RegularNowPlayingContent(
 
         Spacer(modifier = Modifier.weight(1f))
 
-        // Center Buttons block (spacing: screenWidth * 0.14, icon prev/next 36dp, play/pause 56dp, white, no circle)
-        val buttonSpacing = screenWidthDp * 0.14f
+        // Center Buttons block (Shuffle, Previous, Play/Pause, Next, and visual balance spacer)
+        val buttonSpacing = screenWidthDp * 0.08f
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -814,6 +825,43 @@ private fun RegularNowPlayingContent(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Shuffle Toggle (S1: >= 48dp, token accent MusicRed when ON + dot indicator, Role.Switch semantics)
+            Box(
+                modifier = Modifier
+                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    .clickable(
+                        role = Role.Switch,
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        enabled = isOpen,
+                        onClick = onToggleShuffle
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Shuffle,
+                        contentDescription = if (isShuffleEnabled) stringResource(R.string.player_shuffle_on) else stringResource(R.string.player_shuffle_off),
+                        tint = if (isShuffleEnabled) MusicRed else Color.White.copy(alpha = 0.55f),
+                        modifier = Modifier.size(24.dp)
+                    )
+                    if (isShuffleEnabled) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(4.dp)
+                                .clip(CircleShape)
+                                .background(MusicRed)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.width(buttonSpacing))
+
             // Previous
             Box(
                 modifier = Modifier
@@ -890,6 +938,13 @@ private fun RegularNowPlayingContent(
                     modifier = Modifier.size(36.dp)
                 )
             }
+
+            Spacer(modifier = Modifier.width(buttonSpacing))
+
+            // Visual balance spacer (48dp)
+            Box(
+                modifier = Modifier.size(48.dp)
+            )
         }
 
         Spacer(modifier = Modifier.weight(1f))

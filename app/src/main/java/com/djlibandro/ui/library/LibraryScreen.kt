@@ -55,9 +55,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.R
 import com.djlibandro.data.db.entity.CrateEntity
 import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.ui.components.BackToTopButton
@@ -194,7 +196,7 @@ fun LibraryScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { viewModel.setSearchQuery(it) },
-                        placeholder = { Text("Search by title or artist…", color = TextSecondary) },
+                        placeholder = { Text(stringResource(R.string.library_search_tracks_placeholder), color = TextSecondary) },
                         singleLine = true,
                         leadingIcon = {
                             Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary)
@@ -202,7 +204,7 @@ fun LibraryScreen(
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { viewModel.setSearchQuery("") }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Clear", tint = TextSecondary)
+                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_clear), tint = TextSecondary)
                                 }
                             }
                         },

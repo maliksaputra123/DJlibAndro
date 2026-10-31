@@ -207,7 +207,7 @@ fun ElasticVolumeSlider(
             modifier = Modifier.size(20.dp)
         )
 
-        BoxWithConstraints(
+        Box(
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 12.dp)

@@ -24,10 +24,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.R
 import com.djlibandro.data.db.entity.CrateEntity
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.RadiusPill
@@ -75,7 +77,7 @@ fun CrateChipRow(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "All",
+                        text = stringResource(R.string.chip_all),
                         color = if (isAllSelected) TextPrimary else TextSecondary,
                         fontSize = 13.sp,
                         fontWeight = if (isAllSelected) FontWeight.SemiBold else FontWeight.Medium
@@ -130,12 +132,12 @@ fun CrateChipRow(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Add,
-                            contentDescription = "New Crate",
+                            contentDescription = stringResource(R.string.crates_new_crate),
                             tint = MusicRed,
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
-                            text = "New Crate",
+                            text = stringResource(R.string.crates_new_crate),
                             color = TextPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium

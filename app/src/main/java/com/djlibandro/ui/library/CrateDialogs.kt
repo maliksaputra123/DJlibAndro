@@ -39,11 +39,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.R
 import com.djlibandro.data.db.entity.CrateEntity
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.MusicRed
@@ -82,8 +84,8 @@ fun CreateCrateDialog(
                         crateName = capCrateName(it)
                         errorMessage = null
                     },
-                    label = { Text("Crate Name") },
-                    placeholder = { Text("e.g. Peak Time, Warm Up, Deep") },
+                    label = { Text(stringResource(R.string.dialog_crate_name)) },
+                    placeholder = { Text(stringResource(R.string.dialog_crate_placeholder)) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MusicRed,
@@ -117,12 +119,12 @@ fun CreateCrateDialog(
                     }
                 }
             ) {
-                Text("Create", color = MusicRed, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.action_create), color = MusicRed, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = TextSecondary)
+                Text(stringResource(R.string.action_cancel), color = TextSecondary)
             }
         }
     )
@@ -157,7 +159,7 @@ fun RenameCrateDialog(
                         crateName = capCrateName(it)
                         errorMessage = null
                     },
-                    label = { Text("Crate Name") },
+                    label = { Text(stringResource(R.string.dialog_crate_name)) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MusicRed,
@@ -191,12 +193,12 @@ fun RenameCrateDialog(
                     }
                 }
             ) {
-                Text("Rename", color = MusicRed, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.action_rename), color = MusicRed, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = TextSecondary)
+                Text(stringResource(R.string.action_cancel), color = TextSecondary)
             }
         }
     )
@@ -231,12 +233,12 @@ fun DeleteCrateDialog(
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("Delete", color = MusicRed, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.action_delete), color = MusicRed, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = TextSecondary)
+                Text(stringResource(R.string.action_cancel), color = TextSecondary)
             }
         }
     )
@@ -362,7 +364,7 @@ fun ManageCratesDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Done", color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.action_done), color = TextPrimary, fontWeight = FontWeight.SemiBold)
             }
         }
     )
@@ -480,7 +482,7 @@ fun AddToCrateDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Done", color = MusicRed, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.action_done), color = MusicRed, fontWeight = FontWeight.SemiBold)
             }
         }
     )

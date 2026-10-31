@@ -23,6 +23,7 @@ interface AppContainer {
     val soundCloudScanner: SoundCloudScanner
     val streamResolver: StreamResolver
     val audioPreviewPlayer: AudioPreviewPlayer
+    val playbackController: com.djlibandro.player.PlaybackController
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -70,5 +71,9 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val audioPreviewPlayer: AudioPreviewPlayer by lazy {
         AudioPreviewPlayer(context)
+    }
+
+    override val playbackController: com.djlibandro.player.PlaybackController by lazy {
+        com.djlibandro.player.PlaybackController()
     }
 }

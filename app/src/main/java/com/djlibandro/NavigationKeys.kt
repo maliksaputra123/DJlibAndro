@@ -17,3 +17,9 @@ data object CratesNavKey : AppNavKey
 @Serializable
 data class CrateDetailNavKey(val crateId: Long) : AppNavKey
 
+@Serializable
+data object SettingsNavKey : AppNavKey
+
+@Serializable
+data object DiagnosticsNavKey : AppNavKey
+

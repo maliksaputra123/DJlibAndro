@@ -172,7 +172,7 @@ fun GradientField(
     // Synchronous initial render: both buffers get initial pixels on first composition (F7-P1),
     // eliminating blank buffer pop. Subsequent track changes update only the inactive buffer
     // so the active buffer is preserved for crossfade.
-    remember(activeColors) {
+    val initialRenderDone = remember(activeColors) {
         computeGradientPixels(width, height, activeColors, points, scratchPixels)
         if (!hasInitialized) {
             frontBitmap.setPixels(scratchPixels, 0, width, 0, 0, width, height)
@@ -181,6 +181,7 @@ fun GradientField(
             val target = if (isFrontActive) backBitmap else frontBitmap
             target.setPixels(scratchPixels, 0, width, 0, 0, width, height)
         }
+        true
     }
 
     // Crossfade between track colors on change: skip first execution (F7-P1)

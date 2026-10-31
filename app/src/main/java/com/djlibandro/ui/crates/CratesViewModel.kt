@@ -8,8 +8,14 @@ import com.djlibandro.BuildConfig
 import com.djlibandro.crate.DjCrateExporter
 import com.djlibandro.data.db.dao.DownloadCrateWithCount
 import com.djlibandro.data.db.entity.DownloadCrateEntity
+import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.db.entity.TrackWithLinks
 import com.djlibandro.data.repo.DjRepository
+import com.djlibandro.data.soundcloud.SoundCloudClient
+import com.djlibandro.data.soundcloud.StreamResolver
+import com.djlibandro.player.AudioPlayer
+import com.djlibandro.player.ShuffleOrder
+import com.djlibandro.player.TrackPlaybackLauncher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -22,8 +28,45 @@ import kotlinx.coroutines.withContext
 
 class CratesViewModel(
     private val repository: DjRepository,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    val player: AudioPlayer? = null,
+    private val soundCloudClient: SoundCloudClient? = null,
+    private val streamResolver: StreamResolver? = null,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    val playbackController: com.djlibandro.player.PlaybackController = com.djlibandro.player.PlaybackController()
 ) : ViewModel() {
+
+    val shuffleOrder: ShuffleOrder get() = playbackController.shuffleOrder
+    private val playbackLauncher = if (player != null && streamResolver != null) {
+        TrackPlaybackLauncher(player, streamResolver, viewModelScope, ioDispatcher)
+    } else null
+
+    fun playShuffle(tracks: List<TrackEntity>) {
+        if (tracks.isEmpty()) return
+        val ids = tracks.map { it.id }
+        playbackController.setContext(
+            contextType = com.djlibandro.player.PlaybackContextType.CRATE,
+            ids = ids,
+            currentTrackId = null,
+            startShuffle = true
+        )
+        val firstId = playbackController.shuffleOrder.currentId ?: return
+        val firstTrack = tracks.find { it.id == firstId } ?: return
+        viewModelScope.launch(ioDispatcher) {
+            repository.setSetting("shuffle_enabled", "true")
+            playbackLauncher?.play(firstTrack)
+        }
+    }
+
+    fun playTrack(track: TrackEntity, allTracks: List<TrackEntity>? = null) {
+        if (allTracks != null) {
+            playbackController.setContext(
+                contextType = com.djlibandro.player.PlaybackContextType.CRATE,
+                ids = allTracks.map { it.id },
+                currentTrackId = track.id
+            )
+        }
+        playbackLauncher?.play(track)
+    }
 
     val crates: StateFlow<List<DownloadCrateWithCount>> = repository.getDownloadCratesWithCount()
         .stateIn(

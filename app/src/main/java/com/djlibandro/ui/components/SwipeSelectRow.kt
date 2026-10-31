@@ -45,6 +45,7 @@ fun SwipeSelectRow(
 ) {
     val currentOnSwipeSelect by rememberUpdatedState(onSwipeSelect)
     val haptic = LocalHapticFeedback.current
+    val hapticsEnabled = LocalHapticsEnabled.current
     val offsetX = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -76,7 +77,9 @@ fun SwipeSelectRow(
                         val currentVal = offsetX.value
                         val newOffset = (currentVal + dragAmount).coerceIn(-maxSwipePx, 0f)
                         if (currentVal > -thresholdPx && newOffset <= -thresholdPx) {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            if (hapticsEnabled) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
                             currentOnSwipeSelect()
                         }
                         if (newOffset != currentVal) {

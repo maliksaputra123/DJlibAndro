@@ -4,23 +4,19 @@ Panduan langkah-demi-langkah bagi pengembang dan QA untuk menjalankan rangkaian 
 
 ---
 
-## 1. Prasyarat Lingkungan
+## 1. Prasyarat Lingkungan & Matriks Perangkat (§0.2 & §0.3)
 
-1. **Perangkat Fisik:** Samsung Galaxy J7 Prime (`SM-G610F`), kabel data micro-USB terhubung langsung ke PC.
-2. **Konektivitas ADB:** Opsi pengembang (*Developer Options*) dan USB Debugging aktif serta terotorisasi.
-3. **Lokasi Eksekutabel ADB:** Terletak di `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`.
+1. **Perangkat Fisik (PHY-J7):** Samsung Galaxy J7 Prime (`SM-G610F`, Serial `3300dae0968f937b`), Android 8.1.0 (API 27), kabel data micro-USB terhubung langsung ke PC.
+2. **AVD J7 Profile (AVD-J7):** AVD `J7Prime_API27` (`emulator-5554`), Android 8.1.0 (API 27), resolusi 1080x1920, kepadatan 480 dpi, RAM 3 GB.
+3. **AVD Target SDK 36 (AVD-36):** AVD `Medium Phone` (`emulator-5556`), Android 16 (API 36).
+4. **Aturan Mutlak ADB:** Setiap perintah ADB/skrip WAJIB menggunakan argumen `-s <serial>` atau parameter `-Serial <serial>`.
+5. **Lokasi Eksekutabel ADB:** Terletak di `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`.
 
----
+### Batasan Pengujian Emulator vs Perangkat Fisik
 
-## 2. Pengecekan Awal Konektivitas
-
-Jalankan perintah berikut di PowerShell untuk memverifikasi kesiapan perangkat:
-
-```powershell
-$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
-& $adb devices -l
-# Verifikasi muncul perangkat serial 3300dae0968f937b dengan status 'device'
-```
+| Dapat Dibuktikan di Emulator | Tidak Dapat Dibuktikan di Emulator (Wajib `PHY-J7 ONLY`) |
+|---|---|
+| Logika aplikasi, state snapshot, penanganan gesture, pergeseran layout/flicker akibat rekomposisi atau padding, perilaku API Android 8.1 & API 36, uji destruktif (`uninstall`, `pm clear`, kill process, low-memory), data seeded (200 / 2.000 / 10.000 trek), uji instrumentasi Compose. | Angka kecepatan/jank absolut (CPU/GPU emulator diakselerasi host), konsumsi baterai, termal, pembunuh proses agresif Samsung OEM / Smart Manager, audio Bluetooth fisik, sensasi rabaan sentuh (*feel*). **Target jank dinilai pada PHY-J7 saja.** Gfxinfo emulator dicatat namun berlabel `EMULATOR-NOT-VALID-FOR-TARGET`. |
 
 ---
 

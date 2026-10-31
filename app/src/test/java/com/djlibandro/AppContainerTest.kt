@@ -45,5 +45,8 @@ class AppContainerTest {
 
         assertNotNull(container.audioPreviewPlayer)
         assertSame(container.audioPreviewPlayer, container.audioPreviewPlayer)
+
+        assertNotNull(container.playbackController)
+        assertSame(container.playbackController, container.playbackController)
     }
 }

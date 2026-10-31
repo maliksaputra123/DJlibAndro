@@ -4,6 +4,33 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
+## [1.6.0] - 2026-10-30
+
+### Ditambahkan
+- **Mesin Pemutaran Acak Spotify-Style (ShuffleOrder S1–S15):**
+  - Implementasi pure-Kotlin `player/ShuffleOrder.kt` dengan algoritma Fisher-Yates shuffle bag, menjamin 0 lagu berulang dalam satu putaran penuh.
+  - Heuristik *artist spread* (best effort) untuk menghindari pemutaran artis yang sama secara berurutan.
+  - Riwayat navigasi mundur (*history stack*): tombol Previous memutar kembali lagu yang baru saja didengar, dan me-restart lagu jika riwayat kosong.
+  - Penanganan mutasi daftar langsung (*live list changes*): lagu yang dihapus dibersihkan dari kantong acak tanpa merombak urutan lainnya, dan lagu baru disisipkan secara acak.
+  - Plafon kegagalan pemutaran (*failure ceiling*): menghentikan pemutaran otomatis setelah 3 kegagalan streaming beruntun untuk mencegah infinite loop.
+  - Tombol toggle Shuffle pada pemutar layar penuh (`ExpandablePlayer.kt`) dengan target sentuh ≥ 48dp, aksen `MusicRed`, indikator dot visual, dan semantik `Role.Switch`.
+  - Tombol Shuffle pada header daftar Antrean (`QueueScreen.kt`) dan detail Crate (`CrateDetailScreen.kt`) untuk memulai pemutaran acak langsung dari konteks daftar.
+  - Persistensi status acak across restart aplikasi via preferensi Room DB `shuffle_enabled`.
+- **Implementasi Lengkap Gerbang Keputusan Arsitektur G1–G8:**
+  - **G1:** Ekstraksi seluruh string antarmuka ke `app/src/main/res/values/strings.xml` dalam Bahasa Inggris baku tanpa teks campuran.
+  - **G3:** Layar Diagnostik lokal privat (`DiagnosticsScreen.kt`) terhubung dari Settings/About dengan fitur Lihat, Salin ke clipboard, dan Hapus log crash (retensi 7 hari, zero telemetri eksternal).
+  - **G4:** Pengaturan global Umpan Balik Haptik (`SettingsScreen.kt`) tersimpan persisten ke basis data, mengontrol tactile tick pada seleksi swipe (`SwipeSelectRow.kt`).
+  - **G6:** Pengemasan portabel DJ Crate desktop (`desktop/dist/DJCrate-portable.zip`, 18.96 MB) dilengkapi generator shortcut PowerShell (`scripts/desktop/Create-Shortcut.ps1`).
+  - **G7:** Pembersihan tuntas sisa kode warisan native/analisis audio lama.
+- **Pengerasan Keamanan & Privasi Android:**
+  - `PlaybackService` di-hardened dengan `android:exported="false"` di `AndroidManifest.xml`.
+  - Konfigurasi `data_extraction_rules.xml` dan `backup_rules.xml` mengecualikan berkas basis data `djlibandro.db` dari backup cloud publik.
+- **Lab Emulator Multi-Perangkat:**
+  - Pembuatan profil AVD Samsung Galaxy J7 Prime (`J7Prime_API27`, Android 8.1.0, API 27) dan verifikasi API 36 (`AVD-36`).
+  - Penambahan `DatabaseSeeder.kt` debug untuk pengujian deterministik 200 lagu.
+
+---
+
 ## [1.0.0] - 2026-10-29
 
 ### Ditambahkan

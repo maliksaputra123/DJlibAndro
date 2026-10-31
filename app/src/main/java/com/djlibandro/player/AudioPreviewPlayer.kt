@@ -50,6 +50,7 @@ interface AudioPlayer {
     fun playNext() { /* default no-op */ }
     fun playPrevious() { /* default no-op */ }
     fun setNavigationCallbacks(onNext: (() -> Unit)?, onPrevious: (() -> Unit)?) { /* default no-op */ }
+    fun setShuffleCallbacks(onGetShuffle: (() -> Boolean)?, onSetShuffle: ((Boolean) -> Unit)?) { /* default no-op */ }
 }
 
 @OptIn(UnstableApi::class)
@@ -70,6 +71,8 @@ class AudioPreviewPlayer(
 
     private var onNextCallback: (() -> Unit)? = null
     private var onPreviousCallback: (() -> Unit)? = null
+    private var onGetShuffleCallback: (() -> Boolean)? = null
+    private var onSetShuffleCallback: ((Boolean) -> Unit)? = null
     private var pendingSeekPositionMs: Long? = null
 
     private val _playerState = MutableStateFlow(PlayerState())
@@ -155,7 +158,9 @@ class AudioPreviewPlayer(
             val forwardingPlayer = DjForwardingPlayer(
                 player = player,
                 onNext = { playNext() },
-                onPrevious = { playPrevious() }
+                onPrevious = { playPrevious() },
+                onGetShuffleMode = { onGetShuffleCallback?.invoke() ?: false },
+                onSetShuffleMode = { enabled -> onSetShuffleCallback?.invoke(enabled) }
             )
 
             val sessionActivityIntent = Intent(context, MainActivity::class.java).apply {
@@ -179,6 +184,7 @@ class AudioPreviewPlayer(
                         .add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
                         .add(Player.COMMAND_SEEK_TO_PREVIOUS)
                         .add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+                        .add(Player.COMMAND_SET_SHUFFLE_MODE)
                         .build()
 
                     return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
@@ -341,6 +347,11 @@ class AudioPreviewPlayer(
     override fun setNavigationCallbacks(onNext: (() -> Unit)?, onPrevious: (() -> Unit)?) {
         this.onNextCallback = onNext
         this.onPreviousCallback = onPrevious
+    }
+
+    override fun setShuffleCallbacks(onGetShuffle: (() -> Boolean)?, onSetShuffle: ((Boolean) -> Unit)?) {
+        this.onGetShuffleCallback = onGetShuffle
+        this.onSetShuffleCallback = onSetShuffle
     }
 
     private fun startProgressTracker() {

@@ -101,12 +101,17 @@ Status: 100% DITINJAU (Seluruh berkas terdaftar, diaudit, dan diverifikasi)
 | 95 | `app/src/main/java/com/djlibandro/ui/theme/Shape.kt` | Token desain warna Apple Music dark, tipografi, dimensi | Ya | A2 / A7 | 100% kepatuhan tokens.md & larangan hex acak | `DesignTokensTest.kt` | DITINJAU |
 | 96 | `app/src/main/java/com/djlibandro/ui/theme/Theme.kt` | Token desain warna Apple Music dark, tipografi, dimensi | Ya | A2 / A7 | 100% kepatuhan tokens.md & larangan hex acak | `DesignTokensTest.kt` | DITINJAU |
 | 97 | `app/src/main/java/com/djlibandro/ui/theme/Type.kt` | Token desain warna Apple Music dark, tipografi, dimensi | Ya | A2 / A7 | 100% kepatuhan tokens.md & larangan hex acak | `DesignTokensTest.kt` | DITINJAU |
-| 98 | `desktop/app/main.py` | Entrypoint desktop pywebview & RPC bridge API | Ya | A4 / A5 | Bridge JS-Python & penanganan WebView2 | `test_api.py` | DITINJAU |
-| 99 | `desktop/app/__init__.py` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 100 | `desktop/app/core/crate_file.py` | Parser & sanitizer format .djcrate desktop | Ya | A4 / A7 | Whitelist regex ID, sanitasi URL & format My Tag | `test_crate_file.py` | DITINJAU |
-| 101 | `desktop/app/core/opener.py` | Pembuka batch tautan unduhan sekuensial dengan jeda | Ya | A4 / A5 | Loop sekuensial, jeda acak & mekanisme stop | `test_opener.py` | DITINJAU |
-| 102 | `desktop/app/core/store.py` | Penyimpanan lokal crate desktop & status opened | Ya | A4 / A7 | Proteksi path traversal 11 vektor & lock thread | `test_store.py` | DITINJAU |
-| 103 | `desktop/app/core/__init__.py` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 104 | `desktop/web/app.js` | Aset antarmuka web WebView2 (HTML/CSS/JS Apple Music) | Ya | A4 / A2 | Metrik DOM bebas scrollbar, CSS ellipsis R1 | `Appendix A R1 Probe` | DITINJAU |
-| 105 | `desktop/web/index.html` | Aset antarmuka web WebView2 (HTML/CSS/JS Apple Music) | Ya | A4 / A2 | Metrik DOM bebas scrollbar, CSS ellipsis R1 | `Appendix A R1 Probe` | DITINJAU |
-| 106 | `desktop/web/style.css` | Aset antarmuka web WebView2 (HTML/CSS/JS Apple Music) | Ya | A4 / A2 | Metrik DOM bebas scrollbar, CSS ellipsis R1 | `Appendix A R1 Probe` | DITINJAU |
+| 98 | `app/src/main/java/com/djlibandro/player/ShuffleOrder.kt` | Logika Spotify-style Shuffle bag, artist spread, history stack | Ya | A0 / A5 / A7 | TDD 15 unit test green, performa 10k < 20ms | `ShuffleOrderTest.kt` | DITINJAU |
+| 99 | `app/src/main/java/com/djlibandro/ui/diagnostics/DiagnosticsScreen.kt` | Layar diagnostik crash & sistem lokal offline 7 hari (G3) | Ya | A0 / A7 | Retensi lokal 7 hari, salin, bersihkan log | `CrashLoggerTest.kt` | DITINJAU |
+| 100 | `app/src/main/java/com/djlibandro/ui/settings/SettingsScreen.kt` | Layar pengaturan aplikasi, toggle haptik & diagnostik (G4) | Ya | A2 / A7 | Toggle haptik persisten & token styling | `UiComponentTest.kt` | DITINJAU |
+| 101 | `app/src/main/res/xml/backup_rules.xml` | Aturan backup cloud legacy eksklusi database (G1/Manifest) | Ya | A0 / A7 | Mengecualikan djlibandro.db dari cloud backup | `Lint Vital & Build` | DITINJAU |
+| 102 | `app/src/main/res/xml/data_extraction_rules.xml` | Aturan backup Android 12+ cloud/transfer (G1/Manifest) | Ya | A0 / A7 | Mengecualikan djlibandro.db dari cloud backup | `Lint Vital & Build` | DITINJAU |
+| 103 | `desktop/app/main.py` | Entrypoint desktop pywebview & RPC bridge API | Ya | A4 / A5 | Bridge JS-Python & penanganan WebView2 | `test_api.py` | DITINJAU |
+| 104 | `desktop/app/__init__.py` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
+| 105 | `desktop/app/core/crate_file.py` | Parser & sanitizer format .djcrate desktop | Ya | A4 / A7 | Whitelist regex ID, sanitasi URL & format My Tag | `test_crate_file.py` | DITINJAU |
+| 106 | `desktop/app/core/opener.py` | Pembuka batch tautan unduhan sekuensial dengan jeda | Ya | A4 / A5 | Loop sekuensial, jeda acak & mekanisme stop | `test_opener.py` | DITINJAU |
+| 107 | `desktop/app/core/store.py` | Penyimpanan lokal crate desktop & status opened | Ya | A4 / A7 | Proteksi path traversal 11 vektor & lock thread | `test_store.py` | DITINJAU |
+| 108 | `desktop/app/core/__init__.py` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
+| 109 | `desktop/web/app.js` | Aset antarmuka web WebView2 (HTML/CSS/JS Apple Music) | Ya | A4 / A2 | Metrik DOM bebas scrollbar, CSS ellipsis R1 | `Appendix A R1 Probe` | DITINJAU |
+| 110 | `desktop/web/index.html` | Aset antarmuka web WebView2 (HTML/CSS/JS Apple Music) | Ya | A4 / A2 | Metrik DOM bebas scrollbar, CSS ellipsis R1 | `Appendix A R1 Probe` | DITINJAU |
+| 111 | `desktop/web/style.css` | Aset antarmuka web WebView2 (HTML/CSS/JS Apple Music) | Ya | A4 / A2 | Metrik DOM bebas scrollbar, CSS ellipsis R1 | `Appendix A R1 Probe` | DITINJAU |

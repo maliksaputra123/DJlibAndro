@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.ManageAccounts
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -52,11 +53,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.R
 import com.djlibandro.crash.CrashLogger
 import com.djlibandro.data.db.entity.SourceEntity
 import com.djlibandro.ui.components.EmptyState
@@ -77,6 +80,7 @@ import java.util.Locale
 fun SourcesScreen(
     viewModel: SourcesViewModel,
     onNavigateBack: () -> Unit,
+    onNavigateToSettings: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val sources by viewModel.sources.collectAsState()
@@ -128,36 +132,52 @@ fun SourcesScreen(
                 )
             }
 
-            // Add source pill button
-            Box(
-                modifier = Modifier
-                    .padding(end = 8.dp)
-                    .clip(RadiusPill)
-                    .background(MusicRed)
-                    .clickable(role = Role.Button) {
-                        viewModel.clearDialogState()
-                        showAddDialog = true
-                    }
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
-                    .sizeIn(minHeight = 36.dp),
-                contentAlignment = Alignment.Center
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                IconButton(
+                    onClick = onNavigateToSettings,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Add,
-                        contentDescription = null,
-                        tint = TextPrimary,
-                        modifier = Modifier.size(16.dp)
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = "Settings",
+                        tint = TextPrimary
                     )
-                    Text(
-                        text = "Add",
-                        color = TextPrimary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                }
+
+                // Add source pill button
+                Box(
+                    modifier = Modifier
+                        .padding(end = 8.dp)
+                        .clip(RadiusPill)
+                        .background(MusicRed)
+                        .clickable(role = Role.Button) {
+                            viewModel.clearDialogState()
+                            showAddDialog = true
+                        }
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .sizeIn(minHeight = 36.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Add,
+                            contentDescription = null,
+                            tint = TextPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "Add",
+                            color = TextPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
         }
@@ -267,12 +287,12 @@ fun SourcesScreen(
                         sourceToDelete = null
                     }
                 ) {
-                    Text("Delete", color = MusicRed, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.action_delete), color = MusicRed, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { sourceToDelete = null }) {
-                    Text("Cancel", color = TextSecondary)
+                    Text(stringResource(R.string.action_cancel), color = TextSecondary)
                 }
             }
         )
@@ -416,7 +436,7 @@ private fun AddSourceDialog(
                 OutlinedTextField(
                     value = inputUrl,
                     onValueChange = { inputUrl = it },
-                    placeholder = { Text("https://soundcloud.com/...", color = TextSecondary, fontSize = 13.sp) },
+                    placeholder = { Text(stringResource(R.string.sources_url_example), color = TextSecondary, fontSize = 13.sp) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = TextPrimary,
@@ -429,7 +449,7 @@ private fun AddSourceDialog(
                 )
 
                 Text(
-                    text = "Example: soundcloud.com/artistname or soundcloud.com/artistname/likes",
+                    text = stringResource(R.string.sources_example_caption),
                     color = TextSecondary,
                     fontSize = 11.sp,
                     modifier = Modifier.padding(top = 4.dp, start = 4.dp)
@@ -526,13 +546,13 @@ private fun AddSourceDialog(
                         )
                     }
                 ) {
-                    Text("Save Source", color = MusicRed, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.action_save_source), color = MusicRed, fontWeight = FontWeight.SemiBold)
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = TextSecondary)
+                Text(stringResource(R.string.action_cancel), color = TextSecondary)
             }
         }
     )

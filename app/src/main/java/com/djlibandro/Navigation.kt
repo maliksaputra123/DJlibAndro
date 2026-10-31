@@ -42,16 +42,19 @@ import kotlinx.coroutines.launch
 import com.djlibandro.ui.components.AppBottomBar
 import com.djlibandro.ui.components.AppTab
 import com.djlibandro.ui.components.ExpandablePlayer
+import com.djlibandro.ui.components.LocalHapticsEnabled
 import com.djlibandro.ui.components.LocalListBottomInset
 import com.djlibandro.ui.components.ListStateStore
 import com.djlibandro.ui.components.shouldMoveToQueueOnDownload
 import com.djlibandro.ui.crates.CratesScreen
 import com.djlibandro.ui.crates.CrateDetailScreen
 import com.djlibandro.ui.crates.CratesViewModel
+import com.djlibandro.ui.diagnostics.DiagnosticsScreen
 import com.djlibandro.ui.inbox.InboxScreen
 import com.djlibandro.ui.inbox.InboxViewModel
 import com.djlibandro.ui.library.LibraryScreen
 import com.djlibandro.ui.queue.QueueScreen
+import com.djlibandro.ui.settings.SettingsScreen
 import com.djlibandro.ui.sources.SourcesScreen
 import com.djlibandro.ui.sources.SourcesViewModel
 import com.djlibandro.ui.theme.BgBlack
@@ -78,21 +81,52 @@ fun MainNavigation(
 
     val playerState by container.audioPreviewPlayer.playerState.collectAsState()
     val hasTrack by remember { derivedStateOf { playerState.currentTrack != null } }
+    val coroutineScope = rememberCoroutineScope()
 
-    androidx.compose.runtime.LaunchedEffect(selectedTab, inboxViewModel, queueViewModel, libraryViewModel) {
+    androidx.compose.runtime.LaunchedEffect(container) {
+        container.repository.getSettingFlow("shuffle_enabled").collect { value ->
+            val enabled = value == "true"
+            if (container.playbackController.isShuffleEnabled != enabled) {
+                container.playbackController.toggleShuffle(enabled)
+            }
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(container, inboxViewModel, queueViewModel, libraryViewModel, cratesViewModel) {
         container.audioPreviewPlayer.setNavigationCallbacks(
             onNext = {
-                when (selectedTab) {
-                    AppTab.INBOX -> inboxViewModel.playNext()
-                    AppTab.QUEUE -> queueViewModel.playNext()
-                    AppTab.LIBRARY -> libraryViewModel.playNext()
+                coroutineScope.launch {
+                    val currentId = container.audioPreviewPlayer.playerState.value.currentTrack?.id
+                    val nextId = container.playbackController.nextId(currentId) ?: return@launch
+                    val nextTrack = container.repository.getTrackById(nextId) ?: return@launch
+                    when (container.playbackController.activeContextType) {
+                        com.djlibandro.player.PlaybackContextType.INBOX -> inboxViewModel.playPreview(nextTrack)
+                        com.djlibandro.player.PlaybackContextType.QUEUE -> queueViewModel.playPreview(nextTrack)
+                        com.djlibandro.player.PlaybackContextType.LIBRARY -> libraryViewModel.playPreview(nextTrack)
+                        com.djlibandro.player.PlaybackContextType.CRATE -> cratesViewModel.playTrack(nextTrack)
+                    }
                 }
             },
             onPrevious = {
-                when (selectedTab) {
-                    AppTab.INBOX -> inboxViewModel.playPrevious()
-                    AppTab.QUEUE -> queueViewModel.playPrevious()
-                    AppTab.LIBRARY -> libraryViewModel.playPrevious()
+                coroutineScope.launch {
+                    val currentId = container.audioPreviewPlayer.playerState.value.currentTrack?.id
+                    val prevId = container.playbackController.previousId(currentId) ?: return@launch
+                    val prevTrack = container.repository.getTrackById(prevId) ?: return@launch
+                    when (container.playbackController.activeContextType) {
+                        com.djlibandro.player.PlaybackContextType.INBOX -> inboxViewModel.playPreview(prevTrack)
+                        com.djlibandro.player.PlaybackContextType.QUEUE -> queueViewModel.playPreview(prevTrack)
+                        com.djlibandro.player.PlaybackContextType.LIBRARY -> libraryViewModel.playPreview(prevTrack)
+                        com.djlibandro.player.PlaybackContextType.CRATE -> cratesViewModel.playTrack(prevTrack)
+                    }
+                }
+            }
+        )
+        container.audioPreviewPlayer.setShuffleCallbacks(
+            onGetShuffle = { container.playbackController.isShuffleEnabled },
+            onSetShuffle = { enabled ->
+                container.playbackController.toggleShuffle(enabled)
+                coroutineScope.launch {
+                    container.repository.setSetting("shuffle_enabled", if (enabled) "true" else "false")
                 }
             }
         )
@@ -103,12 +137,21 @@ fun MainNavigation(
     val libraryListState = rememberLazyListState()
 
     val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
     val downloadLinks by remember(container) {
         container.audioPreviewPlayer.playerState
             .map { it.currentTrack?.id }.distinctUntilChanged()
             .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else container.repository.getDownloadLinksForTrack(id) }
     }.collectAsState(initial = emptyList())
+
+    val hapticsEnabled by remember(container) {
+        container.repository.getSettingFlow("haptics_enabled")
+            .map { it != "false" }
+    }.collectAsState(initial = true)
+
+    val isShuffleEnabled by remember(container) {
+        container.repository.getSettingFlow("shuffle_enabled")
+            .map { it == "true" }
+    }.collectAsState(initial = false)
 
     NavDisplay(
         backStack = backStack,
@@ -135,7 +178,10 @@ fun MainNavigation(
                             bottomBarHeight = innerPadding.calculateBottomPadding(),
                             hasTrack = hasTrack
                         )
-                        CompositionLocalProvider(LocalListBottomInset provides bottomPadding) {
+                        CompositionLocalProvider(
+                            LocalListBottomInset provides bottomPadding,
+                            LocalHapticsEnabled provides hapticsEnabled
+                        ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -174,6 +220,14 @@ fun MainNavigation(
                             onSeekTo = { posMs -> container.audioPreviewPlayer.seekTo(posMs) },
                             bottomBarHeight = bottomBarHeight,
                             downloadLinks = downloadLinks,
+                            isShuffleEnabled = isShuffleEnabled,
+                            onToggleShuffle = {
+                                val nextState = !isShuffleEnabled
+                                container.playbackController.toggleShuffle(nextState)
+                                coroutineScope.launch {
+                                    container.repository.setSetting("shuffle_enabled", if (nextState) "true" else "false")
+                                }
+                            },
                             onDownloadLinkClick = { link ->
                                 try {
                                     val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(link.url)).apply {
@@ -203,6 +257,29 @@ fun MainNavigation(
             entry<SourcesNavKey> {
                 SourcesScreen(
                     viewModel = sourcesViewModel,
+                    onNavigateBack = {
+                        backStack.removeLastOrNull()
+                    },
+                    onNavigateToSettings = {
+                        backStack.add(SettingsNavKey)
+                    }
+                )
+            }
+
+            entry<SettingsNavKey> {
+                SettingsScreen(
+                    repository = container.repository,
+                    onNavigateBack = {
+                        backStack.removeLastOrNull()
+                    },
+                    onNavigateToDiagnostics = {
+                        backStack.add(DiagnosticsNavKey)
+                    }
+                )
+            }
+
+            entry<DiagnosticsNavKey> {
+                DiagnosticsScreen(
                     onNavigateBack = {
                         backStack.removeLastOrNull()
                     }

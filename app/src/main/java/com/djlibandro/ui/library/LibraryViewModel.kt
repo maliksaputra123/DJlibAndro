@@ -42,7 +42,8 @@ class LibraryViewModel(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
     private val streamResolver: StreamResolver = StreamResolver(soundCloudClient),
-    private val searchDebounceMillis: Long = 250L
+    private val searchDebounceMillis: Long = 250L,
+    val playbackController: com.djlibandro.player.PlaybackController = com.djlibandro.player.PlaybackController()
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -116,6 +117,14 @@ class LibraryViewModel(
         started = SharingStarted.Eagerly,
         initialValue = emptyList()
     )
+
+    init {
+        viewModelScope.launch {
+            orderedIds.collect { ids ->
+                playbackController.updateIds(com.djlibandro.player.PlaybackContextType.LIBRARY, ids)
+            }
+        }
+    }
 
     val playerState: StateFlow<PlayerState> = player.playerState
 

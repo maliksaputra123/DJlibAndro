@@ -12,6 +12,7 @@ import com.djlibandro.data.soundcloud.StreamResolutionResult
 import com.djlibandro.data.soundcloud.StreamResolver
 import com.djlibandro.player.AudioPlayer
 import com.djlibandro.player.PlayerState
+import com.djlibandro.player.ShuffleOrder
 import com.djlibandro.player.TrackPlaybackLauncher
 import com.djlibandro.player.nextPlayIndex
 import com.djlibandro.player.previousPlayIndex
@@ -31,7 +32,8 @@ class QueueViewModel(
     private val soundCloudClient: SoundCloudClient,
     private val linkValidator: LinkValidator,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val streamResolver: StreamResolver = StreamResolver(soundCloudClient)
+    private val streamResolver: StreamResolver = StreamResolver(soundCloudClient),
+    val playbackController: com.djlibandro.player.PlaybackController = com.djlibandro.player.PlaybackController()
 ) : ViewModel() {
 
     val pagedTracks: Flow<PagingData<TrackWithLinks>> = repository.getQueueTracksPaged()
@@ -49,6 +51,41 @@ class QueueViewModel(
     private val playbackLauncher = TrackPlaybackLauncher(player, streamResolver, viewModelScope, ioDispatcher)
     private var lastIndex: Int = -1
     private var lastTrackId: Long? = null
+    val shuffleOrder: ShuffleOrder get() = playbackController.shuffleOrder
+
+    init {
+        viewModelScope.launch {
+            repository.getSettingFlow("shuffle_enabled").collect { value ->
+                val enabled = value == "true"
+                if (playbackController.shuffleOrder.isEnabled != enabled) {
+                    playbackController.toggleShuffle(enabled)
+                }
+            }
+        }
+        viewModelScope.launch {
+            orderedIds.collect { ids ->
+                playbackController.updateIds(com.djlibandro.player.PlaybackContextType.QUEUE, ids)
+            }
+        }
+    }
+
+    fun playShuffle() {
+        val currentIds = orderedIds.value
+        if (currentIds.isEmpty()) return
+        playbackController.setContext(
+            contextType = com.djlibandro.player.PlaybackContextType.QUEUE,
+            ids = currentIds,
+            currentTrackId = null,
+            startShuffle = true
+        )
+        val firstId = playbackController.shuffleOrder.currentId ?: return
+        lastTrackId = firstId
+        viewModelScope.launch(ioDispatcher) {
+            repository.setSetting("shuffle_enabled", "true")
+            val firstTrack = repository.getTrackById(firstId) ?: return@launch
+            playbackLauncher.play(firstTrack)
+        }
+    }
 
     fun playPreview(track: TrackEntity) {
         val idx = orderedIds.value.indexOf(track.id)
@@ -56,6 +93,11 @@ class QueueViewModel(
             lastIndex = idx
             lastTrackId = track.id
         }
+        playbackController.setContext(
+            contextType = com.djlibandro.player.PlaybackContextType.QUEUE,
+            ids = orderedIds.value,
+            currentTrackId = track.id
+        )
         playbackLauncher.play(track)
     }
 
@@ -63,10 +105,14 @@ class QueueViewModel(
         val currentIds = orderedIds.value
         if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
-        val effectiveLastIndex = if (currentId != null && currentId == lastTrackId) lastIndex else -1
-        val nextIdx = nextPlayIndex(currentIds, currentId, effectiveLastIndex) ?: return
-        lastIndex = nextIdx
-        val nextId = currentIds[nextIdx]
+        if (playbackController.activeContextType != com.djlibandro.player.PlaybackContextType.QUEUE || playbackController.currentIds != currentIds) {
+            playbackController.setContext(
+                contextType = com.djlibandro.player.PlaybackContextType.QUEUE,
+                ids = currentIds,
+                currentTrackId = currentId
+            )
+        }
+        val nextId = playbackController.nextId(currentId) ?: return
         lastTrackId = nextId
         viewModelScope.launch(ioDispatcher) {
             val nextTrack = repository.getTrackById(nextId) ?: return@launch
@@ -78,10 +124,14 @@ class QueueViewModel(
         val currentIds = orderedIds.value
         if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
-        val effectiveLastIndex = if (currentId != null && currentId == lastTrackId) lastIndex else -1
-        val prevIdx = previousPlayIndex(currentIds, currentId, effectiveLastIndex) ?: return
-        lastIndex = prevIdx
-        val prevId = currentIds[prevIdx]
+        if (playbackController.activeContextType != com.djlibandro.player.PlaybackContextType.QUEUE || playbackController.currentIds != currentIds) {
+            playbackController.setContext(
+                contextType = com.djlibandro.player.PlaybackContextType.QUEUE,
+                ids = currentIds,
+                currentTrackId = currentId
+            )
+        }
+        val prevId = playbackController.previousId(currentId) ?: return
         lastTrackId = prevId
         viewModelScope.launch(ioDispatcher) {
             val prevTrack = repository.getTrackById(prevId) ?: return@launch

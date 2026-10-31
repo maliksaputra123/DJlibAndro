@@ -42,7 +42,8 @@ class InboxViewModel(
     private val soundCloudClient: SoundCloudClient,
     val linkValidator: LinkValidator,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val streamResolver: StreamResolver = StreamResolver(soundCloudClient)
+    private val streamResolver: StreamResolver = StreamResolver(soundCloudClient),
+    val playbackController: com.djlibandro.player.PlaybackController = com.djlibandro.player.PlaybackController()
 ) : ViewModel() {
 
     private val _selectedAccount = MutableStateFlow<InboxAccountItem?>(null)
@@ -151,6 +152,14 @@ class InboxViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    init {
+        viewModelScope.launch {
+            orderedIds.collect { ids ->
+                playbackController.updateIds(com.djlibandro.player.PlaybackContextType.INBOX, ids)
+            }
+        }
+    }
+
     fun selectAccount(account: InboxAccountItem?) {
         _selectedAccount.value = account
         _selectedKind.value = null
@@ -230,6 +239,11 @@ class InboxViewModel(
             lastIndex = idx
             lastTrackId = track.id
         }
+        playbackController.setContext(
+            contextType = com.djlibandro.player.PlaybackContextType.INBOX,
+            ids = orderedIds.value,
+            currentTrackId = track.id
+        )
         playbackLauncher.play(track)
     }
 
@@ -259,10 +273,14 @@ class InboxViewModel(
         val currentIds = orderedIds.value
         if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
-        val effectiveLastIndex = if (currentId != null && currentId == lastTrackId) lastIndex else -1
-        val nextIdx = nextPlayIndex(currentIds, currentId, effectiveLastIndex) ?: return
-        lastIndex = nextIdx
-        val nextId = currentIds[nextIdx]
+        if (playbackController.activeContextType != com.djlibandro.player.PlaybackContextType.INBOX || playbackController.currentIds != currentIds) {
+            playbackController.setContext(
+                contextType = com.djlibandro.player.PlaybackContextType.INBOX,
+                ids = currentIds,
+                currentTrackId = currentId
+            )
+        }
+        val nextId = playbackController.nextId(currentId) ?: return
         lastTrackId = nextId
         viewModelScope.launch(ioDispatcher) {
             val nextTrack = repository.getTrackById(nextId) ?: return@launch
@@ -274,10 +292,14 @@ class InboxViewModel(
         val currentIds = orderedIds.value
         if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
-        val effectiveLastIndex = if (currentId != null && currentId == lastTrackId) lastIndex else -1
-        val prevIdx = previousPlayIndex(currentIds, currentId, effectiveLastIndex) ?: return
-        lastIndex = prevIdx
-        val prevId = currentIds[prevIdx]
+        if (playbackController.activeContextType != com.djlibandro.player.PlaybackContextType.INBOX || playbackController.currentIds != currentIds) {
+            playbackController.setContext(
+                contextType = com.djlibandro.player.PlaybackContextType.INBOX,
+                ids = currentIds,
+                currentTrackId = currentId
+            )
+        }
+        val prevId = playbackController.previousId(currentId) ?: return
         lastTrackId = prevId
         viewModelScope.launch(ioDispatcher) {
             val prevTrack = repository.getTrackById(prevId) ?: return@launch
