@@ -1,6 +1,38 @@
 # BUKU CAKUPAN AUDIT KODE SUMBER (100% ACCOUNTABILITY)
-Tanggal Audit Selesai: 2026-10-29
+Tanggal Audit Selesai: 2026-10-29 (Diperbarui Siklus 3: 2026-11-01)
 Status: 100% DITINJAU (Seluruh berkas terdaftar, diaudit, dan diverifikasi)
+
+## Rekonsiliasi Penghitungan Berkas (Ground-Truth Recount vs `git ls-files` — F13)
+
+Tabel katalog produksi di bawah mencatat **111 berkas sumber produksi utama** (terdiri dari 98 berkas Kotlin `app/src/main/java`, 2 aturan XML cadangan, 6 modul Python `desktop/app`, 3 aset web `desktop/web`, dan 2 skrip desktop).
+
+Penghitungan lengkap terhadap seluruh indeks repositori (`git ls-files` pada commit `ad571e1` dan cabang aktif) mencakup **195 berkas kode sumber, skrip, dan markup**:
+- **157 berkas Kotlin (`.kt`)**:
+  - 98 berkas aplikasi produksi (`app/src/main/java`)
+  - 1 berkas seeder debug terisolasi (`app/src/debug/java`)
+  - 4 berkas tes instrumentasi Compose (`app/src/androidTest/java`)
+  - 54 berkas tes unit JVM (`app/src/test/java`)
+- **17 berkas Python (`.py`)**:
+  - 6 modul inti desktop (`desktop/app`)
+  - 9 modul tes desktop (`desktop/tests`)
+  - 2 skrip CLI ekstraksi/pengujian (`scripts/`)
+- **10 berkas XML (`.xml`)**:
+  - 2 AndroidManifest (`app/src/main`, `app/src/debug`)
+  - 2 aturan ekstraksi data/backup (`backup_rules.xml`, `data_extraction_rules.xml`)
+  - 6 berkas resource nilai dan grafis (`strings.xml`, `ic_launcher.xml`, dll)
+- **8 berkas PowerShell (`.ps1`)**:
+  - 5 skrip pengujian ADB aktif (`scripts/uji_adb/`)
+  - 3 skrip build, shortcut, dan packaging desktop (`desktop/package_portable.ps1`, `scripts/desktop/Create-Shortcut.ps1`, dll)
+- **3 berkas Web Frontend Desktop**:
+  - 1 berkas stylesheet CSS (`desktop/web/style.css`)
+  - 1 berkas skrip JavaScript (`desktop/web/app.js`)
+  - 1 berkas markup HTML (`desktop/web/index.html`)
+
+Total: **195 berkas kode/skrip** (ditambah berkas konfigurasi Gradle, skema JSON Room, dan dokumentasi Markdown).
+
+---
+
+## Tabel Katalog Berkas Produksi (111 Berkas)
 
 | No | File Path | Tanggung Jawab Utama | Dipakai di Produksi? | Diaudit Oleh | Temuan / Remediasi | Pengujian Penutup | Status |
 |---|---|---|---|---|---|---|---|

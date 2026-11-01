@@ -25,8 +25,17 @@ Aturan struktural berikut terkunci secara default:
 1. Bidang BPM dan Key tetap dihapus dan dilarang dikembalikan.
 2. Selesainya pemutaran satu trek memicu pemutaran sekuensial trek berikutnya secara instan.
 3. Tindakan Scan di dalam satu akun memindai seluruh sumber konfigurasi akun tersebut.
-4. Tidak ada backup/restore otomatis untuk database Perpustakaan utama.
+4. Tidak ada fitur backup/restore di dalam aplikasi (in-app manual UI) untuk database Perpustakaan utama. Pencadangan tingkat sistem operasi (Google Cloud Backup, Device-to-Device Transfer, dan ADB backup) untuk database `djlibandro.db` diizinkan dan aktif demi keselamatan data (Charter C36, Disetujui Malik 2026-10-31).
 5. Unduhan Crate terpisah dari crate Perpustakaan.
 6. Migrasi SQLite Room wajib eksplisit dan non-destruktif (dilarang menggunakan `fallbackToDestructiveMigration`).
 
 *Protokol Perubahan:* Modifikasi hanya diizinkan melalui RFC formal di `docs\koordinasi\RFC-<topik>.md` dengan persetujuan tertulis dari Malik.
+
+---
+
+## 3. Log Amandemen Keputusan Terkunci
+
+| Tanggal | Target | Perubahan & Keputusan | Dasar Keputusan & Otorisasi |
+|---|---|---|---|
+| **2026-10-31** | Klausul Kunci Fleksibel #4 (`docs/KEPUTUSAN.md`, `backup_rules.xml`, `data_extraction_rules.xml`) | Mengklarifikasi bahwa batasan hanya berlaku untuk fitur/UI cadangan manual di dalam aplikasi (*in-app backup/restore UI*). Pencadangan tingkat sistem operasi (Android Auto Backup / Google Cloud Backup, Device-to-Device Transfer, dan `adb backup`) untuk `djlibandro.db` dan `djlibandro.db-wal` diizinkan dan diaktifkan. Berkas sementara SQLite shared memory (`djlibandro.db-shm`) tetap dikecualikan. | **Charter C36 (APPROVED by Malik 2026-10-31)** / Priority Fix F2. Bertujuan memulihkan *safety net* Law 3 (Zero-Data-Loss Backup Protocol) pada Android 8.1 / API 27 (Samsung J7 Prime) dan Android 12+ (API 31+). |
+

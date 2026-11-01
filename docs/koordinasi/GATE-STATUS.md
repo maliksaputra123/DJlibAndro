@@ -1,9 +1,9 @@
 # STATUS GERBANG KEPUTUSAN ARSITEKTUR & PRODUK (G1 – G8)
-Tanggal: 2026-10-30
-Siklus: Siklus 2 (Fase C3)
-Status: IMPLEMENTED & VERIFIED
+Tanggal: 2026-11-01
+Siklus: Siklus 3 (Audit & Pengerasan F9–F15)
+Status: G1–G7 PROVEN; G8 & Biner Rilis PENDING-PHY
 
-Dokumen ini memverifikasi implementasi 8 Gerbang Keputusan Arsitektur (G1–G8) yang sebelumnya diklaim di Siklus 1 namun teridentifikasi tidak memiliki bukti kode lengkap pada Audit Siklus 1 (V8).
+Dokumen ini mencatat status verifikasi aktual ground-truth dari 8 Gerbang Keputusan Arsitektur (G1–G8) dan Biner Rilis sesuai ketentuan TOTAL_AUDIT_PROMPT.md Part IV.3 (F9, F12).
 
 ---
 
@@ -11,27 +11,29 @@ Dokumen ini memverifikasi implementasi 8 Gerbang Keputusan Arsitektur (G1–G8) 
 
 | Gerbang | Domain | Status | Bukti Kode & Lokasi Implementasi |
 |---|---|---|---|
-| **G1** | Bahasa & Lokalisasi | **IMPLEMENTED** | `app/src/main/res/values/strings.xml:1-85` (55+ entri string UI bahasa Inggris baku), UI bebas string campuran. |
-| **G2** | Penanganan Pesan Error | **IMPLEMENTED** | `SourcesViewModel.kt:70-85`, `QueueViewModel.kt:60-75`, `ExpandablePlayer.kt:184` (Pesan ramah & solutif, zero stack trace/raw HTTP error). |
-| **G3** | Telemetri & Layar Diagnostik | **IMPLEMENTED** | `CrashLogger.kt:18-95` (retensi 7 hari, offline-only), `DiagnosticsScreen.kt:1-180` (Lihat, Salin, Hapus), `AndroidManifest.xml` (PlaybackService unexported, no network telemetry). |
-| **G4** | Haptik & Pengaturan Global | **IMPLEMENTED** | `SwipeSelectRow.kt:77-83` (HapticFeedbackType.TextHandleMove), `SettingsScreen.kt:98-155` (toggle Switch), `ListInsets.kt:7` (`LocalHapticsEnabled`), Room DB setting key `haptics_enabled`. |
-| **G5** | Tema Gelap Desktop | **IMPLEMENTED** | `desktop/web/style.css:1-40` (`#000000` canvas, `#1D1D1F` surface, `#F5F5F7` text), paritas 1:1 Apple Music tokens. |
-| **G6** | Pengemasan Desktop Portabel | **IMPLEMENTED** | `scripts/desktop/Create-Shortcut.ps1:1-32`, `desktop/package_portable.ps1:1-35`, arsip `desktop/dist/DJCrate-portable.zip` (18.96 MB terverifikasi). |
-| **G7** | Pembersihan Kode Audio Mati | **IMPLEMENTED** | `native/essentia-lite` tidak ada di workspace (`Test-Path native` = False), modul `analysis/*` tidak ada, zero externalNativeBuild di `app/build.gradle.kts`. |
-| **G8** | Verifikasi Otomatis Penuh | **IMPLEMENTED** | 337 JVM unit test, 52 desktop test, Compose UI instrumented test di AVD-J7 (`MainScreenTest`), test suite ADB (`run_smoke_test.ps1`, `test_b1_swipe.ps1`, `test_b2_wizard.ps1`). |
+| **G1** | Bahasa & Lokalisasi | **IMPLEMENTED-EXCEPT-WIZARD** | `app/src/main/res/values/strings.xml` (150+ entri string UI bahasa Inggris baku), UI bebas string campuran. Konten wizard terdokumentasi di `docs/design/strings-id-en.md` menunggu validasi Malik (PERLU MALIK). |
+| **G2** | Penanganan Pesan Error | **PROVEN** | `SourcesViewModel.kt:70-85`, `QueueViewModel.kt:60-75`, `ExpandablePlayer.kt:184` (Pesan ramah & solutif, zero stack trace/raw HTTP error). |
+| **G3** | Telemetri & Layar Diagnostik | **PROVEN** | `CrashLogger.kt:18-95` (retensi 7 hari, offline-only), `DiagnosticsScreen.kt:1-180` (Lihat, Salin, Hapus), `AndroidManifest.xml` (PlaybackService unexported, no network telemetry). |
+| **G4** | Haptik & Pengaturan Global | **PROVEN** | `SwipeSelectRow.kt:77-83` (HapticFeedbackType.TextHandleMove), `SettingsScreen.kt:98-155` (toggle Switch), `ListInsets.kt:7` (`LocalHapticsEnabled`), Room DB setting key `haptics_enabled`. |
+| **G5** | Tema Gelap Desktop | **PROVEN** | `desktop/web/style.css:1-40` (`#000000` canvas, `#1D1D1F` surface, `#F5F5F7` text, `#FA243C` aksen), paritas 1:1 Apple Music design tokens. |
+| **G6** | Pengemasan Desktop Portabel | **PROVEN** | `scripts/desktop/Create-Shortcut.ps1:1-32`, `desktop/package_portable.ps1:1-35`, arsip `desktop/dist/DJCrate-portable.zip` (18.96 MB terverifikasi). |
+| **G7** | Pembersihan Kode Audio Mati | **PROVEN** | `native/essentia-lite` tidak ada di workspace (`Test-Path native` = False), modul `analysis/*` tidak ada, method BPM/Key mati di `TrackDao.kt` & `DjRepository.kt` dipangkas bersih, kolom Room DB v5 dipertahankan. |
+| **G8** | Verifikasi Otomatis Penuh | **PENDING-PHY** | 381 JVM unit test lulus, 52 desktop test (51 lulus, 1 dilewati), 15 connected test lulus di AVD-J7. Menunggu verifikasi sentuhan akhir pada perangkat fisik HP J7 (`3300dae0968f937b`). Metrik emulator berstatus INFORMATIONAL. |
+| **Biner Rilis** | Rilis Komersial v1.6.0 (22) | **PENDING-PHY** | APK rilis `app/build/outputs/apk/release/djlibandro-v1.6.0-build22-release.apk` (ARM-only, zero debug seeder, signature v2). Menunggu pengujian fisik oleh Malik di HP J7. |
 
 ---
 
 ## Rincian Bukti & Verifikasi Tiap Gerbang
 
 ### G1: Bahasa & Lokalisasi
-- **Sebelum C3:** `app/src/main/res/values/strings.xml` hanya memiliki 1 baris (`app_name`).
-- **Sesudah C3:** `app/src/main/res/values/strings.xml` memuat seluruh string terstruktur dalam Bahasa Inggris idiomatik:
+- **Status**: `IMPLEMENTED-EXCEPT-WIZARD` (per Charter C13 & F7)
+- `app/src/main/res/values/strings.xml` memuat seluruh string antarmuka bahasa Inggris baku:
   - Navigasi & Tab: `tab_inbox`, `tab_queue`, `tab_library`, `tab_crates`
   - Aksi Umum: `action_back`, `action_cancel`, `action_delete`, `action_save`, `action_add`, `action_done`, `action_refresh`, dll.
   - Pemutar: `player_play`, `player_pause`, `player_next`, `player_previous`, `player_shuffle`, dll.
   - Layar & Dialog: `inbox_*`, `queue_*`, `library_*`, `sources_*`, `crates_*`, `settings_*`, `diagnostics_*`.
-- Seluruh dokumen teknis dan laporan arsitektur tetap ditulis dalam Bahasa Indonesia.
+  - Settings Screen Version & Copy: Versi terikat dinamis ke `BuildConfig.VERSION_NAME` via `R.string.settings_version_format` dan tagline privasi non-telemetri via `R.string.settings_about_tagline` ("No analytics. Logs stay on this device.").
+- Konten teks wizard MyTag (Genre, Energy, Vocal, Status) dimapping pada tabel dwibahasa `docs/design/strings-id-en.md` menunggu konfirmasi Malik sebelum integrasi biner rilis.
 
 ### G2: Penanganan Pesan Error
 - Penanganan error pada pengunduhan audio dan navigasi tautan:
@@ -45,7 +47,7 @@ Dokumen ini memverifikasi implementasi 8 Gerbang Keputusan Arsitektur (G1–G8) 
 - Layar Diagnostik: `app/src/main/java/com/djlibandro/ui/diagnostics/DiagnosticsScreen.kt`
   - Memungkinkan pengguna untuk melihat log, menyalin seluruh log ke clipboard, dan menghapus log secara permanen.
 - Navigasi: Dapat diakses langsung dari `SettingsScreen.kt` menu `SYSTEM & PRIVACY` -> `Diagnostics & Crash Logs`.
-- Keamanan: Zero SDK analitik pihak ketiga (tidak ada Firebase Analytics, Sentry, Mixpanel, dll). Layanan `PlaybackService` di-set `android:exported="false"`.
+- Keamanan: Zero SDK analitik pihak ketiga (tidak ada Firebase Analytics, Sentry, Mixpanel, dll). Layanan `PlaybackService` diatur `android:exported="false"`.
 
 ### G4: Umpan Balik Haptik Halus & Toggle Pengaturan
 - File: `app/src/main/java/com/djlibandro/ui/components/SwipeSelectRow.kt:77-83`
@@ -58,11 +60,11 @@ Dokumen ini memverifikasi implementasi 8 Gerbang Keputusan Arsitektur (G1–G8) 
 
 ### G5: Tema Gelap Desktop
 - File: `desktop/web/style.css`
-  - Background: `#000000` (`--bg-black`)
-  - Permukaan: `#1D1D1F` (`--surface-dark`), `#2C2C2E` (`--surface-raised`)
-  - Aksen: `#FA2D48` (`--music-red`)
-  - Teks: `#F5F5F7` (`--text-primary`), `#86868B` (`--text-secondary`)
-  - Bebas dari tema terang default browser/Windows.
+  - Background: `#000000` (`--bg`)
+  - Permukaan: `#1D1D1F` (`--surface`), `#2C2C2E` (`--surface-raised`)
+  - Aksen Apple Music: `#FA243C` (`--accent`), `#D6143A` (`--accent-hover`)
+  - Teks: `#F5F5F7` (`--text-primary`), `#86868B` (`--text-secondary`), `#6E6E73` (`--text-tertiary`)
+  - 100% konsisten dengan `docs/design/tokens.md` (menghapus inkonsistensi lama `#FA2D48`).
 
 ### G6: Pengemasan Desktop Portabel
 - Script shortcut: `scripts/desktop/Create-Shortcut.ps1`
@@ -75,12 +77,37 @@ Dokumen ini memverifikasi implementasi 8 Gerbang Keputusan Arsitektur (G1–G8) 
 - File audit:
   - Direktori `native/essentia-lite` tidak ada di workspace (`Test-Path native` = False).
   - Direktori `analysis/` lama tidak ada.
-  - Tidak ada dependensi mati atau native CMake flags di `app/build.gradle.kts`.
-  - Build Android sepenuhnya bersih.
+  - Method manual BPM/Key tak terpakai di `TrackDao.kt` (lines 64–82) dan `DjRepository.kt` (lines 187–199) telah dipangkas bersih.
+  - Kolom SQLite v5 pada `TrackEntity.kt` dipertahankan untuk mencegah kerusakan migrasi Room.
 
 ### G8: Verifikasi Otomatis Berkelanjutan
-- Menjalankan test suite lengkap tanpa penundaan artifisial:
-  - JVM Unit Tests: 337 lulus
-  - Desktop Python Unit Tests: 52 lulus
-  - Instrumented Compose Tests di AVD-J7: 3/3 lulus (`MainScreenTest`)
-  - ADB Smoke and Gesture Tests di AVD-J7 dan AVD-36: Siap dieksekusi secara otomatis.
+- **Status**: `PENDING-PHY`
+- **Catatan Kinerja Emulator**: Seluruh metrik pengujian pada emulator berstatus **INFORMATIONAL** (menggunakan rendering emulasi software x86, bukan representasi frame rate GPU Mali-T830 Exynos 7870).
+- **Hasil Pengujian Otomatis Terverifikasi**:
+  - **JVM Unit Tests**: **381/381 lulus** (100% pass rate).
+    - Rekonsiliasi delta dari baseline 359:
+      - Baseline awal commit `ad571e1`: 359 tes
+      - +15 tes F1 di `app/src/test/java/com/djlibandro/debug/EmulatorGuardTest.kt`
+      - +3 tes F5 di `app/src/test/java/com/djlibandro/player/ShuffleOrderTest.kt`
+      - +1 tes F5 remediasi di `app/src/test/java/com/djlibandro/player/PlaybackControllerTest.kt`
+      - -1 tes F8 di `app/src/test/java/com/djlibandro/data/db/RoomDatabaseTest.kt` (pruning kode mati)
+      - +4 tes F5 eksplisit (S6, S9, S11, S12) di `app/src/test/java/com/djlibandro/player/ShuffleOrderTest.kt`
+      - Total: $359 + 15 + 3 + 1 - 1 + 4 = 381$ tes (100% lulus).
+  - **Desktop Python Unit Tests**: **52 total: 51 lulus, 1 dilewati (`test_t5_tagged`), 0 gagal** (`desktop/tests`).
+  - **Connected Android Tests**: **15/15 lulus** di AVD-J7 (`emulator-5554`, Android 8.1.0 API 27).
+    - 5 tes `EmulatorGuardEmpiricalChallengeTest`
+    - 3 tes `MainScreenTest`
+    - 2 tes `MyTagWizardRapidTapTest`
+    - 3 tes `PlaybackShuffleInstrumentedTest`
+    - 2 tes `SwipeSelectRowTest`
+  - **Skenario Shuffle 50-Transisi**: Lulus pada AVD-J7 via `scripts/uji_adb/test_shuffle.ps1` (51 transisi sekuensial, 51 ID unik, 0 pengulangan berturut-turut).
+- **Kondisi Promosi ke PROVEN**: Menunggu eksekusi checklist sentuhan fisik oleh Malik di HP J7 (PERLU MALIK).
+
+### Biner Rilis v1.6.0 (Build 22)
+- **Status**: `PENDING-PHY`
+- **Spesifikasi Biner**:
+  - Jalur: `app/build/outputs/apk/release/djlibandro-v1.6.0-build22-release.apk`
+  - Ukuran: ~5.92 MB
+  - Arsitektur ABI: ARM-only (`armeabi-v7a`, `arm64-v8a`)
+  - Keamanan: Tanda tangan APK Scheme v2 valid, R8 minify/shrinkResources aktif, modul debug seeder terisolasi total dari release dex.
+- **Kondisi Promosi ke PROVEN**: Menunggu instalasi dan pengujian langsung pada Samsung Galaxy J7 Prime (`3300dae0968f937b`) oleh Malik.
