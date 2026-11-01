@@ -45,7 +45,10 @@
 | Metrik | Nilai di HP J7 | Jalur Berkas Bukti | Status |
 |---|---|---|---|
 | **Alokasi Memori (meminfo)** | Total Pss: 72.214 KB (Dalvik Heap: 5.661 KB, Java Heap: 4.012 KB) | `_uji_adb/total_audit/2026-11-01/phy_j7/j7_meminfo_release.txt` | `PROVEN` |
-| **Visual Rendering (gfxinfo)** | 19 frame di-render, 18 janky (94,74%), 50th: 65 ms, 90th: 1250 ms | `_uji_adb/total_audit/2026-11-01/phy_j7/j7_gfxinfo_release.txt` | `PROVEN` |
+| **Visual Rendering: Scroll Inbox 30s** | 776 frame, 510 janky (65,72%), p50: 19ms, p90: 25ms, p95: 28ms | `_uji_adb/total_audit/2026-11-01/phy_j7/j7_gfxinfo_scroll_inbox.txt` | `PROVEN` |
+| **Visual Rendering: Buka/Tutup Player** | 860 frame, 30 janky (3,49%), p50: 9ms, p90: 10ms, p95: 11ms | `_uji_adb/total_audit/2026-11-01/phy_j7/j7_gfxinfo_buka_player.txt` | `PROVEN` |
+| **Visual Rendering: Toggle Shuffle** | 713 frame, 6 janky (0,84%), p50: 10ms, p90: 10ms, p95: 10ms | `_uji_adb/total_audit/2026-11-01/phy_j7/j7_gfxinfo_toggle_shuffle.txt` | `PROVEN` |
+| **Visual Rendering: Pindah Tab** | 965 frame, 2 janky (0,21%), p50: 10ms, p90: 10ms, p95: 10ms | `_uji_adb/total_audit/2026-11-01/phy_j7/j7_gfxinfo_pindah_tab.txt` | `PROVEN` |
 | **Konsumsi Baterai (batterystats)** | Terpantau aktif pada skenario rilis v1.6.0 | `_uji_adb/total_audit/2026-11-01/phy_j7/j7_batterystats_release.txt` | `PROVEN` |
 | **Benchmark Shuffle 10.000 ID (S13)** | Rata-rata 67,30 ms (SoC Exynos 7870 1.6 GHz) vs target spec 20 ms | `_uji_adb/total_audit/2026-11-01/phy_j7/s13_performance_benchmark.txt` | `PENDING-PHY` |
 | **Input $\to$ Visual Latency P95** | Belum diukur per-frame di HP J7 | Menunggu evaluasi Malik | `PENDING-PHY` |

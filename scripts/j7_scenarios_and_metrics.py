@@ -2,6 +2,7 @@ import subprocess
 import datetime
 import os
 import time
+import re
 
 ADB = r"C:\Users\BAJAK-LAUT\AppData\Local\Android\Sdk\platform-tools\adb.exe"
 SERIAL = "3300dae0968f937b"
@@ -19,59 +20,131 @@ def run_adb(args, desc):
     res = subprocess.run(full_cmd, capture_output=True, text=True)
     return res
 
-def execute_scenario():
-    print("1. Launching MainActivity on J7...")
-    run_adb(["shell", "am", "start", "-n", "com.djlibandro/com.djlibandro.MainActivity"], "shell am start -n com.djlibandro/com.djlibandro.MainActivity")
-    time.sleep(3)
+def parse_gfxinfo(text):
+    total_frames = 0
+    janky_frames = 0
+    janky_pct = 0.0
+    p50 = 0
+    p90 = 0
+    p95 = 0
+    
+    m_tot = re.search(r"Total frames rendered:\s+(\d+)", text)
+    if m_tot:
+        total_frames = int(m_tot.group(1))
+    m_jnk = re.search(r"Janky frames:\s+(\d+)\s+\(([\d\.]+)%\)", text)
+    if m_jnk:
+        janky_frames = int(m_jnk.group(1))
+        janky_pct = float(m_jnk.group(2))
+    m_p50 = re.search(r"50th percentile:\s+(\d+)ms", text)
+    if m_p50:
+        p50 = int(m_p50.group(1))
+    m_p90 = re.search(r"90th percentile:\s+(\d+)ms", text)
+    if m_p90:
+        p90 = int(m_p90.group(1))
+    m_p95 = re.search(r"95th percentile:\s+(\d+)ms", text)
+    if m_p95:
+        p95 = int(m_p95.group(1))
+        
+    return {
+        "total": total_frames,
+        "janky": janky_frames,
+        "pct": janky_pct,
+        "p50": p50,
+        "p90": p90,
+        "p95": p95
+    }
 
-    print("2. Resetting gfxinfo stats...")
+def main():
+    print("=== Menjalankan 4 Skenario Gfxinfo di Samsung Galaxy J7 Prime ===")
+    
+    # Pastikan aplikasi aktif di depan
+    run_adb(["shell", "am", "start", "-n", "com.djlibandro/com.djlibandro.MainActivity"], "shell am start -n com.djlibandro/com.djlibandro.MainActivity")
+    time.sleep(2)
+    
+    # 1. Skenario: Scroll Inbox (30 detik)
+    print("\n--- Skenario 1: Scroll Inbox (30 detik) ---")
+    run_adb(["shell", "input", "tap", "135", "1872"], "shell input tap 135 1872") # Inbox tab
+    time.sleep(1)
     run_adb(["shell", "dumpsys", "gfxinfo", "com.djlibandro", "reset"], "shell dumpsys gfxinfo com.djlibandro reset")
     time.sleep(1)
+    
+    t_end = time.time() + 30
+    swipe_up = True
+    while time.time() < t_end:
+        if swipe_up:
+            run_adb(["shell", "input", "swipe", "540", "1400", "540", "600", "250"], "shell input swipe 540 1400 540 600 250")
+        else:
+            run_adb(["shell", "input", "swipe", "540", "600", "540", "1400", "250"], "shell input swipe 540 600 540 1400 250")
+        swipe_up = not swipe_up
+        time.sleep(1.2)
+        
+    res1 = run_adb(["shell", "dumpsys", "gfxinfo", "com.djlibandro"], "shell dumpsys gfxinfo com.djlibandro")
+    p1 = os.path.join(OUTPUT_DIR, "j7_gfxinfo_scroll_inbox.txt")
+    with open(p1, "w", encoding="utf-8") as f:
+        f.write(res1.stdout)
+    m1 = parse_gfxinfo(res1.stdout)
+    print(f"Scroll Inbox -> Total: {m1['total']}, Janky: {m1['janky']} ({m1['pct']}%), p50: {m1['p50']}ms, p90: {m1['p90']}ms, p95: {m1['p95']}ms")
 
-    # Tab bounds from earlier UI dump:
-    # Inbox: [0, 1824][270, 1920] -> center (135, 1872)
-    # Queue: [270, 1824][540, 1920] -> center (405, 1872)
-    # Library: [540, 1824][810, 1920] -> center (675, 1872)
-    # Crates: [810, 1824][1080, 1920] -> center (945, 1872)
-    print("3. Navigating to Inbox tab...")
-    run_adb(["shell", "input", "tap", "135", "1872"], "shell input tap 135 1872")
-    time.sleep(2)
-
-    print("4. Scrolling track list in Inbox...")
-    run_adb(["shell", "input", "swipe", "540", "1200", "540", "600", "300"], "shell input swipe 540 1200 540 600 300")
+    # 2. Skenario: Buka & Tutup Player (ExpandablePlayer)
+    print("\n--- Skenario 2: Buka & Tutup Player ---")
+    run_adb(["shell", "dumpsys", "gfxinfo", "com.djlibandro", "reset"], "shell dumpsys gfxinfo com.djlibandro reset")
     time.sleep(1)
-    run_adb(["shell", "input", "swipe", "540", "600", "540", "1200", "300"], "shell input swipe 540 600 540 1200 300")
+    
+    for _ in range(3):
+        run_adb(["shell", "input", "tap", "540", "1720"], "shell input tap 540 1720") # buka
+        time.sleep(1.5)
+        run_adb(["shell", "input", "tap", "100", "100"], "shell input tap 100 100")   # tutup / collapse
+        time.sleep(1.5)
+        
+    res2 = run_adb(["shell", "dumpsys", "gfxinfo", "com.djlibandro"], "shell dumpsys gfxinfo com.djlibandro")
+    p2 = os.path.join(OUTPUT_DIR, "j7_gfxinfo_buka_player.txt")
+    with open(p2, "w", encoding="utf-8") as f:
+        f.write(res2.stdout)
+    m2 = parse_gfxinfo(res2.stdout)
+    print(f"Buka Player -> Total: {m2['total']}, Janky: {m2['janky']} ({m2['pct']}%), p50: {m2['p50']}ms, p90: {m2['p90']}ms, p95: {m2['p95']}ms")
+
+    # 3. Skenario: Toggle Shuffle
+    print("\n--- Skenario 3: Toggle Shuffle ---")
+    run_adb(["shell", "input", "tap", "540", "1720"], "shell input tap 540 1720") # pastikan player terbuka
+    time.sleep(1.5)
+    run_adb(["shell", "dumpsys", "gfxinfo", "com.djlibandro", "reset"], "shell dumpsys gfxinfo com.djlibandro reset")
+    time.sleep(1)
+    
+    for _ in range(6):
+        run_adb(["shell", "input", "tap", "200", "1500"], "shell input tap 200 1500") # toggle shuffle
+        time.sleep(0.6)
+        
+    res3 = run_adb(["shell", "dumpsys", "gfxinfo", "com.djlibandro"], "shell dumpsys gfxinfo com.djlibandro")
+    p3 = os.path.join(OUTPUT_DIR, "j7_gfxinfo_toggle_shuffle.txt")
+    with open(p3, "w", encoding="utf-8") as f:
+        f.write(res3.stdout)
+    m3 = parse_gfxinfo(res3.stdout)
+    print(f"Toggle Shuffle -> Total: {m3['total']}, Janky: {m3['janky']} ({m3['pct']}%), p50: {m3['p50']}ms, p90: {m3['p90']}ms, p95: {m3['p95']}ms")
+    
+    # Tutup player kembali
+    run_adb(["shell", "input", "tap", "100", "100"], "shell input tap 100 100")
     time.sleep(1)
 
-    print("5. Opening mini-player / expanding...")
-    # Mini-player bar is above bottom nav (~ y=1700)
-    run_adb(["shell", "input", "tap", "540", "1720"], "shell input tap 540 1720")
-    time.sleep(2)
-
-    print("6. Tapping shuffle button...")
-    # Locate shuffle button or toggle in full player
-    run_adb(["shell", "input", "tap", "200", "1500"], "shell input tap 200 1500")
+    # 4. Skenario: Pindah Tab
+    print("\n--- Skenario 4: Pindah Tab ---")
+    run_adb(["shell", "dumpsys", "gfxinfo", "com.djlibandro", "reset"], "shell dumpsys gfxinfo com.djlibandro reset")
     time.sleep(1)
-    run_adb(["shell", "input", "tap", "200", "1500"], "shell input tap 200 1500")
-    time.sleep(1)
+    
+    # Tab centers: Inbox (135), Queue (405), Crates (945)
+    tabs = [("Inbox", "135"), ("Queue", "405"), ("Crates", "945")]
+    for _ in range(3):
+        for name, x in tabs:
+            run_adb(["shell", "input", "tap", x, "1872"], f"shell input tap {x} 1872")
+            time.sleep(1)
+            
+    res4 = run_adb(["shell", "dumpsys", "gfxinfo", "com.djlibandro"], "shell dumpsys gfxinfo com.djlibandro")
+    p4 = os.path.join(OUTPUT_DIR, "j7_gfxinfo_pindah_tab.txt")
+    with open(p4, "w", encoding="utf-8") as f:
+        f.write(res4.stdout)
+    m4 = parse_gfxinfo(res4.stdout)
+    print(f"Pindah Tab -> Total: {m4['total']}, Janky: {m4['janky']} ({m4['pct']}%), p50: {m4['p50']}ms, p90: {m4['p90']}ms, p95: {m4['p95']}ms")
 
-    print("7. Collecting dumpsys gfxinfo...")
-    res_gfx = run_adb(["shell", "dumpsys", "gfxinfo", "com.djlibandro"], "shell dumpsys gfxinfo com.djlibandro")
-    with open(os.path.join(OUTPUT_DIR, "j7_gfxinfo_release.txt"), "w", encoding="utf-8") as f:
-        f.write(res_gfx.stdout)
-    print("Saved j7_gfxinfo_release.txt")
-
-    print("8. Collecting dumpsys meminfo...")
-    res_mem = run_adb(["shell", "dumpsys", "meminfo", "com.djlibandro"], "shell dumpsys meminfo com.djlibandro")
-    with open(os.path.join(OUTPUT_DIR, "j7_meminfo_release.txt"), "w", encoding="utf-8") as f:
-        f.write(res_mem.stdout)
-    print("Saved j7_meminfo_release.txt")
-
-    print("9. Collecting dumpsys batterystats...")
-    res_bat = run_adb(["shell", "dumpsys", "batterystats", "com.djlibandro"], "shell dumpsys batterystats com.djlibandro")
-    with open(os.path.join(OUTPUT_DIR, "j7_batterystats_release.txt"), "w", encoding="utf-8") as f:
-        f.write(res_bat.stdout)
-    print("Saved j7_batterystats_release.txt")
+    print("\n=== Selesai seluruh skenario gfxinfo J7 ===")
 
 if __name__ == "__main__":
-    execute_scenario()
+    main()
