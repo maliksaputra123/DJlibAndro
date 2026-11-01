@@ -298,6 +298,9 @@ class ShuffleOrderTest {
         val ids = (1L..10000L).toList()
         val shuffle = ShuffleOrder(Random(42))
 
+        // Warm up JIT
+        shuffle.start(ids.take(100), currentId = 1L)
+
         val start = System.nanoTime()
         shuffle.start(ids, currentId = 1L)
         val durationMs = (System.nanoTime() - start) / 1_000_000.0
@@ -331,5 +334,156 @@ class ShuffleOrderTest {
             val count = positionCounts[i]
             assertTrue("Position $i count $count expected ~1000 (±150)", count in 800..1200)
         }
+    }
+
+    /**
+     * S3: Tapping a specific track while shuffle is ON plays that track first,
+     * then the rest in random order.
+     */
+    @Test
+    fun shuffle_tappedTrackPlaysFirst_thenRandomOrder() {
+        val ids = listOf(10L, 20L, 30L, 40L, 50L)
+        val shuffle = ShuffleOrder(Random(1234), initialEnabled = true)
+
+        // User taps track 30L directly
+        shuffle.start(ids, currentId = 30L)
+
+        // First played must be exactly the tapped track
+        assertEquals(30L, shuffle.currentId)
+
+        val remaining = mutableListOf<Long>()
+        var next = shuffle.next()
+        while (next != null) {
+            remaining.add(next)
+            next = shuffle.next()
+        }
+
+        // All 5 tracks played, no repeats, 30L was first
+        assertEquals(4, remaining.size)
+        assertFalse(remaining.contains(30L))
+        assertEquals(setOf(10L, 20L, 40L, 50L), remaining.toSet())
+    }
+
+    /**
+     * S7: End of pass - bag exhausted terminates playback without infinite looping.
+     */
+    @Test
+    fun shuffle_endOfPass_exhaustsBagAndStopsPlayback() {
+        val ids = listOf(1L, 2L, 3L)
+        val shuffle = ShuffleOrder(Random(42), initialEnabled = true)
+        shuffle.start(ids, currentId = 1L)
+
+        assertEquals(1L, shuffle.currentId)
+        val second = shuffle.next()
+        assertNotNull(second)
+        val third = shuffle.next()
+        assertNotNull(third)
+
+        // Bag exhausted -> next() must return null
+        val fourth = shuffle.next()
+        assertNull(fourth)
+
+        // Subsequent next() calls must continuously return null without crashing
+        assertNull(shuffle.next())
+    }
+
+    /**
+     * S10: Filter change shrinks context and preserves unplayed bag consistency.
+     */
+    @Test
+    fun liveList_filterChange_shrinksAndRestoresBag() {
+        val originalIds = (1L..20L).toList()
+        val shuffle = ShuffleOrder(Random(99), initialEnabled = true)
+        shuffle.start(originalIds, currentId = 1L)
+
+        shuffle.next() // plays second track
+        val current = shuffle.currentId!!
+
+        // Filter applied: only tracks 1..5 remain
+        val filteredIds = listOf(1L, 2L, 3L, 4L, 5L)
+        shuffle.onListChanged(filteredIds)
+
+        // Traversal of remaining unplayed tracks must strictly belong to filteredIds
+        val playedFiltered = mutableListOf<Long>()
+        var next = shuffle.next()
+        while (next != null) {
+            playedFiltered.add(next)
+            next = shuffle.next()
+        }
+
+        assertTrue(playedFiltered.all { it in filteredIds })
+    }
+
+    /**
+     * S6: Previous track action when history stack is empty restarts the current track.
+     */
+    @Test
+    fun s6_previous_restartsCurrentTrack_whenHistoryEmpty() {
+        val shuffle = ShuffleOrder(Random(123), initialEnabled = true)
+        shuffle.start(listOf(101L, 102L, 103L), currentId = 101L)
+        assertEquals(101L, shuffle.currentId)
+
+        // Previous called with zero history must restart current track
+        val restarted = shuffle.previous()
+        assertEquals(101L, restarted)
+        assertEquals(101L, shuffle.currentId)
+    }
+
+    /**
+     * S9: Shuffle state initialization preserves enabled status across restart.
+     */
+    @Test
+    fun s9_shuffleState_preservesEnabledAcrossReinitialization() {
+        val shuffleRestored = ShuffleOrder(initialEnabled = true)
+        assertTrue(shuffleRestored.isEnabled)
+
+        val shuffleDisabled = ShuffleOrder(initialEnabled = false)
+        assertFalse(shuffleDisabled.isEnabled)
+    }
+
+    /**
+     * S11: Consecutive failures count halts playback strictly after three consecutive errors.
+     */
+    @Test
+    fun s11_consecutiveFailures_haltsPlaybackAfterThreeErrors() {
+        val shuffle = ShuffleOrder(initialEnabled = true)
+        shuffle.start(listOf(1L, 2L, 3L, 4L), currentId = 1L)
+
+        // First failure: returns true (can continue)
+        assertTrue(shuffle.recordFailure())
+        // Second failure: returns true (can continue)
+        assertTrue(shuffle.recordFailure())
+        // Third failure: returns false (must stop playback)
+        assertFalse(shuffle.recordFailure())
+
+        // Reset clears failure streak
+        shuffle.resetFailures()
+        assertTrue(shuffle.recordFailure())
+    }
+
+    /**
+     * S12: External navigation controls (e.g. MediaSession KEYCODE_MEDIA_NEXT)
+     * strictly advance through the non-repeating shuffle sequence.
+     */
+    @Test
+    fun s12_externalNavigationControls_strictlyFollowShufflePermutation() {
+        val ids = (100L..109L).toList()
+        val shuffle = ShuffleOrder(Random(42), initialEnabled = true)
+        shuffle.start(ids, currentId = 100L)
+
+        val playedViaExternalControls = mutableListOf(shuffle.currentId!!)
+        for (i in 1..9) {
+            val nextTrack = shuffle.next()
+            assertNotNull(nextTrack)
+            playedViaExternalControls.add(nextTrack!!)
+        }
+
+        // Must play all 10 tracks with 0 repeats
+        assertEquals(10, playedViaExternalControls.size)
+        assertEquals(10, playedViaExternalControls.toSet().size)
+        assertEquals(ids.toSet(), playedViaExternalControls.toSet())
+
+        // At end of permutation, next external control returns null
+        assertNull(shuffle.next())
     }
 }

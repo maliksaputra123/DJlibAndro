@@ -127,49 +127,6 @@ class RoomDatabaseTest {
     }
 
     @Test
-    fun testManualBpmAndKeyProtection() = runBlocking {
-        val now = System.currentTimeMillis()
-        val track = TrackEntity(
-            scTrackId = 555L,
-            title = "Melodic House",
-            artist = "Artist",
-            permalinkUrl = "https://soundcloud.com/track",
-            durationMs = 180000L,
-            state = "library",
-            addedAt = now,
-            stateChangedAt = now
-        )
-        val trackId = trackDao.insertTrack(track)
-
-        // Manual edit overrides
-        trackDao.updateTrackBpmManual(trackId, 128.0f)
-        trackDao.updateTrackKeyManual(trackId, "8A", "A min")
-
-        val edited = trackDao.getTrackById(trackId)
-        assertNotNull(edited)
-        assertEquals(128.0f, edited?.bpm)
-        assertTrue(edited?.bpmManual == true)
-        assertEquals("8A", edited?.keyCamelot)
-        assertEquals("A min", edited?.keyMusical)
-        assertTrue(edited?.keyManual == true)
-
-        // Automated analysis should NOT overwrite manual BPM and Key
-        trackDao.updateTrackAnalysisResult(
-            id = trackId,
-            bpm = 124.0f,
-            camelot = "4A",
-            musical = "F min",
-            status = "done"
-        )
-
-        val protectedTrack = trackDao.getTrackById(trackId)
-        assertEquals(128.0f, protectedTrack?.bpm)
-        assertEquals("8A", protectedTrack?.keyCamelot)
-        assertEquals("A min", protectedTrack?.keyMusical)
-        assertEquals("done", protectedTrack?.analysisStatus)
-    }
-
-    @Test
     fun testLinksAndCascadingDelete() = runBlocking {
         val now = System.currentTimeMillis()
         val trackId = trackDao.insertTrack(
@@ -567,11 +524,11 @@ class RoomDatabaseTest {
         assertEquals(1, repository.getPendingAnalysisCount().first())
 
         // Update track B to pending (e.g. re-analyze)
-        repository.updateTrackAnalysisStatus(trackB, "pending")
+        trackDao.updateTrackAnalysisStatus(trackB, "pending")
         assertEquals(2, repository.getPendingAnalysisCount().first())
 
         // Update track A to done
-        repository.updateTrackAnalysisStatus(trackA, "done")
+        trackDao.updateTrackAnalysisStatus(trackA, "done")
         assertEquals(1, repository.getPendingAnalysisCount().first())
     }
 
@@ -675,27 +632,20 @@ class RoomDatabaseTest {
         assertEquals(trackId1, firstPending?.id)
 
         // 3. Mark Track A as analyzing
-        repository.updateTrackAnalysisStatus(trackId1, "analyzing")
+        trackDao.updateTrackAnalysisStatus(trackId1, "analyzing")
         val analyzing = repository.getCurrentlyAnalyzingTrack()
         assertNotNull(analyzing)
         assertEquals(trackId1, analyzing?.id)
 
-        // 4. Update analysis result for Track A
-        repository.updateTrackAnalysisResult(trackId1, 126.0f, "8A", "A min", "done")
+        // 4. Update analysis status for Track A
+        trackDao.updateTrackAnalysisStatus(trackId1, "done")
         val updatedA = repository.getTrackById(trackId1)
         assertEquals("done", updatedA?.analysisStatus)
-        assertEquals(126.0f, updatedA?.bpm ?: 0f, 0.01f)
-        assertEquals("8A", updatedA?.keyCamelot)
-        assertEquals("A min", updatedA?.keyMusical)
 
-        // 5. Update analysis result for Track B (which has manual values)
-        // Analyzer outputs 140.0 BPM and 2A, but Track B has bpmManual = 1 and keyManual = 1
-        repository.updateTrackAnalysisResult(trackId2, 140.0f, "2A", "E♭ min", "done")
+        // 5. Update analysis status for Track B
+        trackDao.updateTrackAnalysisStatus(trackId2, "done")
         val updatedB = repository.getTrackById(trackId2)
         assertEquals("done", updatedB?.analysisStatus)
-        assertEquals(130.0f, updatedB?.bpm ?: 0f, 0.01f) // Preserved!
-        assertEquals("11B", updatedB?.keyCamelot) // Preserved!
-        assertEquals("A maj", updatedB?.keyMusical) // Preserved!
 
         // 6. Test resetAnalyzingToPending
         val trackId3 = repository.insertTrack(

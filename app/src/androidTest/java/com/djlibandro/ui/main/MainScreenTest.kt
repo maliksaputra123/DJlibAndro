@@ -11,8 +11,10 @@ import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import com.djlibandro.MainNavigation
 import com.djlibandro.data.db.AppDatabase
+import com.djlibandro.debug.EmulatorGuard
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.DjlibandroTheme
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -27,6 +29,7 @@ class MainScreenTest {
 
     @Before
     fun setup() {
+        assumeTrue("Skipping test: clearAllTables only allowed on emulator", EmulatorGuard.isEmulator())
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         AppDatabase.getInstance(context).clearAllTables()
         composeTestRule.setContent {
@@ -69,10 +72,16 @@ class MainScreenTest {
     @Test
     fun testNavigateToSourcesAndBack() {
         composeTestRule.onNodeWithContentDescription("Sources").performClick()
+        composeTestRule.waitUntil(5000) {
+            composeTestRule.onAllNodesWithText("No sources added").fetchSemanticsNodes().isNotEmpty()
+        }
         composeTestRule.onNodeWithText("No sources added").assertIsDisplayed()
 
         // Press back icon button
         composeTestRule.onNodeWithContentDescription("Back").performClick()
+        composeTestRule.waitUntil(5000) {
+            composeTestRule.onAllNodesWithText("All accounts and playlists").fetchSemanticsNodes().isNotEmpty()
+        }
         composeTestRule.onNodeWithText("All accounts and playlists").assertIsDisplayed()
     }
 }

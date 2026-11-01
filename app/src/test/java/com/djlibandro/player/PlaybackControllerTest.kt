@@ -160,4 +160,52 @@ class PlaybackControllerTest {
         assertNull(controller.nextId(null))
         assertNull(controller.previousId(null))
     }
+
+    @Test
+    fun setContext_queueChanges_preservesShuffleBagAndHistory_S10() {
+        val controller = PlaybackController()
+        val initialIds = listOf(1L, 2L, 3L, 4L, 5L)
+
+        // Start shuffle on initial list
+        controller.setContext(
+            contextType = PlaybackContextType.QUEUE,
+            ids = initialIds,
+            currentTrackId = 1L,
+            startShuffle = true,
+            random = Random(42)
+        )
+        assertTrue(controller.isShuffleEnabled)
+        assertEquals(1L, controller.shuffleOrder.currentId)
+
+        // Advance to next track (pops from unplayed bag to history)
+        val next1 = controller.nextId(1L)
+        assertNotNull(next1)
+        assertEquals(1, controller.shuffleOrder.historyCount)
+
+        // Simulate queue modification: track 5L deleted, track 6L added
+        val updatedIds = listOf(1L, 2L, 3L, 4L, 6L)
+        controller.setContext(
+            contextType = PlaybackContextType.QUEUE,
+            ids = updatedIds,
+            currentTrackId = next1
+        )
+
+        // History count preserved (1L is still in history, not reset)
+        assertEquals(1, controller.shuffleOrder.historyCount)
+        assertEquals(next1, controller.shuffleOrder.currentId)
+
+        // Drain the remaining bag
+        val played = mutableListOf(1L, next1!!)
+        var n = controller.nextId(next1)
+        while (n != null) {
+            played.add(n)
+            n = controller.nextId(n)
+        }
+
+        // 5L was removed, 6L was added, no track repeated
+        assertFalse("Removed track 5L should not be played", played.contains(5L))
+        assertTrue("Added track 6L should be played", played.contains(6L))
+        assertEquals(updatedIds.toSet(), played.toSet())
+        assertEquals(updatedIds.size, played.size)
+    }
 }

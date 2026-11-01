@@ -1,18 +1,24 @@
 param(
     [Parameter(Mandatory=$true)]
     [string]$Serial,
-    [string]$OutputDir = "_uji_adb\penyempurnaan\2026-10-30\C1"
+    [string]$OutputDir = "_uji_adb\penyempurnaan\2026-10-30\C1",
+    [string]$Pkg = "com.djlibandro.debug"
 )
 $ErrorActionPreference = "Stop"
-$adb = "C:\Users\BAJAK-LAUT\AppData\Local\Android\Sdk\platform-tools\adb.exe"
-if (-not (Test-Path $adb)) {
-    $adb = "adb"
+$adb = if ($env:ANDROID_HOME -and (Test-Path "$env:ANDROID_HOME\platform-tools\adb.exe")) {
+    "$env:ANDROID_HOME\platform-tools\adb.exe"
+} elseif ($env:LOCALAPPDATA -and (Test-Path "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe")) {
+    "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+} elseif (Get-Command "adb" -ErrorAction SilentlyContinue) {
+    (Get-Command "adb").Source
+} else {
+    "adb"
 }
 
 New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
 $prefix = if ($Serial -like "*5554*") { "AVDJ7_" } elseif ($Serial -like "*5556*") { "AVD36_" } else { "PHY_" }
 
-Write-Host "=== [TEST B2 WIZARD] Target Device: $Serial ===" -ForegroundColor Cyan
+Write-Host "=== [TEST B2 WIZARD] Target Device: $Serial (Pkg: $Pkg) ===" -ForegroundColor Cyan
 
 # 1. Ensure device is reachable
 $state = & $adb -s $Serial get-state
@@ -22,7 +28,7 @@ if ($state -ne "device") {
 
 # 2. Clear logcat and launch MainActivity
 & $adb -s $Serial logcat -c
-& $adb -s $Serial shell am start -n com.djlibandro/.MainActivity
+& $adb -s $Serial shell am start -n $Pkg/com.djlibandro.MainActivity
 Start-Sleep -Seconds 2
 
 # 3. Execute 30 rapid UI taps (simulating wizard progression / button interactions)

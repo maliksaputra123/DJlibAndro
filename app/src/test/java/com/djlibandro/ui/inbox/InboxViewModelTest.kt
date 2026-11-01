@@ -14,6 +14,8 @@ import com.djlibandro.player.FakeAudioPlayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -97,8 +99,15 @@ class InboxViewModelTest {
 
     @After
     fun tearDown() {
-        player.release()
-        db.close()
+        if (::viewModel.isInitialized) {
+            viewModel.viewModelScope.cancel()
+        }
+        if (::player.isInitialized) {
+            player.release()
+        }
+        if (::db.isInitialized) {
+            db.close()
+        }
         Dispatchers.resetMain()
     }
 
