@@ -43,8 +43,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.R
 import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.mytag.EnergyOption
 import com.djlibandro.mytag.GenreWizard
@@ -71,7 +73,7 @@ enum class MyTagStep(val title: String) {
     ENERGY("ENERGY"),
     VOCAL("VOCAL"),
     STATUS("STATUS"),
-    RINGKASAN("RINGKASAN")
+    SUMMARY("SUMMARY")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,7 +119,7 @@ fun MyTagSheet(
     }
 
     var currentStep by remember {
-        mutableStateOf(if (isAlreadyTagged) MyTagStep.RINGKASAN else MyTagStep.GENRE)
+        mutableStateOf(if (isAlreadyTagged) MyTagStep.SUMMARY else MyTagStep.GENRE)
     }
 
     var returnToSummaryAfterEdit by remember {
@@ -194,14 +196,14 @@ fun MyTagSheet(
                     color = MusicRed,
                     letterSpacing = 1.sp
                 )
-                if (currentStep != MyTagStep.RINGKASAN && (isAlreadyTagged || returnToSummaryAfterEdit)) {
+                if (currentStep != MyTagStep.SUMMARY && (isAlreadyTagged || returnToSummaryAfterEdit)) {
                     Text(
-                        text = "Ringkasan",
+                        text = stringResource(R.string.wizard_summary_title),
                         fontSize = 13.sp,
                         color = MusicRed,
                         modifier = Modifier
                             .clickable(role = Role.Button) {
-                                currentStep = MyTagStep.RINGKASAN
+                                currentStep = MyTagStep.SUMMARY
                             }
                             .padding(4.dp)
                     )
@@ -260,7 +262,7 @@ fun MyTagSheet(
                             ) {
                                 // Tombol Tidak
                                 SheetSecondaryButton(
-                                    text = "Tidak",
+                                    text = stringResource(R.string.wizard_action_no),
                                     onClick = {
                                         if (allowAction()) {
                                             genreWizard.answer(false)
@@ -274,7 +276,7 @@ fun MyTagSheet(
 
                                 // Tombol Ya
                                 SheetPrimaryButton(
-                                    text = "Ya",
+                                    text = stringResource(R.string.wizard_action_yes),
                                     onClick = {
                                         if (allowAction()) {
                                             genreWizard.answer(true)
@@ -295,7 +297,7 @@ fun MyTagSheet(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 SheetTextButton(
-                                    text = "Kembali",
+                                    text = stringResource(R.string.action_back),
                                     onClick = {
                                         if (allowAction()) {
                                             genreWizard.back()
@@ -304,9 +306,10 @@ fun MyTagSheet(
                                 )
 
                                 SheetTextButton(
-                                    text = "Pilih Manual",
+                                    text = stringResource(R.string.wizard_action_select_manually),
                                     onClick = { genreOverrideMode = true }
                                 )
+
                             }
                         }
                     } else {
@@ -342,7 +345,7 @@ fun MyTagSheet(
                                     }
 
                                     SheetSecondaryButton(
-                                        text = if (genreOverrideMode) "Selesai Ubah" else "Ubah",
+                                        text = if (genreOverrideMode) stringResource(R.string.action_done) else stringResource(R.string.wizard_action_change),
                                         onClick = { genreOverrideMode = !genreOverrideMode }
                                     )
                                 }
@@ -377,16 +380,16 @@ fun MyTagSheet(
                         ) {
                             if (returnToSummaryAfterEdit) {
                                 SheetPrimaryButton(
-                                    text = "Simpan ke Ringkasan",
+                                    text = stringResource(R.string.wizard_action_save_to_summary),
                                     onClick = {
                                         if (selectedGenre == null) selectedGenre = activeGenre
-                                        currentStep = MyTagStep.RINGKASAN
+                                        currentStep = MyTagStep.SUMMARY
                                     },
                                     modifier = Modifier.weight(1f)
                                 )
                             } else {
                                 SheetPrimaryButton(
-                                    text = "Lanjut ke ENERGY",
+                                    text = stringResource(R.string.wizard_action_continue_energy),
                                     onClick = {
                                         if (selectedGenre == null) selectedGenre = activeGenre
                                         currentStep = MyTagStep.ENERGY
@@ -417,10 +420,10 @@ fun MyTagSheet(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         SheetSecondaryButton(
-                            text = "Kembali",
+                            text = stringResource(R.string.action_back),
                             onClick = {
                                 if (returnToSummaryAfterEdit) {
-                                    currentStep = MyTagStep.RINGKASAN
+                                    currentStep = MyTagStep.SUMMARY
                                 } else {
                                     currentStep = MyTagStep.GENRE
                                 }
@@ -429,16 +432,17 @@ fun MyTagSheet(
                         )
 
                         SheetPrimaryButton(
-                            text = if (returnToSummaryAfterEdit) "Simpan ke Ringkasan" else "Lanjut ke VOCAL",
+                            text = if (returnToSummaryAfterEdit) stringResource(R.string.wizard_action_save_to_summary) else stringResource(R.string.wizard_action_continue_vocal),
                             onClick = {
                                 if (returnToSummaryAfterEdit) {
-                                    currentStep = MyTagStep.RINGKASAN
+                                    currentStep = MyTagStep.SUMMARY
                                 } else {
                                     currentStep = MyTagStep.VOCAL
                                 }
                             },
                             modifier = Modifier.weight(1f)
                         )
+
                     }
                 }
 
@@ -480,7 +484,7 @@ fun MyTagSheet(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 SheetSecondaryButton(
-                                    text = "Tidak",
+                                    text = stringResource(R.string.wizard_action_no),
                                     onClick = {
                                         if (allowAction()) {
                                             vocalWizard.answer(false)
@@ -494,7 +498,7 @@ fun MyTagSheet(
                                 )
 
                                 SheetPrimaryButton(
-                                    text = "Ya",
+                                    text = stringResource(R.string.wizard_action_yes),
                                     onClick = {
                                         if (allowAction()) {
                                             vocalWizard.answer(true)
@@ -514,7 +518,7 @@ fun MyTagSheet(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 SheetTextButton(
-                                    text = "Kembali",
+                                    text = stringResource(R.string.action_back),
                                     onClick = {
                                         if (allowAction()) {
                                             if (currentQ.questionIndex == 0) {
@@ -526,8 +530,9 @@ fun MyTagSheet(
                                     }
                                 )
 
+
                                 SheetTextButton(
-                                    text = "Kosongkan",
+                                    text = stringResource(R.string.wizard_action_clear),
                                     onClick = {
                                         selectedVocal = null
                                         vocalDetermined = true
@@ -537,7 +542,7 @@ fun MyTagSheet(
                         }
                     } else {
                         // Vocal Determined or Chip Selection View
-                        val displayVocal = selectedVocal ?: "Kosong"
+                        val displayVocal = selectedVocal ?: stringResource(R.string.wizard_vocal_none)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -568,7 +573,7 @@ fun MyTagSheet(
                                     }
 
                                     SheetSecondaryButton(
-                                        text = if (vocalOverrideMode) "Selesai Ubah" else "Ubah",
+                                        text = if (vocalOverrideMode) stringResource(R.string.action_done) else stringResource(R.string.wizard_action_change),
                                         onClick = { vocalOverrideMode = !vocalOverrideMode }
                                     )
                                 }
@@ -582,7 +587,7 @@ fun MyTagSheet(
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         TagFilterChip(
-                                            label = "Kosong",
+                                            label = stringResource(R.string.wizard_vocal_none),
                                             isSelected = selectedVocal == null,
                                             onClick = { selectedVocal = null }
                                         )
@@ -605,10 +610,10 @@ fun MyTagSheet(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             SheetSecondaryButton(
-                                text = "Kembali",
+                                text = stringResource(R.string.action_back),
                                 onClick = {
                                     if (returnToSummaryAfterEdit) {
-                                        currentStep = MyTagStep.RINGKASAN
+                                        currentStep = MyTagStep.SUMMARY
                                     } else {
                                         currentStep = MyTagStep.ENERGY
                                     }
@@ -617,10 +622,10 @@ fun MyTagSheet(
                             )
 
                             SheetPrimaryButton(
-                                text = if (returnToSummaryAfterEdit) "Simpan ke Ringkasan" else "Lanjut ke STATUS",
+                                text = if (returnToSummaryAfterEdit) stringResource(R.string.wizard_action_save_to_summary) else stringResource(R.string.wizard_action_continue_status),
                                 onClick = {
                                     if (returnToSummaryAfterEdit) {
-                                        currentStep = MyTagStep.RINGKASAN
+                                        currentStep = MyTagStep.SUMMARY
                                     } else {
                                         currentStep = MyTagStep.STATUS
                                     }
@@ -642,7 +647,7 @@ fun MyTagSheet(
                     ) {
                         Column {
                             Text(
-                                text = "Pilih status pengujian lagu:",
+                                text = stringResource(R.string.wizard_status_prompt),
                                 fontSize = 14.sp,
                                 color = TextSecondary
                             )
@@ -666,10 +671,10 @@ fun MyTagSheet(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         SheetSecondaryButton(
-                            text = "Kembali",
+                            text = stringResource(R.string.action_back),
                             onClick = {
                                 if (returnToSummaryAfterEdit) {
-                                    currentStep = MyTagStep.RINGKASAN
+                                    currentStep = MyTagStep.SUMMARY
                                 } else {
                                     currentStep = MyTagStep.VOCAL
                                 }
@@ -678,16 +683,17 @@ fun MyTagSheet(
                         )
 
                         SheetPrimaryButton(
-                            text = if (returnToSummaryAfterEdit) "Simpan ke Ringkasan" else "Lanjut ke RINGKASAN",
+                            text = if (returnToSummaryAfterEdit) stringResource(R.string.wizard_action_save_to_summary) else stringResource(R.string.wizard_action_continue_summary),
                             onClick = {
-                                currentStep = MyTagStep.RINGKASAN
+                                currentStep = MyTagStep.SUMMARY
                             },
                             modifier = Modifier.weight(1f)
                         )
                     }
+
                 }
 
-                MyTagStep.RINGKASAN -> {
+                MyTagStep.SUMMARY -> {
                     // 4-line summary
                     Box(
                         modifier = Modifier
@@ -720,7 +726,7 @@ fun MyTagSheet(
 
                             SummaryLineRow(
                                 label = "VOCAL",
-                                value = selectedVocal ?: "Kosong",
+                                value = selectedVocal ?: stringResource(R.string.wizard_vocal_none),
                                 onUbahClick = {
                                     returnToSummaryAfterEdit = true
                                     vocalOverrideMode = true
@@ -748,13 +754,13 @@ fun MyTagSheet(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         SheetSecondaryButton(
-                            text = "Batal",
+                            text = stringResource(R.string.action_cancel),
                             onClick = onDismiss,
                             modifier = Modifier.weight(1f)
                         )
 
                         SheetPrimaryButton(
-                            text = "Simpan",
+                            text = stringResource(R.string.action_save),
                             onClick = {
                                 val finalTags = TrackTags(
                                     genre = selectedGenre ?: MyTagValues.GENRE_FALLBACK,
@@ -813,7 +819,7 @@ private fun SummaryLineRow(
                 .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
             Text(
-                text = "Ubah",
+                text = stringResource(R.string.wizard_action_change),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MusicRed
@@ -821,6 +827,7 @@ private fun SummaryLineRow(
         }
     }
 }
+
 
 @Composable
 private fun EnergyCard(
@@ -866,7 +873,7 @@ private fun EnergyCard(
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Outlined.Check,
-                    contentDescription = "Selected",
+                    contentDescription = stringResource(R.string.action_selected),
                     tint = MusicRed,
                     modifier = Modifier.size(20.dp)
                 )

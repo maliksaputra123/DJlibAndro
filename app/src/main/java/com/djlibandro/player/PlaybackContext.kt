@@ -43,16 +43,33 @@ class PlaybackController(
         startShuffle: Boolean = false,
         random: Random = Random
     ) {
+        val sameContextType = activeContextType == contextType
+        val idsChanged = currentIds != ids
+        val isSameTrack = currentTrackId == lastTrackId || (shuffleOrder.isEnabled && currentTrackId == shuffleOrder.currentId)
+        val isAlreadyPlayingThisTrack = sameContextType && !idsChanged && isSameTrack
+
         activeContextType = contextType
         currentIds = ids.toList()
         lastTrackId = currentTrackId
         lastIndex = if (currentTrackId != null) ids.indexOf(currentTrackId) else -1
 
+        if (isAlreadyPlayingThisTrack && !startShuffle) {
+            return
+        }
+
         if (startShuffle) {
             shuffleOrder.setEnabled(true)
             shuffleOrder.start(ids, currentTrackId, random, artistMap)
         } else if (shuffleOrder.isEnabled) {
-            shuffleOrder.start(ids, currentTrackId, random, artistMap)
+            val isSameOrNullTrack = currentTrackId == null || isSameTrack
+            val isShuffleActive = shuffleOrder.currentId != null || shuffleOrder.unplayedCount > 0 || shuffleOrder.historyCount > 0
+            if (sameContextType && idsChanged && isSameOrNullTrack && isShuffleActive) {
+                // Rule S10: Live list changes within active shuffle context preserve history and unplayed bag
+                shuffleOrder.onListChanged(ids, random)
+            } else {
+                // Rule S3: Explicit user tap on a new track restarts shuffle bag with track at pos 0
+                shuffleOrder.start(ids, currentTrackId, random, artistMap)
+            }
         } else {
             shuffleOrder.start(ids, currentTrackId, random, artistMap)
         }

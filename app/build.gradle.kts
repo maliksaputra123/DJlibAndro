@@ -27,28 +27,15 @@ android {
         targetSdk = 36
         versionCode = 22
         versionName = "1.6.0"
-
-        val emulatorAbi = (project.findProperty("emulatorAbi") as? String)
-        val isReleaseRequested = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
-        ndk {
-            val abis = mutableListOf("armeabi-v7a", "arm64-v8a")
-            if (!isReleaseRequested) {
-                if (!emulatorAbi.isNullOrBlank()) {
-                    abis.add(emulatorAbi)
-                } else {
-                    abis.addAll(listOf("x86", "x86_64"))
-                }
-            }
-            abiFilters += abis
-        }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
         create("release") {
             storeFile = file("release.jks")
-            storePassword = keystoreProperties.getProperty("storePassword") ?: "djlibandro"
-            keyAlias = keystoreProperties.getProperty("keyAlias") ?: "djlibandro"
-            keyPassword = keystoreProperties.getProperty("keyPassword") ?: "djlibandro"
+            storePassword = keystoreProperties.getProperty("storePassword")
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
             enableV1Signing = true
             enableV2Signing = true
         }
@@ -56,13 +43,20 @@ android {
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("release")
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            ndk {
+                abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            }
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            ndk {
+                abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+            }
         }
     }
     compileOptions {
@@ -90,6 +84,10 @@ android {
       resources {
         excludes += "/META-INF/{AL2.0,LGPL2.1}"
       }
+    }
+
+    lint {
+      disable += "LocalContextGetResourceValueCall"
     }
 }
 
@@ -235,4 +233,78 @@ dependencies {
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
+abstract class ValidateKeystorePropertiesTask : DefaultTask() {
+    @get:Internal
+    abstract val keystorePropertiesFile: org.gradle.api.file.RegularFileProperty
+
+    @get:Internal
+    abstract val releaseJksFile: org.gradle.api.file.RegularFileProperty
+
+    init {
+        group = "verification"
+        description = "Validates presence and required keys of keystore.properties and release.jks"
+    }
+
+    @TaskAction
+    fun validate() {
+        val propFile = keystorePropertiesFile.asFile.orNull
+            ?: throw GradleException("Release build failed: keystorePropertiesFile is not configured.")
+
+        if (!propFile.exists()) {
+            throw GradleException(
+                "Release build failed: keystore.properties is missing in project root.\n" +
+                "Expected location: ${propFile.absolutePath}\n" +
+                "Release builds require keystore.properties containing storePassword, keyAlias, and keyPassword."
+            )
+        }
+
+        val properties = Properties()
+        FileInputStream(propFile).use { properties.load(it) }
+
+        val requiredKeys = listOf("storePassword", "keyAlias", "keyPassword")
+        val missingKeys = requiredKeys.filter { properties.getProperty(it).isNullOrBlank() }
+        if (missingKeys.isNotEmpty()) {
+            throw GradleException(
+                "Release build failed: keystore.properties is missing required keys: $missingKeys\n" +
+                "File: ${propFile.absolutePath}"
+            )
+        }
+
+        val jksFile = releaseJksFile.asFile.orNull
+        if (jksFile != null && !jksFile.exists()) {
+            throw GradleException(
+                "Release build failed: release.jks file is missing in app module.\n" +
+                "Expected location: ${jksFile.absolutePath}"
+            )
+        }
+    }
+}
+
+val validateReleaseSigning = tasks.register<ValidateKeystorePropertiesTask>("validateReleaseSigning") {
+    keystorePropertiesFile.set(rootProject.layout.projectDirectory.file("keystore.properties"))
+    releaseJksFile.set(layout.projectDirectory.file("release.jks"))
+}
+
+// 1. Fail-fast: ensure release builds abort in < 1s before any compilation
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(validateReleaseSigning)
+}
+
+// 2. Clean task dependency for AGP validateSigningRelease (zero script closures captured)
+tasks.matching { it.name == "validateSigningRelease" }.configureEach {
+    dependsOn(validateReleaseSigning)
+}
+
+// 3. Fallback: register :app:validateSigningRelease if AGP skips creating it (e.g. missing keystore.properties)
+afterEvaluate {
+    if (tasks.findByName("validateSigningRelease") == null) {
+        tasks.register("validateSigningRelease") {
+            group = "verification"
+            description = "Validates release signing configuration"
+            dependsOn(validateReleaseSigning)
+        }
+    }
+}
+
+
 

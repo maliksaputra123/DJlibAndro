@@ -43,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import com.djlibandro.R
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -238,7 +240,7 @@ fun TrackRow(
             ) {
                 Icon(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (isPlaying) "Pause Preview" else "Play Preview",
+                    contentDescription = if (isPlaying) stringResource(R.string.preview_pause) else stringResource(R.string.preview_play),
                     tint = if (isPlaying) MusicRed else TextSecondary,
                     modifier = Modifier.size(22.dp)
                 )
@@ -261,7 +263,7 @@ fun TrackRow(
             ) {
                 if (downloadLinks.isEmpty() && socialLinks.isEmpty()) {
                     Text(
-                        text = "No links found for this track",
+                        text = stringResource(R.string.track_no_links),
                         color = TextSecondary,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(vertical = 4.dp)
@@ -271,7 +273,7 @@ fun TrackRow(
                 // Download Links section
                 if (downloadLinks.isNotEmpty()) {
                     Text(
-                        text = "DOWNLOAD LINKS",
+                        text = stringResource(R.string.track_download_links_header),
                         color = TextSecondary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
@@ -293,7 +295,7 @@ fun TrackRow(
                     }
 
                     Text(
-                        text = "OTHER LINKS",
+                        text = stringResource(R.string.track_other_links_header),
                         color = TextSecondary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,

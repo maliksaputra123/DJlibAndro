@@ -110,7 +110,7 @@ fun CrateDetailScreen(
                 val result = viewModel.exportCrate(context, uri, crateId)
                 if (result.isSuccess) {
                     val count = result.getOrDefault(0)
-                    Toast.makeText(context, "Exported $count tracks", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.toast_exported_tracks, count), Toast.LENGTH_SHORT).show()
                 } else {
                     Toast.makeText(
                         context,

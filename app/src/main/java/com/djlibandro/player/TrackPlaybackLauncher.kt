@@ -15,9 +15,14 @@ class TrackPlaybackLauncher(
     private val scope: CoroutineScope,
     private val ioDispatcher: CoroutineDispatcher
 ) {
+    companion object {
+        private const val TAG = "TrackPlaybackLauncher"
+    }
+
     private var resolveJob: Job? = null
 
     fun play(track: TrackEntity) {
+        android.util.Log.d(TAG, "play track id=${track.id} title=${track.title}")
         if (player.playerState.value.currentTrack?.id == track.id) {
             player.togglePlayPause()
             return

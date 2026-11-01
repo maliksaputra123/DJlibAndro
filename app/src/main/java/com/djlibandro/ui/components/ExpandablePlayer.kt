@@ -433,7 +433,7 @@ fun ExpandablePlayer(
                     .fillMaxSize()
                     .graphicsLayer {
                         alpha = playerFullContentAlpha(progress.value)
-                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                        compositingStrategy = CompositingStrategy.Auto
                     }
             )
 
@@ -450,7 +450,7 @@ fun ExpandablePlayer(
                         }
                         .graphicsLayer {
                             alpha = playerFullContentAlpha(progress.value)
-                            compositingStrategy = CompositingStrategy.ModulateAlpha
+                            compositingStrategy = CompositingStrategy.Auto
                         }
                 ) {
                     RegularNowPlayingContent(
@@ -534,7 +534,7 @@ fun ExpandablePlayer(
                     .height(MiniPlayerHeight)
                     .graphicsLayer {
                         alpha = playerMiniContentAlpha(progress.value)
-                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                        compositingStrategy = CompositingStrategy.Auto
                     }
             ) {
                 MiniPlayer(
@@ -648,9 +648,9 @@ private fun RegularNowPlayingContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    // Marquee Title with 32dp edge gradient fade
-                    Box(
-                        modifier = Modifier
+                    val supportsOffscreenBlend = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q
+                    val titleModifier = if (supportsOffscreenBlend) {
+                        Modifier
                             .fillMaxWidth()
                             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                             .drawWithContent {
@@ -668,7 +668,12 @@ private fun RegularNowPlayingContent(
                                     )
                                 }
                             }
-                    ) {
+                    } else {
+                        Modifier.fillMaxWidth()
+                    }
+
+                    // Marquee Title with 32dp edge gradient fade
+                    Box(modifier = titleModifier) {
                         Text(
                             text = track.title,
                             color = TextPrimary,
@@ -681,9 +686,8 @@ private fun RegularNowPlayingContent(
 
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    // Marquee Subtitle with 32dp edge gradient fade
-                    Box(
-                        modifier = Modifier
+                    val subtitleModifier = if (supportsOffscreenBlend) {
+                        Modifier
                             .fillMaxWidth()
                             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                             .drawWithContent {
@@ -701,7 +705,12 @@ private fun RegularNowPlayingContent(
                                     )
                                 }
                             }
-                    ) {
+                    } else {
+                        Modifier.fillMaxWidth()
+                    }
+
+                    // Marquee Subtitle with 32dp edge gradient fade
+                    Box(modifier = subtitleModifier) {
                         Text(
                             text = track.artist,
                             color = Color.White.copy(alpha = 0.60f),
@@ -739,7 +748,7 @@ private fun RegularNowPlayingContent(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Download,
-                                contentDescription = "Download",
+                                contentDescription = stringResource(R.string.player_download),
                                 tint = Color.White,
                                 modifier = Modifier.size(22.dp)
                             )
@@ -797,7 +806,7 @@ private fun RegularNowPlayingContent(
             } else if (playerState.isSnippet || playerState.snippetNotice != null) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = playerState.snippetNotice ?: "30-sec preview from SoundCloud",
+                    text = playerState.snippetNotice ?: stringResource(R.string.player_snippet_notice),
                     color = PlayerTranslucent.copy(alpha = 0.7f),
                     fontSize = 12.sp
                 )
@@ -876,7 +885,7 @@ private fun RegularNowPlayingContent(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.FastRewind,
-                    contentDescription = "Previous",
+                    contentDescription = stringResource(R.string.player_previous),
                     tint = Color.White,
                     modifier = Modifier.size(36.dp)
                 )
@@ -910,7 +919,7 @@ private fun RegularNowPlayingContent(
                 ) {
                     Icon(
                         imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = if (isPlaying) "Pause" else "Play",
+                        contentDescription = if (isPlaying) stringResource(R.string.player_pause) else stringResource(R.string.player_play),
                         tint = Color.White,
                         modifier = Modifier.size(56.dp)
                     )
@@ -933,7 +942,7 @@ private fun RegularNowPlayingContent(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.FastForward,
-                    contentDescription = "Next",
+                    contentDescription = stringResource(R.string.player_next),
                     tint = Color.White,
                     modifier = Modifier.size(36.dp)
                 )

@@ -24,6 +24,10 @@ object DatabaseSeeder {
         val linkDao = db.linkDao()
 
         if (clearExisting) {
+            if (!EmulatorGuard.isEmulator()) {
+                Log.w(TAG, "clearAllTables aborted: operation strictly prohibited on non-emulator devices")
+                return@withContext
+            }
             db.clearAllTables()
             Log.d(TAG, "Cleared all database tables before seeding")
         }
@@ -118,6 +122,12 @@ class SeedBroadcastReceiver : BroadcastReceiver() {
         val count = intent.getIntExtra("count", 200)
         val clear = intent.getBooleanExtra("clear", false)
         Log.i("SeedBroadcastReceiver", "Received seed request: count=$count, clear=$clear")
+
+        if (clear && !EmulatorGuard.isEmulator()) {
+            Log.w("SeedBroadcastReceiver", "Aborting seed: clear=true is only allowed on emulator")
+            return
+        }
+
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {

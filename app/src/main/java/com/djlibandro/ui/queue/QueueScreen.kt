@@ -250,7 +250,7 @@ fun QueueScreen(
                                         }
                                         context.startActivity(browserIntent)
                                     } catch (_: Exception) {
-                                        Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.player_unable_open_link), Toast.LENGTH_SHORT).show()
                                     }
                                 },
                                 onSocialLinkClick = { link ->
@@ -260,13 +260,13 @@ fun QueueScreen(
                                         }
                                         context.startActivity(browserIntent)
                                     } catch (_: Exception) {
-                                        Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.player_unable_open_link), Toast.LENGTH_SHORT).show()
                                     }
                                 },
                                 onSaveTags = { tags -> viewModel.saveTags(track.id, tags) },
                                 onAddToCrateClick = {
                                     if (!trackWithLinks.hasActiveDownloadLink()) {
-                                        Toast.makeText(context, "No download link", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.toast_no_download_link), Toast.LENGTH_SHORT).show()
                                     } else {
                                         if (downloadCrates.isEmpty()) {
                                             showNewCrateDialogForTrack = trackWithLinks
@@ -320,9 +320,9 @@ fun QueueScreen(
                 coroutineScope.launch {
                     val added = viewModel.addTrackToDownloadCrate(crateId, trackId)
                     if (added) {
-                        Toast.makeText(context, "Added to crate", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.toast_added_to_crate), Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, "Already in crate", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.toast_already_in_crate), Toast.LENGTH_SHORT).show()
                     }
                 }
             },
@@ -346,7 +346,7 @@ fun QueueScreen(
                 coroutineScope.launch {
                     val newId = viewModel.createDownloadCrateAndAddTrack(name, trackId)
                     if (newId > 0) {
-                        Toast.makeText(context, "Added to crate", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.toast_added_to_crate), Toast.LENGTH_SHORT).show()
                     }
                 }
             },

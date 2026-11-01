@@ -16,6 +16,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        val app = application as? DjLibAndroApplication
+        app?.container?.audioPreviewPlayer?.ensureSession()
+
         setContent {
             DjlibandroTheme {
                 Surface(
@@ -26,5 +29,19 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
+        if (keyCode == android.view.KeyEvent.KEYCODE_MEDIA_NEXT) {
+            val app = application as? DjLibAndroApplication
+            app?.container?.audioPreviewPlayer?.playNext()
+            return true
+        }
+        if (keyCode == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
+            val app = application as? DjLibAndroApplication
+            app?.container?.audioPreviewPlayer?.playPrevious()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
     }
 }

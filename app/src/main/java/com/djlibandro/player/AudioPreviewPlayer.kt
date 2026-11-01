@@ -207,11 +207,13 @@ class AudioPreviewPlayer(
     }
 
     override fun playError(track: TrackEntity, errorMessage: String) {
+        Log.d(TAG, "playError track id=${track.id} error=$errorMessage")
         scope.launch(Dispatchers.Main) {
             stopProgressTracker()
             exoPlayer?.stop()
             exoPlayer?.clearMediaItems()
-            PlaybackService.stop(context)
+            // Do not call PlaybackService.stop(context) on preview resolution errors.
+            // Preserves active MediaSession so headset/ADB KEYCODE_MEDIA_NEXT events remain deliverable.
             _playerState.value = PlayerState(
                 currentTrack = track,
                 isPlaying = false,
@@ -222,6 +224,7 @@ class AudioPreviewPlayer(
     }
 
     override fun playPreview(track: TrackEntity, streamUrl: String, isSnippet: Boolean, snippetNotice: String?) {
+        Log.d(TAG, "playPreview track id=${track.id} isSnippet=$isSnippet")
         if (streamUrl.isBlank()) {
             playError(track, "Preview unavailable")
             return

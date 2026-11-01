@@ -23,6 +23,9 @@ keystore.properties
 /_arsip/alat/
 skills/
 .agent/
+.agents/
+*.class
+*.dex
 /caveman-3.0.0/
 /ponytail-4.10.0/
 /superpowers-7.0.0/

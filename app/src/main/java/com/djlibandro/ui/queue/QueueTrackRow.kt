@@ -43,6 +43,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.djlibandro.R
 import com.djlibandro.DjLibAndroApplication
 import com.djlibandro.mytag.TrackTags
 import com.djlibandro.ui.mytag.MyTagSheet
@@ -229,7 +231,7 @@ fun QueueTrackRow(
             ) {
                 Icon(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (isPlaying) "Pause Preview" else "Play Preview",
+                    contentDescription = if (isPlaying) stringResource(R.string.preview_pause) else stringResource(R.string.preview_play),
                     tint = if (isPlaying) MusicRed else TextSecondary,
                     modifier = Modifier.size(22.dp)
                 )
@@ -267,7 +269,7 @@ fun QueueTrackRow(
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = "Done",
+                        text = stringResource(R.string.action_done),
                         color = if (actionTriggered) MusicRed.copy(alpha = 0.5f) else MusicRed,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -328,10 +330,11 @@ fun QueueTrackRow(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Folder,
-                            contentDescription = "Add to crate",
+                            contentDescription = stringResource(R.string.action_add_to_crate),
                             tint = if (crateCount > 0) MusicRed else TextSecondary,
                             modifier = Modifier.size(14.dp)
                         )
+
                         if (crateCount > 0) {
                             Text(
                                 text = "$crateCount",

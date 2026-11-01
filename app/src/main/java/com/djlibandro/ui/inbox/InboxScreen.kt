@@ -97,6 +97,8 @@ import com.djlibandro.ui.theme.SurfaceDark
 import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
+import androidx.compose.ui.res.stringResource
+import com.djlibandro.R
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -306,13 +308,13 @@ fun InboxScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.DateRange,
-                                contentDescription = "Date Filter",
+                                contentDescription = stringResource(R.string.inbox_date_filter_desc),
                                 tint = MusicRed,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "Date",
+                                text = stringResource(R.string.inbox_date_filter),
                                 color = MusicRed,
                                 fontSize = 14.sp,
                                 fontWeight = if (isDateFiltered) FontWeight.SemiBold else FontWeight.Normal
@@ -324,7 +326,7 @@ fun InboxScreen(
                                         .size(6.dp)
                                         .clip(CircleShape)
                                         .background(MusicRed)
-                                )
+                                        )
                             }
                         }
                     }
@@ -364,7 +366,7 @@ fun InboxScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Close,
-                                        contentDescription = "Clear date filter",
+                                        contentDescription = stringResource(R.string.inbox_clear_date_filter),
                                         tint = TextSecondary,
                                         modifier = Modifier.size(12.dp)
                                     )
@@ -438,9 +440,10 @@ fun InboxScreen(
                                     }
 
                                     SwipeSelectRow(
+                                        isSelected = isSelected,
                                         onSwipeSelect = {
                                             if (!viewModel.toggleSelection(trackId, hasDownloadLink)) {
-                                                android.widget.Toast.makeText(context, "No download link", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.getString(R.string.toast_no_download_link), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                     ) {
@@ -452,7 +455,7 @@ fun InboxScreen(
                                             selectionActive = selectionActive,
                                             onToggleSelect = {
                                                 if (!viewModel.toggleSelection(trackId, hasDownloadLink)) {
-                                                    android.widget.Toast.makeText(context, "No download link", android.widget.Toast.LENGTH_SHORT).show()
+                                                    android.widget.Toast.makeText(context, context.getString(R.string.toast_no_download_link), android.widget.Toast.LENGTH_SHORT).show()
                                                 }
                                             },
                                             onPlayPreviewClick = {
@@ -475,15 +478,15 @@ fun InboxScreen(
                                                     }
                                                     context.startActivity(browserIntent)
                                                 } catch (_: Exception) {
-                                                    android.widget.Toast.makeText(context, "Unable to open link", android.widget.Toast.LENGTH_SHORT).show()
+                                                    android.widget.Toast.makeText(context, context.getString(R.string.player_unable_open_link), android.widget.Toast.LENGTH_SHORT).show()
                                                 }
 
                                                 viewModel.moveToQueue(trackId)
 
                                                 coroutineScope.launch {
                                                     val result = snackbarHostState.showSnackbar(
-                                                        message = "Moved to Queue",
-                                                        actionLabel = "Undo",
+                                                        message = context.getString(R.string.player_moved_to_queue),
+                                                        actionLabel = context.getString(R.string.action_undo),
                                                         duration = SnackbarDuration.Short
                                                     )
                                                     if (result == SnackbarResult.ActionPerformed) {
@@ -498,7 +501,7 @@ fun InboxScreen(
                                                     }
                                                     context.startActivity(browserIntent)
                                                 } catch (_: Exception) {
-                                                    android.widget.Toast.makeText(context, "Unable to open link", android.widget.Toast.LENGTH_SHORT).show()
+                                                    android.widget.Toast.makeText(context, context.getString(R.string.player_unable_open_link), android.widget.Toast.LENGTH_SHORT).show()
                                                 }
                                             }
                                         )
@@ -547,8 +550,8 @@ fun InboxScreen(
                                         if (movedIds.isNotEmpty()) {
                                             val count = movedIds.size
                                             val result = snackbarHostState.showSnackbar(
-                                                message = "$count moved to Queue",
-                                                actionLabel = "Undo",
+                                                message = context.getString(R.string.inbox_count_moved_to_queue, count),
+                                                actionLabel = context.getString(R.string.action_undo),
                                                 duration = SnackbarDuration.Short
                                             )
                                             if (result == SnackbarResult.ActionPerformed) {

@@ -184,19 +184,6 @@ class DjRepository(private val database: AppDatabase) {
         }
         return deletedCount
     }
-    suspend fun updateTrackBpmManual(trackId: Long, bpm: Float) = trackDao.updateTrackBpmManual(trackId, bpm)
-    suspend fun updateTrackKeyManual(trackId: Long, camelot: String, musical: String) =
-        trackDao.updateTrackKeyManual(trackId, camelot, musical)
-    suspend fun updateTrackAnalysisStatus(trackId: Long, status: String, note: String? = null) =
-        trackDao.updateTrackAnalysisStatus(trackId, status, note)
-    suspend fun updateTrackAnalysisResult(
-        trackId: Long,
-        bpm: Float?,
-        camelot: String?,
-        musical: String?,
-        status: String,
-        note: String? = null
-    ) = trackDao.updateTrackAnalysisResult(trackId, bpm, camelot, musical, status, note)
     suspend fun updateTrackLikedAt(trackId: Long, likedAt: Long) =
         trackDao.updateTrackLikedAt(trackId, likedAt)
     fun getPendingAnalysisCount(): Flow<Int> = trackDao.getPendingAnalysisCount()

@@ -5,3 +5,10 @@ plugins {
   alias(libs.plugins.kotlin.serialization) apply false
   alias(libs.plugins.ksp) apply false
 }
+
+// Register root-level delegating task for CI and developer convenience
+tasks.register("validateSigningRelease") {
+    group = "verification"
+    description = "Validates release keystore configuration and fail-fast invariants"
+    dependsOn(":app:validateReleaseSigning")
+}

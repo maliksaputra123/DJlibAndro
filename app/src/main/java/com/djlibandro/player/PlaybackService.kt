@@ -104,7 +104,8 @@ class PlaybackService : MediaSessionService() {
         val result = super.onStartCommand(intent, flags, startId)
         if (isMediaButton) {
             val mediaItemCount = session?.player?.mediaItemCount ?: 0
-            if (mediaItemCount == 0) {
+            val hasQueueTracks = app?.container?.playbackController?.currentIds?.isNotEmpty() == true
+            if (mediaItemCount == 0 && !hasQueueTracks) {
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
                     stopForeground(STOP_FOREGROUND_REMOVE)
                 } else {

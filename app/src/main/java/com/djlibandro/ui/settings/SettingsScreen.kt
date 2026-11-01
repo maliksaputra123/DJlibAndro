@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.BuildConfig
 import com.djlibandro.R
 import com.djlibandro.data.repo.DjRepository
 import com.djlibandro.ui.theme.BgBlack
@@ -100,7 +101,7 @@ fun SettingsScreen(
 
             // Section 1: Haptic Feedback
             Text(
-                text = "FEEDBACK",
+                text = stringResource(R.string.settings_section_feedback),
                 color = TextSecondary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -127,13 +128,13 @@ fun SettingsScreen(
                     )
                     Column {
                         Text(
-                            text = "Haptic Feedback",
+                            text = stringResource(R.string.settings_haptic_title),
                             color = TextPrimary,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = "Tactile response on swipe and buttons",
+                            text = stringResource(R.string.settings_haptic_desc),
                             color = TextSecondary,
                             fontSize = 12.sp
                         )
@@ -160,7 +161,7 @@ fun SettingsScreen(
 
             // Section 2: Diagnostics & Privacy
             Text(
-                text = "SYSTEM & PRIVACY",
+                text = stringResource(R.string.settings_section_system),
                 color = TextSecondary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -188,13 +189,13 @@ fun SettingsScreen(
                     )
                     Column {
                         Text(
-                            text = "Diagnostics & Crash Logs",
+                            text = stringResource(R.string.settings_diagnostics_title),
                             color = TextPrimary,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = "View, copy or purge local offline logs",
+                            text = stringResource(R.string.settings_diagnostics_desc),
                             color = TextSecondary,
                             fontSize = 12.sp
                         )
@@ -213,12 +214,13 @@ fun SettingsScreen(
 
             // Section 3: About
             Text(
-                text = "ABOUT",
+                text = stringResource(R.string.settings_section_about),
                 color = TextSecondary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
             )
+
 
             Column(
                 modifier = Modifier
@@ -233,7 +235,7 @@ fun SettingsScreen(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "Version 1.6.0 (Commercial Release)",
+                    text = stringResource(R.string.settings_version_format, BuildConfig.VERSION_NAME),
                     color = TextSecondary,
                     fontSize = 13.sp
                 )
@@ -241,7 +243,7 @@ fun SettingsScreen(
                 HorizontalDivider(color = Hairline, thickness = HairlineThickness)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Offline-first audio curation for DJs. Zero cloud tracking, zero external telemetry.",
+                    text = stringResource(R.string.settings_about_tagline),
                     color = TextSecondary,
                     fontSize = 12.sp
                 )

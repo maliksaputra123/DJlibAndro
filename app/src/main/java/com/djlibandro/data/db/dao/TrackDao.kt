@@ -61,30 +61,6 @@ interface TrackDao {
     @Query("UPDATE tracks SET tag_genre = :genre, tag_energy = :energy, tag_vocal = :vocal, tag_status = :status WHERE id = :id")
     suspend fun updateTags(id: Long, genre: String?, energy: String?, vocal: String?, status: String)
 
-    @Query("UPDATE tracks SET bpm = :bpm, bpm_manual = 1 WHERE id = :id")
-    suspend fun updateTrackBpmManual(id: Long, bpm: Float)
-
-    @Query("UPDATE tracks SET key_camelot = :camelot, key_musical = :musical, key_manual = 1 WHERE id = :id")
-    suspend fun updateTrackKeyManual(id: Long, camelot: String, musical: String)
-
-    @Query("""
-        UPDATE tracks 
-        SET bpm = CASE WHEN bpm_manual = 1 THEN bpm ELSE :bpm END,
-            key_camelot = CASE WHEN key_manual = 1 THEN key_camelot ELSE :camelot END,
-            key_musical = CASE WHEN key_manual = 1 THEN key_musical ELSE :musical END,
-            analysis_status = :status,
-            analysis_note = :note
-        WHERE id = :id
-    """)
-    suspend fun updateTrackAnalysisResult(
-        id: Long,
-        bpm: Float?,
-        camelot: String?,
-        musical: String?,
-        status: String,
-        note: String? = null
-    )
-
     @Query("UPDATE tracks SET liked_at = :likedAt WHERE id = :id")
     suspend fun updateTrackLikedAt(id: Long, likedAt: Long)
 

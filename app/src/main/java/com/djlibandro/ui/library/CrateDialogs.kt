@@ -70,12 +70,13 @@ fun CreateCrateDialog(
         containerColor = SurfaceDark,
         title = {
             Text(
-                text = "New Crate",
+                text = stringResource(R.string.crates_new_crate),
                 color = TextPrimary,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold
             )
         },
+
         text = {
             Column {
                 OutlinedTextField(
@@ -145,7 +146,7 @@ fun RenameCrateDialog(
         containerColor = SurfaceDark,
         title = {
             Text(
-                text = "Rename Crate",
+                text = stringResource(R.string.action_rename),
                 color = TextPrimary,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold
@@ -218,12 +219,13 @@ fun DeleteCrateDialog(
         containerColor = SurfaceDark,
         title = {
             Text(
-                text = "Delete Crate",
+                text = stringResource(R.string.crates_delete_crate),
                 color = TextPrimary,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold
             )
         },
+
         text = {
             Text(
                 text = "Delete crate \"$crateName\"$countSuffix? Tracks inside this crate will remain in your library.",
@@ -275,7 +277,7 @@ fun ManageCratesDialog(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Add,
-                        contentDescription = "New Crate",
+                        contentDescription = stringResource(R.string.crates_new_crate),
                         tint = MusicRed,
                         modifier = Modifier.size(20.dp)
                     )
@@ -340,7 +342,7 @@ fun ManageCratesDialog(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Edit,
-                                        contentDescription = "Rename",
+                                        contentDescription = stringResource(R.string.action_rename),
                                         tint = TextSecondary,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -351,7 +353,7 @@ fun ManageCratesDialog(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Delete,
-                                        contentDescription = "Delete",
+                                        contentDescription = stringResource(R.string.action_delete),
                                         tint = MusicRed,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -362,6 +364,7 @@ fun ManageCratesDialog(
                 }
             }
         },
+
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.action_done), color = TextPrimary, fontWeight = FontWeight.SemiBold)
@@ -386,7 +389,7 @@ fun AddToCrateDialog(
         title = {
             Column {
                 Text(
-                    text = "Add to Crate",
+                    text = stringResource(R.string.action_add_to_crate),
                     color = TextPrimary,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold
@@ -471,7 +474,7 @@ fun AddToCrateDialog(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "New Crate",
+                            text = stringResource(R.string.crates_new_crate),
                             color = TextPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
@@ -480,6 +483,7 @@ fun AddToCrateDialog(
                 }
             }
         },
+
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.action_done), color = MusicRed, fontWeight = FontWeight.SemiBold)

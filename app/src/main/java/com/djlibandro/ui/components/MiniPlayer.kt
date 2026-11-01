@@ -25,6 +25,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.djlibandro.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -75,8 +79,12 @@ fun MiniPlayer(
             .height(48.dp)
     }
 
+    val expandDescription = stringResource(R.string.player_expand)
     Row(
         modifier = baseModifier
+            .semantics {
+                contentDescription = expandDescription
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -153,7 +161,7 @@ fun MiniPlayer(
             ) {
                 Icon(
                     imageVector = if (playerState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = if (playerState.isPlaying) "Pause" else "Play",
+                    contentDescription = if (playerState.isPlaying) stringResource(R.string.player_pause) else stringResource(R.string.player_play),
                     tint = TextPrimary,
                     modifier = Modifier.size(24.dp)
                 )
@@ -173,7 +181,7 @@ fun MiniPlayer(
         ) {
             Icon(
                 imageVector = Icons.Rounded.FastForward,
-                contentDescription = "Next",
+                contentDescription = stringResource(R.string.player_next),
                 tint = TextPrimary,
                 modifier = Modifier.size(24.dp)
             )

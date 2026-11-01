@@ -20,6 +20,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -41,6 +44,7 @@ import kotlin.math.roundToInt
 fun SwipeSelectRow(
     onSwipeSelect: () -> Unit,
     modifier: Modifier = Modifier,
+    isSelected: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val currentOnSwipeSelect by rememberUpdatedState(onSwipeSelect)
@@ -55,6 +59,14 @@ fun SwipeSelectRow(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(
+                        label = if (isSelected) "Deselect" else "Select",
+                        action = { currentOnSwipeSelect(); true }
+                    )
+                )
+            }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures(
                     onDragEnd = {

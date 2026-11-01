@@ -30,6 +30,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import com.djlibandro.R
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.TabBarFadeHeight
@@ -37,13 +40,15 @@ import com.djlibandro.ui.theme.TabBarRowHeight
 import com.djlibandro.ui.theme.TextSecondary
 
 enum class AppTab(
-    val title: String,
-    val icon: ImageVector
+    @StringRes val titleRes: Int,
+    val icon: ImageVector,
+    val title: String
 ) {
-    INBOX("Inbox", Icons.Outlined.Inbox),
-    QUEUE("Queue", Icons.AutoMirrored.Outlined.QueueMusic),
-    LIBRARY("Library", Icons.Outlined.LibraryMusic)
+    INBOX(R.string.tab_inbox, Icons.Outlined.Inbox, "Inbox"),
+    QUEUE(R.string.tab_queue, Icons.AutoMirrored.Outlined.QueueMusic, "Queue"),
+    LIBRARY(R.string.tab_library, Icons.Outlined.LibraryMusic, "Library")
 }
+
 
 /**
  * Three-tab bottom navigation bar styled after AppleMusicStylePlayer CustomTabView:
@@ -107,16 +112,17 @@ fun AppBottomBar(
                     ) {
                         Icon(
                             imageVector = tab.icon,
-                            contentDescription = tab.title,
+                            contentDescription = stringResource(tab.titleRes),
                             tint = tint,
                             modifier = Modifier.size(24.dp)
                         )
                         Text(
-                            text = tab.title,
+                            text = stringResource(tab.titleRes),
                             color = tint,
                             fontSize = 10.sp,
                             modifier = Modifier.padding(top = 2.dp)
                         )
+
                     }
                 }
             }

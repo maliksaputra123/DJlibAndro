@@ -119,13 +119,13 @@ fun SourcesScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = TextPrimary
                     )
                 }
 
                 Text(
-                    text = "Sources",
+                    text = stringResource(R.string.sources_title),
                     color = TextPrimary,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.SemiBold
@@ -142,7 +142,7 @@ fun SourcesScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Settings,
-                        contentDescription = "Settings",
+                        contentDescription = stringResource(R.string.action_settings),
                         tint = TextPrimary
                     )
                 }
@@ -172,7 +172,7 @@ fun SourcesScreen(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Add",
+                            text = stringResource(R.string.action_add),
                             color = TextPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
@@ -186,16 +186,17 @@ fun SourcesScreen(
 
         if (sources.isEmpty()) {
             EmptyState(
-                title = "No sources added",
-                subtitle = "Add a SoundCloud profile (likes, reposts, tracks) or playlist link to start scanning.",
+                title = stringResource(R.string.sources_empty_title),
+                subtitle = stringResource(R.string.sources_empty_desc),
                 icon = Icons.Outlined.ManageAccounts,
-                actionText = "Add Source",
+                actionText = stringResource(R.string.sources_add_source),
                 onActionClick = {
                     viewModel.clearDialogState()
                     showAddDialog = true
                 },
                 modifier = Modifier.weight(1f)
             )
+
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -233,7 +234,7 @@ fun SourcesScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Copy last crash log",
+                    text = stringResource(R.string.sources_copy_crash_log),
                     color = TextSecondary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Normal
@@ -267,7 +268,7 @@ fun SourcesScreen(
             containerColor = SurfaceDark,
             title = {
                 Text(
-                    text = "Delete Source",
+                    text = stringResource(R.string.sources_delete_source),
                     color = TextPrimary,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold
@@ -275,11 +276,12 @@ fun SourcesScreen(
             },
             text = {
                 Text(
-                    text = "Tracks from this source that are still in Inbox will be removed. Tracks in Queue and Library are kept.",
+                    text = stringResource(R.string.sources_delete_confirm),
                     color = TextSecondary,
                     fontSize = 13.sp
                 )
             },
+
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -385,10 +387,11 @@ private fun SourceItemRow(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
-                        contentDescription = "Delete Source",
+                        contentDescription = stringResource(R.string.sources_delete_source),
                         tint = TextSecondary,
                         modifier = Modifier.size(20.dp)
                     )
+
                 }
             }
         }
