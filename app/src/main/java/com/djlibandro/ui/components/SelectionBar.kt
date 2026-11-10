@@ -24,10 +24,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.R
 import com.djlibandro.ui.theme.ArtworkBorder
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.RadiusMiniPlayer
@@ -74,7 +76,7 @@ fun SelectionBar(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "$selectedCount selected",
+                text = androidx.compose.ui.res.pluralStringResource(R.plurals.selection_count, selectedCount, selectedCount),
                 color = TextPrimary,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold
@@ -96,7 +98,7 @@ fun SelectionBar(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Clear",
+                        text = stringResource(R.string.action_clear),
                         color = TextSecondary,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
@@ -121,7 +123,7 @@ fun SelectionBar(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Move to Queue",
+                        text = stringResource(R.string.action_move_to_queue),
                         color = Color.White,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold

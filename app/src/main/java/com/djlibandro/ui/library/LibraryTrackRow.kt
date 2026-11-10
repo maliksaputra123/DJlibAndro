@@ -179,7 +179,9 @@ fun LibraryTrackRow(
             ) {
                 Icon(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (isPlaying) "Pause" else "Play",
+                    contentDescription = androidx.compose.ui.res.stringResource(
+                        if (isPlaying) com.djlibandro.R.string.player_pause else com.djlibandro.R.string.player_play
+                    ),
                     tint = if (isPlaying) MusicRed else TextSecondary,
                     modifier = Modifier.size(22.dp)
                 )
@@ -193,7 +195,7 @@ fun LibraryTrackRow(
                 ) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Options",
+                        contentDescription = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.track_options_desc),
                         tint = TextSecondary,
                         modifier = Modifier.size(20.dp)
                     )

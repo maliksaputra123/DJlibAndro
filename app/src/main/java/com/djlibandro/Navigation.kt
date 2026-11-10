@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.djlibandro.ui.DjViewModelFactory
 import androidx.compose.ui.unit.Dp
@@ -212,6 +213,7 @@ fun MainNavigation(
                     }
 
                     if (playerState.currentTrack != null) {
+                        val resources = LocalResources.current
                         ExpandablePlayer(
                             playerState = playerState,
                             onTogglePlayPause = { container.audioPreviewPlayer.togglePlayPause() },
@@ -235,7 +237,7 @@ fun MainNavigation(
                                     }
                                     context.startActivity(browserIntent)
                                 } catch (_: Exception) {
-                                    Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, resources.getString(R.string.player_unable_open_link), Toast.LENGTH_SHORT).show()
                                 }
 
                                 val trackId = playerState.currentTrack?.id
@@ -244,7 +246,7 @@ fun MainNavigation(
                                         val fresh = container.repository.getTrackById(trackId)
                                         if (shouldMoveToQueueOnDownload(fresh?.state)) {
                                             inboxViewModel.moveToQueue(trackId)
-                                            Toast.makeText(context, "Moved to Queue", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, resources.getString(R.string.player_moved_to_queue), Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 }

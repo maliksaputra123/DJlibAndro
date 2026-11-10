@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.djlibandro.R
@@ -82,7 +83,7 @@ fun CratesScreen(
                 .statusBarsPadding()
         ) {
             NavBar(
-                title = "Crates",
+                title = stringResource(R.string.crates_title),
                 navigationIcon = {
                     IconButton(
                         onClick = onNavigateBack,
@@ -90,7 +91,7 @@ fun CratesScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.action_back),
                             tint = TextPrimary
                         )
                     }
@@ -102,7 +103,7 @@ fun CratesScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Add,
-                            contentDescription = "New crate",
+                            contentDescription = stringResource(R.string.crates_new_crate_desc),
                             tint = MusicRed
                         )
                     }
@@ -111,8 +112,8 @@ fun CratesScreen(
 
             if (crates.isEmpty()) {
                 EmptyState(
-                    title = "No crates",
-                    subtitle = "Create a crate or add tracks from Queue.",
+                    title = stringResource(R.string.crates_empty_title),
+                    subtitle = stringResource(R.string.crates_empty_subtitle),
                     icon = Icons.Outlined.Folder,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -161,7 +162,7 @@ fun CratesScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
-                                val trackCountText = if (crate.trackCount == 1) "1 track" else "${crate.trackCount} tracks"
+                                val trackCountText = pluralStringResource(R.plurals.track_count, crate.trackCount, crate.trackCount)
                                 val dateStr = dateFormat.format(Date(crate.createdAt))
                                 Text(
                                     text = "$trackCountText • $dateStr",
@@ -194,14 +195,15 @@ fun CratesScreen(
     }
 
     if (showCreateDialog) {
-        val defaultName = remember { "Crate " + dateFormat.format(Date()) }
+        val defaultPrefix = stringResource(R.string.crates_default_name_prefix)
+        val defaultName = remember(defaultPrefix) { defaultPrefix + dateFormat.format(Date()) }
         var crateName by remember { mutableStateOf(defaultName) }
 
         AlertDialog(
             onDismissRequest = { showCreateDialog = false },
             title = {
                 Text(
-                    text = "New Crate",
+                    text = stringResource(R.string.crates_new_crate),
                     color = TextPrimary,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
@@ -210,7 +212,7 @@ fun CratesScreen(
             text = {
                 Column {
                     Text(
-                        text = "Enter a name for the download crate:",
+                        text = stringResource(R.string.crates_new_download_crate_prompt),
                         color = TextSecondary,
                         fontSize = 14.sp
                     )

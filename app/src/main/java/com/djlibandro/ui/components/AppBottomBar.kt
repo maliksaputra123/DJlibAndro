@@ -40,13 +40,12 @@ import com.djlibandro.ui.theme.TabBarRowHeight
 import com.djlibandro.ui.theme.TextSecondary
 
 enum class AppTab(
-    @StringRes val titleRes: Int,
-    val icon: ImageVector,
-    val title: String
+    @param:StringRes val titleRes: Int,
+    val icon: ImageVector
 ) {
-    INBOX(R.string.tab_inbox, Icons.Outlined.Inbox, "Inbox"),
-    QUEUE(R.string.tab_queue, Icons.AutoMirrored.Outlined.QueueMusic, "Queue"),
-    LIBRARY(R.string.tab_library, Icons.Outlined.LibraryMusic, "Library")
+    INBOX(R.string.tab_inbox, Icons.Outlined.Inbox),
+    QUEUE(R.string.tab_queue, Icons.AutoMirrored.Outlined.QueueMusic),
+    LIBRARY(R.string.tab_library, Icons.Outlined.LibraryMusic)
 }
 
 

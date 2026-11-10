@@ -21,9 +21,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import android.content.res.Resources
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.R
 import com.djlibandro.data.db.entity.LinkEntity
 
 enum class LinkDisplayState { ALIVE, DEAD, CHECKING, UNVERIFIED }
@@ -53,13 +58,16 @@ fun resolveLinkStatusColor(state: String): Color {
     }
 }
 
-fun resolveLinkStatusText(state: String, count: Int): String {
+fun resolveLinkStatusText(resources: Resources, state: String, count: Int): String {
     return when (state.lowercase()) {
-        "checking", "unchecked" -> "Checking…"
-        "unverified", "blocked", "error" -> "Can't verify"
-        "dead" -> if (count == 1) "1 link" else "$count links"
-        "alive" -> if (count == 1) "1 link" else "$count links"
-        else -> if (count == 0) "No link" else if (count == 1) "1 link" else "$count links"
+        "checking", "unchecked" -> resources.getString(R.string.links_checking)
+        "unverified", "blocked", "error" -> resources.getString(R.string.links_cant_verify)
+        "dead", "alive" -> resources.getQuantityString(R.plurals.link_count, count, count)
+        else -> if (count == 0) {
+            resources.getString(R.string.links_no_link)
+        } else {
+            resources.getQuantityString(R.plurals.link_count, count, count)
+        }
     }
 }
 
@@ -77,8 +85,9 @@ fun LinkStatusInline(
     isExpanded: Boolean = false,
     text: String? = null
 ) {
+    val resources = LocalResources.current
     val statusColor = resolveLinkStatusColor(state)
-    val label = text ?: resolveLinkStatusText(state, count)
+    val label = text ?: resolveLinkStatusText(resources, state, count)
     val canOpen = count > 0 && onClick != null
 
     Box(
@@ -117,7 +126,9 @@ fun LinkStatusInline(
                 Spacer(Modifier.width(2.dp))
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowDown,
-                    contentDescription = if (isExpanded) "Collapse links" else "Expand links",
+                    contentDescription = stringResource(
+                        if (isExpanded) R.string.links_collapse else R.string.links_expand
+                    ),
                     tint = statusColor,
                     modifier = Modifier
                         .size(12.dp)
@@ -174,7 +185,7 @@ fun LinkStatusInline(
     val (state, count) = resolveLinkStateAndCount(links, nowMs)
     val allCantVerify = links.isNotEmpty() && links.all { it.status == "blocked" || it.status == "error" }
     val overrideText = if (state == "unverified" && !allCantVerify) {
-        if (count == 1) "1 link" else "$count links"
+        pluralStringResource(R.plurals.link_count, count, count)
     } else null
 
     LinkStatusInline(

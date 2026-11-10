@@ -21,10 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.R
 import com.djlibandro.ui.theme.HeaderPillHeight
 import com.djlibandro.ui.theme.RadiusPill
 import com.djlibandro.ui.theme.SurfaceRaised
@@ -57,12 +59,12 @@ fun BackToTopButton(
             ) {
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowUp,
-                    contentDescription = "Back to top",
+                    contentDescription = stringResource(R.string.action_back_to_top),
                     tint = TextPrimary,
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
-                    text = "Top",
+                    text = stringResource(R.string.action_top),
                     color = TextPrimary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold

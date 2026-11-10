@@ -302,7 +302,7 @@ fun QueueTrackRow(
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = "Not done",
+                        text = stringResource(R.string.queue_not_done),
                         color = if (actionTriggered) TextSecondary.copy(alpha = 0.5f) else TextSecondary,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -365,7 +365,7 @@ fun QueueTrackRow(
             ) {
                 if (downloadLinks.isEmpty() && socialLinks.isEmpty()) {
                     Text(
-                        text = "No links found for this track",
+                        text = stringResource(R.string.track_no_links),
                         color = TextSecondary,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(vertical = 4.dp)
@@ -375,7 +375,7 @@ fun QueueTrackRow(
                 // Download Links section
                 if (downloadLinks.isNotEmpty()) {
                     Text(
-                        text = "DOWNLOAD LINKS (MIRRORS)",
+                        text = stringResource(R.string.track_download_mirrors_header),
                         color = TextSecondary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
@@ -400,7 +400,7 @@ fun QueueTrackRow(
                     }
 
                     Text(
-                        text = "OTHER LINKS",
+                        text = stringResource(R.string.track_other_links_header),
                         color = TextSecondary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
@@ -456,9 +456,9 @@ private fun QueueLinkItem(
 ) {
     val isDead = link.status == "dead"
     val kindLabel = when (link.kind) {
-        "download_button" -> "Download button"
-        "buy_link" -> "Buy link"
-        else -> "Description"
+        "download_button" -> stringResource(R.string.links_kind_download_button)
+        "buy_link" -> stringResource(R.string.links_kind_buy_link)
+        else -> stringResource(R.string.links_kind_description)
     }
 
     Row(
@@ -493,18 +493,22 @@ private fun QueueLinkItem(
         Row(verticalAlignment = Alignment.CenterVertically) {
             val nowMs = System.currentTimeMillis()
             val displayState = linkDisplayState(link.status, link.checkedAt, nowMs)
-            val (statusText, statusColor) = when (displayState) {
-                LinkDisplayState.ALIVE -> Pair("Alive", StatusAliveColor)
-                LinkDisplayState.DEAD -> Pair("Dead", StatusDeadColor)
-                LinkDisplayState.CHECKING -> Pair("Checking…", StatusCheckingColor)
+            val (statusTextRes, statusColor) = when (displayState) {
+                LinkDisplayState.ALIVE -> Pair(R.string.links_alive, StatusAliveColor)
+                LinkDisplayState.DEAD -> Pair(R.string.links_dead, StatusDeadColor)
+                LinkDisplayState.CHECKING -> Pair(R.string.links_checking, StatusCheckingColor)
                 LinkDisplayState.UNVERIFIED -> {
-                    val label = if (link.status == "blocked" || link.status == "error") "Can't verify" else "Unverified"
-                    Pair(label, StatusBlockedColor)
+                    val resId = if (link.status == "blocked" || link.status == "error") {
+                        R.string.links_cant_verify
+                    } else {
+                        R.string.links_unverified
+                    }
+                    Pair(resId, StatusBlockedColor)
                 }
             }
 
             Text(
-                text = statusText,
+                text = stringResource(statusTextRes),
                 color = statusColor,
                 fontSize = 12.sp,
                 fontWeight = if (displayState == LinkDisplayState.ALIVE) FontWeight.SemiBold else FontWeight.Normal,
@@ -515,7 +519,7 @@ private fun QueueLinkItem(
 
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                contentDescription = "Open in browser",
+                contentDescription = stringResource(R.string.links_open_in_browser),
                 tint = if (isDead) StatusDeadColor else MusicRed,
                 modifier = Modifier.size(14.dp)
             )
@@ -550,7 +554,7 @@ private fun QueueSocialItem(
 
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-            contentDescription = "Open social link",
+            contentDescription = stringResource(R.string.links_open_social),
             tint = TextSecondary,
             modifier = Modifier.size(13.dp)
         )

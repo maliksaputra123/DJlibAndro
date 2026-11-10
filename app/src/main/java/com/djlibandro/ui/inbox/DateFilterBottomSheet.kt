@@ -69,7 +69,7 @@ fun DateFilterBottomSheet(
                 .padding(bottom = 32.dp)
         ) {
             Text(
-                text = "Filter by Date",
+                text = stringResource(R.string.date_filter_title),
                 color = TextPrimary,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
@@ -80,7 +80,7 @@ fun DateFilterBottomSheet(
 
             DateOptionItem(
                 icon = Icons.Outlined.Today,
-                title = "Today",
+                title = stringResource(R.string.date_filter_today),
                 isSelected = currentFilter is DateFilter.Today,
                 onClick = {
                     onSelectFilter(DateFilter.Today)
@@ -90,7 +90,7 @@ fun DateFilterBottomSheet(
 
             DateOptionItem(
                 icon = Icons.Outlined.DateRange,
-                title = "7 days",
+                title = stringResource(R.string.date_filter_7_days),
                 isSelected = currentFilter is DateFilter.SevenDays,
                 onClick = {
                     onSelectFilter(DateFilter.SevenDays)
@@ -100,7 +100,7 @@ fun DateFilterBottomSheet(
 
             DateOptionItem(
                 icon = Icons.Outlined.CalendarMonth,
-                title = "30 days",
+                title = stringResource(R.string.date_filter_30_days),
                 isSelected = currentFilter is DateFilter.ThirtyDays,
                 onClick = {
                     onSelectFilter(DateFilter.ThirtyDays)
@@ -110,7 +110,7 @@ fun DateFilterBottomSheet(
 
             DateOptionItem(
                 icon = Icons.Outlined.DateRange,
-                title = "Custom range",
+                title = stringResource(R.string.date_filter_custom_range),
                 isSelected = currentFilter is DateFilter.Custom,
                 onClick = {
                     showCustomRangePicker = true
@@ -122,7 +122,7 @@ fun DateFilterBottomSheet(
 
                 DateOptionItem(
                     icon = Icons.Outlined.Clear,
-                    title = "Clear filter",
+                    title = stringResource(R.string.date_filter_clear),
                     isSelected = false,
                     isDestructive = true,
                     onClick = {
@@ -215,7 +215,7 @@ private fun DateOptionItem(
         if (isSelected) {
             Icon(
                 imageVector = Icons.Outlined.Check,
-                contentDescription = "Selected",
+                contentDescription = stringResource(R.string.action_selected),
                 tint = MusicRed,
                 modifier = Modifier.size(20.dp)
             )

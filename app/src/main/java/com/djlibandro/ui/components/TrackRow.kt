@@ -121,12 +121,17 @@ fun TrackRow(
             .fillMaxWidth()
             .background(rowBg)
     ) {
+        val selectedContentDescription = if (isSelected) {
+            androidx.compose.ui.res.stringResource(com.djlibandro.R.string.track_selected_desc, track.title)
+        } else {
+            track.title
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics {
                     selected = isSelected
-                    contentDescription = if (isSelected) "Selected, ${track.title}" else track.title
+                    contentDescription = selectedContentDescription
                 }
                 .clickable(
                     role = Role.Button,
@@ -325,9 +330,9 @@ private fun DownloadLinkRow(
 ) {
     val isDead = link.status == "dead"
     val kindLabel = when (link.kind) {
-        "download_button" -> "Download button"
-        "buy_link" -> "Buy link"
-        else -> "Description"
+        "download_button" -> androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_kind_download_button)
+        "buy_link" -> androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_kind_buy_link)
+        else -> androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_kind_description)
     }
 
     Row(
@@ -366,7 +371,7 @@ private fun DownloadLinkRow(
             when (displayState) {
                 LinkDisplayState.ALIVE -> {
                     Text(
-                        text = "Alive",
+                        text = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_alive),
                         color = StatusAliveColor,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
@@ -374,7 +379,7 @@ private fun DownloadLinkRow(
                 }
                 LinkDisplayState.DEAD -> {
                     Text(
-                        text = "Dead",
+                        text = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_dead),
                         color = StatusDeadColor,
                         fontSize = 12.sp,
                         textDecoration = TextDecoration.LineThrough
@@ -382,13 +387,19 @@ private fun DownloadLinkRow(
                 }
                 LinkDisplayState.CHECKING -> {
                     Text(
-                        text = "Checking…",
+                        text = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_checking),
                         color = StatusCheckingColor,
                         fontSize = 12.sp
                     )
                 }
                 LinkDisplayState.UNVERIFIED -> {
-                    val label = if (link.status == "blocked" || link.status == "error") "Can't verify" else "Unverified"
+                    val label = androidx.compose.ui.res.stringResource(
+                        if (link.status == "blocked" || link.status == "error") {
+                            com.djlibandro.R.string.links_cant_verify
+                        } else {
+                            com.djlibandro.R.string.links_unverified
+                        }
+                    )
                     Text(
                         text = label,
                         color = StatusBlockedColor,
@@ -401,7 +412,7 @@ private fun DownloadLinkRow(
 
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-            contentDescription = "Open in browser",
+            contentDescription = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_open_in_browser),
                 tint = if (isDead) StatusDeadColor else MusicRed,
                 modifier = Modifier.size(14.dp)
             )
@@ -436,7 +447,7 @@ private fun SocialLinkRow(
 
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-            contentDescription = "Open social link",
+            contentDescription = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_open_social),
             tint = TextSecondary,
             modifier = Modifier.size(13.dp)
         )

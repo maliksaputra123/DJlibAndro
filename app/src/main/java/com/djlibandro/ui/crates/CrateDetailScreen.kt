@@ -114,9 +114,10 @@ fun CrateDetailScreen(
                     val count = result.getOrDefault(0)
                     Toast.makeText(context, resources.getString(R.string.toast_exported_tracks, count), Toast.LENGTH_SHORT).show()
                 } else {
+                    val unknownErr = resources.getString(R.string.error_unknown)
                     Toast.makeText(
                         context,
-                        "Export failed: ${result.exceptionOrNull()?.message ?: "Unknown error"}",
+                        resources.getString(R.string.toast_export_failed, result.exceptionOrNull()?.message ?: unknownErr),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -135,7 +136,7 @@ fun CrateDetailScreen(
                 .statusBarsPadding()
         ) {
             NavBar(
-                title = crateEntity?.name ?: "Crate",
+                title = crateEntity?.name ?: stringResource(R.string.crate_default_title),
                 navigationIcon = {
                     IconButton(
                         onClick = onNavigateBack,
@@ -143,7 +144,7 @@ fun CrateDetailScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.action_back),
                             tint = TextPrimary
                         )
                     }
@@ -155,7 +156,7 @@ fun CrateDetailScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Delete,
-                            contentDescription = "Delete crate",
+                            contentDescription = stringResource(R.string.crates_delete_crate_desc),
                             tint = MusicRed
                         )
                     }
@@ -170,9 +171,12 @@ fun CrateDetailScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val trackCountText = if (tracksWithLinks.size == 1) "1 track" else "${tracksWithLinks.size} tracks"
                 Text(
-                    text = trackCountText,
+                    text = androidx.compose.ui.res.pluralStringResource(
+                        R.plurals.track_count,
+                        tracksWithLinks.size,
+                        tracksWithLinks.size
+                    ),
                     color = TextSecondary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
@@ -224,7 +228,7 @@ fun CrateDetailScreen(
                                 role = Role.Button,
                                 enabled = tracksWithLinks.isNotEmpty()
                             ) {
-                                val baseName = crateEntity?.name ?: "Crate"
+                                val baseName = crateEntity?.name ?: resources.getString(R.string.crate_default_title)
                                 val fileName = DjCrateExporter.generateFileName(baseName)
                                 exportLauncher.launch(fileName)
                             }
@@ -259,8 +263,8 @@ fun CrateDetailScreen(
 
             if (tracksWithLinks.isEmpty()) {
                 EmptyState(
-                    title = "Crate is empty",
-                    subtitle = "Add tracks to this crate from Queue.",
+                    title = stringResource(R.string.crate_detail_empty_title),
+                    subtitle = stringResource(R.string.crate_detail_empty_subtitle),
                     icon = Icons.Outlined.FolderOpen,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -325,7 +329,7 @@ fun CrateDetailScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Close,
-                                    contentDescription = "Remove from crate",
+                                    contentDescription = stringResource(R.string.crates_remove_track_desc),
                                     tint = TextSecondary,
                                     modifier = Modifier.size(18.dp)
                                 )

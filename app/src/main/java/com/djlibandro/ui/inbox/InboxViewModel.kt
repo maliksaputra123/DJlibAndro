@@ -91,7 +91,7 @@ class InboxViewModel(
         val userSources = sources.filter { it.kind != "playlist" }
         val byScId = userSources.groupBy { it.scId }
         for ((scId, group) in byScId) {
-            val rawTitle = group.firstOrNull()?.title ?: "Account"
+            val rawTitle = group.firstOrNull()?.title ?: ""
             val cleanTitle = rawTitle.substringBefore(" — ").substringBefore(" - ").trim()
             val kinds = group.map { it.kind }.distinct()
             val count = userCountsMap[scId] ?: 0

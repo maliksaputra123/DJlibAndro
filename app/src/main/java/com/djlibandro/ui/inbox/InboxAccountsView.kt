@@ -71,15 +71,15 @@ fun InboxAccountsView(
     ) {
         // Item 0: Large title
         item(key = "large_title") {
-            LargeTitle(title = "Inbox")
+            LargeTitle(title = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.tab_inbox))
         }
 
         // Row 1: All sources (Combined Inbox)
         item {
             AccountRow(
                 icon = Icons.Outlined.AllInclusive,
-                title = "All",
-                subtitle = "All accounts and playlists",
+                title = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.chip_all),
+                subtitle = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.inbox_all_accounts_subtitle),
                 count = totalInboxCount,
                 onClick = onSelectAll
             )
@@ -94,7 +94,7 @@ fun InboxAccountsView(
         if (accounts.isNotEmpty()) {
             item {
                 Text(
-                    text = "Accounts & Playlists",
+                    text = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.inbox_accounts_playlists_header),
                     style = SectionTitle,
                     modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp)
                 )
@@ -102,14 +102,16 @@ fun InboxAccountsView(
 
             items(accounts, key = { it.key }) { account ->
                 val subtitle = if (account.isPlaylist) {
-                    "Playlist"
+                    androidx.compose.ui.res.stringResource(com.djlibandro.R.string.inbox_playlist_label)
                 } else {
                     account.kinds.joinToString(" • ") { it.replaceFirstChar { c -> c.uppercase() } }
                 }
 
                 AccountRow(
                     icon = if (account.isPlaylist) Icons.AutoMirrored.Outlined.QueueMusic else Icons.Outlined.Person,
-                    title = account.title,
+                    title = account.title.ifBlank {
+                        androidx.compose.ui.res.stringResource(com.djlibandro.R.string.inbox_account_default)
+                    },
                     subtitle = subtitle,
                     count = account.inboxCount,
                     onClick = { onSelectAccount(account) }

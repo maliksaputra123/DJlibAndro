@@ -1,10 +1,18 @@
 package com.djlibandro.ui.components
 
+import android.content.Context
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.test.core.app.ApplicationProvider
 import com.djlibandro.data.db.entity.LinkEntity
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28])
 class LinkStatusInlineTest {
 
     @Test
@@ -21,16 +29,17 @@ class LinkStatusInlineTest {
 
     @Test
     fun testResolveLinkStatusText() {
-        assertEquals("Checking…", resolveLinkStatusText("checking", 2))
-        assertEquals("Checking…", resolveLinkStatusText("unchecked", 1))
-        assertEquals("Can't verify", resolveLinkStatusText("unverified", 3))
-        assertEquals("Can't verify", resolveLinkStatusText("blocked", 1))
-        assertEquals("Can't verify", resolveLinkStatusText("error", 2))
-        assertEquals("1 link", resolveLinkStatusText("alive", 1))
-        assertEquals("3 links", resolveLinkStatusText("alive", 3))
-        assertEquals("1 link", resolveLinkStatusText("dead", 1))
-        assertEquals("2 links", resolveLinkStatusText("dead", 2))
-        assertEquals("No link", resolveLinkStatusText("none", 0))
+        val resources = ApplicationProvider.getApplicationContext<Context>().resources
+        assertEquals("Checking…", resolveLinkStatusText(resources, "checking", 2))
+        assertEquals("Checking…", resolveLinkStatusText(resources, "unchecked", 1))
+        assertEquals("Can't verify", resolveLinkStatusText(resources, "unverified", 3))
+        assertEquals("Can't verify", resolveLinkStatusText(resources, "blocked", 1))
+        assertEquals("Can't verify", resolveLinkStatusText(resources, "error", 2))
+        assertEquals("1 link", resolveLinkStatusText(resources, "alive", 1))
+        assertEquals("3 links", resolveLinkStatusText(resources, "alive", 3))
+        assertEquals("1 link", resolveLinkStatusText(resources, "dead", 1))
+        assertEquals("2 links", resolveLinkStatusText(resources, "dead", 2))
+        assertEquals("No link", resolveLinkStatusText(resources, "none", 0))
     }
 
     @Test

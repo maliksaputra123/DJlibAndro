@@ -98,13 +98,13 @@ sealed class DateFilter {
         }
     }
 
-    fun getDisplayText(): String? {
+    fun getDisplayText(resources: android.content.res.Resources): String? {
         val sdf = java.text.SimpleDateFormat("MMM d", java.util.Locale.getDefault())
         return when (this) {
             is All -> null
-            is Today -> "Today"
-            is SevenDays -> "Last 7 days"
-            is ThirtyDays -> "Last 30 days"
+            is Today -> resources.getString(com.djlibandro.R.string.date_filter_today)
+            is SevenDays -> resources.getString(com.djlibandro.R.string.date_filter_last_7_days)
+            is ThirtyDays -> resources.getString(com.djlibandro.R.string.date_filter_last_30_days)
             is Custom -> {
                 val range = getRangeEpochMs() ?: return null
                 val startStr = sdf.format(java.util.Date(range.first))
@@ -124,10 +124,10 @@ data class InboxAccountItem(
     val kinds: List<String>
 ) {
     companion object {
-        fun all(count: Int) = InboxAccountItem(
+        fun all(count: Int, allTitle: String) = InboxAccountItem(
             key = "all",
             scId = -1L,
-            title = "All",
+            title = allTitle,
             isPlaylist = false,
             inboxCount = count,
             kinds = emptyList()

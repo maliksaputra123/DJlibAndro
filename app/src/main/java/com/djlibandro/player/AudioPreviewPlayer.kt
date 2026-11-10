@@ -16,6 +16,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import com.djlibandro.MainActivity
+import com.djlibandro.R
 import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.soundcloud.toThumbnailUrl
 import kotlinx.coroutines.CoroutineScope
@@ -42,7 +43,7 @@ data class PlayerState(
 interface AudioPlayer {
     val playerState: StateFlow<PlayerState>
     fun playPreview(track: TrackEntity, streamUrl: String, isSnippet: Boolean = false, snippetNotice: String? = null)
-    fun playError(track: TrackEntity, errorMessage: String = "Can't play this track right now") { /* default no-op */ }
+    fun playError(track: TrackEntity, errorMessage: String = "") { /* default no-op */ }
     fun togglePlayPause()
     fun seekTo(positionMs: Long)
     fun stop()
@@ -130,7 +131,7 @@ class AudioPreviewPlayer(
             _playerState.value = _playerState.value.copy(
                 isPlaying = false,
                 isBuffering = false,
-                errorMessage = "Can't play this track right now"
+                errorMessage = context.getString(R.string.player_cannot_play)
             )
             stopProgressTracker()
         }
@@ -207,7 +208,8 @@ class AudioPreviewPlayer(
     }
 
     override fun playError(track: TrackEntity, errorMessage: String) {
-        Log.d(TAG, "playError track id=${track.id} error=$errorMessage")
+        val resolvedMessage = errorMessage.ifBlank { context.getString(R.string.player_cannot_play) }
+        Log.d(TAG, "playError track id=${track.id} error=$resolvedMessage")
         scope.launch(Dispatchers.Main) {
             stopProgressTracker()
             exoPlayer?.stop()
@@ -218,7 +220,7 @@ class AudioPreviewPlayer(
                 currentTrack = track,
                 isPlaying = false,
                 isBuffering = false,
-                errorMessage = errorMessage
+                errorMessage = resolvedMessage
             )
         }
     }
@@ -226,7 +228,7 @@ class AudioPreviewPlayer(
     override fun playPreview(track: TrackEntity, streamUrl: String, isSnippet: Boolean, snippetNotice: String?) {
         Log.d(TAG, "playPreview track id=${track.id} isSnippet=$isSnippet")
         if (streamUrl.isBlank()) {
-            playError(track, "Preview unavailable")
+            playError(track, context.getString(R.string.player_preview_unavailable))
             return
         }
 
@@ -277,7 +279,7 @@ class AudioPreviewPlayer(
                 _playerState.value = _playerState.value.copy(
                     isPlaying = false,
                     isBuffering = false,
-                    errorMessage = "Can't play this track right now"
+                    errorMessage = context.getString(R.string.player_cannot_play)
                 )
             }
         }

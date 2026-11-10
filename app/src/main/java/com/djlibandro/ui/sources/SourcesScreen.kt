@@ -308,11 +308,12 @@ private fun SourceItemRow(
     onDelete: () -> Unit
 ) {
     val source = sourceWithCount.source
-    val formattedDate = remember(source.lastScanAt) {
+    val neverLabel = stringResource(R.string.sources_scan_never)
+    val formattedDate = remember(source.lastScanAt, neverLabel) {
         source.lastScanAt?.let {
             val sdf = SimpleDateFormat("dd MMM, HH:mm", Locale.US)
             sdf.format(Date(it))
-        } ?: "Never"
+        } ?: neverLabel
     }
 
     Column(
@@ -356,9 +357,13 @@ private fun SourceItemRow(
                         )
                     }
 
-                    val trackCountText = if (sourceWithCount.trackCount == 1) "1 track" else "${sourceWithCount.trackCount} tracks"
+                    val trackCountText = androidx.compose.ui.res.pluralStringResource(
+                        R.plurals.track_count,
+                        sourceWithCount.trackCount,
+                        sourceWithCount.trackCount
+                    )
                     Text(
-                        text = "$trackCountText • Scan: $formattedDate",
+                        text = stringResource(R.string.sources_scan_format, trackCountText, formattedDate),
                         color = TextSecondary,
                         fontSize = 12.sp,
                         maxLines = 1,
@@ -412,7 +417,14 @@ private fun AddSourceDialog(
 ) {
     var inputUrl by remember { mutableStateOf("") }
     var selectedUserKindIndex by remember { mutableIntStateOf(0) }
-    val userKindOptions = listOf("Likes", "Reposts", "Tracks")
+    val userKindKeys = listOf("likes", "reposts", "tracks")
+    val userKindOptions = listOf(
+        stringResource(R.string.sources_kind_likes),
+        stringResource(R.string.sources_kind_reposts),
+        stringResource(R.string.sources_kind_tracks)
+    )
+    val unknownLabel = stringResource(R.string.sources_unknown)
+    val defaultPlaylistTitle = stringResource(R.string.inbox_playlist_label)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -420,7 +432,7 @@ private fun AddSourceDialog(
         containerColor = SurfaceDark,
         title = {
             Text(
-                text = "Add SoundCloud Source",
+                text = stringResource(R.string.sources_add_dialog_title),
                 color = TextPrimary,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold
@@ -429,7 +441,7 @@ private fun AddSourceDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Paste a public SoundCloud user profile or playlist URL:",
+                    text = stringResource(R.string.sources_add_dialog_prompt),
                     color = TextSecondary,
                     fontSize = 13.sp
                 )
@@ -480,7 +492,7 @@ private fun AddSourceDialog(
                         )
                     } else {
                         Text(
-                            text = "Resolve",
+                            text = stringResource(R.string.action_resolve),
                             color = TextPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold
@@ -502,9 +514,9 @@ private fun AddSourceDialog(
                     HorizontalDivider(color = SurfaceRaised, thickness = 1.dp)
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    val name = resolvedData.username ?: resolvedData.title ?: "Unknown"
+                    val name = resolvedData.username ?: resolvedData.title ?: unknownLabel
                     Text(
-                        text = "Resolved: $name (${resolvedData.kind})",
+                        text = stringResource(R.string.sources_resolved_summary, name, resolvedData.kind),
                         color = TextPrimary,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
@@ -513,7 +525,7 @@ private fun AddSourceDialog(
                     if (resolvedData.kind == "user") {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Choose source type:",
+                            text = stringResource(R.string.sources_choose_type),
                             color = TextSecondary,
                             fontSize = 12.sp
                         )
@@ -532,14 +544,14 @@ private fun AddSourceDialog(
                 TextButton(
                     onClick = {
                         val kind = if (resolvedData.kind == "user") {
-                            userKindOptions[selectedUserKindIndex].lowercase()
+                            userKindKeys[selectedUserKindIndex]
                         } else {
                             "playlist"
                         }
                         val title = if (resolvedData.kind == "user") {
                             "${resolvedData.username}'s ${userKindOptions[selectedUserKindIndex]}"
                         } else {
-                            resolvedData.title ?: "Playlist"
+                            resolvedData.title ?: defaultPlaylistTitle
                         }
                         onSaveSource(
                             resolvedData.id,

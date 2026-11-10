@@ -128,9 +128,9 @@ fun InboxScreen(
     val totalInboxCount by viewModel.totalInboxCount.collectAsState()
     val selectedIds by viewModel.selectedIds.collectAsState()
 
-    LaunchedEffect(scanProgress.error) {
+    LaunchedEffect(scanProgress.error, scanProgress.wasCancelled) {
         val msg = scanProgress.error ?: return@LaunchedEffect
-        if (msg == "Scan cancelled") return@LaunchedEffect
+        if (scanProgress.wasCancelled) return@LaunchedEffect
         snackbarHostState.showSnackbar(msg, duration = SnackbarDuration.Short)
         viewModel.dismissScanError()
     }
@@ -172,7 +172,7 @@ fun InboxScreen(
             if (currentAccount == null) {
                 // Top-level Inbox NavBar
                 NavBar(
-                    title = "Inbox",
+                    title = stringResource(R.string.tab_inbox),
                     titleAlpha = { accountsTitleAlpha.value },
                     actions = {
                         IconButton(
@@ -181,13 +181,13 @@ fun InboxScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.ManageAccounts,
-                                contentDescription = "Sources",
+                                contentDescription = stringResource(R.string.inbox_sources_desc),
                                 tint = MusicRed,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
                         AppTextButton(
-                            text = if (scanProgress.isScanning) "Scanning…" else "Scan",
+                            text = stringResource(if (scanProgress.isScanning) R.string.inbox_scanning else R.string.inbox_scan),
                             enabled = !scanProgress.isScanning,
                             isLoading = scanProgress.isScanning,
                             onClick = { viewModel.triggerScan() }
@@ -203,19 +203,19 @@ fun InboxScreen(
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Outlined.NavigateBefore,
-                                    contentDescription = "Back to accounts",
+                                    contentDescription = stringResource(R.string.inbox_back_to_accounts_desc),
                                     tint = MusicRed,
                                     modifier = Modifier.size(24.dp)
                                 )
                             },
-                            text = "Inbox"
+                            text = stringResource(R.string.tab_inbox)
                         )
                     },
-                    title = currentAccount.title,
+                    title = currentAccount.title.ifBlank { stringResource(R.string.inbox_account_default) },
                     titleAlpha = { 1f },
                     actions = {
                         AppTextButton(
-                            text = if (scanProgress.isScanning) "Scanning…" else "Scan",
+                            text = stringResource(if (scanProgress.isScanning) R.string.inbox_scanning else R.string.inbox_scan),
                             enabled = !scanProgress.isScanning,
                             isLoading = scanProgress.isScanning,
                             onClick = { viewModel.triggerScan() }
@@ -241,7 +241,12 @@ fun InboxScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Scanning ${scanProgress.currentSourceTitle ?: "SoundCloud"}… (${scanProgress.totalFound} new tracks)",
+                        text = androidx.compose.ui.res.pluralStringResource(
+                            R.plurals.inbox_scanning_progress,
+                            scanProgress.totalFound,
+                            scanProgress.currentSourceTitle ?: stringResource(R.string.brand_soundcloud),
+                            scanProgress.totalFound
+                        ),
                         color = TextSecondary,
                         fontSize = 11.sp
                     )
@@ -254,7 +259,9 @@ fun InboxScreen(
                     totalInboxCount = totalInboxCount,
                     accounts = accounts,
                     onSelectAll = {
-                        viewModel.selectAccount(InboxAccountItem.all(totalInboxCount))
+                        viewModel.selectAccount(
+                            InboxAccountItem.all(totalInboxCount, resources.getString(R.string.chip_all))
+                        )
                     },
                     onSelectAccount = { account ->
                         viewModel.selectAccount(account)
@@ -267,7 +274,8 @@ fun InboxScreen(
 
                 // Source kind segmented control if account has multiple kinds (e.g. Likes, Reposts, Uploads)
                 if (currentAccount.kinds.size > 1) {
-                    val kindLabels = listOf("All") + currentAccount.kinds.map { it.replaceFirstChar { c -> c.uppercase() } }
+                    val allKindLabel = stringResource(R.string.chip_all)
+                    val kindLabels = listOf(allKindLabel) + currentAccount.kinds.map { it.replaceFirstChar { c -> c.uppercase() } }
                     val currentKindIndex = if (selectedKind == null) 0 else {
                         val idx = currentAccount.kinds.indexOf(selectedKind)
                         if (idx >= 0) idx + 1 else 0
@@ -295,7 +303,7 @@ fun InboxScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     SegmentedControl(
-                        items = listOf("All", "Has link"),
+                        items = listOf(stringResource(R.string.chip_all), stringResource(R.string.inbox_filter_has_link)),
                         selectedIndex = filterIndex,
                         onItemSelected = { viewModel.setFilterIndex(it) },
                         modifier = Modifier.weight(1f)
@@ -354,7 +362,7 @@ fun InboxScreen(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    text = dateFilter.getDisplayText() ?: "",
+                                    text = dateFilter.getDisplayText(resources) ?: "",
                                     color = TextPrimary,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Medium
@@ -382,18 +390,22 @@ fun InboxScreen(
                 if (isTracksEmpty) {
                     val isDateActive = dateFilter !is DateFilter.All
                     EmptyState(
-                        title = when {
-                            isDateActive -> "No tracks in this period"
-                            filterIndex == 1 -> "No tracks with links"
-                            else -> "No tracks yet"
-                        },
-                        subtitle = when {
-                            isDateActive -> "Try selecting a different date range or clear the filter."
-                            filterIndex == 1 -> "None of the tracks in this view have download links."
-                            else -> "No tracks found for this selection."
-                        },
+                        title = stringResource(
+                            when {
+                                isDateActive -> R.string.inbox_empty_period_title
+                                filterIndex == 1 -> R.string.inbox_empty_links_title
+                                else -> R.string.inbox_empty_default_title
+                            }
+                        ),
+                        subtitle = stringResource(
+                            when {
+                                isDateActive -> R.string.inbox_empty_period_subtitle
+                                filterIndex == 1 -> R.string.inbox_empty_links_subtitle
+                                else -> R.string.inbox_empty_default_subtitle
+                            }
+                        ),
                         icon = if (isDateActive) Icons.Outlined.DateRange else Icons.Outlined.Inbox,
-                        actionText = if (isDateActive) "Clear filter" else null,
+                        actionText = if (isDateActive) stringResource(R.string.date_filter_clear) else null,
                         onActionClick = if (isDateActive) { { viewModel.clearDateFilter() } } else null,
                         modifier = Modifier
                             .weight(1f)

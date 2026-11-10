@@ -14,7 +14,9 @@ import com.djlibandro.ui.theme.TextSecondary
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.djlibandro.R
 import com.djlibandro.ui.theme.RadiusPill
 
 fun formatTagSummary(genre: String?, energy: String?, vocal: String?, status: String?): String? {
@@ -60,7 +62,7 @@ fun TagSummaryRow(
             )
         } else {
             Text(
-                text = "Add tags",
+                text = stringResource(R.string.mytag_add_tags),
                 color = MusicRed,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,

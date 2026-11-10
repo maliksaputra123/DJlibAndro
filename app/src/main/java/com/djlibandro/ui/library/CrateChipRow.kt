@@ -157,7 +157,7 @@ fun CrateChipRow(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Settings,
-                    contentDescription = "Manage Crates",
+                    contentDescription = stringResource(R.string.library_crates_manage),
                     tint = TextSecondary,
                     modifier = Modifier.size(20.dp)
                 )

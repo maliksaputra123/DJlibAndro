@@ -46,14 +46,14 @@ class PlaybackService : MediaSessionService() {
                 val channelName = try {
                     getString(DefaultMediaNotificationProvider.DEFAULT_CHANNEL_NAME_RESOURCE_ID)
                 } catch (_: Exception) {
-                    "Playback"
+                    getString(com.djlibandro.R.string.notification_channel_playback)
                 }
                 val channel = android.app.NotificationChannel(
                     channelId,
                     channelName,
                     android.app.NotificationManager.IMPORTANCE_LOW
                 ).apply {
-                    description = "Audio playback controls"
+                    description = getString(com.djlibandro.R.string.notification_channel_playback_desc)
                 }
                 notificationManager.createNotificationChannel(channel)
             }

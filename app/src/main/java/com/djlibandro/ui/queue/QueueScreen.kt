@@ -123,11 +123,11 @@ fun QueueScreen(
                 .statusBarsPadding()
         ) {
             NavBar(
-                title = "Queue",
+                title = stringResource(R.string.tab_queue),
                 titleAlpha = { if (isTracksEmpty) 0f else queueTitleAlpha.value },
                 actions = {
                     AppTextButton(
-                        text = "Crates",
+                        text = stringResource(R.string.crates_title),
                         onClick = onNavigateToCrates
                     )
                 }
@@ -139,10 +139,10 @@ fun QueueScreen(
                         .fillMaxSize()
                         .weight(1f)
                 ) {
-                    LargeTitle(title = "Queue")
+                    LargeTitle(title = stringResource(R.string.tab_queue))
                     EmptyState(
-                        title = "Queue is empty",
-                        subtitle = "Tracks will appear here when you tap a download link in your inbox.",
+                        title = stringResource(R.string.queue_empty_title),
+                        subtitle = stringResource(R.string.queue_empty_subtitle),
                         icon = Icons.AutoMirrored.Outlined.QueueMusic,
                         modifier = Modifier
                             .weight(1f)
@@ -163,7 +163,7 @@ fun QueueScreen(
                         modifier = Modifier.fillMaxSize()
                     ) {
                         item(key = "large_title") {
-                            LargeTitle(title = "Queue")
+                            LargeTitle(title = stringResource(R.string.tab_queue))
                         }
                         item(key = "queue_shuffle_header") {
                             Row(
@@ -222,8 +222,8 @@ fun QueueScreen(
                                     viewModel.markDone(trackId)
                                     coroutineScope.launch {
                                         val result = snackbarHostState.showSnackbar(
-                                            message = "Moved to Library",
-                                            actionLabel = "Undo",
+                                            message = resources.getString(R.string.queue_moved_to_library),
+                                            actionLabel = resources.getString(R.string.action_undo),
                                             duration = SnackbarDuration.Short
                                         )
                                         if (result == SnackbarResult.ActionPerformed) {
@@ -236,8 +236,8 @@ fun QueueScreen(
                                     viewModel.markNotDone(trackId)
                                     coroutineScope.launch {
                                         val result = snackbarHostState.showSnackbar(
-                                            message = "Moved back to Inbox",
-                                            actionLabel = "Undo",
+                                            message = resources.getString(R.string.queue_moved_back_to_inbox),
+                                            actionLabel = resources.getString(R.string.action_undo),
                                             duration = SnackbarDuration.Short
                                         )
                                         if (result == SnackbarResult.ActionPerformed) {

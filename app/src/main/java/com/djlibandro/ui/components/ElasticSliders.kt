@@ -33,9 +33,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.R
 import com.djlibandro.ui.theme.PlayerTranslucent
 import com.djlibandro.ui.theme.RadiusPill
 import com.djlibandro.ui.theme.TextSecondary
@@ -202,7 +204,7 @@ fun ElasticVolumeSlider(
     ) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.VolumeDown,
-            contentDescription = "Volume Down",
+            contentDescription = stringResource(R.string.volume_down),
             tint = PlayerTranslucent.copy(alpha = 0.6f),
             modifier = Modifier.size(20.dp)
         )
@@ -263,7 +265,7 @@ fun ElasticVolumeSlider(
 
         Icon(
             imageVector = Icons.AutoMirrored.Filled.VolumeUp,
-            contentDescription = "Volume Up",
+            contentDescription = stringResource(R.string.volume_up),
             tint = PlayerTranslucent.copy(alpha = 0.6f),
             modifier = Modifier.size(20.dp)
         )

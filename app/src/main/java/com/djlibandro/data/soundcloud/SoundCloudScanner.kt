@@ -23,7 +23,8 @@ data class ScanProgress(
     val isScanning: Boolean = false,
     val currentSourceTitle: String? = null,
     val totalFound: Int = 0,
-    val error: String? = null
+    val error: String? = null,
+    val wasCancelled: Boolean = false
 )
 
 class SoundCloudScanner(
@@ -157,7 +158,7 @@ class SoundCloudScanner(
                 _scanProgress.value = _scanProgress.value.copy(isScanning = false)
             }
         } catch (ce: CancellationException) {
-            _scanProgress.value = ScanProgress(isScanning = false, error = "Scan cancelled")
+            _scanProgress.value = ScanProgress(isScanning = false, error = "Scan cancelled", wasCancelled = true)
             throw ce
         } catch (e: Exception) {
             _scanProgress.value = ScanProgress(

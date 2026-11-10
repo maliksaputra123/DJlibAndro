@@ -34,7 +34,7 @@ class TrackPlaybackLauncher(
             when (res) {
                 is StreamResolutionResult.Success -> player.playPreview(track, res.streamUrl, res.isSnippet, res.snippetNotice)
                 is StreamResolutionResult.NotStreamable, is StreamResolutionResult.NetworkError ->
-                    player.playError(track, "Can't play this track right now")
+                    player.playError(track)
             }
         }
     }

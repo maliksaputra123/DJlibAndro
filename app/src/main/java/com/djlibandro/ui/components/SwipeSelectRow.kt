@@ -28,8 +28,10 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.djlibandro.R
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.MusicRed
 import kotlinx.coroutines.launch
@@ -50,6 +52,7 @@ fun SwipeSelectRow(
     val currentOnSwipeSelect by rememberUpdatedState(onSwipeSelect)
     val haptic = LocalHapticFeedback.current
     val hapticsEnabled = LocalHapticsEnabled.current
+    val actionLabel = stringResource(if (isSelected) R.string.action_deselect else R.string.action_select)
     val offsetX = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -62,7 +65,7 @@ fun SwipeSelectRow(
             .semantics {
                 customActions = listOf(
                     CustomAccessibilityAction(
-                        label = if (isSelected) "Deselect" else "Select",
+                        label = actionLabel,
                         action = { currentOnSwipeSelect(); true }
                     )
                 )

@@ -68,12 +68,12 @@ import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
 import com.djlibandro.ui.theme.TextTertiary
 
-enum class MyTagStep(val title: String) {
-    GENRE("GENRE"),
-    ENERGY("ENERGY"),
-    VOCAL("VOCAL"),
-    STATUS("STATUS"),
-    SUMMARY("SUMMARY")
+enum class MyTagStep(@param:androidx.annotation.StringRes val titleRes: Int) {
+    GENRE(R.string.mytag_step_genre),
+    ENERGY(R.string.mytag_step_energy),
+    VOCAL(R.string.mytag_step_vocal),
+    STATUS(R.string.mytag_step_status),
+    SUMMARY(R.string.mytag_step_summary)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -190,7 +190,7 @@ fun MyTagSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = currentStep.title,
+                    text = stringResource(currentStep.titleRes),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = MusicRed,
@@ -330,7 +330,7 @@ fun MyTagSheet(
                                 ) {
                                     Column {
                                         Text(
-                                            text = "GENRE",
+                                            text = stringResource(R.string.mytag_step_genre),
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = TextSecondary
@@ -558,7 +558,7 @@ fun MyTagSheet(
                                 ) {
                                     Column {
                                         Text(
-                                            text = "VOCAL",
+                                            text = stringResource(R.string.mytag_step_vocal),
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = TextSecondary
@@ -704,7 +704,7 @@ fun MyTagSheet(
                     ) {
                         Column {
                             SummaryLineRow(
-                                label = "GENRE",
+                                label = stringResource(R.string.mytag_step_genre),
                                 value = selectedGenre ?: MyTagValues.GENRE_FALLBACK,
                                 onUbahClick = {
                                     returnToSummaryAfterEdit = true
@@ -715,7 +715,7 @@ fun MyTagSheet(
                             HorizontalDivider(color = Hairline, thickness = HairlineThickness)
 
                             SummaryLineRow(
-                                label = "ENERGY",
+                                label = stringResource(R.string.mytag_step_energy),
                                 value = selectedEnergy ?: "-",
                                 onUbahClick = {
                                     returnToSummaryAfterEdit = true
@@ -725,7 +725,7 @@ fun MyTagSheet(
                             HorizontalDivider(color = Hairline, thickness = HairlineThickness)
 
                             SummaryLineRow(
-                                label = "VOCAL",
+                                label = stringResource(R.string.mytag_step_vocal),
                                 value = selectedVocal ?: stringResource(R.string.wizard_vocal_none),
                                 onUbahClick = {
                                     returnToSummaryAfterEdit = true
@@ -736,7 +736,7 @@ fun MyTagSheet(
                             HorizontalDivider(color = Hairline, thickness = HairlineThickness)
 
                             SummaryLineRow(
-                                label = "STATUS",
+                                label = stringResource(R.string.mytag_step_status),
                                 value = selectedStatus,
                                 onUbahClick = {
                                     returnToSummaryAfterEdit = true

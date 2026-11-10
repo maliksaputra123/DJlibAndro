@@ -128,7 +128,7 @@ fun LibraryScreen(
         ) {
             // Header: Title, Search, and Sort in NavBar
             NavBar(
-                title = "Library",
+                title = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.tab_library),
                 titleAlpha = { if (isTracksEmpty) 0f else libraryTitleAlpha.value },
                 actions = {
                     // Search Button (24dp MusicRed)
@@ -141,7 +141,7 @@ fun LibraryScreen(
                     ) {
                         Icon(
                             imageVector = if (isSearchExpanded) Icons.Default.Close else Icons.Default.Search,
-                            contentDescription = "Search",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.library_search_desc),
                             tint = MusicRed,
                             modifier = Modifier.size(24.dp)
                         )
@@ -155,7 +155,7 @@ fun LibraryScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.Sort,
-                                contentDescription = "Sort",
+                                contentDescription = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.library_sort_desc),
                                 tint = MusicRed,
                                 modifier = Modifier.size(24.dp)
                             )
@@ -170,7 +170,7 @@ fun LibraryScreen(
                                 DropdownMenuItem(
                                     text = {
                                         Text(
-                                            text = order.label,
+                                            text = androidx.compose.ui.res.stringResource(order.labelRes),
                                             color = if (sortOrder == order) MusicRed else TextPrimary,
                                             fontWeight = if (sortOrder == order) FontWeight.Bold else FontWeight.Normal
                                         )
@@ -228,7 +228,7 @@ fun LibraryScreen(
                         .fillMaxSize()
                         .weight(1f)
                 ) {
-                    LargeTitle(title = "Library")
+                    LargeTitle(title = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.tab_library))
                     CrateChipRow(
                         crates = crates,
                         selectedCrateId = selectedCrateId,
@@ -238,12 +238,12 @@ fun LibraryScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     EmptyState(
-                        title = if (hasFilter) "No matching tracks" else "Library is empty",
-                        subtitle = if (hasFilter) {
-                            "No tracks match your current filter or search query."
-                        } else {
-                            "Mark tracks as Done in Queue to add them to your library."
-                        },
+                        title = androidx.compose.ui.res.stringResource(
+                            if (hasFilter) com.djlibandro.R.string.library_empty_filtered_title else com.djlibandro.R.string.library_empty_title
+                        ),
+                        subtitle = androidx.compose.ui.res.stringResource(
+                            if (hasFilter) com.djlibandro.R.string.library_empty_filtered_subtitle else com.djlibandro.R.string.library_empty_subtitle
+                        ),
                         icon = Icons.Outlined.LibraryMusic,
                         modifier = Modifier
                             .weight(1f)
@@ -252,6 +252,8 @@ fun LibraryScreen(
                 }
             } else {
                 val showBackToTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 10 } }
+                val movedToInboxMsg = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.library_moved_to_inbox)
+                val undoLabel = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.action_undo)
 
                 Box(
                     modifier = Modifier
@@ -264,7 +266,7 @@ fun LibraryScreen(
                         modifier = Modifier.fillMaxSize()
                     ) {
                         item(key = "large_title") {
-                            LargeTitle(title = "Library")
+                            LargeTitle(title = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.tab_library))
                         }
                         item(key = "crate_chips") {
                             CrateChipRow(
@@ -296,8 +298,8 @@ fun LibraryScreen(
                                     viewModel.deleteFromLibrary(trackId)
                                     coroutineScope.launch {
                                         val result = snackbarHostState.showSnackbar(
-                                            message = "Moved to Inbox",
-                                            actionLabel = "Undo",
+                                            message = movedToInboxMsg,
+                                            actionLabel = undoLabel,
                                             duration = SnackbarDuration.Short
                                         )
                                         if (result == SnackbarResult.ActionPerformed) {

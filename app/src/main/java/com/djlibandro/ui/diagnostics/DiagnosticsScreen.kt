@@ -87,7 +87,7 @@ fun DiagnosticsScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.action_back),
                             tint = TextPrimary
                         )
                     }

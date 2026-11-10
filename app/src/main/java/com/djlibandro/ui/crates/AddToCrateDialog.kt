@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.djlibandro.R
@@ -59,7 +60,7 @@ fun AddToCrateSelectionDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Add to Crate",
+                text = stringResource(R.string.action_add_to_crate),
                 color = TextPrimary,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
@@ -87,7 +88,7 @@ fun AddToCrateSelectionDialog(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "New Crate…",
+                        text = stringResource(R.string.crates_new_crate_ellipsis),
                         color = MusicRed,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold
@@ -131,9 +132,8 @@ fun AddToCrateSelectionDialog(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
-                            val countText = if (crate.trackCount == 1) "1 track" else "${crate.trackCount} tracks"
                             Text(
-                                text = countText,
+                                text = pluralStringResource(R.plurals.track_count, crate.trackCount, crate.trackCount),
                                 color = TextSecondary,
                                 fontSize = 13.sp
                             )
@@ -155,8 +155,9 @@ fun AddToCrateSelectionDialog(
 
 @Composable
 fun CreateCrateAndAddDialog(
-    initialName: String = remember {
-        "Crate " + SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date())
+    defaultPrefix: String = stringResource(R.string.crates_default_name_prefix),
+    initialName: String = remember(defaultPrefix) {
+        defaultPrefix + SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date())
     },
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit
@@ -167,7 +168,7 @@ fun CreateCrateAndAddDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "New Crate",
+                text = stringResource(R.string.crates_new_crate),
                 color = TextPrimary,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
@@ -176,7 +177,7 @@ fun CreateCrateAndAddDialog(
         text = {
             Column {
                 Text(
-                    text = "Enter a name for the new crate:",
+                    text = stringResource(R.string.crates_new_crate_prompt),
                     color = TextSecondary,
                     fontSize = 14.sp
                 )

@@ -61,6 +61,7 @@ fun CreateCrateDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
+    val emptyErrorText = stringResource(R.string.error_crate_name_empty)
     var crateName by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -114,7 +115,7 @@ fun CreateCrateDialog(
                 onClick = {
                     val trimmed = crateName.trim()
                     if (trimmed.isEmpty()) {
-                        errorMessage = "Crate name cannot be empty"
+                        errorMessage = emptyErrorText
                     } else {
                         onConfirm(trimmed)
                     }
@@ -137,6 +138,7 @@ fun RenameCrateDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
+    val emptyErrorText = stringResource(R.string.error_crate_name_empty)
     var crateName by remember { mutableStateOf(initialName) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -188,7 +190,7 @@ fun RenameCrateDialog(
                 onClick = {
                     val trimmed = crateName.trim()
                     if (trimmed.isEmpty()) {
-                        errorMessage = "Crate name cannot be empty"
+                        errorMessage = emptyErrorText
                     } else {
                         onConfirm(trimmed)
                     }
@@ -212,7 +214,12 @@ fun DeleteCrateDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    val countSuffix = if (trackCount != null && trackCount > 0) " ($trackCount tracks)" else ""
+    val countSuffix = if (trackCount != null && trackCount > 0) {
+        val countLabel = androidx.compose.ui.res.pluralStringResource(R.plurals.track_count, trackCount, trackCount)
+        stringResource(R.string.library_delete_crate_count_suffix, countLabel)
+    } else {
+        ""
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RadiusMd,
@@ -228,7 +235,7 @@ fun DeleteCrateDialog(
 
         text = {
             Text(
-                text = "Delete crate \"$crateName\"$countSuffix? Tracks inside this crate will remain in your library.",
+                text = stringResource(R.string.library_delete_crate_confirm, crateName, countSuffix),
                 color = TextSecondary,
                 fontSize = 14.sp
             )
@@ -266,7 +273,7 @@ fun ManageCratesDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Manage Crates",
+                    text = stringResource(R.string.library_crates_manage),
                     color = TextPrimary,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold
@@ -287,7 +294,7 @@ fun ManageCratesDialog(
         text = {
             if (crates.isEmpty()) {
                 Text(
-                    text = "No crates created yet. Tap '+' to create your first crate.",
+                    text = stringResource(R.string.library_crates_empty_manage),
                     color = TextSecondary,
                     fontSize = 14.sp
                 )
@@ -299,7 +306,7 @@ fun ManageCratesDialog(
                 ) {
                     items(items = crates, key = { it.id }) { crate ->
                         val count = trackCounts[crate.id] ?: 0
-                        val countText = if (count == 1) "1 track" else "$count tracks"
+                        val countText = androidx.compose.ui.res.pluralStringResource(R.plurals.track_count, count, count)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -408,7 +415,7 @@ fun AddToCrateDialog(
             Column(modifier = Modifier.fillMaxWidth()) {
                 if (crates.isEmpty()) {
                     Text(
-                        text = "No crates yet. Create a crate to organize this track.",
+                        text = stringResource(R.string.library_crates_empty_assign),
                         color = TextSecondary,
                         fontSize = 14.sp,
                         modifier = Modifier.padding(bottom = 12.dp)
