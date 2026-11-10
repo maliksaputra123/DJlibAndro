@@ -54,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -86,6 +87,7 @@ fun QueueScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     var revealJob by remember { mutableStateOf<Job?>(null) }
@@ -250,7 +252,7 @@ fun QueueScreen(
                                         }
                                         context.startActivity(browserIntent)
                                     } catch (_: Exception) {
-                                        Toast.makeText(context, context.getString(R.string.player_unable_open_link), Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, resources.getString(R.string.player_unable_open_link), Toast.LENGTH_SHORT).show()
                                     }
                                 },
                                 onSocialLinkClick = { link ->
@@ -260,13 +262,13 @@ fun QueueScreen(
                                         }
                                         context.startActivity(browserIntent)
                                     } catch (_: Exception) {
-                                        Toast.makeText(context, context.getString(R.string.player_unable_open_link), Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, resources.getString(R.string.player_unable_open_link), Toast.LENGTH_SHORT).show()
                                     }
                                 },
                                 onSaveTags = { tags -> viewModel.saveTags(track.id, tags) },
                                 onAddToCrateClick = {
                                     if (!trackWithLinks.hasActiveDownloadLink()) {
-                                        Toast.makeText(context, context.getString(R.string.toast_no_download_link), Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, resources.getString(R.string.toast_no_download_link), Toast.LENGTH_SHORT).show()
                                     } else {
                                         if (downloadCrates.isEmpty()) {
                                             showNewCrateDialogForTrack = trackWithLinks
@@ -320,9 +322,9 @@ fun QueueScreen(
                 coroutineScope.launch {
                     val added = viewModel.addTrackToDownloadCrate(crateId, trackId)
                     if (added) {
-                        Toast.makeText(context, context.getString(R.string.toast_added_to_crate), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, resources.getString(R.string.toast_added_to_crate), Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(context, context.getString(R.string.toast_already_in_crate), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, resources.getString(R.string.toast_already_in_crate), Toast.LENGTH_SHORT).show()
                     }
                 }
             },
@@ -346,7 +348,7 @@ fun QueueScreen(
                 coroutineScope.launch {
                     val newId = viewModel.createDownloadCrateAndAddTrack(name, trackId)
                     if (newId > 0) {
-                        Toast.makeText(context, context.getString(R.string.toast_added_to_crate), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, resources.getString(R.string.toast_added_to_crate), Toast.LENGTH_SHORT).show()
                     }
                 }
             },

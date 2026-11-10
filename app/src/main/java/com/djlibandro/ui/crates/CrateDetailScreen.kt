@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.djlibandro.R
@@ -90,6 +91,7 @@ fun CrateDetailScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val coroutineScope = rememberCoroutineScope()
 
     var crateEntity by remember { mutableStateOf<DownloadCrateEntity?>(null) }
@@ -110,7 +112,7 @@ fun CrateDetailScreen(
                 val result = viewModel.exportCrate(context, uri, crateId)
                 if (result.isSuccess) {
                     val count = result.getOrDefault(0)
-                    Toast.makeText(context, context.getString(R.string.toast_exported_tracks, count), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, resources.getString(R.string.toast_exported_tracks, count), Toast.LENGTH_SHORT).show()
                 } else {
                     Toast.makeText(
                         context,

@@ -73,6 +73,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -111,6 +112,7 @@ fun InboxScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -443,7 +445,7 @@ fun InboxScreen(
                                         isSelected = isSelected,
                                         onSwipeSelect = {
                                             if (!viewModel.toggleSelection(trackId, hasDownloadLink)) {
-                                                android.widget.Toast.makeText(context, context.getString(R.string.toast_no_download_link), android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, resources.getString(R.string.toast_no_download_link), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                     ) {
@@ -455,7 +457,7 @@ fun InboxScreen(
                                             selectionActive = selectionActive,
                                             onToggleSelect = {
                                                 if (!viewModel.toggleSelection(trackId, hasDownloadLink)) {
-                                                    android.widget.Toast.makeText(context, context.getString(R.string.toast_no_download_link), android.widget.Toast.LENGTH_SHORT).show()
+                                                    android.widget.Toast.makeText(context, resources.getString(R.string.toast_no_download_link), android.widget.Toast.LENGTH_SHORT).show()
                                                 }
                                             },
                                             onPlayPreviewClick = {
@@ -478,15 +480,15 @@ fun InboxScreen(
                                                     }
                                                     context.startActivity(browserIntent)
                                                 } catch (_: Exception) {
-                                                    android.widget.Toast.makeText(context, context.getString(R.string.player_unable_open_link), android.widget.Toast.LENGTH_SHORT).show()
+                                                    android.widget.Toast.makeText(context, resources.getString(R.string.player_unable_open_link), android.widget.Toast.LENGTH_SHORT).show()
                                                 }
 
                                                 viewModel.moveToQueue(trackId)
 
                                                 coroutineScope.launch {
                                                     val result = snackbarHostState.showSnackbar(
-                                                        message = context.getString(R.string.player_moved_to_queue),
-                                                        actionLabel = context.getString(R.string.action_undo),
+                                                        message = resources.getString(R.string.player_moved_to_queue),
+                                                        actionLabel = resources.getString(R.string.action_undo),
                                                         duration = SnackbarDuration.Short
                                                     )
                                                     if (result == SnackbarResult.ActionPerformed) {
@@ -501,7 +503,7 @@ fun InboxScreen(
                                                     }
                                                     context.startActivity(browserIntent)
                                                 } catch (_: Exception) {
-                                                    android.widget.Toast.makeText(context, context.getString(R.string.player_unable_open_link), android.widget.Toast.LENGTH_SHORT).show()
+                                                    android.widget.Toast.makeText(context, resources.getString(R.string.player_unable_open_link), android.widget.Toast.LENGTH_SHORT).show()
                                                 }
                                             }
                                         )
@@ -550,8 +552,8 @@ fun InboxScreen(
                                         if (movedIds.isNotEmpty()) {
                                             val count = movedIds.size
                                             val result = snackbarHostState.showSnackbar(
-                                                message = context.getString(R.string.inbox_count_moved_to_queue, count),
-                                                actionLabel = context.getString(R.string.action_undo),
+                                                message = resources.getString(R.string.inbox_count_moved_to_queue, count),
+                                                actionLabel = resources.getString(R.string.action_undo),
                                                 duration = SnackbarDuration.Short
                                             )
                                             if (result == SnackbarResult.ActionPerformed) {
