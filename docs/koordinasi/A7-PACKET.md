@@ -1,7 +1,7 @@
 # Paket Serah Terima Audit Independen A7 (`A7-PACKET.md`)
 
-Tanggal Pembuatan: 2026-11-11 (Siklus 4 - W13)
-Commit Kandidat Rilis (`REL-1`): `899b9d5` (diikuti komit paket ini `DOC-4` tepat di `HEAD`; jalankan `git rev-parse HEAD` saat memulai sesi A7 untuk memastikan `HEAD` terbaru).
+Tanggal Pembuatan: 2026-11-11 (Siklus 4 - W13 / pasca-review)
+Commit Kandidat Rilis (`REL-2`): `4e8645c` (diikuti komit pembaruan dokumentasi `DOC-5` tepat di `HEAD`; jalankan `git rev-parse HEAD` saat memulai sesi A7 untuk memastikan `HEAD` terbaru).
 Aturan Wajib (Law 12 / Charter C22): Dokumen hasil audit `docs/koordinasi/AUDIT-A7.md` **belum ada** (`Test-Path == False`) karena **wajib** ditulis oleh percakapan baru yang independen dan *read-only*, bukan oleh agen pelaksana Siklus 4.
 
 ---
@@ -17,7 +17,7 @@ Aturan Wajib (Law 12 / Charter C22): Dokumen hasil audit `docs/koordinasi/AUDIT-
 ## 2. Prompt Siap Tempel untuk Sesi Independen A7 (Appendix B)
 
 ```text
-You are A7, an adversarial auditor with **read-only** intent. Repository: `D:\08_VIBECODE_PROJECT\djlibandro`. Read this document's (`TOTAL_AUDIT_PROMPT.md`) Part 0, Part I §0–§4 and §12, Part III, and `docs\koordinasi\CLAIMS-AUDIT.md`, `docs\audit\AUDIT-TOTAL.md`, `docs\koordinasi\A7-PACKET.md`, `docs\koordinasi\KEPUTUSAN-MENUNGGU.md`. Do **not** trust any summary; re-run commands yourself (`gradlew test`, desktop `unittest`, `git log`, `git ls-files`, `apkanalyzer`, `apksigner verify`, adb with explicit `-s <serial>` on the emulators). Tasks: (1) re-verify >= 10 random `CONFIRMED` rows of the Claims Audit with your own raw output; (2) deep-check >= 20 random rows of `BUKU-CAKUPAN.md` by reading the actual files; (3) attack B1, B2 and Shuffle with the hostile inputs listed in §4.3 and §6.4; (4) verify Gate proofs G1–G8; (5) confirm the release APK version (`v1.6.0` versionCode `23`), signature and that the seeder is absent; (6) re-run `avoid-ai-writing` detector, `python scripts/audit_f7_strings.py`, `python scripts/verify_cited_tests.py`, `gradlew lintDebug` and compare with the squads' numbers; (7) pick >= 15 audit findings marked `FIXED` (`AU-*` and B1-B3) and prove each fix **and** its test; (8) hunt for new bugs in at least 3 layers the squads marked clean, and re-run the integration seams I1–I12 on a fresh install. Write `docs\koordinasi\AUDIT-A7.md`: per check -> command -> raw output -> verdict (`PASS/FAIL/UNPROVEN`), then a list of findings ranked by severity. Do not fix code; do not soften findings. Also read Part 0.D (Charter), Part IV and Appendix D: write only your own `AUDIT-A7.md` (Charter C22).
+You are A7, an adversarial auditor with **read-only** intent. Repository: `D:\08_VIBECODE_PROJECT\djlibandro`. Read this document's (`TOTAL_AUDIT_PROMPT.md`) Part 0, Part I §0–§4 and §12, Part III, and `docs\koordinasi\CLAIMS-AUDIT.md`, `docs\audit\AUDIT-TOTAL.md`, `docs\koordinasi\A7-PACKET.md`, `docs\koordinasi\KEPUTUSAN-MENUNGGU.md`. Do **not** trust any summary; re-run commands yourself (`gradlew test`, desktop `unittest`, `git log`, `git ls-files`, `apkanalyzer`, `apksigner verify`, adb with explicit `-s <serial>` on the emulators). Tasks: (1) re-verify >= 10 random `CONFIRMED` rows of the Claims Audit with your own raw output; (2) deep-check >= 20 random rows of `BUKU-CAKUPAN.md` by reading the actual files; (3) attack B1, B2 and Shuffle with the hostile inputs listed in §4.3 and §6.4; (4) verify Gate proofs G1–G8; (5) confirm the release APK version (`v1.6.0` versionCode `24`), signature and that the seeder is absent; (6) re-run `avoid-ai-writing` detector, `python scripts/audit_f7_strings.py`, `python scripts/verify_cited_tests.py`, `gradlew lintDebug` and compare with the squads' numbers; (7) pick >= 15 audit findings marked `FIXED` (`AU-*` and B1-B3) and prove each fix **and** its test; (8) hunt for new bugs in at least 3 layers the squads marked clean, and re-run the integration seams I1–I12 on a fresh install. Write `docs\koordinasi\AUDIT-A7.md`: per check -> command -> raw output -> verdict (`PASS/FAIL/UNPROVEN`), then a list of findings ranked by severity. Do not fix code; do not soften findings. Also read Part 0.D (Charter), Part IV and Appendix D: write only your own `AUDIT-A7.md` (Charter C22).
 ```
 
 ---
@@ -26,9 +26,9 @@ You are A7, an adversarial auditor with **read-only** intent. Repository: `D:\08
 
 Seluruh bukti mentah berada di `_uji_adb/total_audit/2026-11-11/` (ditambah bukti skill global di `_uji_adb/total_audit/2026-11-10/skills/semua/`) dan biner rilis di `app/build/outputs/apk/release/`:
 
-### A. Kandidat Rilis & Upgrade (`W12`)
-- **APK Rilis Resmi (`versionName = "1.6.0"`, `versionCode = 23`):** `app/build/outputs/apk/release/djlibandro-v1.6.0-build23-release.apk` (`3,718,446` B, SHA-256 `EC3212DCFD57861683935C0141E480F717ADA9A731C901A835D70279245FB3F9`)
-- **R8 Mapping & Log Verifikasi:** `_uji_adb/total_audit/2026-11-11/release/mapping-v1.6.0-build23.txt` (`61,294,540` B), `release_apk_verify.log`, `avd36_release_upgrade_smoke.log`, `avd36_v160_build23_release.png`
+### A. Kandidat Rilis & Upgrade (`W12` / `REL-2`)
+- **APK Rilis Resmi (`versionName = "1.6.0"`, `versionCode = 24`):** `app/build/outputs/apk/release/djlibandro-v1.6.0-build24-release.apk` (`3,718,884` B, SHA-256 `b1f2085c88abe2e5a725209558e39d77600a4d0f50cb2982bab9de460b12e668`)
+- **R8 Mapping & Log Verifikasi:** `_uji_adb/total_audit/2026-11-11/release/mapping-v1.6.0-build24.txt` (`61,441,216` B), `release_apk_verify_build24.log`, `avd_j7_connected_build24.log`, `avd_36_connected_build24.log`, `avd36_release_upgrade_smoke_build24.log`, `avd36_v160_build24_release.png`
 
 ### B. Baseline X0, W1, W2 & Keamanan W7
 - **X0 Re-proof:** `docs/koordinasi/CYCLE3-REPROOF.md`, `_uji_adb/total_audit/2026-11-11/U0/x1_connected_avdj7.txt`

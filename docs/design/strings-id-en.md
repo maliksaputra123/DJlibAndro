@@ -1,11 +1,10 @@
-# Bilingual String Dictionary (ID <-> EN) — MyTag Wizard
+# Bilingual String Dictionary (ID <-> EN) - MyTag Wizard
 
 **Gate G1 Status**: `IMPLEMENTED-EXCEPT-WIZARD`  
-**Governing Charter**: Charter C13 (Wizard content localization deferred pending Malik review & approval; UI chrome localized to English immediately).  
+**Governing Charter**: Charter C13 (Wizard content localization deferred pending Malik review & approval; UI chrome localized to English immediately). Active Siklus 4 `KM-01` approval table (with proposed resource keys) lives in [`docs/koordinasi/KEPUTUSAN-MENUNGGU.md`](../koordinasi/KEPUTUSAN-MENUNGGU.md).  
 **Source Files**:
-- `app/src/main/java/com/djlibandro/mytag/MyTagRules.kt`
-- `app/src/main/java/com/djlibandro/mytag/MyTagValues.kt`
-- `app/src/main/java/com/djlibandro/mytag/MyTagDescriptions.kt`
+- `app/src/main/java/com/djlibandro/mytag/MyTagRules.kt` (`GENRE_RULES`, `VOCAL_RULES`)
+- `app/src/main/java/com/djlibandro/mytag/MyTagValues.kt` (`MyTagValues.GENRE_NOTE` & `MyTagDescriptions.ENERGIES`)
 
 ---
 

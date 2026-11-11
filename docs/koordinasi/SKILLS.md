@@ -43,7 +43,7 @@ Aturan duplikasi proyek: Enam skill baru (`taste-skill`, `anti-slop`, `impeccabl
 
 - **Verifikasi ulang integritas `semua`**:
   ```powershell
-  py -3 "C:\Users\BAJAK-LAUT\.gemini\config\skills\semua\tools\verify_master.py"
+  py -3 "C:\Users\BAJAK-LAUT\.gemini\config\skills\semua\tools\verify_master.py" "_uji_adb\total_audit\2026-11-10\skills\semua" "<SOURCES_JSON>"
   py -3 "C:\Users\BAJAK-LAUT\.gemini\config\skills\semua\tools\verify_smoke.py" "_uji_adb\total_audit\2026-11-10\skills\semua"
   ```
 - **Re-run kalibrasi proyek W9**:

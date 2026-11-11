@@ -11,7 +11,7 @@ Personal, single-user DJ track-triage suite built for Malik:
 ## Locked Product Scope & Decisions
 
 - **3-State Triage Pipeline**: `inbox` -> `queue` -> `library`. Bulk or link-tap triage includes immediate Undo Snackbar.
-- **Frozen MyTag Wizard (`GenreWizard`, `VocalWizard`)**: Manual rule-based classification (`GENRE`, `ENERGY`, `VOCAL`, `STATUS`: `Untested`, `Tested`, `Proven`, `Flopped`) on device.
+- **Frozen MyTag Wizard (`GenreWizard`, `VocalWizard`)**: Manual rule-based classification (`GENRE`, `ENERGY`, `VOCAL`, `STATUS`: `Untested`, `Proven`, `Flopped`) on device.
 - **No Audio Feature Extraction / BPM / Key**: Permanently removed in FIX 3 (`native/` absent, no BPM/Key analyzer UI or background worker).
 - **Crate Isolation**: Library Crates (`crates`, `crate_tracks`) are strictly separate from Queue Download Crates (`download_crates`, `download_crate_tracks`).
 - **Language Policy**: App UI strings (`strings.xml`, `desktop/web/`) are English; technical audit and user documentation (`docs/`) are Indonesian.

@@ -4,13 +4,14 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
-## [1.6.0-rc] (versionCode 23) - 2026-11-11 (Pengerasan Siklus 4)
+## [1.6.0-rc] (versionCode 24) - 2026-11-11 (Pengerasan Siklus 4)
 
 ### Diperbaiki & Diperkeras
-- **Keamanan Jaringan SSRF (`LinkValidator.kt`):** Validasi ketat skema `http/https`, blokir `localhost`/`.local`/`.internal`, parser IPv4 hex/desimal/oktal/shorthand dan IPv6, `SafeDns`, pengecekan ulang setiap hop redirect (maks 5 hop), serta batas baca body 64 KB (`AU-SEC-1`).
-- **Keamanan & Layout Desktop `DJ Crate`:** Penambahan CSP ketat pada `desktop/web/index.html`, guard URL `artworkUrl ^https?://`, batas kedalaman JSON `64`, mutex `SingleInstanceGuard`, deteksi runtime WebView2 ramah, thread lock atomic `state.json`, konfirmasi batch `> 25` link, dan perbaikan CSS responsive viewport 800px (`AU-SEC-1`, `AU-DESK-1`).
-- **Performa Putar & UI Compose:** Pemindahan penyusunan shuffle 10.000 ID ke worker thread `Dispatchers.Default` (`AU-PLAY-1`), isolasi rekomposisi baris Inbox & ekspansi Baseline Profile (`AU-UI-2`), perbaikan Snackbar Undo yang terputus saat memindahkan track terakhir Inbox (`InboxScreen.kt`), dan perbaikan `SettingsScreen.kt` agar toggle `Switch` tetap terlihat pada `fontScale = 1.5f` (`AU-SEAM-1`).
-- **Lokalisasi Error ViewModel & Layanan Playback:** Seluruh error ViewModel diarahkan ke `strings.xml` (`211` entri total, `0` pelanggaran pada `audit_f7_strings.py`, `AU-COPY-2`), `PlaybackService` dikunci `android:exported="false"` (`AU-BUILD-2`), dan pembersihan komentar redundan comment-only (`CM-1`).
+- **Keamanan Jaringan SSRF (`LinkValidator.kt`):** Validasi ketat skema `http/https`, blokir `localhost`/`.local`/`.internal`, parser IPv4 hex/desimal/oktal/shorthand dan IPv6, `SafeDns` (termasuk pembungkusan DNS pada custom `OkHttpClient` ketika `dnsLookup == null`, `AU-1`), pengecekan ulang setiap hop redirect (maks 5 hop), serta batas baca body 64 KB (`AU-SEC-1`).
+- **Pemutaran, Kegagalan Beruntun S11 & Konkurensi Shuffle:** Pengkabelan ulang `TrackPlaybackLauncher.kt`, `Navigation.kt`, `AudioPreviewPlayer.kt`, dan `ShuffleOrder.kt` agar pemutaran track error mencoba ulang resolusi, 3 kegagalan beruntun memicu auto-skip lalu berhenti dengan pesan ramah, `PlaybackContext` menggunakan guard epoch untuk mencegah race `setContextAsync`/`updateIds`, serta optimasi `ShuffleOrder.spreadArtists` dengan array primitif (`AU-1`, `AU-3`).
+- **Keamanan & Layout Desktop `DJ Crate`:** Penambahan CSP ketat pada `desktop/web/index.html`, guard URL `artworkUrl ^https?://`, batas kedalaman JSON `64`, mutex `SingleInstanceGuard`, deteksi runtime WebView2 ramah, thread lock atomic `state.json`, konfirmasi batch `> 25` link, wrapping `.crate-title` untuk judul panjang tanpa spasi, dan perbaikan CSS responsive viewport 800px (`AU-SEC-1`, `AU-DESK-1`, `AU-2`).
+- **Performa Putar & UI Compose:** Pemindahan penyusunan shuffle 10.000 ID ke worker thread `Dispatchers.Default` (`AU-PLAY-1`), isolasi rekomposisi baris Inbox & ekspansi Baseline Profile (`AU-UI-2`), perbaikan Snackbar Undo yang terputus saat memindahkan track terakhir Inbox (`InboxScreen.kt`), perbaikan `SettingsScreen.kt` pada `fontScale = 1.5f` (`AU-SEAM-1`), pemulihan state `MyTagSheet` via `rememberSaveable` + `StepTapDebouncer` (`200ms` same-step / `140ms` anti-bounce) + target sentuh `>= 48dp` + sentralisasi token `Color.kt` (`AU-2`, `AU-3`).
+- **Lokalisasi Error ViewModel & Layanan Playback:** Seluruh error ViewModel diarahkan ke `strings.xml` (`212` entri total: `208` `<string>` + `4` `<plurals>`, `0` pelanggaran pada `audit_f7_strings.py`, `AU-COPY-2`), `PlaybackService` dikunci `android:exported="false"` (`AU-BUILD-2`), dan pengetatan `verify_cited_tests.py` untuk `#method` & `pkg.ClassTest`.
 
 ---
 
@@ -27,14 +28,14 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
   - Tombol Shuffle pada header daftar Antrean (`QueueScreen.kt`) dan detail Crate (`CrateDetailScreen.kt`) untuk memulai pemutaran acak langsung dari konteks daftar.
   - Persistensi status acak across restart aplikasi via preferensi Room DB `shuffle_enabled`.
 - **Implementasi Lengkap Gerbang Keputusan Arsitektur G1–G8:**
-  - **G1:** Ekstraksi seluruh string antarmuka ke `app/src/main/res/values/strings.xml` dalam Bahasa Inggris baku tanpa teks campuran.
+  - **G1:** Ekstraksi string antarmuka chrome & error ke `app/src/main/res/values/strings.xml` dalam Bahasa Inggris (`IMPLEMENTED-EXCEPT-WIZARD`: 42 literal wizard Bahasa Indonesia pada `MyTagRules.kt` dan `MyTagValues.kt` dibekukan per Charter `C13` menunggu `KM-01`).
   - **G3:** Layar Diagnostik lokal privat (`DiagnosticsScreen.kt`) terhubung dari Settings/About dengan fitur Lihat, Salin ke clipboard, dan Hapus log crash (retensi 7 hari, zero telemetri eksternal).
   - **G4:** Pengaturan global Umpan Balik Haptik (`SettingsScreen.kt`) tersimpan persisten ke basis data, mengontrol tactile tick pada seleksi swipe (`SwipeSelectRow.kt`).
   - **G6:** Pengemasan portabel DJ Crate desktop (`desktop/dist/DJCrate-portable.zip`, 18.96 MB) dilengkapi generator shortcut PowerShell (`scripts/desktop/Create-Shortcut.ps1`).
   - **G7:** Pembersihan tuntas sisa kode warisan native/analisis audio lama.
 - **Pengerasan Keamanan & Privasi Android:**
   - `PlaybackService` di-hardened dengan `android:exported="false"` di `AndroidManifest.xml`.
-  - Konfigurasi `data_extraction_rules.xml` dan `backup_rules.xml` mengecualikan berkas basis data `djlibandro.db` dari backup cloud publik.
+  - Konfigurasi `data_extraction_rules.xml` dan `backup_rules.xml` **menyertakan** basis data utama `djlibandro.db`, `-wal`, dan `sharedpref` dalam Android Auto Backup / device-transfer sambil mengecualikan hanya file sementara `djlibandro.db-shm` (keputusan tertutup `C36` / `docs/KEPUTUSAN.md`).
 - **Lab Emulator Multi-Perangkat:**
   - Pembuatan profil AVD Samsung Galaxy J7 Prime (`J7Prime_API27`, Android 8.1.0, API 27) dan verifikasi API 36 (`AVD-36`).
   - Penambahan `DatabaseSeeder.kt` debug untuk pengujian deterministik 200 lagu.

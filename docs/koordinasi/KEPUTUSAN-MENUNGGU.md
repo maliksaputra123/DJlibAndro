@@ -8,7 +8,7 @@ Catatan: Tidak memblokir penutupan Siklus 4 pada lingkungan terverifikasi (JVM, 
 
 ## `KM-01` - Persetujuan Tabel Terjemahan Wizard MyTag (`G1`)
 
-Saat ini seluruh string UI aplikasi (`211` `<string>` di `app/src/main/res/values/strings.xml`) sudah berbahasa Inggris baku tanpa teks campuran (`audit_f7_strings.py`: `0` pelanggaran). Satu-satunya pengecualian yang sengaja dibekukan per Charter `C13` / `KM-01` adalah **42 literal Bahasa Indonesia** pada `app/src/main/java/com/djlibandro/mytag/MyTagRules.kt` (`33` pertanyaan) dan `app/src/main/java/com/djlibandro/mytag/MyTagValues.kt` (`1` `GENRE_NOTE` + `4` pasangan `feel`/`fit` pada `MyTagDescriptions.ENERGIES`).
+Saat ini seluruh string UI aplikasi (`212` entri pada `app/src/main/res/values/strings.xml`: `208` `<string>` + `4` `<plurals>`) sudah berbahasa Inggris baku tanpa teks campuran (`audit_f7_strings.py`: `0` pelanggaran). Satu-satunya pengecualian yang sengaja dibekukan per Charter `C13` / `KM-01` adalah **42 literal Bahasa Indonesia** pada `app/src/main/java/com/djlibandro/mytag/MyTagRules.kt` (`33` pertanyaan) dan `app/src/main/java/com/djlibandro/mytag/MyTagValues.kt` (`1` `GENRE_NOTE` + `4` pasangan `feel`/`fit` pada `MyTagDescriptions.ENERGIES`).
 
 Jika Malik menyetujui tabel 1:1 di bawah ini (selaras dengan draf kamus `docs/design/strings-id-en.md`), agen berikutnya tinggal memindahkan teks ke `strings.xml` tanpa mengubah urutan aturan, nilai `minYes`, atau logika `GenreWizard`/`VocalWizard` sehingga Gerbang **G1** berubah dari `IMPLEMENTED-EXCEPT-WIZARD` menjadi **`PROVEN`**.
 
@@ -98,7 +98,7 @@ keytool -keypasswd -alias <ALIAS_KEY> -keystore app\release.jks
 
 ## `KM-04` - Daftar Uji Rasa & Perangkat Fisik `PHY-J7` (`PENDING-PHY` / Appendix C)
 
-Silakan sambungkan HP fisik Samsung Galaxy J7 Prime (`3300dae0968f937b`), ketuk **Back up my data** secara manual bila diminta prompt backup (`X1`), pasang `app/build/outputs/apk/release/djlibandro-v1.6.0-build23-release.apk` (`install -r`), lalu uji item berikut:
+Silakan sambungkan HP fisik Samsung Galaxy J7 Prime (`3300dae0968f937b`), ketuk **Back up my data** secara manual bila diminta prompt backup (`X1`), pasang `app/build/outputs/apk/release/djlibandro-v1.6.0-build24-release.apk` (`install -r`), lalu uji item berikut:
 
 | No | Item Feel Check | Yang Dinilai di HP Fisik J7 / Desktop |
 |---:|---|---|

@@ -28,15 +28,15 @@ flowchart LR
   1. Ketuk ikon tag atau ringkasan tag pada baris lagu untuk membuka lembar penandaan.
   2. Jawab pertanyaan Genre dengan mengetuk **Ya** atau **Tidak**.
   3. Pilih tingkat energi lagu: **Low**, **Mid**, **High**, atau **Peak**.
-  4. Tentukan kehadiran vokal: **None**, **Female**, **Male**, atau **Rap**.
+  4. Tentukan kehadiran vokal: **Pop**, **R&B**, **Rap**, **Indo**, **Instrumental**, atau **Clear** (kosong / `None`).
   5. Pilih status lagu: **Proven** (terbukti memicu reaksi lantai dansa), **Flopped** (kurang berhasil), atau **Untested**.
-  6. Ketuk **Save Tags** untuk menyimpan.
-- **Memasukkan ke Krate Unduhan:** Ketuk tombol **Add to Crate** untuk menambahkan lagu ke dalam krate unduhan pilihan (misalnya *Weekend Set*, *Warm Up*, dsb).
+  6. Ketuk **Save** untuk menyimpan.
+- **Memasukkan ke Krate Unduhan:** Ketuk tombol **Add to Crate** pada baris lagu di **Queue** untuk menambahkan lagu ke dalam download crate pilihan (misalnya *Weekend Set*, *Warm Up*, dsb). Download Crate di Queue terpisah dari Library Crate di tab Library.
 
-### 2.3 Tab Library & Ekspor Crate
-- Buka tab **Library**, pilih krate unduhan yang ingin diekspor.
-- Ketuk ikon **Export Crate** di pojok kanan atas.
-- Pilih lokasi penyimpanan di memori HP atau Google Drive / USB OTG melalui jendela Storage Access Framework (SAF).
+### 2.3 Ekspor Download Crate (Tab Queue -> Crates)
+- Buka tab **Queue**, lalu ketuk tombol **Crates** (ikon folder di kanan atas) untuk membuka daftar Download Crate.
+- Pilih download crate yang ingin diekspor untuk membuka layar detail crate.
+- Ketuk tombol **Export** untuk menyimpan berkas lewat Storage Access Framework (SAF) ke memori HP, Google Drive, atau USB OTG.
 - Berkas akan tersimpan dalam format `.djcrate` (misal: `Weekend_Set_20261029.djcrate`).
 
 ---
@@ -45,12 +45,12 @@ flowchart LR
 
 ### 3.1 Mengimpor Berkas .djcrate
 - Buka aplikasi **DJ Crate** di laptop Windows (`DJCrate.exe`).
-- Klik tombol **Import Crate** di sidebar kiri, lalu pilih berkas `.djcrate` yang telah ditransfer dari HP.
+- Klik tombol **Import** di sidebar kiri, lalu pilih berkas `.djcrate` yang telah ditransfer dari HP.
 - Seluruh daftar lagu, tautan unduhan, dan penandaan tag akan tampil seketika di tabel utama.
 
 ### 3.2 Membuka Tautan Unduhan Sekaligus (*Batch Open*)
-- Klik tombol **Open All Links** di bagian atas tabel.
-- Aplikasi akan membuka tautan unduhan satu per satu di peramban web dengan jeda otomatis (1,5 hingga 3 detik) agar tidak terblokir oleh penyedia unduhan seperti Hypeddit atau Toneden.
+- Klik tombol **Open All** di bagian atas tabel.
+- Aplikasi akan membuka tautan unduhan satu per satu di peramban web dengan jeda aman otomatis (`300 ms` per tab) agar pembukaan tab tetap rapi dan stabil.
 - Lagu yang tautannya telah dibuka akan ditandai secara otomatis dengan simbol centang hijau (`✓`).
 - Anda dapat menghentikan proses kapan saja dengan mengklik tombol **Stop**.
 
@@ -58,12 +58,12 @@ flowchart LR
 - Klik tombol **Copy Tags** di samping baris lagu.
 - Format teks khusus yang rapi akan tersalin ke papan klip Windows:
   ```text
-  GENRE: Tech House | ENERGY: Peak | VOCAL: Rap | STATUS: Proven
+  GENRE: House | ENERGY: Peak | VOCAL: Rap | STATUS: Proven
   ```
 - Di Rekordbox, tempelkan informasi tag ini ke kolom komentar atau gunakan sebagai acuan penandaan cepat kategori *My Tag*.
 
 ### 3.4 Shortcut Desktop Windows & Keamanan Impor
-- Jalankan `scripts\desktop\Create-Shortcut.ps1` dari folder ekstrak portabel `DJCrate` untuk membuat shortcut `DJ Crate.lnk` di Desktop.
+- Jalankan `.\Create-Shortcut.ps1` langsung dari folder ekstrak portabel `DJCrate` (atau `scripts\desktop\Create-Shortcut.ps1` dari repositori) untuk membuat shortcut `DJ Crate.lnk` di Desktop.
 - Aplikasi memblokir file `.djcrate` rusak, tautan `javascript:`, dan hanya mengizinkan satu jendela `DJCrate.exe` berjalan bersamaan agar riwayat `state.json` tetap aman.
 - Bila membuka lebih dari 25 tautan sekaligus, aplikasi akan menampilkan dialog konfirmasi sebelum membuka tab peramban.
 

@@ -27,7 +27,7 @@ flowchart TB
 | Paket | Tanggung Jawab | Ketergantungan Ke Bawah | Siklus / Pelanggaran Arah? |
 |---|---|---|---|
 | `com.djlibandro` (`MainActivity.kt:13`, `Navigation.kt:69`, `AppContainer.kt:17`) | Entrypoint UI, DI singleton manual, routing | `ui`, `player`, `data`, `crash` | Nihil (tidak ada package bawah mengimpor `Navigation` atau `ui/*` kecuali `LibraryQueryBuilder` mengimpor enum `LibrarySortOrder`) |
-| `ui/*` (`InboxScreen.kt:112`, `QueueScreen.kt`, `LibraryScreen.kt`, `SettingsScreen.kt:55`) | Komponen & layar Jetpack Compose, ViewModel StateFlow | `data/repo`, `player`, `mytag`, `crate`, `crash` | Bersih (ViewModel bebas referensi `Context` Android langsung lewat `resolveString` injector `DjViewModelFactory.kt`) |
+| `ui/*` (`InboxScreen.kt:112`, `QueueScreen.kt`, `LibraryScreen.kt`, `SettingsScreen.kt:55`) | Komponen & layar Jetpack Compose, ViewModel StateFlow | `data/repo`, `player`, `mytag`, `crate`, `crash` | Bersih pada mayoritas ViewModel via `resolveString` injector `DjViewModelFactory.kt` (kecuali `CratesViewModel.exportCrate` menerima `Context` untuk SAF `ContentResolver`) |
 | `player/*` (`AudioPreviewPlayer.kt:58`, `PlaybackContext.kt:115`, `ShuffleOrder.kt:20`, `PlaybackService.kt:18`) | Streaming preview Media3 + MediaSession + shuffle bag `O(N)` | `data/db/entity`, `data/soundcloud/StreamResolver`, `DjLibAndroApplication` (`PlaybackService.kt:85`) | `PlaybackService` mengakses `applicationContext.container` lewat interface aplikasi |
 | `data/*` (`DjRepository.kt:24`, `AppDatabase.kt:40`, `LinkValidator.kt`, `SoundCloudClient.kt:73`) | Persistensi SQLite Room v5, jaringan SoundCloud, validasi tautan | `kotlinx.serialization`, `OkHttp`, `Room` | Bersih |
 | `mytag/*`, `crate/*`, `crash/*` | Aturan MyTag beku, serialisasi `.djcrate`, log crash lokal | `data/db/entity` (oleh `DjCrateExporter`) | Murni / tanpa UI framework |
@@ -98,7 +98,7 @@ flowchart LR
     Win --> Bridge["pywebview JS->Python Api (desktop/app/main.py)"]
     Bridge --> Parser["crate_file.py: depth<=64, strip ctrl/bidi, http/https only"]
     Parser --> Store["store.py: _state_lock, atomic temp write, state.json"]
-    Store --> Open["opener.py: webbrowser.open + 350ms pacing"]
+    Store --> Open["opener.py: webbrowser.open + 300ms pacing"]
 ```
 
 ---

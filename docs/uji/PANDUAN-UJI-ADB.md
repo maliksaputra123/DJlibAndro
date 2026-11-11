@@ -8,7 +8,7 @@ Panduan langkah-demi-langkah bagi pengembang dan QA untuk menjalankan rangkaian 
 
 1. **Perangkat Fisik (PHY-J7):** Samsung Galaxy J7 Prime (`SM-G610F`, Serial `3300dae0968f937b`), Android 8.1.0 (API 27), kabel data micro-USB terhubung langsung ke PC.
 2. **AVD J7 Profile (AVD-J7):** AVD `J7Prime_API27` (`emulator-5554`), Android 8.1.0 (API 27), resolusi 1080x1920, kepadatan 480 dpi, RAM 3 GB.
-3. **AVD Target SDK 36 (AVD-36):** AVD `Medium Phone` (`emulator-5556`), Android 16 (API 36).
+3. **AVD Target SDK 36 (AVD-36):** AVD `medium_phone` (`emulator-5556`), Android 16 (API 36).
 4. **Aturan Mutlak ADB:** Setiap perintah ADB/skrip WAJIB menggunakan argumen `-s <serial>` atau parameter `-Serial <serial>`.
 5. **Lokasi Eksekutabel ADB:** Terletak di `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe`.
 
@@ -26,7 +26,7 @@ Pastikan APK release atau debug terbaru dipasang ke perangkat:
 
 ```powershell
 # Pemasangan APK release
-& $adb -s 3300dae0968f937b install -r app\build\outputs\apk\release\app-release.apk
+& $adb -s 3300dae0968f937b install -r app\build\outputs\apk\release\djlibandro-v1.6.0-build24-release.apk
 
 # Menjalankan aplikasi
 & $adb -s 3300dae0968f937b shell "am start -n com.djlibandro/.MainActivity"
@@ -89,15 +89,17 @@ Write-Host "Siklus pengujian selesai."
 
 ---
 
-### 4.3 Uji Ketahanan Interupsi Fokus Audio
+### 4.3 Uji Ketahanan Interupsi Fokus Audio (Sesuai Charter C29)
+Dilarang keras memakai `android.intent.action.CALL` atau mendial nomor darurat (`tel:112` / `911`). Gunakan simulasi emulator `emu gsm call` dengan nomor uji non-darurat, atau panggilan manual dari ponsel kedua pada perangkat fisik `PHY-J7`:
+
 ```powershell
-# Simulasikan panggilan telepon masuk saat lagu sedang berputar
-& $adb -s $device shell "am start -a android.intent.action.CALL -d tel:112"
+# Simulasi panggilan masuk di emulator (AVD-J7 / AVD-36) dengan nomor uji non-darurat
+& $adb -s emulator-5554 emu gsm call 5551234
 Start-Sleep -Seconds 2
-# Putuskan panggilan
-& $adb -s $device shell "input keyevent 6"
+# Tolak / putuskan simulasi panggilan
+& $adb -s emulator-5554 emu gsm cancel 5551234
 ```
-*Kriteria Lulus:* Audio berhenti sementara saat panggilan aktif, dan kembali berputar saat panggilan berakhir.
+*Kriteria Lulus:* Audio berhenti sementara saat panggilan aktif, dan kembali pulih dengan bersih tanpa crash saat panggilan berakhir.
 
 ---
 
@@ -107,7 +109,9 @@ Master skill global `semua` berada di `C:\Users\BAJAK-LAUT\.gemini\config\skills
 
 1. **Integritas 11 Modul Skill:**
    ```powershell
-   py -3 "C:\Users\BAJAK-LAUT\.gemini\config\skills\semua\tools\verify_master.py"
+   # Wajib sertakan <MASTER_DIR> dan path manifest sumber <SOURCES_JSON>
+   py -3 "C:\Users\BAJAK-LAUT\.gemini\config\skills\semua\tools\verify_master.py" "_uji_adb\total_audit\2026-11-10\skills\semua" "<SOURCES_JSON>"
+   py -3 "C:\Users\BAJAK-LAUT\.gemini\config\skills\semua\tools\verify_smoke.py" "_uji_adb\total_audit\2026-11-10\skills\semua"
    ```
 2. **Audit Copywriting UI (`avoid-ai-writing` engine pada `strings.xml`):**
    Jalankan detector lokal Node (`modules/avoid-ai-writing/detector/patterns.js`) pada string `app/src/main/res/values/strings.xml`, gabungkan dengan audit tag string:
@@ -119,5 +123,5 @@ Master skill global `semua` berada di `C:\Users\BAJAK-LAUT\.gemini\config\skills
    python scripts/verify_comment_only_diff.py --staged --require-changes
    ```
 4. **Tangkapan Layar Compose & Uji Skala Font `1.5f` (`AVD-J7`):**
-   Pastikan `VerticalSeamInstrumentedTest` lulus (`24/24`) lewat `:app:connectedDebugAndroidTest` dan ambil `screencap -p` biner untuk layar Inbox, Queue, dan Library guna memeriksa kepatuhan `DESIGN.md`.
+   Pastikan seluruh suite `:app:connectedDebugAndroidTest` (termasuk `VerticalSeamInstrumentedTest`, `MyTagWizardRapidTapTest`, dan `MyTagSheetRestorationTest`) lulus pada `AVD-J7` & `AVD-36`, dan ambil `screencap -p` biner untuk layar Inbox, Queue, dan Library guna memeriksa kepatuhan `DESIGN.md`.
 
