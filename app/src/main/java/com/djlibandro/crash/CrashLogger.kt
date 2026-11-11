@@ -21,9 +21,13 @@ object CrashLogger {
         return File(getCrashDir(context), "last_crash.txt")
     }
 
-    fun pruneOldLogs(context: Context, retentionDays: Int = 7) {
+    fun pruneOldLogs(
+        context: Context,
+        retentionDays: Int = 7,
+        nowMillis: Long = System.currentTimeMillis()
+    ) {
         try {
-            val cutoff = System.currentTimeMillis() - (retentionDays * 24L * 60L * 60L * 1000L)
+            val cutoff = nowMillis - (retentionDays * 24L * 60L * 60L * 1000L)
             val dir = getCrashDir(context)
             dir.listFiles()?.forEach { file ->
                 if (file.lastModified() < cutoff) {
@@ -33,12 +37,17 @@ object CrashLogger {
         } catch (_: Exception) {}
     }
 
-    fun logDiagnostic(context: Context, tag: String, message: String) {
+    fun logDiagnostic(
+        context: Context,
+        tag: String,
+        message: String,
+        nowMillis: Long = System.currentTimeMillis()
+    ) {
         try {
-            pruneOldLogs(context)
+            pruneOldLogs(context, nowMillis = nowMillis)
             val dir = getCrashDir(context)
             val file = File(dir, "diagnostics.log")
-            val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
+            val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(nowMillis))
             val line = "[$timestamp][$tag] $message\n"
             file.appendText(line, Charsets.UTF_8)
             if (file.length() > MAX_CRASH_LOG_BYTES) {
@@ -49,16 +58,22 @@ object CrashLogger {
         } catch (_: Exception) {}
     }
 
-    fun writeCrashLog(context: Context, throwable: Throwable, versionName: String, versionCode: Long) {
+    fun writeCrashLog(
+        context: Context,
+        throwable: Throwable,
+        versionName: String,
+        versionCode: Long,
+        nowMillis: Long = System.currentTimeMillis()
+    ) {
         try {
-            pruneOldLogs(context)
+            pruneOldLogs(context, nowMillis = nowMillis)
             val file = getCrashFile(context)
             val sw = StringWriter()
             val pw = PrintWriter(sw)
             throwable.printStackTrace(pw)
             val stackTrace = sw.toString()
 
-            val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
+            val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(nowMillis))
             val content = buildString {
                 appendLine("Timestamp: $timestamp")
                 appendLine("App Version: $versionName ($versionCode)")
@@ -95,9 +110,12 @@ object CrashLogger {
         }
     }
 
-    fun getAllDiagnostics(context: Context): String {
+    fun getAllDiagnostics(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis()
+    ): String {
         return try {
-            pruneOldLogs(context)
+            pruneOldLogs(context, nowMillis = nowMillis)
             val sb = StringBuilder()
             val crash = readCrashLog(context)
             if (!crash.isNullOrBlank()) {

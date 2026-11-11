@@ -221,26 +221,45 @@ class TestSecurityW7(unittest.TestCase):
 
         def driver(window):
             import time
-            time.sleep(1.5)
-            probe_out["xss_check"] = window.evaluate_js("""
-                (function() {
-                    const items = Array.from(document.querySelectorAll('.crate-item'));
-                    const hostileItem = items.find(el => (el.textContent || '').includes('<img src=x'));
-                    if (hostileItem) hostileItem.click();
-                    return {
-                        crateCount: items.length,
-                        hasCsp: !!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),
-                        xssVar: typeof window.__xss === 'undefined' ? null : window.__xss,
-                        imgCount: document.querySelectorAll('img[onerror]').length,
-                        svgCount: document.querySelectorAll('svg').length,
-                        extraScripts: Array.from(document.querySelectorAll('script')).filter(s => !(s.src || '').endsWith('app.js')).length,
-                        titleText: (document.getElementById('crate-title') || {}).textContent || '',
-                        rowTitle0: (document.querySelector('.track-title') || {}).textContent || '',
-                        rowCount: document.querySelectorAll('.track-row').length
-                    };
-                })();
-            """)
-            time.sleep(0.5)
+            deadline = time.time() + 8.0
+            while time.time() < deadline:
+                found = window.evaluate_js("""
+                    (function() {
+                        const items = Array.from(document.querySelectorAll('.crate-item'));
+                        const hostileItem = items.find(el => (el.textContent || '').includes('<img src=x'));
+                        if (hostileItem) { hostileItem.click(); return true; }
+                        return false;
+                    })();
+                """)
+                if found:
+                    break
+                time.sleep(0.25)
+
+            deadline2 = time.time() + 5.0
+            while time.time() < deadline2:
+                snap = window.evaluate_js("""
+                    (function() {
+                        const titleText = (document.getElementById('crate-title') || {}).textContent || '';
+                        const rowCount = document.querySelectorAll('.track-row').length;
+                        return {
+                            loaded: titleText.includes('<img src=x') && rowCount === 2,
+                            crateCount: document.querySelectorAll('.crate-item').length,
+                            hasCsp: !!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),
+                            xssVar: typeof window.__xss === 'undefined' ? null : window.__xss,
+                            imgCount: document.querySelectorAll('img[onerror]').length,
+                            svgCount: document.querySelectorAll('svg').length,
+                            extraScripts: Array.from(document.querySelectorAll('script')).filter(s => !(s.src || '').endsWith('app.js')).length,
+                            titleText: titleText,
+                            rowTitle0: (document.querySelector('.track-title') || {}).textContent || '',
+                            rowCount: rowCount
+                        };
+                    })();
+                """)
+                probe_out["xss_check"] = snap
+                if snap and snap.get("loaded"):
+                    break
+                time.sleep(0.2)
+            time.sleep(0.4)
             probe_out["after_wait_xss"] = window.evaluate_js("typeof window.__xss === 'undefined' ? null : window.__xss")
 
             # Confirm Open-All > 25 asks confirmation and aborts when canceled
@@ -248,11 +267,19 @@ class TestSecurityW7(unittest.TestCase):
                 (function() {
                     const items = Array.from(document.querySelectorAll('.crate-item'));
                     const safeItem = items.find(el => (el.textContent || '').includes('Safe Control Crate'));
-                    if (safeItem) safeItem.click();
-                    return true;
+                    if (safeItem) { safeItem.click(); return true; }
+                    return false;
                 })();
             """)
-            time.sleep(0.6)
+            deadline3 = time.time() + 5.0
+            while time.time() < deadline3:
+                ready = window.evaluate_js("""
+                    (document.getElementById('crate-title') || {}).textContent === 'Safe Control Crate'
+                        && document.querySelectorAll('.track-row').length === 30
+                """)
+                if ready:
+                    break
+                time.sleep(0.2)
             probe_out["confirm_dialog"] = window.evaluate_js("""
                 (function() {
                     let confirmMsg = null;

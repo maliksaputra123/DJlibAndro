@@ -102,6 +102,7 @@ import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
 import androidx.compose.ui.res.stringResource
 import com.djlibandro.R
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -540,6 +541,7 @@ fun InboxScreen(
                             listState = listState,
                             viewModel = viewModel,
                             snackbarHostState = snackbarHostState,
+                            coroutineScope = coroutineScope,
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .padding(bottom = 12.dp + LocalListBottomInset.current)
@@ -586,9 +588,9 @@ private fun InboxBottomOverlays(
     listState: LazyListState,
     viewModel: InboxViewModel,
     snackbarHostState: SnackbarHostState,
+    coroutineScope: CoroutineScope,
     modifier: Modifier = Modifier
 ) {
-    val coroutineScope = rememberCoroutineScope()
     val resources = LocalResources.current
     val selectedCount by remember(selectedIdsState) {
         derivedStateOf { selectedIdsState.value.size }

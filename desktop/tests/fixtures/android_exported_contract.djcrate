@@ -1,0 +1,68 @@
+{
+  "format": "djcrate",
+  "schemaVersion": 1,
+  "crate": {
+    "id": "android-export-contract-01",
+    "name": "Jakarta Late Night 🔥",
+    "createdAt": "2026-11-11T05:00:00Z",
+    "exportedAt": "2026-11-11T05:10:00Z"
+  },
+  "app": {
+    "name": "djlibandro",
+    "versionName": "1.6.0"
+  },
+  "tracks": [
+    {
+      "scTrackId": 990001,
+      "title": "Sunset Baile & \"Élan\" — Extended Dub 🎧",
+      "artist": "DJ Malik & Bintang",
+      "artworkUrl": "https://i1.sndcdn.com/artworks-990001-t500x500.jpg",
+      "permalinkUrl": "https://soundcloud.com/djmalik/sunset-baile",
+      "link": {
+        "url": "https://hypeddit.com/track/990001",
+        "kind": "download_button",
+        "host": "hypeddit.com",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "Baile/Miami",
+        "energy": "Peak",
+        "vocal": "Indo",
+        "status": "Proven"
+      }
+    },
+    {
+      "scTrackId": 990002,
+      "title": "Minimal Tool Without Download Link With An Extra Long Descriptor For Ellipsis Check In Narrow Windows",
+      "artist": "Producer Dua",
+      "artworkUrl": null,
+      "permalinkUrl": "https://soundcloud.com/dua/minimal-tool",
+      "link": null,
+      "tags": {
+        "genre": null,
+        "energy": null,
+        "vocal": null,
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": 990003,
+      "title": "Flopped Warmup Bootleg",
+      "artist": "Producer Tiga",
+      "artworkUrl": null,
+      "permalinkUrl": "https://soundcloud.com/tiga/flopped",
+      "link": {
+        "url": "https://toneden.io/tiga/bootleg",
+        "kind": "description",
+        "host": "toneden.io",
+        "status": "dead"
+      },
+      "tags": {
+        "genre": "UK Garage",
+        "energy": "Low",
+        "vocal": "Instrumental",
+        "status": "Flopped"
+      }
+    }
+  ]
+}
