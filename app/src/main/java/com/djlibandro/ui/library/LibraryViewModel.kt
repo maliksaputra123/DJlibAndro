@@ -2,6 +2,8 @@ package com.djlibandro.ui.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.djlibandro.DjLibAndroApplication
+import com.djlibandro.R
 import com.djlibandro.data.db.entity.CrateEntity
 import com.djlibandro.data.db.entity.CrateTrackCrossRef
 import com.djlibandro.data.db.entity.TrackEntity
@@ -43,7 +45,10 @@ class LibraryViewModel(
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
     private val streamResolver: StreamResolver = StreamResolver(soundCloudClient),
     private val searchDebounceMillis: Long = 250L,
-    val playbackController: com.djlibandro.player.PlaybackController = com.djlibandro.player.PlaybackController()
+    val playbackController: com.djlibandro.player.PlaybackController = com.djlibandro.player.PlaybackController(),
+    private val resolveString: (Int, Array<out Any>) -> String = { resId, args ->
+        DjLibAndroApplication.instance?.getString(resId, *args) ?: ""
+    }
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -211,18 +216,18 @@ class LibraryViewModel(
     fun createCrate(name: String, onResult: (Boolean, String?) -> Unit) {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) {
-            onResult(false, "Crate name cannot be empty")
+            onResult(false, resolveString(R.string.error_crate_name_empty, emptyArray()))
             return
         }
         if (trimmed.length > CRATE_NAME_MAX_LENGTH) {
-            onResult(false, "Crate name must be 40 characters or fewer")
+            onResult(false, resolveString(R.string.error_crate_name_too_long, arrayOf(CRATE_NAME_MAX_LENGTH)))
             return
         }
         viewModelScope.launch(ioDispatcher) {
             val id = repository.insertCrate(trimmed)
             withContext(mainDispatcher) {
                 if (id == -1L) {
-                    onResult(false, "A crate named \"$trimmed\" already exists")
+                    onResult(false, resolveString(R.string.error_crate_name_exists, arrayOf(trimmed)))
                 } else {
                     onResult(true, null)
                 }
@@ -233,11 +238,11 @@ class LibraryViewModel(
     fun renameCrate(crateId: Long, newName: String, onResult: (Boolean, String?) -> Unit) {
         val trimmed = newName.trim()
         if (trimmed.isEmpty()) {
-            onResult(false, "Crate name cannot be empty")
+            onResult(false, resolveString(R.string.error_crate_name_empty, emptyArray()))
             return
         }
         if (trimmed.length > CRATE_NAME_MAX_LENGTH) {
-            onResult(false, "Crate name must be 40 characters or fewer")
+            onResult(false, resolveString(R.string.error_crate_name_too_long, arrayOf(CRATE_NAME_MAX_LENGTH)))
             return
         }
         viewModelScope.launch(ioDispatcher) {
@@ -246,7 +251,7 @@ class LibraryViewModel(
                 if (success) {
                     onResult(true, null)
                 } else {
-                    onResult(false, "A crate named \"$trimmed\" already exists")
+                    onResult(false, resolveString(R.string.error_crate_name_exists, arrayOf(trimmed)))
                 }
             }
         }

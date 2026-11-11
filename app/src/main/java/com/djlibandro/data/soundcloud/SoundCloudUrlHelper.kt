@@ -1,5 +1,8 @@
 package com.djlibandro.data.soundcloud
 
+import androidx.annotation.StringRes
+import com.djlibandro.DjLibAndroApplication
+import com.djlibandro.R
 import java.net.URI
 
 object SoundCloudUrlHelper {
@@ -45,32 +48,34 @@ object SoundCloudUrlHelper {
         }
     }
 
-    /**
-     * Converts technical error messages to human-friendly copy with clear next steps.
-     */
-    fun toFriendlyErrorMessage(error: Throwable?): String {
+    @StringRes
+    fun toFriendlyErrorRes(error: Throwable?): Int {
         val message = error?.message ?: ""
         return when {
-            message.contains("HTTP 404", ignoreCase = true) -> {
-                "Couldn't find that profile. Check the link."
-            }
+            message.contains("HTTP 404", ignoreCase = true) -> R.string.soundcloud_error_not_found
             message.contains("HTTP 403", ignoreCase = true) ||
             message.contains("HTTP 429", ignoreCase = true) ||
             message.contains("HTTP 500", ignoreCase = true) ||
             message.contains("HTTP 502", ignoreCase = true) ||
             message.contains("HTTP 503", ignoreCase = true) ||
-            message.contains("HTTP 504", ignoreCase = true) -> {
-                "SoundCloud isn't responding. Try again in a moment."
-            }
-            error is java.io.IOException || message.contains("network", ignoreCase = true) -> {
-                "SoundCloud isn't responding. Try again in a moment."
-            }
-            error is kotlinx.serialization.SerializationException -> {
-                "SoundCloud returned data in an unexpected format. Try again later."
-            }
-            else -> {
-                "Couldn't connect to SoundCloud. Try again in a moment."
-            }
+            message.contains("HTTP 504", ignoreCase = true) -> R.string.soundcloud_error_not_responding
+            error is java.io.IOException || message.contains("network", ignoreCase = true) -> R.string.soundcloud_error_not_responding
+            error is kotlinx.serialization.SerializationException -> R.string.soundcloud_error_unexpected_format
+            else -> R.string.soundcloud_error_cannot_connect
+        }
+    }
+
+    /**
+     * Converts technical error messages to human-friendly copy with clear next steps.
+     */
+    fun toFriendlyErrorMessage(error: Throwable?): String {
+        val resId = toFriendlyErrorRes(error)
+        DjLibAndroApplication.instance?.let { return it.getString(resId) }
+        return when (resId) {
+            R.string.soundcloud_error_not_found -> "Couldn't find that profile. Check the link."
+            R.string.soundcloud_error_not_responding -> "SoundCloud isn't responding. Try again in a moment."
+            R.string.soundcloud_error_unexpected_format -> "SoundCloud returned data in an unexpected format. Try again later."
+            else -> "Couldn't connect to SoundCloud. Try again in a moment."
         }
     }
 }

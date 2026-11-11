@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.djlibandro.BuildConfig
+import com.djlibandro.R
 import com.djlibandro.crate.DjCrateExporter
 import com.djlibandro.data.db.dao.DownloadCrateWithCount
 import com.djlibandro.data.db.entity.DownloadCrateEntity
@@ -32,6 +33,7 @@ class CratesViewModel(
     private val soundCloudClient: SoundCloudClient? = null,
     private val streamResolver: StreamResolver? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
     val playbackController: com.djlibandro.player.PlaybackController = com.djlibandro.player.PlaybackController()
 ) : ViewModel() {
 
@@ -96,7 +98,7 @@ class CratesViewModel(
         viewModelScope.launch(ioDispatcher) {
             val newId = repository.insertDownloadCrate(name)
             if (newId > 0 && onCreated != null) {
-                withContext(Dispatchers.Main) {
+                withContext(mainDispatcher) {
                     onCreated(newId)
                 }
             }
@@ -107,7 +109,7 @@ class CratesViewModel(
         viewModelScope.launch(ioDispatcher) {
             repository.deleteDownloadCrate(crateId)
             if (onDeleted != null) {
-                withContext(Dispatchers.Main) {
+                withContext(mainDispatcher) {
                     onDeleted()
                 }
             }
@@ -134,7 +136,7 @@ class CratesViewModel(
     ): Result<Int> = withContext(ioDispatcher) {
         try {
             val crate = repository.getDownloadCrateById(crateId)
-                ?: return@withContext Result.failure(IllegalStateException("Crate not found"))
+                ?: return@withContext Result.failure(IllegalStateException(context.getString(R.string.crates_error_not_found)))
             val tracks = repository.getDownloadCrateTracksWithLinks(crateId).first()
             val jsonString = DjCrateExporter.exportToJson(
                 crate = crate,
@@ -142,7 +144,7 @@ class CratesViewModel(
                 appVersionName = appVersionName
             )
             val outputStream = context.contentResolver.openOutputStream(uri, "wt")
-                ?: return@withContext Result.failure(IllegalStateException("Unable to open output stream"))
+                ?: return@withContext Result.failure(IllegalStateException(context.getString(R.string.crates_error_open_stream)))
             outputStream.use { os ->
                 os.write(jsonString.toByteArray(Charsets.UTF_8))
                 os.flush()

@@ -11,11 +11,17 @@ import com.djlibandro.crash.CrashLogger
 
 class DjLibAndroApplication : Application(), ImageLoaderFactory {
 
+    companion object {
+        @Volatile
+        internal var instance: DjLibAndroApplication? = null
+    }
+
     lateinit var container: AppContainer
         private set
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         val oldHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             try {

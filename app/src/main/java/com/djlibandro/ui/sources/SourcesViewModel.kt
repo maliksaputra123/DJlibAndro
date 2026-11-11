@@ -2,11 +2,14 @@ package com.djlibandro.ui.sources
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.djlibandro.DjLibAndroApplication
+import com.djlibandro.R
 import com.djlibandro.data.db.entity.SourceEntity
 import com.djlibandro.data.repo.DjRepository
 import com.djlibandro.data.soundcloud.SoundCloudClient
 import com.djlibandro.data.soundcloud.SoundCloudResolveDto
 import com.djlibandro.data.soundcloud.SoundCloudScanner
+import com.djlibandro.data.soundcloud.SoundCloudUrlHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -27,7 +30,10 @@ data class SourceWithCount(
 class SourcesViewModel(
     private val repository: DjRepository,
     private val soundCloudClient: SoundCloudClient,
-    private val scanner: SoundCloudScanner
+    private val scanner: SoundCloudScanner,
+    private val resolveString: (Int) -> String = { resId ->
+        DjLibAndroApplication.instance?.getString(resId) ?: ""
+    }
 ) : ViewModel() {
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -59,16 +65,16 @@ class SourcesViewModel(
 
     fun resolveUrl(rawUrl: String) {
         if (rawUrl.isBlank()) {
-            _resolveError.value = "Please enter a SoundCloud URL"
+            _resolveError.value = resolveString(R.string.sources_error_empty_url)
             return
         }
 
-        if (com.djlibandro.data.soundcloud.SoundCloudUrlHelper.isPersonalYouUrl(rawUrl)) {
-            _resolveError.value = "\"/you\" only works when you're logged in on soundcloud.com. Open your profile in a browser, copy the address (like soundcloud.com/yourname) and paste it here."
+        if (SoundCloudUrlHelper.isPersonalYouUrl(rawUrl)) {
+            _resolveError.value = resolveString(R.string.sources_error_personal_you)
             return
         }
 
-        val cleanUrl = com.djlibandro.data.soundcloud.SoundCloudUrlHelper.sanitizeUrl(rawUrl)
+        val cleanUrl = SoundCloudUrlHelper.sanitizeUrl(rawUrl)
 
         resolveJob?.cancel()
         val job = viewModelScope.launch(Dispatchers.IO) {
@@ -80,12 +86,12 @@ class SourcesViewModel(
                 if (resolved.kind == "user" || resolved.kind == "playlist") {
                     _resolvedData.value = resolved
                 } else {
-                    _resolveError.value = "Link is not a recognized SoundCloud user or playlist"
+                    _resolveError.value = resolveString(R.string.sources_error_unrecognized)
                 }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 android.util.Log.e("SourcesViewModel", "Failed to resolve link: $cleanUrl", e)
-                _resolveError.value = com.djlibandro.data.soundcloud.SoundCloudUrlHelper.toFriendlyErrorMessage(e)
+                _resolveError.value = resolveString(SoundCloudUrlHelper.toFriendlyErrorRes(e))
             }
         }
         resolveJob = job
@@ -104,7 +110,7 @@ class SourcesViewModel(
     }
 
     fun saveSource(scId: Long, kind: String, title: String, url: String) {
-        val cleanUrl = com.djlibandro.data.soundcloud.SoundCloudUrlHelper.sanitizeUrl(url)
+        val cleanUrl = SoundCloudUrlHelper.sanitizeUrl(url)
         viewModelScope.launch(Dispatchers.IO) {
             val source = SourceEntity(
                 scId = scId,
@@ -120,7 +126,7 @@ class SourcesViewModel(
                 // Trigger initial scan in background
                 scanner.scanOneSource(insertedSource)
             } else {
-                _resolveError.value = "This source has already been added"
+                _resolveError.value = resolveString(R.string.sources_error_duplicate)
             }
         }
     }

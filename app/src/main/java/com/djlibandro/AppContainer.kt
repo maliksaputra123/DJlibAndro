@@ -15,6 +15,7 @@ import com.djlibandro.player.AudioPreviewPlayer
  * Manual Dependency Injection container to eliminate Dagger/Hilt overhead on J7 Prime.
  */
 interface AppContainer {
+    val appContext: Context
     val database: AppDatabase
     val repository: DjRepository
     val soundCloudClient: SoundCloudClient
@@ -27,6 +28,8 @@ interface AppContainer {
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
+    override val appContext: Context = context.applicationContext
+
     override val database: AppDatabase by lazy {
         AppDatabase.getInstance(context)
     }

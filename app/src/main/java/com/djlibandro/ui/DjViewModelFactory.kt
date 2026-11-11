@@ -42,14 +42,16 @@ class DjViewModelFactory(
                     player = container.audioPreviewPlayer,
                     soundCloudClient = container.soundCloudClient,
                     streamResolver = container.streamResolver,
-                    playbackController = container.playbackController
+                    playbackController = container.playbackController,
+                    resolveString = { resId, args -> container.appContext.getString(resId, *args) }
                 ) as T
             }
             modelClass.isAssignableFrom(SourcesViewModel::class.java) -> {
                 SourcesViewModel(
                     repository = container.repository,
                     soundCloudClient = container.soundCloudClient,
-                    scanner = container.soundCloudScanner
+                    scanner = container.soundCloudScanner,
+                    resolveString = { resId -> container.appContext.getString(resId) }
                 ) as T
             }
             modelClass.isAssignableFrom(com.djlibandro.ui.crates.CratesViewModel::class.java) -> {

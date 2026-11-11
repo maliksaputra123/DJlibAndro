@@ -49,12 +49,6 @@ EXCLUDED_UI_INFRA = {
     "ui/theme/Shape.kt",
     "ui/theme/Theme.kt",
     "ui/theme/Type.kt",
-    # ViewModels without Context (tested with unit assertions on raw strings; display chrome lives in Screen composables)
-    "ui/crates/CratesViewModel.kt",
-    "ui/inbox/InboxViewModel.kt",
-    "ui/library/LibraryViewModel.kt",
-    "ui/queue/QueueViewModel.kt",
-    "ui/sources/SourcesViewModel.kt",
 }
 
 SINK_MARKERS = (
@@ -68,6 +62,7 @@ SINK_MARKERS = (
     "makeText(",
     "showSnackbar",
     "contentDescription",
+    "stateDescription",
     "label",
     "placeholder",
     "title",
@@ -105,6 +100,7 @@ SKIP_LINE_MARKERS = (
     "intent?.action",
     "IntentFilter(",
     "testTag",
+    "LocalRecompositionObserver",
     "mimeType",
     "setMimeType",
     "application/",
