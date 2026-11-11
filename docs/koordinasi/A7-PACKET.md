@@ -1,7 +1,7 @@
 # Paket Serah Terima Audit Independen A7 (`A7-PACKET.md`)
 
 Tanggal Pembuatan: 2026-11-11 (Siklus 4 - W13 / pasca-review)
-Commit Kandidat Rilis (`REL-2`): `4e8645c` (diikuti komit rekonsiliasi dokumentasi `DOC-5` `2880966` dan pemutakhiran akhir Cycle 4 tepat di `HEAD`; jalankan `git rev-parse HEAD` saat memulai sesi A7 untuk memastikan `HEAD` terbaru).
+Commit Kandidat Rilis (`REL-2`): `4e8645c` (diikuti komit rekonsiliasi dokumentasi `DOC-5` `2880966`, `DOC-6` `9129924`, dan pemutakhiran akhir `DOC-7` tepat di `HEAD`; jalankan `git rev-parse HEAD` saat memulai sesi A7 untuk memastikan `HEAD` terbaru).
 Aturan Wajib (Law 12 / Charter C22): Dokumen hasil audit `docs/koordinasi/AUDIT-A7.md` **belum ada** (`Test-Path == False`) karena **wajib** ditulis oleh percakapan baru yang independen dan *read-only*, bukan oleh agen pelaksana Siklus 4.
 
 ---
