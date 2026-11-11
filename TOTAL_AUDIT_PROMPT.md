@@ -1076,3 +1076,24 @@ Pasang biner rilis `app/build/outputs/apk/release/djlibandro-v1.6.0-build22-rele
 - `adb install` ke `emulator-5554` menggantung dan dimatikan; debug dibangun ulang dengan `-PemulatorAbi=x86`.
 - `connectedAndroidTest` pertama exit code 1; `PlaybackShuffleInstrumentedTest.kt` (≈L40–70) diedit lalu lulus 4/4.
 - `test_b2_wizard.ps1` diedit agar deterministik, lalu dijalankan di kedua emulator.
+
+---
+
+## Cycle 4 completed items
+
+| Item | Status | Commit(s) | Primary Evidence Path | Notes |
+| --- | --- | --- | --- | --- |
+| **X0 Baseline Re-proof** | `PROVEN` | `9022b72` | `docs/koordinasi/CYCLE3-REPROOF.md` | All 14 §1 facts re-verified (`401` JVM target reached after subsequent fixes; `PHY-J7` disconnected -> `C30`). |
+| **W1 Inbox Scroll Jank** | `PENDING-PHY` (`AVD PROVEN`) | `3104ad9` | `_uji_adb/total_audit/2026-11-11/U4/AVDJ7_w1_postfix_gfxinfo.txt`, `InboxRecompositionTest` | `0` row recompositions on 10 progress ticks (`InboxRecompositionTest` pass on AVD-J7 & AVD-36); Mali-T830 `<= 5%` release check pending `PHY-J7`. |
+| **W2 Shuffle Main-Thread & Controls** | `PENDING-PHY` (`JVM/AVD PROVEN`) | `a89d4f6` | `PlaybackControllerTest`, `PlaybackServiceControlsTest`, `_uji_adb/total_audit/2026-11-11/shuffle/` | Offloaded build to `Dispatchers.Default` (`1717`: `4.96ms` handoff / `2.06ms` build; `10k`: `0.21ms` handoff / `16.88ms` build); Exynos & 10-min screen-off pending `PHY-J7`. |
+| **W3 Lint Rule Re-enabled (`KM-06`)** | `PROVEN` | `0377846` | `app/build/reports/lint-results-debug.xml` | `LocalContextGetResourceValueCall` enabled; `0 errors, 54 warnings`. |
+| **W4 Sink-Wide UI Strings** | `IMPLEMENTED-EXCEPT-WIZARD` | `2fa89c0`, `5f317b8` | `scripts/audit_f7_strings.py` | Scanned `60` files (`639` sinks, including `*ViewModel.kt`); `211` `strings.xml` entries, `0` unused, `0` violations; 42 wizard ID literals queued in `KM-01`. |
+| **W5 `PlaybackService` Visibility (`DR-001`)** | `PROVEN (AVD)` / `PENDING-PHY` | `ab93d10` | `docs/KEPUTUSAN.md`, `PlaybackServiceControlsTest` | `android:exported="false"` proven with real WAV media controls/notification on API 27 & API 36. |
+| **W6 Vertical Seams I1-I12** | `PASS (JVM/AVD/Desktop)` / `PENDING-PHY` | `477cf7a`, `899b9d5` | `docs/audit/SEAMS-I1-I12.md`, `_uji_adb/total_audit/2026-11-11/seams/` | Fixed `InboxScreen` last-track Undo & `SettingsScreen` `fontScale=1.5f` layout bugs; I11 `SIGKILL` & I12 SHA-256 100% upgrade match; `verify_cited_tests.py` GREEN (`334` citations, `0` missing). |
+| **W7 Security Hardening (SSRF + Desktop)** | `PROVEN` | `21e3781` | `LinkValidatorSecurityTest`, `desktop/tests/test_security_w7.py` | SSRF CIDR/DNS/hop/64KB cap + WebView2 CSP + live XSS inertness + path safety + atomic store + single-instance guard. |
+| **W8 Truth Reconciliation of Audit Docs** | `PROVEN` | `ad68a5c`, `899b9d5` | `docs/audit/AUDIT-TOTAL.md`, `docs/audit/L1.md`..`L9.md`, `docs/koordinasi/BUKU-CAKUPAN.md` | Replaced Cycle 3 stubs/phantom tests/contradictions; added `SYSTEM-MAP.md`, `LISENSI.md`, `RISIKO.md`, `TEAMWORK.md`. |
+| **W9 Skills K0-K7 & `CM-1` Comment Pass** | `PROVEN` | `0967b52`, `cfabc69` | `docs/koordinasi/SKILLS.md`, `docs/koordinasi/CONFLICTS.md` | Verified 11 `semua` modules, hook `N/A - no hook for this harness`, K4 calibrations, `verify_comment_only_diff.py` GREEN (`25` comment lines). |
+| **W10 Repository Tidy** | `PROVEN` | `a4453fe` | `_uji_adb/total_audit/2026-11-11/repo_tidy/`, `docs/arsip/prompt/` | Moved `ids_played.txt` (`git rm --cached`), `test_diag*.ab`, archived historical prompts; `0` forbidden files tracked. |
+| **W11 Desktop Closure** | `PROVEN` | `40a6db4` | `_uji_adb/total_audit/2026-11-11/desktop/`, `desktop/dist/DJCrate-portable.zip` | Fixed 800px overflow; `62` desktop tests (`61` pass, `1` conditional skip `test_t5_tagged_if_available`); portable bundle rebuilt after `CM-1`. |
+| **W12 Release Candidate `v1.6.0` (Build 23)** | `PROVEN (Build/AVD-36)` / `PENDING-PHY` | `899b9d5` | `_uji_adb/total_audit/2026-11-11/release/` | Signed v2 APK (`3,718,446` B), ARM-only, `0` seeder/debug DEX hits, `61.3 MB` R8 mapping archived, `AVD-36` `v1.5.0 (21) -> v1.6.0 (23)` upgrade PASS; `PHY-J7` release run pending hardware. |
+| **W13 A7 Hand-off & Final Cleanup** | `PROVEN` | `Head atop 899b9d5 (DOC-4)` | `docs/koordinasi/A7-PACKET.md`, `docs/koordinasi/KEPUTUSAN-MENUNGGU.md` | Fresh-session A7 packet + `KM-01..KM-05` queued; `AUDIT-A7.md` intentionally absent (`Law 12`). |

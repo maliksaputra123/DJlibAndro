@@ -16,9 +16,9 @@ Status Ringkas: **Seluruh audit lapisan (`L1-L9`), integrasi vertikal (`I1-I12`)
 | [`docs/audit/METRICS.md`](METRICS.md) | Ground-truth tes terbaru: `401` JVM (`56` file), `62` Desktop (`61 pass, 1 skip`), `24/24` AVD-J7 & AVD-36, `211` strings, `lintDebug` `0` error | **PROVEN (Software) / `PENDING-PHY` (Hardware)** |
 | [`docs/bug/BUG-REGISTER.md`](../bug/BUG-REGISTER.md) | Register historis `B1/B2/B3` + seluruh temuan Siklus 4 (`AU-*`) beserta komit perbaikan | **PROVEN** |
 | [`docs/koordinasi/GATE-STATUS.md`](../koordinasi/GATE-STATUS.md) | Re-derivasi Gerbang `G1-G8` dan biner rilis berbasis jalur bukti aktual | `G2-G7` **PROVEN**; `G1` **EXCEPT-WIZARD**; `G8` **`PENDING-PHY`** |
-| [`docs/koordinasi/BUKU-CAKUPAN.md`](../koordinasi/BUKU-CAKUPAN.md) | Rekonsiliasi `git ls-files` (`341` total file; 100% file produksi terkatalog dengan kelas tes valid X3) | **PROVEN** |
+| [`docs/koordinasi/BUKU-CAKUPAN.md`](../koordinasi/BUKU-CAKUPAN.md) | Rekonsiliasi `git ls-files` (`346` pasca `DOC-2` -> `347` pasca `W10`/`DOC-3` -> `349` pasca `DOC-4`; 100% file produksi terkatalog dengan kelas tes valid X3) | **PROVEN** |
 | [`docs/koordinasi/CLAIMS-AUDIT.md`](../koordinasi/CLAIMS-AUDIT.md) | Rekonsiliasi klaim Siklus 1-4 | **PROVEN** |
 | [`docs/koordinasi/SKILLS.md`](../koordinasi/SKILLS.md) & [`CONFLICTS.md`](../koordinasi/CONFLICTS.md) | Evaluasi K0-K7, SHAs 11 modul master `semua`, review hook `N/A - no hook for this harness`, kalibrasi K4 & aturan konflik `R3` | **PROVEN** |
 | [`docs/koordinasi/TEAMWORK.md`](../koordinasi/TEAMWORK.md) | Catatan orkestrasi & fallback tanpa modul Teamwork eksternal | **PROVEN** |
 | [`docs/LISENSI.md`](../LISENSI.md) & [`docs/RISIKO.md`](../RISIKO.md) | Inventaris lisensi library Android/Desktop/Skills serta register risiko eksternal & penutupan XSS/SSRF | **PROVEN** |
-| [`docs/koordinasi/A7-PACKET.md`](../koordinasi/A7-PACKET.md) | Paket serah terima audit independen kontekstual segar (`W13`, `AUDIT-A7.md` belum ada sesuai Law 12) | **PROVEN (Pre-A7)** |
+| [`docs/koordinasi/A7-PACKET.md`](../koordinasi/A7-PACKET.md) & [`KEPUTUSAN-MENUNGGU.md`](../koordinasi/KEPUTUSAN-MENUNGGU.md) | Paket serah terima audit independen kontekstual segar (`W13`, `AUDIT-A7.md` belum ada sesuai Law 12) + antrean `KM-01..KM-05` | **PROVEN (Pre-A7)** |

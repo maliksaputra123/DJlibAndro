@@ -1,7 +1,7 @@
 # BUKU CAKUPAN AUDIT (Coverage Ledger) - Siklus 4
 
 Tanggal Pembaruan: 2026-11-11
-Baseline Git: `ad68a5c` (`DOC-2`, `346` file terlacak) -> pasca `W10` (`DOC-3`: `-1` `shuffle/ids_played.txt`, `+2` arsip prompt -> `347` file terlacak, tanpa lock emulator lokal sementara `KUNCI_emulator-*.txt`).
+Baseline Git: `ad68a5c` (`DOC-2`, `346`) -> `a4453fe` (`DOC-3`, `347`) -> `899b9d5` (`REL-1`, `347`) -> pasca `W13` (`DOC-4`, `+2` berkas `A7-PACKET.md` & `KEPUTUSAN-MENUNGGU.md` = `349` file terlacak; tanpa file lock sementara `KUNCI_emulator-*.txt`).
 Status: Reconciled terhadap kode aktual di disk pada Siklus 4 (`W8`/`W10`), menggantikan angka Siklus 3 yang sudah usang (`111`/`195`) dan menghapus semua nama kelas uji fiktif.
 
 ---
