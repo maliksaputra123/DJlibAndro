@@ -35,6 +35,10 @@ class DesignTokensTest {
         assertNotEquals(MusicRed, LinkDead)
         assertNotEquals(MusicRed, LinkUnverified)
         assertNotEquals(MusicRed, LinkChecking)
+        assertNotEquals(MusicRed, LinkCheckingMuted)
+        assertEquals(Color(0xFF86868B), LinkCheckingMuted)
+        assertEquals(Color(0xFF1C1C1E), SegmentedTrack)
+        assertEquals(Color(0xFF2C1619), EnergyCardSelectedBg)
     }
 
     @Test

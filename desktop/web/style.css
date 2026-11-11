@@ -229,6 +229,8 @@ body {
   letter-spacing: -0.4px;
   color: var(--text-primary);
   margin-bottom: 4px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .crate-summary {

@@ -32,9 +32,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +57,7 @@ import com.djlibandro.mytag.VocalWizard
 import com.djlibandro.mytag.rememberGenreWizard
 import com.djlibandro.mytag.rememberVocalWizard
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.EnergyCardSelectedBg
 import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.HairlineThickness
 import com.djlibandro.ui.theme.MusicRed
@@ -67,6 +68,28 @@ import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
 import com.djlibandro.ui.theme.TextTertiary
+
+/**
+ * Per-step tap debounce (Charter C16): first tap on any stepId is accepted immediately;
+ * only duplicate taps on the SAME stepId within [windowMs] are ignored.
+ */
+internal class StepTapDebouncer(
+    private val windowMs: Long = 200L,
+    private val nowMs: () -> Long = { System.currentTimeMillis() }
+) {
+    private var lastStepKey: Any? = null
+    private var lastAcceptedAtMs: Long = 0L
+
+    fun allow(stepKey: Any): Boolean {
+        val now = nowMs()
+        if (lastStepKey == stepKey && now - lastAcceptedAtMs < windowMs) {
+            return false
+        }
+        lastStepKey = stepKey
+        lastAcceptedAtMs = now
+        return true
+    }
+}
 
 enum class MyTagStep(@param:androidx.annotation.StringRes val titleRes: Int) {
     GENRE(R.string.mytag_step_genre),
@@ -111,42 +134,36 @@ fun MyTagSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    val isAlreadyTagged = remember {
+    val isAlreadyTagged = remember(initialTags) {
         initialTags.genre != null ||
             initialTags.energy != null ||
             initialTags.vocal != null ||
             (initialTags.status.isNotBlank() && initialTags.status != "Untested")
     }
 
-    var currentStep by remember {
+    var currentStep by rememberSaveable {
         mutableStateOf(if (isAlreadyTagged) MyTagStep.SUMMARY else MyTagStep.GENRE)
     }
 
-    var returnToSummaryAfterEdit by remember {
+    var returnToSummaryAfterEdit by rememberSaveable {
         mutableStateOf(isAlreadyTagged)
     }
 
-    // Working tag values
-    var selectedGenre by remember { mutableStateOf(initialTags.genre) }
-    var selectedEnergy by remember { mutableStateOf(initialTags.energy) }
-    var selectedVocal by remember { mutableStateOf(initialTags.vocal) }
-    var selectedStatus by remember { mutableStateOf(initialTags.status.ifBlank { "Untested" }) }
+    // Working tag values preserved across configuration changes / rotation
+    var selectedGenre by rememberSaveable { mutableStateOf(initialTags.genre) }
+    var selectedEnergy by rememberSaveable { mutableStateOf(initialTags.energy) }
+    var selectedVocal by rememberSaveable { mutableStateOf(initialTags.vocal) }
+    var selectedStatus by rememberSaveable { mutableStateOf(initialTags.status.ifBlank { "Untested" }) }
 
-    // Debounce guard
-    var lastActionTime by remember { mutableLongStateOf(0L) }
-    fun allowAction(): Boolean {
-        val now = System.currentTimeMillis()
-        if (now - lastActionTime < 200L) return false
-        lastActionTime = now
-        return true
-    }
+    // Per-step debounce guard (Charter C16)
+    val debouncer = remember { StepTapDebouncer() }
 
     // Wizards backed by Compose Snapshot State
     val genreWizard = rememberGenreWizard()
     val vocalWizard = rememberVocalWizard()
-    var genreOverrideMode by remember { mutableStateOf(false) }
-    var vocalDetermined by remember { mutableStateOf(initialTags.vocal != null) }
-    var vocalOverrideMode by remember { mutableStateOf(false) }
+    var genreOverrideMode by rememberSaveable { mutableStateOf(false) }
+    var vocalDetermined by rememberSaveable { mutableStateOf(initialTags.vocal != null) }
+    var vocalOverrideMode by rememberSaveable { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -197,16 +214,22 @@ fun MyTagSheet(
                     letterSpacing = 1.sp
                 )
                 if (currentStep != MyTagStep.SUMMARY && (isAlreadyTagged || returnToSummaryAfterEdit)) {
-                    Text(
-                        text = stringResource(R.string.wizard_summary_title),
-                        fontSize = 13.sp,
-                        color = MusicRed,
+                    Box(
                         modifier = Modifier
+                            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                            .clip(RadiusPill)
                             .clickable(role = Role.Button) {
                                 currentStep = MyTagStep.SUMMARY
                             }
-                            .padding(4.dp)
-                    )
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.wizard_summary_title),
+                            fontSize = 13.sp,
+                            color = MusicRed
+                        )
+                    }
                 }
             }
 
@@ -220,6 +243,7 @@ fun MyTagSheet(
                         // Answering genre wizard questions
                         val currentQ = genreWizard.current
                         if (currentQ != null) {
+                            val genreStepKey = Triple(MyTagStep.GENRE, currentQ.ruleName, currentQ.questionIndex)
                             Text(
                                 text = MyTagValues.GENRE_NOTE,
                                 fontSize = 12.sp,
@@ -264,7 +288,7 @@ fun MyTagSheet(
                                 SheetSecondaryButton(
                                     text = stringResource(R.string.wizard_action_no),
                                     onClick = {
-                                        if (allowAction()) {
+                                        if (debouncer.allow(genreStepKey)) {
                                             genreWizard.answer(false)
                                             if (genreWizard.result != null) {
                                                 selectedGenre = genreWizard.result
@@ -278,7 +302,7 @@ fun MyTagSheet(
                                 SheetPrimaryButton(
                                     text = stringResource(R.string.wizard_action_yes),
                                     onClick = {
-                                        if (allowAction()) {
+                                        if (debouncer.allow(genreStepKey)) {
                                             genreWizard.answer(true)
                                             if (genreWizard.result != null) {
                                                 selectedGenre = genreWizard.result
@@ -299,7 +323,7 @@ fun MyTagSheet(
                                 SheetTextButton(
                                     text = stringResource(R.string.action_back),
                                     onClick = {
-                                        if (allowAction()) {
+                                        if (debouncer.allow(genreStepKey)) {
                                             genreWizard.back()
                                         }
                                     }
@@ -451,6 +475,7 @@ fun MyTagSheet(
                     if (!vocalDone && !vocalOverrideMode) {
                         val currentQ = vocalWizard.current
                         if (currentQ != null) {
+                            val vocalStepKey = Pair(MyTagStep.VOCAL, currentQ.questionIndex)
                             // Vocal Question Card
                             Box(
                                 modifier = Modifier
@@ -486,7 +511,7 @@ fun MyTagSheet(
                                 SheetSecondaryButton(
                                     text = stringResource(R.string.wizard_action_no),
                                     onClick = {
-                                        if (allowAction()) {
+                                        if (debouncer.allow(vocalStepKey)) {
                                             vocalWizard.answer(false)
                                             if (vocalWizard.current == null) {
                                                 selectedVocal = vocalWizard.result
@@ -500,7 +525,7 @@ fun MyTagSheet(
                                 SheetPrimaryButton(
                                     text = stringResource(R.string.wizard_action_yes),
                                     onClick = {
-                                        if (allowAction()) {
+                                        if (debouncer.allow(vocalStepKey)) {
                                             vocalWizard.answer(true)
                                             selectedVocal = vocalWizard.result
                                             vocalDetermined = true
@@ -520,7 +545,7 @@ fun MyTagSheet(
                                 SheetTextButton(
                                     text = stringResource(R.string.action_back),
                                     onClick = {
-                                        if (allowAction()) {
+                                        if (debouncer.allow(vocalStepKey)) {
                                             if (currentQ.questionIndex == 0) {
                                                 currentStep = MyTagStep.ENERGY
                                             } else {
@@ -813,10 +838,12 @@ private fun SummaryLineRow(
 
         Box(
             modifier = Modifier
+                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                 .clip(RadiusPill)
                 .background(Color.White.copy(alpha = 0.08f))
                 .clickable(role = Role.Button, onClick = onUbahClick)
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            contentAlignment = Alignment.Center
         ) {
             Text(
                 text = stringResource(R.string.wizard_action_change),
@@ -836,7 +863,7 @@ private fun EnergyCard(
     onClick: () -> Unit
 ) {
     val borderColor = if (isSelected) MusicRed else StrokeGray
-    val bgColor = if (isSelected) Color(0xFF2C1619) else SurfaceRaised
+    val bgColor = if (isSelected) EnergyCardSelectedBg else SurfaceRaised
 
     Box(
         modifier = Modifier
@@ -966,8 +993,11 @@ private fun SheetTextButton(
 ) {
     Box(
         modifier = modifier
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .clip(RoundedCornerShape(8.dp))
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,

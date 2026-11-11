@@ -305,3 +305,12 @@ class TestSecurityW7(unittest.TestCase):
         self.assertEqual(xss.get("rowCount"), 2)
         confirm_msg = (probe_out.get("confirm_dialog") or {}).get("confirmMsg") or ""
         self.assertIn("30", confirm_msg)
+
+    def test_crate_title_css_wraps_long_spaceless_names(self):
+        style_path = os.path.join(get_web_dir(), "style.css")
+        with open(style_path, "r", encoding="utf-8") as f:
+            css_src = f.read()
+        self.assertRegex(
+            css_src,
+            r"\.crate-title\s*\{[^}]*overflow-wrap:\s*anywhere",
+        )

@@ -21,12 +21,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.ui.theme.LinkDead
 import com.djlibandro.ui.theme.SegmentedHeight
 import com.djlibandro.ui.theme.SegmentedRadius
+import com.djlibandro.ui.theme.SegmentedTrack
 import com.djlibandro.ui.theme.TextSecondary
 
-private val SegmentedTrackColor = Color(0xFF1C1C1E)
-private val SegmentedThumbColor = Color(0xFF636366)
+private val SegmentedTrackColor = SegmentedTrack
+private val SegmentedThumbColor = LinkDead
 
 /**
  * Apple Music style segmented control (FIX-6 B4):

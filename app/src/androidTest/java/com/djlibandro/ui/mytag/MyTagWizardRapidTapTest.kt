@@ -150,4 +150,22 @@ class MyTagWizardRapidTapTest {
         // Assert that at least 15 steps were completed without ANR or failure
         assert(stepsCompleted >= 15) { "Completed $stepsCompleted steps without crash" }
     }
+
+    @Test
+    fun testFastSequentialTap_acrossDifferentSteps_notSwallowed() {
+        val yaButton = composeTestRule.onNode((hasText("Yes") or hasText("Ya")) and hasClickAction())
+
+        // Tap Q1 -> advances immediately to Q2 ("Sample · 2/3")
+        yaButton.performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Sample · 2/3").assertIsDisplayed()
+
+        // Tap Q2 IMMEDIATELY after recomposition (< 200ms after Q1 tap, no Thread.sleep):
+        // Because stepId changed from genre_Sample_0 to genre_Sample_1, C16 requires it NOT be swallowed.
+        yaButton.performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Sample").assertIsDisplayed()
+        composeTestRule.onNode(hasText("Continue to ENERGY") or hasText("Lanjut ke ENERGY")).assertIsDisplayed()
+    }
 }

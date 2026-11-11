@@ -101,6 +101,8 @@ import androidx.core.content.ContextCompat
 import com.djlibandro.data.soundcloud.toLargeArtworkUrl
 import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.player.PlayerState
+import com.djlibandro.ui.theme.LinkAlive
+import com.djlibandro.ui.theme.LinkUnverified
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.PlayerAnimMillis
 import com.djlibandro.ui.theme.PlayerDragCornerDp
@@ -774,7 +776,7 @@ private fun RegularNowPlayingContent(
                                                         .size(6.dp)
                                                         .clip(CircleShape)
                                                         .background(
-                                                            if (link.status == "alive") Color(0xFF30D158) else Color(0xFF8E8E93)
+                                                            if (link.status == "alive") LinkAlive else LinkUnverified
                                                         )
                                                 )
                                                 Text(

@@ -66,6 +66,10 @@ import com.djlibandro.ui.theme.ActiveRowTint
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.HairlineThickness
+import com.djlibandro.ui.theme.LinkAlive
+import com.djlibandro.ui.theme.LinkCheckingMuted
+import com.djlibandro.ui.theme.LinkDead
+import com.djlibandro.ui.theme.LinkUnverified
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.RadiusArtworkMini
 import com.djlibandro.ui.theme.RadiusPill
@@ -83,10 +87,10 @@ import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
 import com.djlibandro.ui.theme.TextTertiary
 
-private val StatusAliveColor = Color(0xFF30D158)
-private val StatusDeadColor = Color(0xFF636366)
-private val StatusBlockedColor = Color(0xFF8E8E93)
-private val StatusCheckingColor = Color(0xFF86868B)
+private val StatusAliveColor = LinkAlive
+private val StatusDeadColor = LinkDead
+private val StatusBlockedColor = LinkUnverified
+private val StatusCheckingColor = LinkCheckingMuted
 
 @Composable
 fun TrackRow(

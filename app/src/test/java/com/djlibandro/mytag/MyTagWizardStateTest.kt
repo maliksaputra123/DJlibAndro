@@ -1,5 +1,6 @@
 package com.djlibandro.mytag
 
+import com.djlibandro.ui.mytag.StepTapDebouncer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -88,5 +89,26 @@ class MyTagWizardStateTest {
         assertEquals(wizard.result, restored.result)
         assertEquals(wizard.isCompleted, restored.isCompleted)
         assertEquals(wizard.current?.text, restored.current?.text)
+    }
+
+    @Test
+    fun testStepTapDebouncer_blocksDuplicateSameStepWithin200ms_allowsDifferentStepImmediately() {
+        var fakeNow = 1_000L
+        val debouncer = StepTapDebouncer(windowMs = 200L, nowMs = { fakeNow })
+
+        // First tap on step 0 accepted immediately
+        assertTrue(debouncer.allow("genre_Sample_0"))
+
+        // Second tap on SAME step 0 at +20ms ignored
+        fakeNow = 1_020L
+        assertFalse(debouncer.allow("genre_Sample_0"))
+
+        // Legitimate fast tap on DIFFERENT step 1 at +50ms accepted immediately (no lost taps, C16)
+        fakeNow = 1_050L
+        assertTrue(debouncer.allow("genre_Sample_1"))
+
+        // Tap on SAME step 1 after >= 200ms accepted again
+        fakeNow = 1_250L
+        assertTrue(debouncer.allow("genre_Sample_1"))
     }
 }

@@ -30,6 +30,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.R
 import com.djlibandro.data.db.entity.LinkEntity
+import com.djlibandro.ui.theme.LinkAlive
+import com.djlibandro.ui.theme.LinkChecking
+import com.djlibandro.ui.theme.LinkDead
+import com.djlibandro.ui.theme.LinkUnverified
 
 enum class LinkDisplayState { ALIVE, DEAD, CHECKING, UNVERIFIED }
 const val LinkInFlightWindowMs = 30_000L
@@ -41,12 +45,12 @@ fun linkDisplayState(status: String, checkedAt: Long?, nowMs: Long): LinkDisplay
     else -> LinkDisplayState.UNVERIFIED     // blocked/error: pertahankan teks/warna yang ada sekarang untuk dua status ini
 }
 
-// Status colors unchanged from FIX-5 / FIX-6 specs
-val LinkStatusAliveColor = Color(0xFF30D158)
-val LinkStatusDeadColor = Color(0xFF636366)
-val LinkStatusUnverifiedColor = Color(0xFF8E8E93)
-val LinkStatusCheckingColor = Color(0xFF0A84FF)
-val LinkStatusNoneColor = Color(0xFF636366)
+// Status colors backed by centralized Color.kt tokens
+val LinkStatusAliveColor = LinkAlive
+val LinkStatusDeadColor = LinkDead
+val LinkStatusUnverifiedColor = LinkUnverified
+val LinkStatusCheckingColor = LinkChecking
+val LinkStatusNoneColor = LinkDead
 
 fun resolveLinkStatusColor(state: String): Color {
     return when (state.lowercase()) {

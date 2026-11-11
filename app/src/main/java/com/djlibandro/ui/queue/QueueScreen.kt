@@ -181,11 +181,11 @@ fun QueueScreen(
                             ) {
                                 Box(
                                     modifier = Modifier
+                                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                         .clip(RadiusPill)
                                         .background(SurfaceRaised)
                                         .clickable(role = Role.Button) { viewModel.playShuffle() }
-                                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                                        .padding(horizontal = 14.dp, vertical = 8.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Row(

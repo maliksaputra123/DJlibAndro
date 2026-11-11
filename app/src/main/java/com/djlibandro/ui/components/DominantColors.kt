@@ -8,6 +8,7 @@ import android.util.LruCache
 import androidx.compose.ui.graphics.Color
 import coil.ImageLoader
 import coil.request.ImageRequest
+import com.djlibandro.ui.theme.SurfaceRaised
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.pow
@@ -125,7 +126,7 @@ object DominantColors {
     suspend fun extractDominantColors(
         context: Context,
         imageUrl: String?,
-        fallbackColor: Color = Color(0xFF2C2C2E)
+        fallbackColor: Color = SurfaceRaised
     ): List<Color> = withContext(Dispatchers.Default) {
         if (imageUrl.isNullOrBlank()) {
             return@withContext listOf(fallbackColor)

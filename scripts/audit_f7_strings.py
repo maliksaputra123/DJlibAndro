@@ -3,8 +3,7 @@
 F7 / W4: Sink-wide audit for user-visible hardcoded UI strings in djlibandro.
 
 Scans all Kotlin files in:
-  - app/src/main/java/com/djlibandro/ui/ (excluding ui/theme/*, ui/DjViewModelFactory.kt,
-    and ViewModel domain/business helpers without Context)
+  - app/src/main/java/com/djlibandro/ui/ (excluding ui/theme/* and ui/DjViewModelFactory.kt)
   - app/src/main/java/com/djlibandro/player/
   - app/src/main/java/com/djlibandro/Navigation.kt
   - app/src/main/java/com/djlibandro/MainActivity.kt

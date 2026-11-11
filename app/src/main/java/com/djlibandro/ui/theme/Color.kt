@@ -33,7 +33,12 @@ val MusicRedDeep = Color(0xFFD6143A)
 val ActiveRowTint = Color(0x1AFA243C) // MusicRed 10%, estimasi (F7-P5)
 
 // Status Link Indicators (Never use red as link status to avoid collision with accent)
-val LinkAlive = Color(0xFF30D158)        // Soft green
-val LinkDead = Color(0xFF636366)         // Dim muted grey
-val LinkUnverified = Color(0xFF8E8E93)   // Question grey
-val LinkChecking = Color(0xFF0A84FF)     // Subtle blue
+val LinkAlive = Color(0xFF30D158)          // Soft green
+val LinkDead = Color(0xFF636366)           // Dim muted grey
+val LinkUnverified = Color(0xFF8E8E93)     // Question grey
+val LinkChecking = Color(0xFF0A84FF)       // Subtle blue
+val LinkCheckingMuted = Color(0xFF86868B)  // Muted grey checking label in track lists
+
+// Component surface tokens
+val SegmentedTrack = Color(0xFF1C1C1E)
+val EnergyCardSelectedBg = Color(0xFF2C1619)
