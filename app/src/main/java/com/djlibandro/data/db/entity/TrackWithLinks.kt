@@ -1,8 +1,10 @@
 package com.djlibandro.data.db.entity
 
+import androidx.compose.runtime.Immutable
 import androidx.room.Embedded
 import androidx.room.Relation
 
+@Immutable
 data class TrackWithLinks(
     @Embedded
     val track: TrackEntity,

@@ -57,15 +57,21 @@ fun ArtworkView(
         contentAlignment = Alignment.Center
     ) {
         if (!artworkUrl.isNullOrBlank()) {
-            val model = androidx.compose.runtime.remember(artworkUrl, placeholderMemoryCacheKey) {
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val targetPx = if (size != null) with(density) { size.roundToPx().coerceAtLeast(1) } else 0
+            val enableCrossfade = size == null || size > 72.dp
+            val model = androidx.compose.runtime.remember(artworkUrl, placeholderMemoryCacheKey, targetPx, enableCrossfade) {
                 coil.request.ImageRequest.Builder(context)
                     .data(artworkUrl)
                     .apply {
+                        if (targetPx > 0) {
+                            size(targetPx, targetPx)
+                        }
                         if (!placeholderMemoryCacheKey.isNullOrBlank()) {
                             placeholderMemoryCacheKey(placeholderMemoryCacheKey)
                         }
                     }
-                    .crossfade(true)
+                    .crossfade(enableCrossfade)
                     .build()
             }
             AsyncImage(

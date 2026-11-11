@@ -49,6 +49,9 @@ fun SwipeSelectRow(
     isSelected: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    if (com.djlibandro.BuildConfig.DEBUG) {
+        LocalRecompositionObserver.current?.invoke("swipe_row")
+    }
     val currentOnSwipeSelect by rememberUpdatedState(onSwipeSelect)
     val haptic = LocalHapticFeedback.current
     val hapticsEnabled = LocalHapticsEnabled.current
@@ -58,6 +61,10 @@ fun SwipeSelectRow(
     val density = LocalDensity.current
     val thresholdPx = with(density) { 56.dp.toPx() }
     val maxSwipePx = with(density) { 84.dp.toPx() }
+
+    val isSwiping by androidx.compose.runtime.remember {
+        androidx.compose.runtime.derivedStateOf { offsetX.value < -0.5f }
+    }
 
     Box(
         modifier = modifier
@@ -107,34 +114,38 @@ fun SwipeSelectRow(
                 )
             }
     ) {
-        // Background checkmark indicator
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(BgBlack)
-                .padding(end = 24.dp),
-            contentAlignment = Alignment.CenterEnd
-        ) {
-            val progress = (-offsetX.value / thresholdPx).coerceIn(0f, 1f)
-            Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = null,
-                tint = MusicRed.copy(alpha = progress),
+        // Background checkmark indicator composed only while row is actively displaced (zero rest overdraw)
+        if (isSwiping) {
+            Box(
                 modifier = Modifier
-                    .size(24.dp)
-                    .graphicsLayer {
-                        scaleX = 0.8f + (0.2f * progress)
-                        scaleY = 0.8f + (0.2f * progress)
-                    }
-            )
+                    .matchParentSize()
+                    .padding(end = 24.dp),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Check,
+                    contentDescription = null,
+                    tint = MusicRed,
+                    modifier = Modifier
+                        .size(24.dp)
+                        .graphicsLayer {
+                            val progress = (-offsetX.value / thresholdPx).coerceIn(0f, 1f)
+                            alpha = progress
+                            scaleX = 0.8f + (0.2f * progress)
+                            scaleY = 0.8f + (0.2f * progress)
+                        }
+                )
+            }
         }
 
-        // Foreground content with smooth layout-safe offset
+        // Foreground content shifted in Render/Layer phase without layout pass; opaque cover only while displaced
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .offset { IntOffset(offsetX.value.roundToInt(), 0) }
-                .background(BgBlack)
+                .graphicsLayer {
+                    translationX = offsetX.value
+                }
+                .then(if (isSwiping) Modifier.background(BgBlack) else Modifier)
         ) {
             content()
         }

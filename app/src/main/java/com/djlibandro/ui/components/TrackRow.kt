@@ -103,6 +103,9 @@ fun TrackRow(
     selectionActive: Boolean = false,
     onToggleSelect: (() -> Unit)? = null
 ) {
+    if (com.djlibandro.BuildConfig.DEBUG) {
+        LocalRecompositionObserver.current?.invoke("track_${trackWithLinks.track.id}")
+    }
     var isExpanded by remember { mutableStateOf(false) }
     val track = trackWithLinks.track
     val downloadLinks = remember(trackWithLinks.links) {
@@ -366,7 +369,7 @@ private fun DownloadLinkRow(
 
         // Status badge
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val nowMs = System.currentTimeMillis()
+            val nowMs = remember(link.id, link.checkedAt) { System.currentTimeMillis() }
             val displayState = linkDisplayState(link.status, link.checkedAt, nowMs)
             when (displayState) {
                 LinkDisplayState.ALIVE -> {

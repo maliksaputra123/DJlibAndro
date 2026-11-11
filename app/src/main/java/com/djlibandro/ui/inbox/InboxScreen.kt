@@ -59,6 +59,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -81,6 +82,7 @@ import androidx.compose.ui.unit.sp
 import com.djlibandro.ui.components.AppTextButton
 import com.djlibandro.ui.components.BackToTopButton
 import com.djlibandro.ui.components.EmptyState
+import com.djlibandro.ui.components.LocalRecompositionObserver
 import com.djlibandro.ui.components.NavBar
 import com.djlibandro.ui.components.SegmentedControl
 import com.djlibandro.ui.components.SelectionBar
@@ -101,6 +103,8 @@ import com.djlibandro.ui.theme.TextSecondary
 import androidx.compose.ui.res.stringResource
 import com.djlibandro.R
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -121,12 +125,16 @@ fun InboxScreen(
     val filterIndex by viewModel.selectedFilterIndex.collectAsState()
     val dateFilter by viewModel.selectedDateFilter.collectAsState()
     val scanProgress by viewModel.scanProgress.collectAsState()
-    val playerState by viewModel.playerState.collectAsState()
+    val playbackStatus by remember(viewModel) {
+        viewModel.playerState
+            .map { it.currentTrack?.id to it.isPlaying }
+            .distinctUntilChanged()
+    }.collectAsState(initial = null to false)
     val items = viewModel.pagedTracks.collectAsLazyPagingItems()
     val isTracksEmpty = items.loadState.refresh is LoadState.NotLoading && items.itemCount == 0
     val accounts by viewModel.accounts.collectAsState()
     val totalInboxCount by viewModel.totalInboxCount.collectAsState()
-    val selectedIds by viewModel.selectedIds.collectAsState()
+    val selectedIdsState = viewModel.selectedIds.collectAsState()
 
     LaunchedEffect(scanProgress.error, scanProgress.wasCancelled) {
         val msg = scanProgress.error ?: return@LaunchedEffect
@@ -148,13 +156,12 @@ fun InboxScreen(
     }
 
     // Intercept back button: selection is cleared first, then returns to accounts list
-    BackHandler(enabled = selectedIds.isNotEmpty() || selectedAccount != null) {
-        if (selectedIds.isNotEmpty()) {
-            viewModel.clearSelection()
-        } else {
-            viewModel.selectAccount(null)
-        }
-    }
+    InboxSelectionBackHandler(
+        selectedIdsState = selectedIdsState,
+        selectedAccount = selectedAccount,
+        onClearSelection = { viewModel.clearSelection() },
+        onClearAccount = { viewModel.selectAccount(null) }
+    )
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.padding(bottom = LocalListBottomInset.current)) },
@@ -441,13 +448,16 @@ fun InboxScreen(
                                 ) { i ->
                                     val trackWithLinks = items[i] ?: return@items
                                     val trackId = trackWithLinks.track.id
-                                    val isCurrent = playerState.currentTrack?.id == trackId
-                                    val isPlaying = playerState.isPlaying && isCurrent
-                                    val isSelected by remember(trackId) {
-                                        derivedStateOf { trackId in selectedIds }
+                                    if (com.djlibandro.BuildConfig.DEBUG) {
+                                        LocalRecompositionObserver.current?.invoke("inbox_items_$trackId")
                                     }
-                                    val selectionActive by remember {
-                                        derivedStateOf { selectedIds.isNotEmpty() }
+                                    val isCurrent = playbackStatus.first == trackId
+                                    val isPlaying = playbackStatus.second && isCurrent
+                                    val isSelected by remember(trackId, selectedIdsState) {
+                                        derivedStateOf { trackId in selectedIdsState.value }
+                                    }
+                                    val selectionActive by remember(selectedIdsState) {
+                                        derivedStateOf { selectedIdsState.value.isNotEmpty() }
                                     }
                                     val hasDownloadLink = remember(trackWithLinks.links) {
                                         trackWithLinks.hasActiveDownloadLink()
@@ -524,61 +534,16 @@ fun InboxScreen(
                             }
                         }
 
-                        BackToTopButton(
-                            visible = showBackToTop && selectedIds.isEmpty(),
-                            onClick = {
-                                coroutineScope.launch {
-                                    if (listState.firstVisibleItemIndex > 25) {
-                                        listState.scrollToItem(0)
-                                    } else {
-                                        listState.animateScrollToItem(0)
-                                    }
-                                }
-                            },
+                        InboxBottomOverlays(
+                            showBackToTop = showBackToTop,
+                            selectedIdsState = selectedIdsState,
+                            listState = listState,
+                            viewModel = viewModel,
+                            snackbarHostState = snackbarHostState,
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .padding(bottom = 12.dp + LocalListBottomInset.current)
                         )
-
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible = selectedIds.isNotEmpty(),
-                            enter = fadeIn(animationSpec = tween(150, easing = FastOutSlowInEasing)) +
-                                    slideInVertically(
-                                        initialOffsetY = { it },
-                                        animationSpec = tween(200, easing = FastOutSlowInEasing)
-                                    ),
-                            exit = fadeOut(animationSpec = tween(150, easing = FastOutSlowInEasing)) +
-                                    slideOutVertically(
-                                        targetOffsetY = { it },
-                                        animationSpec = tween(200, easing = FastOutSlowInEasing)
-                                    ),
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 12.dp + LocalListBottomInset.current)
-                        ) {
-                            SelectionBar(
-                                selectedCount = selectedIds.size,
-                                onMoveToQueueClick = {
-                                    coroutineScope.launch {
-                                        val movedIds = viewModel.moveSelectedToQueue()
-                                        if (movedIds.isNotEmpty()) {
-                                            val count = movedIds.size
-                                            val result = snackbarHostState.showSnackbar(
-                                                message = resources.getString(R.string.inbox_count_moved_to_queue, count),
-                                                actionLabel = resources.getString(R.string.action_undo),
-                                                duration = SnackbarDuration.Short
-                                            )
-                                            if (result == SnackbarResult.ActionPerformed) {
-                                                viewModel.undoBulkMove(movedIds)
-                                            }
-                                        }
-                                    }
-                                },
-                                onClearClick = {
-                                    viewModel.clearSelection()
-                                }
-                            )
-                        }
                     }
                 }
             }
@@ -592,6 +557,97 @@ fun InboxScreen(
             onClearFilter = { viewModel.clearDateFilter() },
             onDismiss = { showDateBottomSheet = false }
         )
+    }
+}
+
+@Composable
+private fun InboxSelectionBackHandler(
+    selectedIdsState: State<Set<Long>>,
+    selectedAccount: InboxAccountItem?,
+    onClearSelection: () -> Unit,
+    onClearAccount: () -> Unit
+) {
+    val hasSelection by remember(selectedIdsState) {
+        derivedStateOf { selectedIdsState.value.isNotEmpty() }
+    }
+    BackHandler(enabled = hasSelection || selectedAccount != null) {
+        if (hasSelection) {
+            onClearSelection()
+        } else {
+            onClearAccount()
+        }
+    }
+}
+
+@Composable
+private fun InboxBottomOverlays(
+    showBackToTop: Boolean,
+    selectedIdsState: State<Set<Long>>,
+    listState: LazyListState,
+    viewModel: InboxViewModel,
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier
+) {
+    val coroutineScope = rememberCoroutineScope()
+    val resources = LocalResources.current
+    val selectedCount by remember(selectedIdsState) {
+        derivedStateOf { selectedIdsState.value.size }
+    }
+    val hasSelection = selectedCount > 0
+
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        BackToTopButton(
+            visible = showBackToTop && !hasSelection,
+            onClick = {
+                coroutineScope.launch {
+                    if (listState.firstVisibleItemIndex > 25) {
+                        listState.scrollToItem(0)
+                    } else {
+                        listState.animateScrollToItem(0)
+                    }
+                }
+            }
+        )
+
+        androidx.compose.animation.AnimatedVisibility(
+            visible = hasSelection,
+            enter = fadeIn(animationSpec = tween(150, easing = FastOutSlowInEasing)) +
+                    slideInVertically(
+                        initialOffsetY = { it },
+                        animationSpec = tween(200, easing = FastOutSlowInEasing)
+                    ),
+            exit = fadeOut(animationSpec = tween(150, easing = FastOutSlowInEasing)) +
+                    slideOutVertically(
+                        targetOffsetY = { it },
+                        animationSpec = tween(200, easing = FastOutSlowInEasing)
+                    )
+        ) {
+            SelectionBar(
+                selectedCount = selectedCount,
+                onMoveToQueueClick = {
+                    coroutineScope.launch {
+                        val movedIds = viewModel.moveSelectedToQueue()
+                        if (movedIds.isNotEmpty()) {
+                            val count = movedIds.size
+                            val result = snackbarHostState.showSnackbar(
+                                message = resources.getString(R.string.inbox_count_moved_to_queue, count),
+                                actionLabel = resources.getString(R.string.action_undo),
+                                duration = SnackbarDuration.Short
+                            )
+                            if (result == SnackbarResult.ActionPerformed) {
+                                viewModel.undoBulkMove(movedIds)
+                            }
+                        }
+                    }
+                },
+                onClearClick = {
+                    viewModel.clearSelection()
+                }
+            )
+        }
     }
 }
 

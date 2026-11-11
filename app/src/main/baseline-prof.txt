@@ -25,6 +25,7 @@ Lcom/djlibandro/ui/components/AppTab;
 Lcom/djlibandro/ui/components/EmptyStateKt;
 Lcom/djlibandro/ui/components/SegmentedControlKt;
 Lcom/djlibandro/ui/components/TrackRowKt;
+Lcom/djlibandro/ui/components/SwipeSelectRowKt;
 Lcom/djlibandro/ui/components/MiniPlayerKt;
 Lcom/djlibandro/ui/components/LargeTitleKt;
 Lcom/djlibandro/ui/components/NavBarKt;
@@ -52,6 +53,7 @@ Lcom/djlibandro/ui/components/AppleMusicButtonKt;
 
 # Inbox, Queue, Library screens & ViewModels
 Lcom/djlibandro/ui/inbox/InboxScreenKt;
+Lcom/djlibandro/ui/inbox/InboxAccountItem;
 Lcom/djlibandro/ui/inbox/InboxViewModel;
 Lcom/djlibandro/ui/queue/QueueScreenKt;
 Lcom/djlibandro/ui/queue/QueueViewModel;
@@ -82,12 +84,18 @@ Lcom/djlibandro/data/db/dao/CrateDao;
 Lcom/djlibandro/data/db/dao/SettingsDao;
 Lcom/djlibandro/data/repo/DjRepository;
 
-# Audio Player
+# Audio Player & Shuffle Engine
 Lcom/djlibandro/player/AudioPlayer;
 Lcom/djlibandro/player/AudioPreviewPlayer;
 Lcom/djlibandro/player/DjForwardingPlayer;
 Lcom/djlibandro/player/PlaybackService;
 Lcom/djlibandro/player/PlayerState;
+Lcom/djlibandro/player/ShuffleOrder;
+Lcom/djlibandro/player/ShuffleOrder$PreparedBag;
+Lcom/djlibandro/player/PlaybackContextType;
+Lcom/djlibandro/player/PlaybackOrderKt;
+Lcom/djlibandro/player/PlaybackController;
+Lcom/djlibandro/player/TrackPlaybackLauncher;
 
 # SoundCloud, Artwork & Link Extractor
 Lcom/djlibandro/data/soundcloud/SoundCloudClient;

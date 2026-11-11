@@ -491,7 +491,7 @@ private fun QueueLinkItem(
         Spacer(modifier = Modifier.width(8.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val nowMs = System.currentTimeMillis()
+            val nowMs = remember(link.id, link.checkedAt) { System.currentTimeMillis() }
             val displayState = linkDisplayState(link.status, link.checkedAt, nowMs)
             val (statusTextRes, statusColor) = when (displayState) {
                 LinkDisplayState.ALIVE -> Pair(R.string.links_alive, StatusAliveColor)

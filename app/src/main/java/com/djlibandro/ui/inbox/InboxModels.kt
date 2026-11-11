@@ -115,6 +115,7 @@ sealed class DateFilter {
     }
 }
 
+@androidx.compose.runtime.Immutable
 data class InboxAccountItem(
     val key: String,
     val scId: Long,

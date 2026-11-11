@@ -77,6 +77,8 @@ import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.LargeTitleRowHeight
 import com.djlibandro.ui.theme.TextPrimary
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @Composable
@@ -94,7 +96,11 @@ fun QueueScreen(
 
     val items = viewModel.pagedTracks.collectAsLazyPagingItems()
     val isTracksEmpty = items.loadState.refresh is LoadState.NotLoading && items.itemCount == 0
-    val playerState by viewModel.playerState.collectAsState()
+    val playbackStatus by remember(viewModel) {
+        viewModel.playerState
+            .map { it.currentTrack?.id to it.isPlaying }
+            .distinctUntilChanged()
+    }.collectAsState(initial = null to false)
     val downloadCrates by viewModel.downloadCrates.collectAsState()
     val trackCrateCounts by viewModel.trackCrateCounts.collectAsState()
 
@@ -209,8 +215,8 @@ fun QueueScreen(
                         ) { i ->
                             val trackWithLinks = items[i] ?: return@items
                             val track = trackWithLinks.track
-                            val isCurrent = playerState.currentTrack?.id == track.id
-                            val isPlaying = playerState.isPlaying && isCurrent
+                            val isCurrent = playbackStatus.first == track.id
+                            val isPlaying = playbackStatus.second && isCurrent
 
                             QueueTrackRow(
                                 trackWithLinks = trackWithLinks,

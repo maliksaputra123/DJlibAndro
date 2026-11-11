@@ -74,6 +74,8 @@ import com.djlibandro.ui.theme.SurfaceDark
 import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @Composable
@@ -93,7 +95,11 @@ fun LibraryScreen(
     val selectedCrateId by viewModel.selectedCrateId.collectAsState()
     val sortOrder by viewModel.sortOrder.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
-    val playerState by viewModel.playerState.collectAsState()
+    val playbackStatus by remember(viewModel) {
+        viewModel.playerState
+            .map { it.currentTrack?.id to it.isPlaying }
+            .distinctUntilChanged()
+    }.collectAsState(initial = null to false)
 
     var isSearchExpanded by remember { mutableStateOf(false) }
     var isSortMenuExpanded by remember { mutableStateOf(false) }
@@ -284,8 +290,8 @@ fun LibraryScreen(
                             contentType = items.itemContentType { "library_track_row" }
                         ) { i ->
                             val track = items[i] ?: return@items
-                            val isCurrent = playerState.currentTrack?.id == track.id
-                            val isPlaying = playerState.isPlaying && isCurrent
+                            val isCurrent = playbackStatus.first == track.id
+                            val isPlaying = playbackStatus.second && isCurrent
 
                             LibraryTrackRow(
                                 track = track,

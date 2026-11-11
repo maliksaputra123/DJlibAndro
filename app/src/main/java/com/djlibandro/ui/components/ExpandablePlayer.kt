@@ -424,18 +424,20 @@ fun ExpandablePlayer(
                     .background(SurfaceDark)
             )
 
-            // (1) GradientField: fillMaxSize, graphicsLayer { alpha = playerFullContentAlpha; ModulateAlpha }
-            GradientField(
-                colors = dominantColors,
-                isPlaying = playerState.isPlaying,
-                isExpanded = isGradientExpanded,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        alpha = playerFullContentAlpha(progress.value)
-                        compositingStrategy = CompositingStrategy.Auto
-                    }
-            )
+            // (1) GradientField: composed only when player sheet is open/expanding (zero collapsed mini-player overdraw)
+            if (fullReady || isOpen) {
+                GradientField(
+                    colors = dominantColors,
+                    isPlaying = playerState.isPlaying,
+                    isExpanded = isGradientExpanded,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            alpha = playerFullContentAlpha(progress.value)
+                            compositingStrategy = CompositingStrategy.Auto
+                        }
+                )
+            }
 
             // (2) Lapisan layar penuh: tetap di KOORDINAT LAYAR
             if (fullReady || isOpen) {
