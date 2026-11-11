@@ -1,7 +1,7 @@
 # Paket Serah Terima Audit Independen A7 (`A7-PACKET.md`)
 
 Tanggal Pembuatan: 2026-11-11 (Siklus 4 - W13 / pasca-review)
-Commit Kandidat Rilis (`REL-2`): `4e8645c` (diikuti komit pembaruan dokumentasi `DOC-5` tepat di `HEAD`; jalankan `git rev-parse HEAD` saat memulai sesi A7 untuk memastikan `HEAD` terbaru).
+Commit Kandidat Rilis (`REL-2`): `4e8645c` (diikuti komit rekonsiliasi dokumentasi `DOC-5` `2880966` dan pemutakhiran akhir Cycle 4 tepat di `HEAD`; jalankan `git rev-parse HEAD` saat memulai sesi A7 untuk memastikan `HEAD` terbaru).
 Aturan Wajib (Law 12 / Charter C22): Dokumen hasil audit `docs/koordinasi/AUDIT-A7.md` **belum ada** (`Test-Path == False`) karena **wajib** ditulis oleh percakapan baru yang independen dan *read-only*, bukan oleh agen pelaksana Siklus 4.
 
 ---
@@ -32,8 +32,9 @@ Seluruh bukti mentah berada di `_uji_adb/total_audit/2026-11-11/` (ditambah bukt
 
 ### B. Baseline X0, W1, W2 & Keamanan W7
 - **X0 Re-proof:** `docs/koordinasi/CYCLE3-REPROOF.md`, `_uji_adb/total_audit/2026-11-11/U0/x1_connected_avdj7.txt`
-- **W1 Compose & Profiling Emulator:** `_uji_adb/total_audit/2026-11-11/U4/AVDJ7_w1_baseline_gfxinfo.txt`, `AVDJ7_w1_postfix_gfxinfo.txt` (catatan: GPU emulasi x86 berstatus `INFORMATIONAL / EMULATOR-NOT-VALID-FOR-TARGET`)
+- **W1 Compose & Profiling Emulator:** `docs/audit/L4.md` (tabel `H1..H8`), `_uji_adb/total_audit/2026-11-11/U4/AVDJ7_w1_baseline_gfxinfo.txt`, `AVDJ7_w1_postfix_gfxinfo.txt` (catatan: GPU emulasi x86 berstatus `INFORMATIONAL / EMULATOR-NOT-VALID-FOR-TARGET`)
 - **W2 Shuffle:** `_uji_adb/total_audit/2026-11-11/shuffle/AVDJ7_ids_played.txt`, `AVD36_ids_played.txt`
+- **W4 / X4 Sink-Wide String Audit:** `_uji_adb/total_audit/2026-11-11/L8/w4_strings_red_green.log`
 - **W7 Security (SSRF + WebView2 XSS):** `_uji_adb/total_audit/2026-11-11/security/W7_verification.txt`
 
 ### C. Seam Integrasi Vertikal (`W6`) & Desktop (`W11`)

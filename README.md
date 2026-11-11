@@ -24,7 +24,7 @@ flowchart LR
 - **DJ Crate (Desktop):**
   - Aplikasi mandiri Windows berbasis Python dan Microsoft Edge WebView2 runtime.
   - Pengimpor format `.djcrate` dengan proteksi penuh terhadap path traversal dan injeksi nama file.
-  - Pembuka batch tautan unduhan sekuensial dengan jeda acak (1,5–3,0 detik) untuk mencegah blokir rate limit.
+  - Pembuka batch tautan unduhan sekuensial dengan jeda aman (`300 ms`) untuk mencegah pemblokiran peramban, lengkap dengan konfirmasi batch `> 25` tautan.
   - Tombol salin metadata tags terformat khusus untuk Rekordbox My Tag clipboard.
 
 ---
@@ -35,28 +35,29 @@ flowchart LR
 djlibandro/
 ├── app/                        # Modul kode sumber Android (Kotlin, Jetpack Compose, Room)
 │   ├── src/main/java/          # Logika aplikasi, basis data, UI, player, exporter
-│   └── src/test/java/          # Rangkaian tes unit JVM (352 tes)
+│   └── src/test/java/          # Rangkaian tes unit JVM (409 tes)
 ├── desktop/                    # Modul kode sumber aplikasi desktop (Python, WebView2)
 │   ├── app/                    # Backend Python (API bridge, parser .djcrate, store, opener)
 │   ├── web/                    # Frontend aset web (HTML, CSS Apple Music dark, JavaScript)
-│   ├── tests/                  # Rangkaian tes unit Python (52 tes)
+│   ├── tests/                  # Rangkaian tes unit Python (63 tes: 62 lulus, 1 skip kondisional)
 │   └── dist/DJCrate/           # Biner mandiri PyInstaller (DJCrate.exe)
 ├── docs/                       # Dokumentasi teknis komprehensif (Bahasa Indonesia)
-│   ├── arsitektur.md           # Arsitektur sistem Android & Desktop
-│   ├── perjalanan-proyek.md    # Kronologi evolusi proyek dari FIX-1 hingga Rilis
-│   ├── keputusan.md            # Log keputusan arsitektur (G1-G8)
-│   ├── panduan-pengguna.md     # Panduan kurasi dan ekspor untuk pengguna
+│   ├── ARSITEKTUR.md           # Arsitektur sistem Android & Desktop
+│   ├── PERJALANAN-PROYEK.md    # Kronologi evolusi proyek dari FIX-1 hingga Rilis
+│   ├── KEPUTUSAN.md            # Log keputusan arsitektur (G1-G8, DR-001)
+│   ├── PANDUAN-PENGGUNA.md     # Panduan kurasi dan ekspor untuk pengguna
+│   ├── audit/                  # Audit lapisan L1-L9, peta sistem, metrik, dan seams I1-I12
 │   ├── bug/                    # Dosir bug B1, B2, dan registri temuan
-│   ├── koordinasi/             # Baseline, papan multi-agent, buku cakupan 100%
-│   ├── performa/               # Laporan benchmark memori, jank, dan startup
-│   └── uji/                    # Panduan uji otomatis ADB pada perangkat fisik
-├── _uji_adb/                   # Bukti pengujian perangkat fisik & arsip cadangan ADB
+│   ├── koordinasi/             # Baseline, gate status, buku cakupan 100%, paket A7
+│   ├── performa/               # Catatan performa historis (rujuk docs/audit/METRICS.md untuk Siklus 4)
+│   └── uji/                    # Panduan uji otomatis ADB pada perangkat target
+├── _uji_adb/                   # Bukti pengujian perangkat & emulator (gitignored)
 ├── _arsip/                     # Arsip perkakas eksternal
 ├── ACUAN.md                    # Dokumen acuan teknis Android
 ├── PRD.md                      # Product Requirements Document
 ├── RENCANA_FITUR_BARU.md       # Spesifikasi teknis fitur baru & skema .djcrate
-├── CHANGELOG.md                # Catatan rilis resmi (v1.6.0 Build 22)
-└── PENYEMPURNAAN_PROMPT_V2.md  # Master spesifikasi eksekusi Cycle 2 aktif
+├── CHANGELOG.md                # Catatan rilis resmi (v1.6.0-rc Build 24)
+└── TOTAL_AUDIT_PROMPT.md       # Master spesifikasi audit Siklus 3-4 (prompt lama di docs/arsip/prompt/)
 ```
 
 ---
@@ -74,7 +75,7 @@ djlibandro/
 - **Sistem Operasi:** Windows 10 / Windows 11 (64-bit).
 - **Python:** Python 3.10 atau lebih tinggi (teruji pada Python 3.14).
 - **Runtime:** Microsoft Edge WebView2 Evergreen Runtime.
-- **Toolchain:** Java OpenJDK 17/21, Android SDK Platform 35, Build Tools 35.0.0.
+- **Toolchain:** Java OpenJDK 17/21, Android SDK Platform 36, Build Tools 36.
 
 ---
 
@@ -82,29 +83,28 @@ djlibandro/
 
 ### 4.1 Modul Android (`djlibandro`)
 ```powershell
-# Menjalankan seluruh tes unit JVM (352 tes)
-.\gradlew testDebugUnitTest --offline
+# Menjalankan seluruh tes unit JVM (409 tes)
+.\gradlew :app:testDebugUnitTest --no-daemon
 
 # Mengompilasi APK debug
-.\gradlew assembleDebug --offline
+.\gradlew :app:assembleDebug --no-daemon
 
 # Mengompilasi APK release teroptimasi R8 & tertanda tangan
-.\gradlew assembleRelease --offline
+.\gradlew :app:assembleRelease --no-daemon
 
-# Memasang APK ke perangkat fisik via ADB
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s 3300dae0968f937b install -r app\build\outputs\apk\release\app-release.apk
+# Memasang APK kandidat rilis ke perangkat fisik via ADB (tap backup X1 terlebih dahulu)
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s 3300dae0968f937b install -r app\build\outputs\apk\release\djlibandro-v1.6.0-build24-release.apk
 ```
 
 ### 4.2 Modul Desktop (`DJ Crate`)
 ```powershell
-# Berpindah ke direktori desktop
+# Menjalankan seluruh tes unit Python (63 tes: 62 lulus, 1 skip kondisional)
+python -B -m unittest discover -s desktop/tests -t desktop -v
+
+# Membangun biner mandiri (.exe) dan paket portabel zip
 cd desktop
-
-# Menjalankan seluruh tes unit Python (52 tes)
-python -B -m unittest discover tests -v
-
-# Membangun biner mandiri (.exe) via PyInstaller
 .\build.ps1
+.\package_portable.ps1
 ```
 
 ---

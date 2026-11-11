@@ -1,6 +1,7 @@
 # Laporan Benchmark & Performa Sistem (LAPORAN.md)
 
-Tanggal Pengujian: 2026-10-29  
+Tanggal Pengujian: 2026-10-29 (Arsip Historis Siklus 1)
+Status Rekonsiliasi Siklus 4 (2026-11-11): Klaim Siklus 1 `V4` (`2,63%` jank di bawah) telah **DITOLAK** pada [`docs/koordinasi/CLAIMS-AUDIT.md`](../koordinasi/CLAIMS-AUDIT.md) karena ketiadaan baseline konsisten dan jank historis `65,72%` di Siklus 3 (`2026-11-01`). Untuk metrik terverifikasi Siklus 4 serta status **`PENDING-PHY`** rilis kandidat `v1.6.0 (24)` pada Samsung Galaxy J7 Prime, rujuk [`docs/audit/METRICS.md`](../audit/METRICS.md) dan [`docs/audit/L4.md`](../audit/L4.md).
 Platform Target: Samsung Galaxy J7 Prime (`SM-G610F`), Android 8.1.0 (API 27), SoC Exynos 7870 (Octa-core 1.6 GHz Cortex-A53), RAM 3 GB LPDDR3.
 
 ---
