@@ -1,8 +1,8 @@
 # BUKU CAKUPAN AUDIT (Coverage Ledger) - Siklus 4
 
 Tanggal Pembaruan: 2026-11-11
-Baseline Git Pra-DOC-2: `cfabc69` (`341` file terlacak sebelum `DOC-2`; `+5` dokumen audit baru pada `DOC-2` -> `346`, tidak menghitung lock emulator lokal sementara `KUNCI_emulator-*.txt` dan prompt input yang ditangani di `W10`).
-Status: Reconciled terhadap kode aktual di disk pada Siklus 4 (`W8`), menggantikan angka Siklus 3 yang sudah usang (`111`/`195`) dan menghapus semua nama kelas uji fiktif.
+Baseline Git: `ad68a5c` (`DOC-2`, `346` file terlacak) -> pasca `W10` (`DOC-3`: `-1` `shuffle/ids_played.txt`, `+2` arsip prompt -> `347` file terlacak, tanpa lock emulator lokal sementara `KUNCI_emulator-*.txt`).
+Status: Reconciled terhadap kode aktual di disk pada Siklus 4 (`W8`/`W10`), menggantikan angka Siklus 3 yang sudah usang (`111`/`195`) dan menghapus semua nama kelas uji fiktif.
 
 ---
 
