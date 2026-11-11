@@ -47,7 +47,7 @@ Dokumen ini mencatat status verifikasi aktual ground-truth dari 8 Gerbang Keputu
 - Layar Diagnostik: `app/src/main/java/com/djlibandro/ui/diagnostics/DiagnosticsScreen.kt`
   - Memungkinkan pengguna untuk melihat log, menyalin seluruh log ke clipboard, dan menghapus log secara permanen.
 - Navigasi: Dapat diakses langsung dari `SettingsScreen.kt` menu `SYSTEM & PRIVACY` -> `Diagnostics & Crash Logs`.
-- Keamanan: Zero SDK analitik pihak ketiga (tidak ada Firebase Analytics, Sentry, Mixpanel, dll). Layanan `PlaybackService` diatur `android:exported="false"`.
+- Keamanan: Zero SDK analitik pihak ketiga (tidak ada Firebase Analytics, Sentry, Mixpanel, dll). Layanan `PlaybackService` diatur `android:exported="false"` sesuai **DR-001** (notifikasi, kontrol layar kunci, dan media keys teruji di `AVD-J7` API 27 & `AVD-36` API 36 via `PlaybackServiceControlsTest`; verifikasi perangkat fisik J7 Prime berstatus `PENDING-PHY`).
 
 ### G4: Umpan Balik Haptik Halus & Toggle Pengaturan
 - File: `app/src/main/java/com/djlibandro/ui/components/SwipeSelectRow.kt:77-83`
