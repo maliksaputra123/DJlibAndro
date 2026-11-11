@@ -9,6 +9,7 @@ import com.djlibandro.data.db.entity.LinkEntity
 import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.repo.DjRepository
 import com.djlibandro.mytag.TrackTags
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -16,6 +17,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -59,7 +61,8 @@ class CratesViewModelTest {
         repository = DjRepository(db)
         viewModel = CratesViewModel(
             repository = repository,
-            ioDispatcher = testDispatcher
+            ioDispatcher = testDispatcher,
+            mainDispatcher = testDispatcher
         )
     }
 
@@ -136,7 +139,9 @@ class CratesViewModelTest {
         val tracksBefore = viewModel.getTracksForCrate(crateId).first()
         assertEquals(1, tracksBefore.size)
 
-        viewModel.deleteCrate(crateId)
+        val deleted = CompletableDeferred<Unit>()
+        viewModel.deleteCrate(crateId) { deleted.complete(Unit) }
+        withTimeout(5_000) { deleted.await() }
 
         val crateAfter = viewModel.getCrateById(crateId)
         assertNull(crateAfter)
@@ -167,7 +172,9 @@ class CratesViewModelTest {
 
         viewModel.removeTrackFromCrate(crateId, trackId)
 
-        val tracksAfter = viewModel.getTracksForCrate(crateId).first()
+        val tracksAfter = withTimeout(5_000) {
+            viewModel.getTracksForCrate(crateId).first { it.isEmpty() }
+        }
         assertTrue(tracksAfter.isEmpty())
 
         // The track itself MUST still exist
@@ -244,7 +251,11 @@ class CratesViewModelTest {
         )
         viewModel.saveTags(trackId, newTags)
 
-        val tracksInCrate = viewModel.getTracksForCrate(crateId).first()
+        val tracksInCrate = withTimeout(5_000) {
+            viewModel.getTracksForCrate(crateId).first {
+                it.isNotEmpty() && it[0].track.tagGenre == "House"
+            }
+        }
         assertEquals(1, tracksInCrate.size)
         val updatedTrack = tracksInCrate[0].track
         assertEquals("House", updatedTrack.tagGenre)
