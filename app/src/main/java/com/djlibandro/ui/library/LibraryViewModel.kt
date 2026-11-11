@@ -145,19 +145,34 @@ class LibraryViewModel(
         _selectedCrateId.value = crateId
     }
 
-    private val playbackLauncher = TrackPlaybackLauncher(player, streamResolver, viewModelScope, ioDispatcher)
+    private val playbackLauncher = TrackPlaybackLauncher(
+        player = player,
+        streamResolver = streamResolver,
+        scope = viewModelScope,
+        ioDispatcher = ioDispatcher,
+        playbackController = playbackController,
+        onAutoAdvance = { autoAdvanceNext() }
+    )
     private var lastIndex: Int = -1
     private var lastTrackId: Long? = null
     private var contextJob: kotlinx.coroutines.Job? = null
 
     fun playPreview(track: TrackEntity) {
+        launchPreview(track, resetFailures = true)
+    }
+
+    internal fun playFromNavigation(track: TrackEntity) {
+        launchPreview(track, resetFailures = false)
+    }
+
+    private fun launchPreview(track: TrackEntity, resetFailures: Boolean) {
         val idsSnapshot = orderedIds.value
         val idx = idsSnapshot.indexOf(track.id)
         if (idx != -1) {
             lastIndex = idx
             lastTrackId = track.id
         }
-        playbackLauncher.play(track)
+        playbackLauncher.play(track, resetFailures = resetFailures)
         contextJob = viewModelScope.launch {
             val artists = withContext(ioDispatcher) { repository.getTrackArtistMap() }
             playbackController.setContextAsync(
@@ -169,10 +184,19 @@ class LibraryViewModel(
         }
     }
 
+    private fun autoAdvanceNext() {
+        navigateNext(resetFailures = false)
+    }
+
     fun playNext() {
+        navigateNext(resetFailures = true)
+    }
+
+    private fun navigateNext(resetFailures: Boolean) {
         val currentIds = orderedIds.value
         if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
+        playbackLauncher.cancelPending()
         viewModelScope.launch {
             contextJob?.join()
             if (playbackController.activeContextType != com.djlibandro.player.PlaybackContextType.LIBRARY || playbackController.currentIds != currentIds) {
@@ -187,7 +211,7 @@ class LibraryViewModel(
             val nextId = playbackController.nextId(currentId) ?: return@launch
             lastTrackId = nextId
             val nextTrack = withContext(ioDispatcher) { repository.getTrackById(nextId) } ?: return@launch
-            playbackLauncher.play(nextTrack)
+            playbackLauncher.play(nextTrack, resetFailures = resetFailures)
         }
     }
 
@@ -195,6 +219,7 @@ class LibraryViewModel(
         val currentIds = orderedIds.value
         if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
+        playbackLauncher.cancelPending()
         viewModelScope.launch {
             contextJob?.join()
             if (playbackController.activeContextType != com.djlibandro.player.PlaybackContextType.LIBRARY || playbackController.currentIds != currentIds) {
@@ -209,7 +234,7 @@ class LibraryViewModel(
             val prevId = playbackController.previousId(currentId) ?: return@launch
             lastTrackId = prevId
             val prevTrack = withContext(ioDispatcher) { repository.getTrackById(prevId) } ?: return@launch
-            playbackLauncher.play(prevTrack)
+            playbackLauncher.play(prevTrack, resetFailures = true)
         }
     }
 

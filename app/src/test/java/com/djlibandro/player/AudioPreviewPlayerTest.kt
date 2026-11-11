@@ -218,6 +218,20 @@ class AudioPreviewPlayerTest {
         assertNull(player.playerState.value.errorMessage)
     }
 
+    @Test
+    fun testPlayPreviewBlankUrlInvokesErrorCallback() {
+        val reported = mutableListOf<Long>()
+        player.setPlaybackLifecycleCallbacks(
+            onReady = {},
+            onError = { track -> reported.add(track.id) }
+        )
+
+        player.playPreview(sampleTrack, "")
+
+        assertEquals(listOf(sampleTrack.id), reported)
+        assertEquals("Preview unavailable", player.playerState.value.errorMessage)
+    }
+
     /**
      * Minimal Player stub to test DjForwardingPlayer isolation without native audio codecs.
      */

@@ -35,6 +35,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -83,6 +85,7 @@ fun MainNavigation(
     val playerState by container.audioPreviewPlayer.playerState.collectAsState()
     val hasTrack by remember { derivedStateOf { playerState.currentTrack != null } }
     val coroutineScope = rememberCoroutineScope()
+    val resources = LocalResources.current
 
     androidx.compose.runtime.LaunchedEffect(container) {
         container.repository.getSettingFlow("shuffle_enabled").collect { value ->
@@ -94,31 +97,32 @@ fun MainNavigation(
     }
 
     androidx.compose.runtime.LaunchedEffect(container, inboxViewModel, queueViewModel, libraryViewModel, cratesViewModel) {
+        var autoSkipJob: Job? = null
+        fun playTrackFromNav(track: com.djlibandro.data.db.entity.TrackEntity) {
+            when (container.playbackController.activeContextType) {
+                com.djlibandro.player.PlaybackContextType.INBOX -> inboxViewModel.playFromNavigation(track)
+                com.djlibandro.player.PlaybackContextType.QUEUE -> queueViewModel.playFromNavigation(track)
+                com.djlibandro.player.PlaybackContextType.LIBRARY -> libraryViewModel.playFromNavigation(track)
+                com.djlibandro.player.PlaybackContextType.CRATE -> cratesViewModel.playFromNavigation(track)
+            }
+        }
         container.audioPreviewPlayer.setNavigationCallbacks(
             onNext = {
+                autoSkipJob?.cancel()
                 coroutineScope.launch {
                     val currentId = container.audioPreviewPlayer.playerState.value.currentTrack?.id
                     val nextId = container.playbackController.nextId(currentId) ?: return@launch
                     val nextTrack = container.repository.getTrackById(nextId) ?: return@launch
-                    when (container.playbackController.activeContextType) {
-                        com.djlibandro.player.PlaybackContextType.INBOX -> inboxViewModel.playPreview(nextTrack)
-                        com.djlibandro.player.PlaybackContextType.QUEUE -> queueViewModel.playPreview(nextTrack)
-                        com.djlibandro.player.PlaybackContextType.LIBRARY -> libraryViewModel.playPreview(nextTrack)
-                        com.djlibandro.player.PlaybackContextType.CRATE -> cratesViewModel.playTrack(nextTrack)
-                    }
+                    playTrackFromNav(nextTrack)
                 }
             },
             onPrevious = {
+                autoSkipJob?.cancel()
                 coroutineScope.launch {
                     val currentId = container.audioPreviewPlayer.playerState.value.currentTrack?.id
                     val prevId = container.playbackController.previousId(currentId) ?: return@launch
                     val prevTrack = container.repository.getTrackById(prevId) ?: return@launch
-                    when (container.playbackController.activeContextType) {
-                        com.djlibandro.player.PlaybackContextType.INBOX -> inboxViewModel.playPreview(prevTrack)
-                        com.djlibandro.player.PlaybackContextType.QUEUE -> queueViewModel.playPreview(prevTrack)
-                        com.djlibandro.player.PlaybackContextType.LIBRARY -> libraryViewModel.playPreview(prevTrack)
-                        com.djlibandro.player.PlaybackContextType.CRATE -> cratesViewModel.playTrack(prevTrack)
-                    }
+                    playTrackFromNav(prevTrack)
                 }
             }
         )
@@ -128,6 +132,32 @@ fun MainNavigation(
                 coroutineScope.launch {
                     container.playbackController.toggleShuffleAsync(enabled)
                     container.repository.setSetting("shuffle_enabled", if (enabled) "true" else "false")
+                }
+            }
+        )
+        container.audioPreviewPlayer.setPlaybackLifecycleCallbacks(
+            onReady = {
+                autoSkipJob?.cancel()
+                container.playbackController.resetFailures()
+            },
+            onError = { failedTrack ->
+                autoSkipJob?.cancel()
+                val canContinue = container.playbackController.recordFailure()
+                if (!canContinue) {
+                    container.audioPreviewPlayer.playError(
+                        failedTrack,
+                        resources.getString(R.string.player_stopped_consecutive_failures)
+                    )
+                } else {
+                    autoSkipJob = coroutineScope.launch {
+                        delay(900L)
+                        val latest = container.audioPreviewPlayer.playerState.value
+                        if (latest.currentTrack?.id == failedTrack.id && !latest.isPlaying && latest.errorMessage != null) {
+                            val nextId = container.playbackController.nextId(failedTrack.id) ?: return@launch
+                            val nextTrack = container.repository.getTrackById(nextId) ?: return@launch
+                            playTrackFromNav(nextTrack)
+                        }
+                    }
                 }
             }
         )

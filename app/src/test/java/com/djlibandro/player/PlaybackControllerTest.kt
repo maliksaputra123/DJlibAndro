@@ -310,4 +310,76 @@ class PlaybackControllerTest {
             assertTrue("Background build for size=$size must be < 20ms, was $buildMs ms", buildMs < 20.0)
         }
     }
+
+    @Test
+    fun nextId_preservesConsecutiveFailureCount_untilResetFailuresCalled() {
+        val controller = PlaybackController()
+        controller.setContext(
+            contextType = PlaybackContextType.QUEUE,
+            ids = listOf(1L, 2L, 3L, 4L),
+            currentTrackId = 1L,
+            startShuffle = true,
+            random = Random(7)
+        )
+
+        assertTrue("1st failure allows skip", controller.recordFailure())
+        assertNotNull(controller.nextId(1L))
+        assertTrue("2nd failure after auto-skip allows skip", controller.recordFailure())
+        assertNotNull(controller.nextId(controller.shuffleOrder.currentId))
+        assertFalse("3rd consecutive failure after two auto-skips must stop", controller.recordFailure())
+
+        controller.resetFailures()
+        assertTrue("After explicit resetFailures, failure count starts fresh", controller.recordFailure())
+    }
+
+    @Test
+    fun concurrentUpdateIds_duringSetContextAsync_preservesUpdatedIds() {
+        val releaseWorker = java.util.concurrent.CountDownLatch(1)
+        val workerStarted = java.util.concurrent.CountDownLatch(1)
+        val executor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread(r, "race-test-worker")
+        }
+        val gatedDispatcher = object : kotlinx.coroutines.CoroutineDispatcher() {
+            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
+                executor.execute {
+                    workerStarted.countDown()
+                    releaseWorker.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                    block.run()
+                }
+            }
+        }
+        try {
+            val controller = PlaybackController(computeDispatcher = gatedDispatcher)
+            kotlinx.coroutines.runBlocking {
+                val buildJob = launch(kotlinx.coroutines.Dispatchers.Default) {
+                    controller.setContextAsync(
+                        contextType = PlaybackContextType.QUEUE,
+                        ids = listOf(1L, 2L, 3L),
+                        currentTrackId = 1L,
+                        startShuffle = true,
+                        random = Random(42)
+                    )
+                }
+                assertTrue(workerStarted.await(5, java.util.concurrent.TimeUnit.SECONDS))
+                // Room emits a newly added track while off-thread prepareStart is running
+                controller.updateIds(PlaybackContextType.QUEUE, listOf(1L, 2L, 3L, 4L))
+                releaseWorker.countDown()
+                buildJob.join()
+
+                assertEquals(listOf(1L, 2L, 3L, 4L), controller.currentIds)
+                val played = mutableSetOf<Long>()
+                controller.shuffleOrder.currentId?.let { played.add(it) }
+                var next = controller.nextId(controller.shuffleOrder.currentId)
+                while (next != null) {
+                    played.add(next)
+                    next = controller.nextId(next)
+                }
+                assertTrue("Newly added track 4L must not be lost by stale applyPrepared", played.contains(4L))
+                assertEquals(setOf(1L, 2L, 3L, 4L), played)
+            }
+        } finally {
+            releaseWorker.countDown()
+            executor.shutdownNow()
+        }
+    }
 }

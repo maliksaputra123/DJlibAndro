@@ -39,7 +39,14 @@ class CratesViewModel(
 
     val shuffleOrder: ShuffleOrder get() = playbackController.shuffleOrder
     private val playbackLauncher = if (player != null && streamResolver != null) {
-        TrackPlaybackLauncher(player, streamResolver, viewModelScope, ioDispatcher)
+        TrackPlaybackLauncher(
+            player = player,
+            streamResolver = streamResolver,
+            scope = viewModelScope,
+            ioDispatcher = ioDispatcher,
+            playbackController = playbackController,
+            onAutoAdvance = { autoAdvanceNext() }
+        )
     } else null
 
     private var contextJob: kotlinx.coroutines.Job? = null
@@ -47,6 +54,7 @@ class CratesViewModel(
     fun playShuffle(tracks: List<TrackEntity>) {
         if (tracks.isEmpty()) return
         val tracksSnapshot = tracks.toList()
+        playbackLauncher?.cancelPending()
         contextJob = viewModelScope.launch {
             val ids = withContext(ioDispatcher) { tracksSnapshot.map { it.id } }
             val artists = withContext(ioDispatcher) { tracksSnapshot.associate { it.id to it.artist } }
@@ -60,12 +68,20 @@ class CratesViewModel(
             val firstId = playbackController.shuffleOrder.currentId ?: return@launch
             val firstTrack = tracksSnapshot.find { it.id == firstId } ?: return@launch
             withContext(ioDispatcher) { repository.setSetting("shuffle_enabled", "true") }
-            playbackLauncher?.play(firstTrack)
+            playbackLauncher?.play(firstTrack, resetFailures = true)
         }
     }
 
     fun playTrack(track: TrackEntity, allTracks: List<TrackEntity>? = null) {
-        playbackLauncher?.play(track)
+        launchTrack(track, allTracks, resetFailures = true)
+    }
+
+    internal fun playFromNavigation(track: TrackEntity) {
+        launchTrack(track, allTracks = null, resetFailures = false)
+    }
+
+    private fun launchTrack(track: TrackEntity, allTracks: List<TrackEntity>?, resetFailures: Boolean) {
+        playbackLauncher?.play(track, resetFailures = resetFailures)
         if (allTracks != null) {
             val tracksSnapshot = allTracks.toList()
             contextJob = viewModelScope.launch {
@@ -78,6 +94,17 @@ class CratesViewModel(
                     artistMap = artists
                 )
             }
+        }
+    }
+
+    private fun autoAdvanceNext() {
+        val currentPlayer = player ?: return
+        val currentId = currentPlayer.playerState.value.currentTrack?.id
+        viewModelScope.launch {
+            contextJob?.join()
+            val nextId = playbackController.nextId(currentId) ?: return@launch
+            val nextTrack = withContext(ioDispatcher) { repository.getTrackById(nextId) } ?: return@launch
+            playbackLauncher?.play(nextTrack, resetFailures = false)
         }
     }
 

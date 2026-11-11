@@ -52,6 +52,7 @@ interface AudioPlayer {
     fun playPrevious() { /* default no-op */ }
     fun setNavigationCallbacks(onNext: (() -> Unit)?, onPrevious: (() -> Unit)?) { /* default no-op */ }
     fun setShuffleCallbacks(onGetShuffle: (() -> Boolean)?, onSetShuffle: ((Boolean) -> Unit)?) { /* default no-op */ }
+    fun setPlaybackLifecycleCallbacks(onReady: (() -> Unit)?, onError: ((TrackEntity) -> Unit)?) { /* default no-op */ }
 }
 
 @OptIn(UnstableApi::class)
@@ -74,6 +75,8 @@ class AudioPreviewPlayer(
     private var onPreviousCallback: (() -> Unit)? = null
     private var onGetShuffleCallback: (() -> Boolean)? = null
     private var onSetShuffleCallback: ((Boolean) -> Unit)? = null
+    private var onPlaybackReadyCallback: (() -> Unit)? = null
+    private var onPlaybackErrorCallback: ((TrackEntity) -> Unit)? = null
     private var pendingSeekPositionMs: Long? = null
 
     private val _playerState = MutableStateFlow(PlayerState())
@@ -103,6 +106,7 @@ class AudioPreviewPlayer(
                         durationMs = exoPlayer?.duration?.coerceAtLeast(0L) ?: _playerState.value.durationMs,
                         errorMessage = null
                     )
+                    onPlaybackReadyCallback?.invoke()
                 }
                 Player.STATE_ENDED -> {
                     _playerState.value = _playerState.value.copy(isPlaying = false, currentPositionMs = 0L)
@@ -128,12 +132,18 @@ class AudioPreviewPlayer(
 
         override fun onPlayerError(error: PlaybackException) {
             Log.e(TAG, "ExoPlayer onPlayerError: ${error.errorCodeName} (code=${error.errorCode}) - ${error.message}", error)
+            val failedTrack = _playerState.value.currentTrack
             _playerState.value = _playerState.value.copy(
                 isPlaying = false,
                 isBuffering = false,
                 errorMessage = context.getString(R.string.player_cannot_play)
             )
             stopProgressTracker()
+            exoPlayer?.stop()
+            exoPlayer?.clearMediaItems()
+            if (failedTrack != null) {
+                onPlaybackErrorCallback?.invoke(failedTrack)
+            }
         }
     }
 
@@ -229,6 +239,7 @@ class AudioPreviewPlayer(
         Log.d(TAG, "playPreview track id=${track.id} isSnippet=$isSnippet")
         if (streamUrl.isBlank()) {
             playError(track, context.getString(R.string.player_preview_unavailable))
+            onPlaybackErrorCallback?.invoke(track)
             return
         }
 
@@ -281,6 +292,7 @@ class AudioPreviewPlayer(
                     isBuffering = false,
                     errorMessage = context.getString(R.string.player_cannot_play)
                 )
+                onPlaybackErrorCallback?.invoke(track)
             }
         }
     }
@@ -357,6 +369,11 @@ class AudioPreviewPlayer(
     override fun setShuffleCallbacks(onGetShuffle: (() -> Boolean)?, onSetShuffle: ((Boolean) -> Unit)?) {
         this.onGetShuffleCallback = onGetShuffle
         this.onSetShuffleCallback = onSetShuffle
+    }
+
+    override fun setPlaybackLifecycleCallbacks(onReady: (() -> Unit)?, onError: ((TrackEntity) -> Unit)?) {
+        this.onPlaybackReadyCallback = onReady
+        this.onPlaybackErrorCallback = onError
     }
 
     private fun startProgressTracker() {

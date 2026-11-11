@@ -31,6 +31,9 @@ class PlaybackController(
 ) {
     private val stateLock = Any()
     private val buildMutex = Mutex()
+    private var stateEpoch: Long = 0L
+    private var contextEpoch: Long = 0L
+    private var shuffleEpoch: Long = 0L
 
     @Volatile
     var activeContextType: PlaybackContextType = PlaybackContextType.QUEUE
@@ -71,6 +74,8 @@ class PlaybackController(
         random: Random = Random
     ) {
         synchronized(stateLock) {
+            stateEpoch++
+            contextEpoch++
             val sameContextType = activeContextType == contextType
             val idsChanged = currentIds != ids
             val isSameTrack = currentTrackId == lastTrackId || (shuffleOrder.isEnabled && currentTrackId == shuffleOrder.currentId)
@@ -88,6 +93,7 @@ class PlaybackController(
             lastBuildThreadName = Thread.currentThread().name
             val t0 = System.nanoTime()
             if (startShuffle) {
+                shuffleEpoch++
                 shuffleOrder.setEnabled(true)
                 shuffleOrder.start(ids, currentTrackId, random, artistMap)
             } else if (shuffleOrder.isEnabled) {
@@ -120,7 +126,19 @@ class PlaybackController(
     ) {
         buildMutex.withLock {
             val idsCopy = ids.toList()
+            var prepStateEpoch = 0L
+            var prepContextEpoch = 0L
+            var prepShuffleEpoch = 0L
             val action = synchronized(stateLock) {
+                stateEpoch++
+                contextEpoch++
+                if (startShuffle) {
+                    shuffleEpoch++
+                }
+                prepStateEpoch = stateEpoch
+                prepContextEpoch = contextEpoch
+                prepShuffleEpoch = shuffleEpoch
+
                 val sameContextType = activeContextType == contextType
                 val idsChanged = currentIds != idsCopy
                 val isSameTrack = currentTrackId == lastTrackId || (shuffleOrder.isEnabled && currentTrackId == shuffleOrder.currentId)
@@ -154,7 +172,10 @@ class PlaybackController(
                         val t0 = System.nanoTime()
                         lastBuildThreadName = Thread.currentThread().name
                         synchronized(stateLock) {
-                            shuffleOrder.onListChanged(idsCopy, random)
+                            if (contextEpoch == prepContextEpoch) {
+                                stateEpoch++
+                                shuffleOrder.onListChanged(currentIds, random)
+                            }
                         }
                         lastBuildDurationMs = (System.nanoTime() - t0) / 1_000_000.0
                     }
@@ -175,7 +196,23 @@ class PlaybackController(
                         res
                     }
                     synchronized(stateLock) {
-                        shuffleOrder.applyPrepared(prepared)
+                        if (contextEpoch != prepContextEpoch) {
+                            return@synchronized
+                        }
+                        if (stateEpoch == prepStateEpoch) {
+                            shuffleOrder.applyPrepared(prepared, resetFailureCount = false)
+                        } else {
+                            // Reconcile concurrent updateIds / nextId / toggleShuffle that ran off-lock
+                            val effectiveEnabled = if (shuffleEpoch == prepShuffleEpoch) enableShuffle else shuffleOrder.isEnabled
+                            val fresh = shuffleOrder.prepareStart(
+                                ids = currentIds,
+                                currentId = lastTrackId,
+                                random = random,
+                                artistMap = artistMap,
+                                enabled = effectiveEnabled
+                            )
+                            shuffleOrder.applyPrepared(fresh, resetFailureCount = false)
+                        }
                     }
                 }
             }
@@ -192,6 +229,7 @@ class PlaybackController(
     fun updateIds(contextType: PlaybackContextType, ids: List<Long>) {
         synchronized(stateLock) {
             if (activeContextType == contextType) {
+                stateEpoch++
                 currentIds = ids.toList()
                 if (shuffleOrder.isEnabled) {
                     shuffleOrder.onListChanged(ids)
@@ -212,6 +250,7 @@ class PlaybackController(
                 currentIds[nextIdx]
             }
             if (next != null) {
+                stateEpoch++
                 lastTrackId = next
             }
             return next
@@ -230,6 +269,7 @@ class PlaybackController(
                 currentIds[prevIdx]
             }
             if (prev != null) {
+                stateEpoch++
                 lastTrackId = prev
             }
             return prev
@@ -238,6 +278,8 @@ class PlaybackController(
 
     fun toggleShuffle(enabled: Boolean, random: Random = Random) {
         synchronized(stateLock) {
+            stateEpoch++
+            shuffleEpoch++
             lastBuildThreadName = Thread.currentThread().name
             shuffleOrder.toggle(enabled, random)
         }
@@ -245,18 +287,34 @@ class PlaybackController(
 
     suspend fun toggleShuffleAsync(enabled: Boolean, random: Random = Random) {
         buildMutex.withLock {
+            var prepStateEpoch = 0L
+            var prepShuffleEpoch = 0L
             val prepared = withContext(computeDispatcher) {
                 lastBuildThreadName = Thread.currentThread().name
                 synchronized(stateLock) {
                     if (shuffleOrder.isEnabled == enabled) {
                         null
                     } else {
+                        prepStateEpoch = stateEpoch
+                        prepShuffleEpoch = shuffleEpoch
                         shuffleOrder.prepareToggle(enabled, random)
                     }
                 }
             } ?: return
             synchronized(stateLock) {
-                shuffleOrder.applyPrepared(prepared)
+                if (shuffleEpoch != prepShuffleEpoch) {
+                    return@synchronized
+                }
+                stateEpoch++
+                shuffleEpoch++
+                if (stateEpoch - 1 == prepStateEpoch) {
+                    shuffleOrder.applyPrepared(prepared, resetFailureCount = false)
+                } else if (shuffleOrder.isEnabled != enabled) {
+                    val fresh = shuffleOrder.prepareToggle(enabled, random)
+                    if (fresh != null) {
+                        shuffleOrder.applyPrepared(fresh, resetFailureCount = false)
+                    }
+                }
             }
         }
     }

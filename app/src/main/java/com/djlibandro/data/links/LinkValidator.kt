@@ -36,14 +36,20 @@ class LinkValidator(
     private val dnsLookup: ((String) -> List<InetAddress>)? = null
 ) {
 
-    private val safeClient: OkHttpClient = if (!client.followRedirects && !client.followSslRedirects) {
-        client
-    } else {
-        client.newBuilder()
-            .followRedirects(false)
-            .followSslRedirects(false)
-            .build()
-    }
+    private val safeClient: OkHttpClient =
+        if (!client.followRedirects && !client.followSslRedirects && (dnsLookup != null || client.dns is SafeDns)) {
+            client
+        } else {
+            client.newBuilder()
+                .followRedirects(false)
+                .followSslRedirects(false)
+                .apply {
+                    if (dnsLookup == null && client.dns !is SafeDns) {
+                        dns(SafeDns { host -> client.dns.lookup(host) })
+                    }
+                }
+                .build()
+        }
 
     companion object {
         private const val USER_AGENT =

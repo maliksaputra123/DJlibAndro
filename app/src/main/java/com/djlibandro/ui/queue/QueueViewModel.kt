@@ -48,7 +48,14 @@ class QueueViewModel(
 
     val playerState: StateFlow<PlayerState> = player.playerState
 
-    private val playbackLauncher = TrackPlaybackLauncher(player, streamResolver, viewModelScope, ioDispatcher)
+    private val playbackLauncher = TrackPlaybackLauncher(
+        player = player,
+        streamResolver = streamResolver,
+        scope = viewModelScope,
+        ioDispatcher = ioDispatcher,
+        playbackController = playbackController,
+        onAutoAdvance = { autoAdvanceNext() }
+    )
     private var lastIndex: Int = -1
     private var lastTrackId: Long? = null
     private var contextJob: kotlinx.coroutines.Job? = null
@@ -73,6 +80,7 @@ class QueueViewModel(
     fun playShuffle() {
         val currentIds = orderedIds.value
         if (currentIds.isEmpty()) return
+        playbackLauncher.cancelPending()
         contextJob = viewModelScope.launch {
             val artists = kotlinx.coroutines.withContext(ioDispatcher) { repository.getTrackArtistMap() }
             playbackController.setContextAsync(
@@ -88,18 +96,26 @@ class QueueViewModel(
                 repository.setSetting("shuffle_enabled", "true")
                 repository.getTrackById(firstId)
             } ?: return@launch
-            playbackLauncher.play(firstTrack)
+            playbackLauncher.play(firstTrack, resetFailures = true)
         }
     }
 
     fun playPreview(track: TrackEntity) {
+        launchPreview(track, resetFailures = true)
+    }
+
+    internal fun playFromNavigation(track: TrackEntity) {
+        launchPreview(track, resetFailures = false)
+    }
+
+    private fun launchPreview(track: TrackEntity, resetFailures: Boolean) {
         val idsSnapshot = orderedIds.value
         val idx = idsSnapshot.indexOf(track.id)
         if (idx != -1) {
             lastIndex = idx
             lastTrackId = track.id
         }
-        playbackLauncher.play(track)
+        playbackLauncher.play(track, resetFailures = resetFailures)
         contextJob = viewModelScope.launch {
             val artists = kotlinx.coroutines.withContext(ioDispatcher) { repository.getTrackArtistMap() }
             playbackController.setContextAsync(
@@ -111,10 +127,19 @@ class QueueViewModel(
         }
     }
 
+    private fun autoAdvanceNext() {
+        navigateNext(resetFailures = false)
+    }
+
     fun playNext() {
+        navigateNext(resetFailures = true)
+    }
+
+    private fun navigateNext(resetFailures: Boolean) {
         val currentIds = orderedIds.value
         if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
+        playbackLauncher.cancelPending()
         viewModelScope.launch {
             contextJob?.join()
             if (playbackController.activeContextType != com.djlibandro.player.PlaybackContextType.QUEUE || playbackController.currentIds != currentIds) {
@@ -129,7 +154,7 @@ class QueueViewModel(
             val nextId = playbackController.nextId(currentId) ?: return@launch
             lastTrackId = nextId
             val nextTrack = kotlinx.coroutines.withContext(ioDispatcher) { repository.getTrackById(nextId) } ?: return@launch
-            playbackLauncher.play(nextTrack)
+            playbackLauncher.play(nextTrack, resetFailures = resetFailures)
         }
     }
 
@@ -137,6 +162,7 @@ class QueueViewModel(
         val currentIds = orderedIds.value
         if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
+        playbackLauncher.cancelPending()
         viewModelScope.launch {
             contextJob?.join()
             if (playbackController.activeContextType != com.djlibandro.player.PlaybackContextType.QUEUE || playbackController.currentIds != currentIds) {
@@ -151,7 +177,7 @@ class QueueViewModel(
             val prevId = playbackController.previousId(currentId) ?: return@launch
             lastTrackId = prevId
             val prevTrack = kotlinx.coroutines.withContext(ioDispatcher) { repository.getTrackById(prevId) } ?: return@launch
-            playbackLauncher.play(prevTrack)
+            playbackLauncher.play(prevTrack, resetFailures = true)
         }
     }
 

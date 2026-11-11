@@ -114,7 +114,7 @@ class ShuffleOrder(
         return PreparedBag(idsCopy, artistsCopy, null, emptyList(), true, random)
     }
 
-    fun applyPrepared(prepared: PreparedBag) {
+    fun applyPrepared(prepared: PreparedBag, resetFailureCount: Boolean = true) {
         this.random = prepared.random
         this.allIds = prepared.allIds
         this.artistMap = prepared.artistMap
@@ -123,7 +123,9 @@ class ShuffleOrder(
         history.clear()
         unplayedBag.clear()
         unplayedBag.addAll(prepared.unplayed)
-        consecutiveFailures = 0
+        if (resetFailureCount) {
+            consecutiveFailures = 0
+        }
     }
 
     fun start(
@@ -133,7 +135,7 @@ class ShuffleOrder(
         artistMap: Map<Long, String>? = null
     ) {
         val prepared = prepareStart(ids, currentId, random, artistMap, enabled = _isEnabled)
-        applyPrepared(prepared)
+        applyPrepared(prepared, resetFailureCount = true)
     }
 
     fun next(): Long? {
@@ -141,7 +143,6 @@ class ShuffleOrder(
             val nextIdx = nextPlayIndex(allIds, _currentId, -1)
             return if (nextIdx != null) {
                 _currentId = allIds[nextIdx]
-                consecutiveFailures = 0
                 _currentId
             } else {
                 null
@@ -157,7 +158,6 @@ class ShuffleOrder(
             history.add(_currentId!!)
         }
         _currentId = nextId
-        consecutiveFailures = 0
         return nextId
     }
 
@@ -189,7 +189,7 @@ class ShuffleOrder(
         val prepared = prepareToggle(enabled, random)
         if (prepared != null) {
             val previousCurrent = _currentId
-            applyPrepared(prepared)
+            applyPrepared(prepared, resetFailureCount = false)
             if (enabled && previousCurrent != null && !allIds.contains(previousCurrent) && allIds.isEmpty()) {
                 _currentId = previousCurrent
             }

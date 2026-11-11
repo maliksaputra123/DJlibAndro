@@ -12,6 +12,8 @@ class FakeAudioPlayer : AudioPlayer {
 
     private var onNextCallback: (() -> Unit)? = null
     private var onPreviousCallback: (() -> Unit)? = null
+    private var onPlaybackReadyCallback: (() -> Unit)? = null
+    private var onPlaybackErrorCallback: ((TrackEntity) -> Unit)? = null
 
     override fun playError(track: TrackEntity, errorMessage: String) {
         _playerState.value = PlayerState(
@@ -30,6 +32,7 @@ class FakeAudioPlayer : AudioPlayer {
                 isBuffering = false,
                 errorMessage = "Preview unavailable"
             )
+            onPlaybackErrorCallback?.invoke(track)
             return
         }
         _playerState.value = PlayerState(
@@ -39,6 +42,7 @@ class FakeAudioPlayer : AudioPlayer {
             isSnippet = isSnippet,
             snippetNotice = snippetNotice
         )
+        onPlaybackReadyCallback?.invoke()
     }
 
     override fun togglePlayPause() {
@@ -69,5 +73,10 @@ class FakeAudioPlayer : AudioPlayer {
     override fun setNavigationCallbacks(onNext: (() -> Unit)?, onPrevious: (() -> Unit)?) {
         this.onNextCallback = onNext
         this.onPreviousCallback = onPrevious
+    }
+
+    override fun setPlaybackLifecycleCallbacks(onReady: (() -> Unit)?, onError: ((TrackEntity) -> Unit)?) {
+        this.onPlaybackReadyCallback = onReady
+        this.onPlaybackErrorCallback = onError
     }
 }

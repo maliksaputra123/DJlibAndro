@@ -1,5 +1,6 @@
 package com.djlibandro.data.links
 
+import okhttp3.Dns
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -277,6 +278,27 @@ class LinkValidatorSecurityTest {
             val res = validator.checkUrl(url)
             assertEquals("blocked", res.status)
             assertEquals("MockWebServer must not receive any request", 0, server.requestCount)
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test
+    fun customClientWithoutSafeDns_stillBlocksResolvedLoopback() {
+        val server = MockWebServer()
+        server.enqueue(MockResponse().setResponseCode(200).setBody("internal-secret"))
+        server.start()
+        try {
+            val rebindingPlainClient = OkHttpClient.Builder()
+                .dns(object : Dns {
+                    override fun lookup(hostname: String): List<InetAddress> =
+                        listOf(InetAddress.getByAddress(hostname, byteArrayOf(127, 0, 0, 1)))
+                })
+                .build()
+            val validator = LinkValidator(client = rebindingPlainClient)
+            val res = validator.checkUrl("http://rebind-alias.example:${server.port}/secret")
+            assertEquals("blocked", res.status)
+            assertEquals("MockWebServer must not receive any request from custom client", 0, server.requestCount)
         } finally {
             server.shutdown()
         }

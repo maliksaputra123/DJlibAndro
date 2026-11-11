@@ -204,6 +204,7 @@
     <string name="sources_unknown">Unknown</string>
     <string name="player_cannot_play">Can\'t play this track right now</string>
     <string name="player_preview_unavailable">Preview unavailable</string>
+    <string name="player_stopped_consecutive_failures">Stopped after 3 unavailable tracks</string>
     <string name="notification_channel_playback">Playback</string>
     <string name="notification_channel_playback_desc">Audio playback controls</string>
     <string name="brand_soundcloud">SoundCloud</string>
