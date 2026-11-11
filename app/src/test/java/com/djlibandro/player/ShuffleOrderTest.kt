@@ -486,4 +486,63 @@ class ShuffleOrderTest {
         // At end of permutation, next external control returns null
         assertNull(shuffle.next())
     }
+
+    @Test
+    fun performance_tenThousandIds_withDominantArtistMap_underTwentyMs() {
+        val ids = (1L..10000L).toList()
+        val artists = ids.associateWith { id ->
+            if (id % 5L != 0L) "DJ Dominant" else "Artist ${id / 5L}"
+        }
+        val shuffle = ShuffleOrder(Random(42))
+
+        // Warm up JIT
+        shuffle.start(ids.take(200), currentId = 1L, artistMap = artists)
+
+        val start = System.nanoTime()
+        shuffle.start(ids, currentId = 1L, artistMap = artists)
+        val durationMs = (System.nanoTime() - start) / 1_000_000.0
+
+        assertTrue(
+            "Shuffle 10k tracks with 80% dominant artistMap must take < 20ms, was $durationMs ms",
+            durationMs < 20.0
+        )
+
+        val played = mutableListOf(shuffle.currentId!!)
+        var next = shuffle.next()
+        while (next != null) {
+            played.add(next)
+            next = shuffle.next()
+        }
+        assertEquals(10000, played.size)
+        assertEquals(ids.toSet(), played.toSet())
+    }
+
+    @Test
+    fun artistSpread_fiveBalancedArtistsTenThousandIds_lowAdjacencyAndFast() {
+        val ids = (1L..10000L).toList()
+        val artists = ids.associateWith { id -> "Artist_${id % 5L}" }
+        val shuffle = ShuffleOrder(Random(7))
+
+        val start = System.nanoTime()
+        shuffle.start(ids, currentId = 1L, artistMap = artists)
+        val durationMs = (System.nanoTime() - start) / 1_000_000.0
+        assertTrue("Balanced 10k spread must take < 20ms, was $durationMs ms", durationMs < 20.0)
+
+        val played = mutableListOf(shuffle.currentId!!)
+        var next = shuffle.next()
+        while (next != null) {
+            played.add(next)
+            next = shuffle.next()
+        }
+        assertEquals(10000, played.size)
+        assertEquals(ids.toSet(), played.toSet())
+
+        var adjacentSame = 0
+        for (i in 0 until played.size - 1) {
+            if (artists[played[i]] == artists[played[i + 1]]) {
+                adjacentSame++
+            }
+        }
+        assertTrue("Expected < 50 adjacent same-artist pairs out of 10000, was $adjacentSame", adjacentSame < 50)
+    }
 }

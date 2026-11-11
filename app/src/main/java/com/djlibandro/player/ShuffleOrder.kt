@@ -3,24 +3,33 @@ package com.djlibandro.player
 import kotlin.random.Random
 
 /**
- * Spotify-style Shuffle Order generator and state tracker (S1–S15).
+ * Spotify-style Shuffle Order generator and state tracker (S1-S15).
  * Pure-Kotlin, Android-free, fully testable on JVM.
  *
  * Rules:
  * - S3: Tapping a specific track plays it first (pos 0), rest in shuffled bag.
  * - S4: No repeats within a pass (Fisher-Yates shuffle bag).
- * - S5: Artist spread (best effort): avoids adjacent same-artist tracks.
+ * - S5: Artist spread (best effort): O(N) deferred-duplicate interleaver avoids adjacent same-artist tracks.
  * - S6: Previous pops from history stack; empty history restarts current track.
  * - S7: End of pass -> null (playback stops, locked decision).
  * - S8: Toggle mid-play -> current keeps playing, others reshuffled.
  * - S10: Live list changes (additions inserted randomly, removals pruned).
  * - S11: 3 consecutive failures stop playback.
- * - S13: O(N) memory, < 20ms for 10k items.
+ * - S13: O(N) time & memory, < 20ms for 10k items even with dominant artist skew.
  */
 class ShuffleOrder(
     private val defaultRandom: Random = Random,
     initialEnabled: Boolean = true
 ) {
+    data class PreparedBag(
+        val allIds: List<Long>,
+        val artistMap: Map<Long, String>,
+        val currentId: Long?,
+        val unplayed: List<Long>,
+        val enabled: Boolean,
+        val random: Random
+    )
+
     private var random: Random = defaultRandom
 
     private var _isEnabled: Boolean = initialEnabled
@@ -29,7 +38,7 @@ class ShuffleOrder(
     private var _currentId: Long? = null
     val currentId: Long? get() = _currentId
 
-    private val unplayedBag = mutableListOf<Long>()
+    private val unplayedBag = ArrayDeque<Long>()
     private val history = mutableListOf<Long>()
     private var allIds: List<Long> = emptyList()
     private var artistMap: Map<Long, String> = emptyMap()
@@ -39,44 +48,92 @@ class ShuffleOrder(
         _isEnabled = enabled
     }
 
+    fun snapshotAllIds(): List<Long> = allIds
+
+    fun snapshotArtistMap(): Map<Long, String> = artistMap
+
+    /**
+     * Pure CPU computation (safe to run on background dispatcher without mutating state).
+     */
+    fun prepareStart(
+        ids: List<Long>,
+        currentId: Long?,
+        random: Random = this.defaultRandom,
+        artistMap: Map<Long, String>? = null,
+        enabled: Boolean = _isEnabled
+    ): PreparedBag {
+        val idsCopy = ids.toList()
+        val effectiveArtists = artistMap ?: this.artistMap
+        if (idsCopy.isEmpty()) {
+            return PreparedBag(idsCopy, effectiveArtists, null, emptyList(), enabled, random)
+        }
+        if (!enabled) {
+            return PreparedBag(idsCopy, effectiveArtists, currentId ?: idsCopy.first(), emptyList(), false, random)
+        }
+        if (currentId != null && idsCopy.contains(currentId)) {
+            val remaining = ArrayList<Long>(idsCopy.size)
+            for (id in idsCopy) {
+                if (id != currentId) remaining.add(id)
+            }
+            fisherYatesShuffle(remaining, random)
+            val spread = spreadArtists(remaining, effectiveArtists, precedingId = currentId)
+            return PreparedBag(idsCopy, effectiveArtists, currentId, spread, true, random)
+        }
+        val shuffled = ArrayList(idsCopy)
+        fisherYatesShuffle(shuffled, random)
+        val spread = spreadArtists(shuffled, effectiveArtists)
+        val firstId = spread.removeAt(0)
+        return PreparedBag(idsCopy, effectiveArtists, firstId, spread, true, random)
+    }
+
+    /**
+     * Pure CPU computation for mid-playback toggle (Rule S8) without mutating live state.
+     */
+    fun prepareToggle(
+        enabled: Boolean,
+        random: Random = this.random
+    ): PreparedBag? {
+        val curr = _currentId
+        val idsCopy = allIds.toList()
+        val artistsCopy = artistMap
+        if (!enabled) {
+            return PreparedBag(idsCopy, artistsCopy, curr, emptyList(), false, random)
+        }
+        if (curr != null && idsCopy.contains(curr)) {
+            val remaining = ArrayList<Long>(idsCopy.size)
+            for (id in idsCopy) {
+                if (id != curr) remaining.add(id)
+            }
+            fisherYatesShuffle(remaining, random)
+            val spread = spreadArtists(remaining, artistsCopy, precedingId = curr)
+            return PreparedBag(idsCopy, artistsCopy, curr, spread, true, random)
+        }
+        if (idsCopy.isNotEmpty()) {
+            return prepareStart(idsCopy, curr, random, artistsCopy, enabled = true)
+        }
+        return PreparedBag(idsCopy, artistsCopy, null, emptyList(), true, random)
+    }
+
+    fun applyPrepared(prepared: PreparedBag) {
+        this.random = prepared.random
+        this.allIds = prepared.allIds
+        this.artistMap = prepared.artistMap
+        this._isEnabled = prepared.enabled
+        this._currentId = prepared.currentId
+        history.clear()
+        unplayedBag.clear()
+        unplayedBag.addAll(prepared.unplayed)
+        consecutiveFailures = 0
+    }
+
     fun start(
         ids: List<Long>,
         currentId: Long?,
         random: Random = this.defaultRandom,
         artistMap: Map<Long, String>? = null
     ) {
-        this.random = random
-        this.allIds = ids.toList()
-        if (artistMap != null) {
-            this.artistMap = artistMap
-        }
-        history.clear()
-        unplayedBag.clear()
-        consecutiveFailures = 0
-
-        if (ids.isEmpty()) {
-            _currentId = null
-            return
-        }
-
-        if (!_isEnabled) {
-            _currentId = currentId ?: ids.first()
-            return
-        }
-
-        if (currentId != null && ids.contains(currentId)) {
-            _currentId = currentId
-            val remaining = ids.filter { it != currentId }.toMutableList()
-            fisherYatesShuffle(remaining, random)
-            applyArtistSpread(remaining, this.artistMap, precedingId = currentId)
-            unplayedBag.addAll(remaining)
-        } else {
-            val shuffled = ids.toMutableList()
-            fisherYatesShuffle(shuffled, random)
-            applyArtistSpread(shuffled, this.artistMap)
-            _currentId = shuffled.removeAt(0)
-            unplayedBag.addAll(shuffled)
-        }
+        val prepared = prepareStart(ids, currentId, random, artistMap, enabled = _isEnabled)
+        applyPrepared(prepared)
     }
 
     fun next(): Long? {
@@ -95,7 +152,7 @@ class ShuffleOrder(
             return null
         }
 
-        val nextId = unplayedBag.removeAt(0)
+        val nextId = unplayedBag.removeFirst()
         if (_currentId != null) {
             history.add(_currentId!!)
         }
@@ -118,7 +175,7 @@ class ShuffleOrder(
         if (history.isNotEmpty()) {
             val prevId = history.removeAt(history.size - 1)
             if (_currentId != null) {
-                unplayedBag.add(0, _currentId!!)
+                unplayedBag.addFirst(_currentId!!)
             }
             _currentId = prevId
             return prevId
@@ -129,33 +186,32 @@ class ShuffleOrder(
 
     fun toggle(enabled: Boolean, random: Random = this.random) {
         if (_isEnabled == enabled) return
-        _isEnabled = enabled
-
-        if (enabled) {
-            val curr = _currentId
-            history.clear()
-            unplayedBag.clear()
-            if (curr != null && allIds.contains(curr)) {
-                val remaining = allIds.filter { it != curr }.toMutableList()
-                fisherYatesShuffle(remaining, random)
-                applyArtistSpread(remaining, this.artistMap, precedingId = curr)
-                unplayedBag.addAll(remaining)
-            } else if (allIds.isNotEmpty()) {
-                start(allIds, curr, random, this.artistMap)
+        val prepared = prepareToggle(enabled, random)
+        if (prepared != null) {
+            val previousCurrent = _currentId
+            applyPrepared(prepared)
+            if (enabled && previousCurrent != null && !allIds.contains(previousCurrent) && allIds.isEmpty()) {
+                _currentId = previousCurrent
             }
+        } else {
+            _isEnabled = enabled
         }
     }
 
     fun onListChanged(newIds: List<Long>, random: Random = this.random) {
-        val removed = allIds.toSet() - newIds.toSet()
-        val added = newIds.toSet() - allIds.toSet()
+        val oldSet = allIds.toHashSet()
+        val newSet = newIds.toHashSet()
+        val removed = oldSet - newSet
+        val added = newSet - oldSet
         allIds = newIds.toList()
 
-        unplayedBag.removeAll(removed)
-        history.removeAll(removed)
+        if (removed.isNotEmpty()) {
+            unplayedBag.removeAll(removed)
+            history.removeAll(removed)
+        }
 
         if (_currentId != null && removed.contains(_currentId)) {
-            _currentId = if (unplayedBag.isNotEmpty()) unplayedBag.removeAt(0) else null
+            _currentId = if (unplayedBag.isNotEmpty()) unplayedBag.removeFirst() else null
         }
 
         for (newId in added) {
@@ -186,51 +242,49 @@ class ShuffleOrder(
         }
     }
 
-    private fun applyArtistSpread(
+    /**
+     * Strict O(N) best-effort artist spread using a deferred-duplicate queue.
+     * Avoids quadratic scans when one artist dominates a large library.
+     */
+    private fun spreadArtists(
         list: MutableList<Long>,
         artists: Map<Long, String>,
         precedingId: Long? = null
-    ) {
-        if (list.isEmpty() || artists.isEmpty()) return
+    ): MutableList<Long> {
+        if (list.isEmpty() || artists.isEmpty()) return list
 
-        if (precedingId != null) {
-            val precArtist = artists[precedingId]
-            if (!precArtist.isNullOrBlank() && artists[list[0]] == precArtist) {
-                var swapIdx = -1
-                for (j in 1 until list.size) {
-                    val aj = artists[list[j]]
-                    if (aj != precArtist) {
-                        swapIdx = j
-                        break
-                    }
-                }
-                if (swapIdx != -1) {
-                    val tmp = list[0]
-                    list[0] = list[swapIdx]
-                    list[swapIdx] = tmp
-                }
+        var prevArtist = precedingId?.let { artists[it] }?.takeIf { it.isNotBlank() }
+        val deferred = ArrayDeque<Long>()
+        val out = ArrayList<Long>(list.size)
+
+        for (id in list) {
+            while (deferred.isNotEmpty()) {
+                val dArtist = artists[deferred.first()]?.takeIf { it.isNotBlank() }
+                if (dArtist != null && dArtist == prevArtist) break
+                val d = deferred.removeFirst()
+                out.add(d)
+                prevArtist = dArtist
+            }
+            val curArtist = artists[id]?.takeIf { it.isNotBlank() }
+            if (curArtist != null && curArtist == prevArtist) {
+                deferred.addLast(id)
+            } else {
+                out.add(id)
+                prevArtist = curArtist
             }
         }
 
-        if (list.size <= 2) return
-        for (i in 0 until list.size - 1) {
-            val a1 = artists[list[i]]
-            val a2 = artists[list[i + 1]]
-            if (!a1.isNullOrBlank() && a1 == a2) {
-                var swapIdx = -1
-                for (j in i + 2 until list.size) {
-                    val aj = artists[list[j]]
-                    if (aj != a1) {
-                        swapIdx = j
-                        break
-                    }
-                }
-                if (swapIdx != -1) {
-                    val tmp = list[i + 1]
-                    list[i + 1] = list[swapIdx]
-                    list[swapIdx] = tmp
-                }
-            }
+        while (deferred.isNotEmpty()) {
+            val dArtist = artists[deferred.first()]?.takeIf { it.isNotBlank() }
+            if (dArtist != null && dArtist == prevArtist) break
+            val d = deferred.removeFirst()
+            out.add(d)
+            prevArtist = dArtist
         }
+        while (deferred.isNotEmpty()) {
+            out.add(deferred.removeFirst())
+        }
+
+        return out
     }
 }

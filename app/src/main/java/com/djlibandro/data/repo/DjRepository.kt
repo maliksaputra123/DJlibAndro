@@ -296,4 +296,7 @@ class DjRepository(private val database: AppDatabase) {
     suspend fun getSetting(key: String): String? = settingsDao.get(key)
     fun getSettingFlow(key: String): Flow<String?> = settingsDao.getFlow(key)
     suspend fun setSetting(key: String, value: String) = settingsDao.set(SettingEntity(key, value))
+
+    suspend fun getTrackArtistMap(): Map<Long, String> =
+        trackDao.getAllTrackArtists().associate { it.id to it.artist }
 }

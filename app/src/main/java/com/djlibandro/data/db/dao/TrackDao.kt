@@ -236,7 +236,15 @@ interface TrackDao {
 
     @Query("DELETE FROM tracks WHERE id = :trackId AND state IN ('inbox', 'queue')")
     suspend fun deleteInboxOrQueueTrack(trackId: Long): Int
+
+    @Query("SELECT id, artist FROM tracks")
+    suspend fun getAllTrackArtists(): List<TrackArtistTuple>
 }
+
+data class TrackArtistTuple(
+    val id: Long,
+    val artist: String
+)
 
 data class TrackIdStateScId(
     val id: Long,

@@ -470,4 +470,69 @@ class LibraryViewModelTest {
         assertEquals("Indo", updated?.tagVocal)
         assertEquals("Proven", updated?.tagStatus)
     }
+
+    @Test
+    fun testLibraryPlaybackRoutesThroughPlaybackController_withShuffleAndArtistMap() = runBlocking {
+        val now = System.currentTimeMillis()
+        val t1 = repository.insertTrack(
+            TrackEntity(
+                scTrackId = 90001L,
+                title = "Lib A1",
+                artist = "DJ Dominant",
+                permalinkUrl = "https://soundcloud.com/lib1",
+                durationMs = 180000L,
+                state = "library",
+                addedAt = now,
+                stateChangedAt = now + 30
+            )
+        )
+        val t2 = repository.insertTrack(
+            TrackEntity(
+                scTrackId = 90002L,
+                title = "Lib A2",
+                artist = "DJ Dominant",
+                permalinkUrl = "https://soundcloud.com/lib2",
+                durationMs = 180000L,
+                state = "library",
+                addedAt = now,
+                stateChangedAt = now + 20
+            )
+        )
+        val t3 = repository.insertTrack(
+            TrackEntity(
+                scTrackId = 90003L,
+                title = "Lib B1",
+                artist = "Resident B",
+                permalinkUrl = "https://soundcloud.com/lib3",
+                durationMs = 180000L,
+                state = "library",
+                addedAt = now,
+                stateChangedAt = now + 10
+            )
+        )
+
+        val ids = viewModel.orderedIds.first { it.size == 3 }
+        assertEquals(listOf(t1, t2, t3), ids)
+
+        val firstTrack = repository.getTrackById(t1)!!
+        viewModel.playbackController.toggleShuffle(true, kotlin.random.Random(1))
+        viewModel.playPreview(firstTrack)
+
+        kotlinx.coroutines.delay(150)
+        assertEquals(
+            com.djlibandro.player.PlaybackContextType.LIBRARY,
+            viewModel.playbackController.activeContextType
+        )
+        assertEquals(ids, viewModel.playbackController.currentIds)
+
+        viewModel.playNext()
+        withTimeout(5000) {
+            player.playerState.first { it.currentTrack?.id == t3 }
+        }
+        assertEquals(
+            "With t1 & t2 both by DJ Dominant and t3 by Resident B, artist spread should choose t3 after t1",
+            t3,
+            player.playerState.value.currentTrack?.id
+        )
+    }
 }

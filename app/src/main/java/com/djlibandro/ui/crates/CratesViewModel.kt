@@ -40,32 +40,43 @@ class CratesViewModel(
         TrackPlaybackLauncher(player, streamResolver, viewModelScope, ioDispatcher)
     } else null
 
+    private var contextJob: kotlinx.coroutines.Job? = null
+
     fun playShuffle(tracks: List<TrackEntity>) {
         if (tracks.isEmpty()) return
-        val ids = tracks.map { it.id }
-        playbackController.setContext(
-            contextType = com.djlibandro.player.PlaybackContextType.CRATE,
-            ids = ids,
-            currentTrackId = null,
-            startShuffle = true
-        )
-        val firstId = playbackController.shuffleOrder.currentId ?: return
-        val firstTrack = tracks.find { it.id == firstId } ?: return
-        viewModelScope.launch(ioDispatcher) {
-            repository.setSetting("shuffle_enabled", "true")
+        val tracksSnapshot = tracks.toList()
+        contextJob = viewModelScope.launch {
+            val ids = withContext(ioDispatcher) { tracksSnapshot.map { it.id } }
+            val artists = withContext(ioDispatcher) { tracksSnapshot.associate { it.id to it.artist } }
+            playbackController.setContextAsync(
+                contextType = com.djlibandro.player.PlaybackContextType.CRATE,
+                ids = ids,
+                currentTrackId = null,
+                artistMap = artists,
+                startShuffle = true
+            )
+            val firstId = playbackController.shuffleOrder.currentId ?: return@launch
+            val firstTrack = tracksSnapshot.find { it.id == firstId } ?: return@launch
+            withContext(ioDispatcher) { repository.setSetting("shuffle_enabled", "true") }
             playbackLauncher?.play(firstTrack)
         }
     }
 
     fun playTrack(track: TrackEntity, allTracks: List<TrackEntity>? = null) {
-        if (allTracks != null) {
-            playbackController.setContext(
-                contextType = com.djlibandro.player.PlaybackContextType.CRATE,
-                ids = allTracks.map { it.id },
-                currentTrackId = track.id
-            )
-        }
         playbackLauncher?.play(track)
+        if (allTracks != null) {
+            val tracksSnapshot = allTracks.toList()
+            contextJob = viewModelScope.launch {
+                val ids = withContext(ioDispatcher) { tracksSnapshot.map { it.id } }
+                val artists = withContext(ioDispatcher) { tracksSnapshot.associate { it.id to it.artist } }
+                playbackController.setContextAsync(
+                    contextType = com.djlibandro.player.PlaybackContextType.CRATE,
+                    ids = ids,
+                    currentTrackId = track.id,
+                    artistMap = artists
+                )
+            }
+        }
     }
 
     val crates: StateFlow<List<DownloadCrateWithCount>> = repository.getDownloadCratesWithCount()

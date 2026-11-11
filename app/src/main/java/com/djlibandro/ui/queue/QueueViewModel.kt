@@ -51,14 +51,15 @@ class QueueViewModel(
     private val playbackLauncher = TrackPlaybackLauncher(player, streamResolver, viewModelScope, ioDispatcher)
     private var lastIndex: Int = -1
     private var lastTrackId: Long? = null
+    private var contextJob: kotlinx.coroutines.Job? = null
     val shuffleOrder: ShuffleOrder get() = playbackController.shuffleOrder
 
     init {
         viewModelScope.launch {
             repository.getSettingFlow("shuffle_enabled").collect { value ->
                 val enabled = value == "true"
-                if (playbackController.shuffleOrder.isEnabled != enabled) {
-                    playbackController.toggleShuffle(enabled)
+                if (playbackController.isShuffleEnabled != enabled) {
+                    playbackController.toggleShuffleAsync(enabled)
                 }
             }
         }
@@ -72,50 +73,62 @@ class QueueViewModel(
     fun playShuffle() {
         val currentIds = orderedIds.value
         if (currentIds.isEmpty()) return
-        playbackController.setContext(
-            contextType = com.djlibandro.player.PlaybackContextType.QUEUE,
-            ids = currentIds,
-            currentTrackId = null,
-            startShuffle = true
-        )
-        val firstId = playbackController.shuffleOrder.currentId ?: return
-        lastTrackId = firstId
-        viewModelScope.launch(ioDispatcher) {
-            repository.setSetting("shuffle_enabled", "true")
-            val firstTrack = repository.getTrackById(firstId) ?: return@launch
+        contextJob = viewModelScope.launch {
+            val artists = kotlinx.coroutines.withContext(ioDispatcher) { repository.getTrackArtistMap() }
+            playbackController.setContextAsync(
+                contextType = com.djlibandro.player.PlaybackContextType.QUEUE,
+                ids = currentIds,
+                currentTrackId = null,
+                artistMap = artists,
+                startShuffle = true
+            )
+            val firstId = playbackController.shuffleOrder.currentId ?: return@launch
+            lastTrackId = firstId
+            val firstTrack = kotlinx.coroutines.withContext(ioDispatcher) {
+                repository.setSetting("shuffle_enabled", "true")
+                repository.getTrackById(firstId)
+            } ?: return@launch
             playbackLauncher.play(firstTrack)
         }
     }
 
     fun playPreview(track: TrackEntity) {
-        val idx = orderedIds.value.indexOf(track.id)
+        val idsSnapshot = orderedIds.value
+        val idx = idsSnapshot.indexOf(track.id)
         if (idx != -1) {
             lastIndex = idx
             lastTrackId = track.id
         }
-        playbackController.setContext(
-            contextType = com.djlibandro.player.PlaybackContextType.QUEUE,
-            ids = orderedIds.value,
-            currentTrackId = track.id
-        )
         playbackLauncher.play(track)
+        contextJob = viewModelScope.launch {
+            val artists = kotlinx.coroutines.withContext(ioDispatcher) { repository.getTrackArtistMap() }
+            playbackController.setContextAsync(
+                contextType = com.djlibandro.player.PlaybackContextType.QUEUE,
+                ids = idsSnapshot,
+                currentTrackId = track.id,
+                artistMap = artists
+            )
+        }
     }
 
     fun playNext() {
         val currentIds = orderedIds.value
         if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
-        if (playbackController.activeContextType != com.djlibandro.player.PlaybackContextType.QUEUE || playbackController.currentIds != currentIds) {
-            playbackController.setContext(
-                contextType = com.djlibandro.player.PlaybackContextType.QUEUE,
-                ids = currentIds,
-                currentTrackId = currentId
-            )
-        }
-        val nextId = playbackController.nextId(currentId) ?: return
-        lastTrackId = nextId
-        viewModelScope.launch(ioDispatcher) {
-            val nextTrack = repository.getTrackById(nextId) ?: return@launch
+        viewModelScope.launch {
+            contextJob?.join()
+            if (playbackController.activeContextType != com.djlibandro.player.PlaybackContextType.QUEUE || playbackController.currentIds != currentIds) {
+                val artists = kotlinx.coroutines.withContext(ioDispatcher) { repository.getTrackArtistMap() }
+                playbackController.setContextAsync(
+                    contextType = com.djlibandro.player.PlaybackContextType.QUEUE,
+                    ids = currentIds,
+                    currentTrackId = currentId,
+                    artistMap = artists
+                )
+            }
+            val nextId = playbackController.nextId(currentId) ?: return@launch
+            lastTrackId = nextId
+            val nextTrack = kotlinx.coroutines.withContext(ioDispatcher) { repository.getTrackById(nextId) } ?: return@launch
             playbackLauncher.play(nextTrack)
         }
     }
@@ -124,17 +137,20 @@ class QueueViewModel(
         val currentIds = orderedIds.value
         if (currentIds.isEmpty()) return
         val currentId = player.playerState.value.currentTrack?.id
-        if (playbackController.activeContextType != com.djlibandro.player.PlaybackContextType.QUEUE || playbackController.currentIds != currentIds) {
-            playbackController.setContext(
-                contextType = com.djlibandro.player.PlaybackContextType.QUEUE,
-                ids = currentIds,
-                currentTrackId = currentId
-            )
-        }
-        val prevId = playbackController.previousId(currentId) ?: return
-        lastTrackId = prevId
-        viewModelScope.launch(ioDispatcher) {
-            val prevTrack = repository.getTrackById(prevId) ?: return@launch
+        viewModelScope.launch {
+            contextJob?.join()
+            if (playbackController.activeContextType != com.djlibandro.player.PlaybackContextType.QUEUE || playbackController.currentIds != currentIds) {
+                val artists = kotlinx.coroutines.withContext(ioDispatcher) { repository.getTrackArtistMap() }
+                playbackController.setContextAsync(
+                    contextType = com.djlibandro.player.PlaybackContextType.QUEUE,
+                    ids = currentIds,
+                    currentTrackId = currentId,
+                    artistMap = artists
+                )
+            }
+            val prevId = playbackController.previousId(currentId) ?: return@launch
+            lastTrackId = prevId
+            val prevTrack = kotlinx.coroutines.withContext(ioDispatcher) { repository.getTrackById(prevId) } ?: return@launch
             playbackLauncher.play(prevTrack)
         }
     }

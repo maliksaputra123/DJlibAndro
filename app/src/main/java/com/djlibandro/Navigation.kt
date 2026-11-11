@@ -88,7 +88,7 @@ fun MainNavigation(
         container.repository.getSettingFlow("shuffle_enabled").collect { value ->
             val enabled = value == "true"
             if (container.playbackController.isShuffleEnabled != enabled) {
-                container.playbackController.toggleShuffle(enabled)
+                container.playbackController.toggleShuffleAsync(enabled)
             }
         }
     }
@@ -125,8 +125,8 @@ fun MainNavigation(
         container.audioPreviewPlayer.setShuffleCallbacks(
             onGetShuffle = { container.playbackController.isShuffleEnabled },
             onSetShuffle = { enabled ->
-                container.playbackController.toggleShuffle(enabled)
                 coroutineScope.launch {
+                    container.playbackController.toggleShuffleAsync(enabled)
                     container.repository.setSetting("shuffle_enabled", if (enabled) "true" else "false")
                 }
             }
@@ -225,8 +225,8 @@ fun MainNavigation(
                             isShuffleEnabled = isShuffleEnabled,
                             onToggleShuffle = {
                                 val nextState = !isShuffleEnabled
-                                container.playbackController.toggleShuffle(nextState)
                                 coroutineScope.launch {
+                                    container.playbackController.toggleShuffleAsync(nextState)
                                     container.repository.setSetting("shuffle_enabled", if (nextState) "true" else "false")
                                 }
                             },
