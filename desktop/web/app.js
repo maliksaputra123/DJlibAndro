@@ -8,7 +8,6 @@
   let currentCrateData = null;
   let isOpeningBatch = false;
 
-  // DOM Elements
   const btnImport = document.getElementById('btn-import');
   const cratesListEl = document.getElementById('crates-list');
   const crateEmptyEl = document.getElementById('crate-empty');
@@ -24,7 +23,6 @@
   const tracksContainerEl = document.getElementById('tracks-container');
 
   function init() {
-    // Button listeners
     btnImport.addEventListener('click', handleImport);
     btnOpenAll.addEventListener('click', handleOpenAll);
     btnStopOpen.addEventListener('click', handleStopOpen);
@@ -38,7 +36,6 @@
       }
     });
 
-    // Drag & Drop
     window.addEventListener('dragover', function(e) {
       e.preventDefault();
       e.stopPropagation();
@@ -342,7 +339,6 @@
       }
       row.appendChild(artworkSlot);
 
-      // Info
       const infoEl = document.createElement('div');
       infoEl.className = 'track-info';
 
@@ -446,7 +442,6 @@
       }
       row.appendChild(linkMetaEl);
 
-      // Actions
       const actionsEl = document.createElement('div');
       actionsEl.className = 'track-actions';
 
@@ -724,6 +719,5 @@
     }
   };
 
-  // Start app
   document.addEventListener('DOMContentLoaded', init);
 })();

@@ -102,7 +102,7 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Section 1: Haptic Feedback
+            // Haptic feedback preference
             Text(
                 text = stringResource(R.string.settings_section_feedback),
                 color = TextSecondary,
@@ -165,7 +165,7 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Section 2: Diagnostics & Privacy
+            // Diagnostics and offline crash log privacy section
             Text(
                 text = stringResource(R.string.settings_section_system),
                 color = TextSecondary,
@@ -221,7 +221,7 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Section 3: About
+            // Version and offline guarantees
             Text(
                 text = stringResource(R.string.settings_section_about),
                 color = TextSecondary,

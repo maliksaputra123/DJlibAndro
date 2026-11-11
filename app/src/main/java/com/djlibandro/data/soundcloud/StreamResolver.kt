@@ -27,7 +27,7 @@ class StreamResolver(
     }
 
     suspend fun resolveStream(track: TrackEntity): StreamResolutionResult {
-        // Step 1: Fetch track details with transcodings and track_authorization
+        // Fetch track details with transcodings and track_authorization
         val trackDto = try {
             soundCloudClient.getTrack(track.scTrackId)
         } catch (ce: CancellationException) {
@@ -59,7 +59,7 @@ class StreamResolver(
             return StreamResolutionResult.NotStreamable("No audio transcodings available")
         }
 
-        // Step 2: Select best transcoding format (progressive preferred for analysis and low latency)
+        // Prefer progressive MP3/audio over HLS for low-latency playback
         val targetTranscoding = transcodings.firstOrNull {
             it.format?.protocol == "progressive" && it.format.mime_type?.contains("mpeg") == true
         } ?: transcodings.firstOrNull {
@@ -74,7 +74,7 @@ class StreamResolver(
             return StreamResolutionResult.NotStreamable("No compatible stream format")
         }
 
-        // Step 3: Check snippet status strictly from data, NOT guessed from duration
+        // Snippet status comes strictly from API metadata, never guessed from duration
         val isSnippet = targetTranscoding.snipped == true ||
             targetTranscoding.preset?.contains("snippet", ignoreCase = true) == true ||
             trackDto.policy.equals("SNIP", ignoreCase = true) ||
@@ -84,7 +84,7 @@ class StreamResolver(
         val isHls = targetTranscoding.format?.protocol == "hls"
         val mimeType = targetTranscoding.format?.mime_type
 
-        // Step 4: Resolve direct signed audio streaming URL (never return raw transcoding JSON URL)
+        // Resolve direct signed audio streaming URL (never return raw transcoding JSON URL)
         return try {
             val streamUrl = soundCloudClient.getStreamUrl(
                 targetTranscoding.url,

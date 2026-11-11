@@ -32,7 +32,6 @@ class DjRepository(private val database: AppDatabase) {
     private val settingsDao = database.settingsDao()
     private val downloadCrateDao = database.downloadCrateDao()
 
-    // Sources
     fun getAllSources(): Flow<List<SourceEntity>> = sourceDao.getAllSources()
     fun getActiveSources(): Flow<List<SourceEntity>> = sourceDao.getActiveSources()
     fun getSourcesForTrack(trackId: Long): Flow<List<SourceEntity>> = sourceDao.getSourcesForTrack(trackId)
@@ -53,7 +52,6 @@ class DjRepository(private val database: AppDatabase) {
     suspend fun updateSourceLastScanAt(sourceId: Long, lastScanAt: Long = System.currentTimeMillis()) =
         sourceDao.updateSourceLastScanAt(sourceId, lastScanAt)
 
-    // Tracks
     fun getInboxTracksPaged(
         scId: Long? = null,
         kind: String? = null,
@@ -197,7 +195,6 @@ class DjRepository(private val database: AppDatabase) {
     suspend fun getCurrentlyAnalyzingTrack(): TrackEntity? = trackDao.getCurrentlyAnalyzingTrack()
     suspend fun resetAnalyzingToPending() = trackDao.resetAnalyzingToPending()
 
-    // Links
     fun getLinksForTrack(trackId: Long): Flow<List<LinkEntity>> = linkDao.getLinksForTrack(trackId)
     fun getDownloadLinksForTrack(trackId: Long): Flow<List<LinkEntity>> = linkDao.getDownloadLinksForTrack(trackId)
     fun getSocialLinksForTrack(trackId: Long): Flow<List<LinkEntity>> = linkDao.getSocialLinksForTrack(trackId)
@@ -205,7 +202,6 @@ class DjRepository(private val database: AppDatabase) {
     suspend fun updateLinkStatus(id: Long, status: String, httpCode: Int?, finalUrl: String?, checkedAt: Long) =
         linkDao.updateLinkStatus(id, status, httpCode, finalUrl, checkedAt)
 
-    // Crates
     fun getAllCrates(): Flow<List<CrateEntity>> = crateDao.getAllCrates()
     suspend fun insertCrate(name: String): Long {
         val trimmed = name.trim()
@@ -292,7 +288,6 @@ class DjRepository(private val database: AppDatabase) {
     fun getTrackCrateCounts(): Flow<Map<Long, Int>> =
         downloadCrateDao.getTrackCrateCounts().map { list -> list.associate { it.trackId to it.crateCount } }
 
-    // Settings
     suspend fun getSetting(key: String): String? = settingsDao.get(key)
     fun getSettingFlow(key: String): Flow<String?> = settingsDao.getFlow(key)
     suspend fun setSetting(key: String, value: String) = settingsDao.set(SettingEntity(key, value))
