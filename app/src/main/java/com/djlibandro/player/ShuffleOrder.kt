@@ -70,18 +70,26 @@ class ShuffleOrder(
         if (!enabled) {
             return PreparedBag(idsCopy, effectiveArtists, currentId ?: idsCopy.first(), emptyList(), false, random)
         }
-        if (currentId != null && idsCopy.contains(currentId)) {
-            val remaining = ArrayList<Long>(idsCopy.size)
+        val remaining = ArrayList<Long>(idsCopy.size)
+        var foundCurrent = false
+        if (currentId != null) {
             for (id in idsCopy) {
-                if (id != currentId) remaining.add(id)
+                if (!foundCurrent && id == currentId) {
+                    foundCurrent = true
+                } else if (id != currentId) {
+                    remaining.add(id)
+                }
             }
+        } else {
+            remaining.addAll(idsCopy)
+        }
+        if (foundCurrent) {
             fisherYatesShuffle(remaining, random)
             val spread = spreadArtists(remaining, effectiveArtists, precedingId = currentId)
             return PreparedBag(idsCopy, effectiveArtists, currentId, spread, true, random)
         }
-        val shuffled = ArrayList(idsCopy)
-        fisherYatesShuffle(shuffled, random)
-        val spread = spreadArtists(shuffled, effectiveArtists)
+        fisherYatesShuffle(remaining, random)
+        val spread = spreadArtists(remaining, effectiveArtists)
         val firstId = spread.removeAt(0)
         return PreparedBag(idsCopy, effectiveArtists, firstId, spread, true, random)
     }
@@ -251,38 +259,46 @@ class ShuffleOrder(
         artists: Map<Long, String>,
         precedingId: Long? = null
     ): MutableList<Long> {
-        if (list.isEmpty() || artists.isEmpty()) return list
+        val n = list.size
+        if (n == 0 || artists.isEmpty()) return list
 
         var prevArtist = precedingId?.let { artists[it] }?.takeIf { it.isNotBlank() }
-        val deferred = ArrayDeque<Long>()
-        val out = ArrayList<Long>(list.size)
+        val deferredIds = LongArray(n)
+        val deferredArtists = arrayOfNulls<String>(n)
+        var dHead = 0
+        var dTail = 0
+        val out = ArrayList<Long>(n)
 
-        for (id in list) {
-            while (deferred.isNotEmpty()) {
-                val dArtist = artists[deferred.first()]?.takeIf { it.isNotBlank() }
+        for (i in 0 until n) {
+            val id = list[i]
+            while (dHead < dTail) {
+                val dArtist = deferredArtists[dHead]
                 if (dArtist != null && dArtist == prevArtist) break
-                val d = deferred.removeFirst()
-                out.add(d)
+                out.add(deferredIds[dHead])
+                dHead++
                 prevArtist = dArtist
             }
             val curArtist = artists[id]?.takeIf { it.isNotBlank() }
             if (curArtist != null && curArtist == prevArtist) {
-                deferred.addLast(id)
+                deferredIds[dTail] = id
+                deferredArtists[dTail] = curArtist
+                dTail++
             } else {
                 out.add(id)
                 prevArtist = curArtist
             }
         }
 
-        while (deferred.isNotEmpty()) {
-            val dArtist = artists[deferred.first()]?.takeIf { it.isNotBlank() }
+        while (dHead < dTail) {
+            val dArtist = deferredArtists[dHead]
             if (dArtist != null && dArtist == prevArtist) break
-            val d = deferred.removeFirst()
-            out.add(d)
+            out.add(deferredIds[dHead])
+            dHead++
             prevArtist = dArtist
         }
-        while (deferred.isNotEmpty()) {
-            out.add(deferred.removeFirst())
+        while (dHead < dTail) {
+            out.add(deferredIds[dHead])
+            dHead++
         }
 
         return out

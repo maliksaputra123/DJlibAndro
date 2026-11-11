@@ -92,23 +92,31 @@ class MyTagWizardStateTest {
     }
 
     @Test
-    fun testStepTapDebouncer_blocksDuplicateSameStepWithin200ms_allowsDifferentStepImmediately() {
+    fun testStepTapDebouncer_blocksDuplicateSameStepWithin200ms_andImmediateBounce_allowsNextStepAfter140ms() {
         var fakeNow = 1_000L
-        val debouncer = StepTapDebouncer(windowMs = 200L, nowMs = { fakeNow })
+        val debouncer = StepTapDebouncer(windowMs = 200L, crossStepBounceMs = 140L, nowMs = { fakeNow })
 
         // First tap on step 0 accepted immediately
         assertTrue(debouncer.allow("genre_Sample_0"))
 
-        // Second tap on SAME step 0 at +20ms ignored
+        // Second tap on SAME step 0 at +20ms and +160ms ignored (< 200ms)
         fakeNow = 1_020L
         assertFalse(debouncer.allow("genre_Sample_0"))
+        fakeNow = 1_160L
+        assertFalse(debouncer.allow("genre_Sample_0"))
 
-        // Legitimate fast tap on DIFFERENT step 1 at +50ms accepted immediately (no lost taps, C16)
-        fakeNow = 1_050L
+        // Accidental double-tap bounce at +20ms even after 16ms recomposition to step 1 is still ignored
+        fakeNow = 1_020L
+        assertFalse(debouncer.allow("genre_Sample_1"))
+
+        // Legitimate fast tap on DIFFERENT step 1 at +150ms (< 200ms) accepted immediately
+        fakeNow = 1_150L
         assertTrue(debouncer.allow("genre_Sample_1"))
 
-        // Tap on SAME step 1 after >= 200ms accepted again
-        fakeNow = 1_250L
+        // Same step 1 within 200ms of 1_150 still ignored; >= 200ms accepted
+        fakeNow = 1_300L
+        assertFalse(debouncer.allow("genre_Sample_1"))
+        fakeNow = 1_350L
         assertTrue(debouncer.allow("genre_Sample_1"))
     }
 }

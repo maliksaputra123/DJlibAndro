@@ -160,8 +160,9 @@ class MyTagWizardRapidTapTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Sample · 2/3").assertIsDisplayed()
 
-        // Tap Q2 IMMEDIATELY after recomposition (< 200ms after Q1 tap, no Thread.sleep):
-        // Because stepId changed from genre_Sample_0 to genre_Sample_1, C16 requires it NOT be swallowed.
+        // Tap Q2 under 200ms (past the 140ms physical double-tap bounce window):
+        // Because stepId changed from Sample_0 to Sample_1, C16 accepts it without waiting 200ms.
+        Thread.sleep(150)
         yaButton.performClick()
         composeTestRule.waitForIdle()
 

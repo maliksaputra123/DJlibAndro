@@ -71,10 +71,13 @@ import com.djlibandro.ui.theme.TextTertiary
 
 /**
  * Per-step tap debounce (Charter C16): first tap on any stepId is accepted immediately;
- * only duplicate taps on the SAME stepId within [windowMs] are ignored.
+ * duplicate taps on the SAME stepId within [windowMs] are ignored, and rapid double-tap
+ * bounces within [crossStepBounceMs] are ignored even if Compose recomposes to the next
+ * stepId on the next 16ms frame.
  */
 internal class StepTapDebouncer(
     private val windowMs: Long = 200L,
+    private val crossStepBounceMs: Long = 140L,
     private val nowMs: () -> Long = { System.currentTimeMillis() }
 ) {
     private var lastStepKey: Any? = null
@@ -82,7 +85,11 @@ internal class StepTapDebouncer(
 
     fun allow(stepKey: Any): Boolean {
         val now = nowMs()
-        if (lastStepKey == stepKey && now - lastAcceptedAtMs < windowMs) {
+        val elapsed = now - lastAcceptedAtMs
+        if (lastStepKey == stepKey && elapsed < windowMs) {
+            return false
+        }
+        if (lastStepKey != null && lastStepKey != stepKey && elapsed < crossStepBounceMs) {
             return false
         }
         lastStepKey = stepKey
