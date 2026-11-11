@@ -4,6 +4,16 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
+## [1.6.0-rc] - 2026-11-11 (Pengerasan Siklus 4)
+
+### Diperbaiki & Diperkeras
+- **Keamanan Jaringan SSRF (`LinkValidator.kt`):** Validasi ketat skema `http/https`, blokir `localhost`/`.local`/`.internal`, parser IPv4 hex/desimal/oktal/shorthand dan IPv6, `SafeDns`, pengecekan ulang setiap hop redirect (maks 5 hop), serta batas baca body 64 KB (`AU-SEC-1`).
+- **Keamanan & Layout Desktop `DJ Crate`:** Penambahan CSP ketat pada `desktop/web/index.html`, guard URL `artworkUrl ^https?://`, batas kedalaman JSON `64`, mutex `SingleInstanceGuard`, deteksi runtime WebView2 ramah, thread lock atomic `state.json`, konfirmasi batch `> 25` link, dan perbaikan CSS responsive viewport 800px (`AU-SEC-1`, `AU-DESK-1`).
+- **Performa Putar & UI Compose:** Pemindahan penyusunan shuffle 10.000 ID ke worker thread `Dispatchers.Default` (`AU-PLAY-1`), isolasi rekomposisi baris Inbox & ekspansi Baseline Profile (`AU-UI-2`), perbaikan Snackbar Undo yang terputus saat memindahkan track terakhir Inbox (`InboxScreen.kt`), dan perbaikan `SettingsScreen.kt` agar toggle `Switch` tetap terlihat pada `fontScale = 1.5f` (`AU-SEAM-1`).
+- **Lokalisasi Error ViewModel & Layanan Playback:** Seluruh error ViewModel diarahkan ke `strings.xml` (`211` entri total, `0` pelanggaran pada `audit_f7_strings.py`, `AU-COPY-2`), `PlaybackService` dikunci `android:exported="false"` (`AU-BUILD-2`), dan pembersihan komentar redundan comment-only (`CM-1`).
+
+---
+
 ## [1.6.0] - 2026-10-30
 
 ### Ditambahkan

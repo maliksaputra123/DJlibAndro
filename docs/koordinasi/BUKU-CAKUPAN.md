@@ -1,149 +1,248 @@
-# BUKU CAKUPAN AUDIT KODE SUMBER (100% ACCOUNTABILITY)
-Tanggal Audit Selesai: 2026-10-29 (Diperbarui Siklus 3: 2026-11-01)
-Status: 100% DITINJAU (Seluruh berkas terdaftar, diaudit, dan diverifikasi)
+# BUKU CAKUPAN AUDIT (Coverage Ledger) - Siklus 4
 
-## Rekonsiliasi Penghitungan Berkas (Ground-Truth Recount vs `git ls-files` — F13)
-
-Tabel katalog produksi di bawah mencatat **111 berkas sumber produksi utama** (terdiri dari 98 berkas Kotlin `app/src/main/java`, 2 aturan XML cadangan, 6 modul Python `desktop/app`, 3 aset web `desktop/web`, dan 2 skrip desktop).
-
-Penghitungan lengkap terhadap seluruh indeks repositori (`git ls-files` pada commit `ad571e1` dan cabang aktif) mencakup **195 berkas kode sumber, skrip, dan markup**:
-- **157 berkas Kotlin (`.kt`)**:
-  - 98 berkas aplikasi produksi (`app/src/main/java`)
-  - 1 berkas seeder debug terisolasi (`app/src/debug/java`)
-  - 4 berkas tes instrumentasi Compose (`app/src/androidTest/java`)
-  - 54 berkas tes unit JVM (`app/src/test/java`)
-- **17 berkas Python (`.py`)**:
-  - 6 modul inti desktop (`desktop/app`)
-  - 9 modul tes desktop (`desktop/tests`)
-  - 2 skrip CLI ekstraksi/pengujian (`scripts/`)
-- **10 berkas XML (`.xml`)**:
-  - 2 AndroidManifest (`app/src/main`, `app/src/debug`)
-  - 2 aturan ekstraksi data/backup (`backup_rules.xml`, `data_extraction_rules.xml`)
-  - 6 berkas resource nilai dan grafis (`strings.xml`, `ic_launcher.xml`, dll)
-- **8 berkas PowerShell (`.ps1`)**:
-  - 5 skrip pengujian ADB aktif (`scripts/uji_adb/`)
-  - 3 skrip build, shortcut, dan packaging desktop (`desktop/package_portable.ps1`, `scripts/desktop/Create-Shortcut.ps1`, dll)
-- **3 berkas Web Frontend Desktop**:
-  - 1 berkas stylesheet CSS (`desktop/web/style.css`)
-  - 1 berkas skrip JavaScript (`desktop/web/app.js`)
-  - 1 berkas markup HTML (`desktop/web/index.html`)
-
-Total: **195 berkas kode/skrip** (ditambah berkas konfigurasi Gradle, skema JSON Room, dan dokumentasi Markdown).
+Tanggal Pembaruan: 2026-11-11
+Baseline Git Pra-DOC-2: `cfabc69` (`341` file terlacak sebelum `DOC-2`; `+5` dokumen audit baru pada `DOC-2` -> `346`, tidak menghitung lock emulator lokal sementara `KUNCI_emulator-*.txt` dan prompt input yang ditangani di `W10`).
+Status: Reconciled terhadap kode aktual di disk pada Siklus 4 (`W8`), menggantikan angka Siklus 3 yang sudah usang (`111`/`195`) dan menghapus semua nama kelas uji fiktif.
 
 ---
 
-## Tabel Katalog Berkas Produksi (111 Berkas)
+## 1. Ringkasan Kuantitatif Sumber Aktif di Disk
 
-| No | File Path | Tanggung Jawab Utama | Dipakai di Produksi? | Diaudit Oleh | Temuan / Remediasi | Pengujian Penutup | Status |
-|---|---|---|---|---|---|---|---|
-| 1 | `﻿./app/src/main/AndroidManifest.xml` | Manifest aplikasi Android, deklarasi izin & services | Ya | A0 / A7 | Izin & PlaybackService terdaftar | `Manual & Instrumentation` | DITINJAU |
-| 2 | `app/src/main/java/com/djlibandro/AppContainer.kt` | Dependency injection manual singleton container | Ya | A0 / A5 | Instansiasi repository & database singleton | `AppContainerTest.kt` | DITINJAU |
-| 3 | `app/src/main/java/com/djlibandro/DjLibAndroApplication.kt` | Inisialisasi aplikasi, Coil 25MB RGB_565 & CrashLogger | Ya | A3 / A5 | Batas alokasi memori & unhandled exception handler | `CrashLoggerTest.kt` | DITINJAU |
-| 4 | `app/src/main/java/com/djlibandro/MainActivity.kt` | Activity utama, host navigasi & edge-to-edge window | Ya | A0 / A2 | Inisialisasi theme & MainNavigation | `NavigationTest.kt` | DITINJAU |
-| 5 | `app/src/main/java/com/djlibandro/Navigation.kt` | Host rute Compose, dialogs, & link intent safety | Ya | A2 / A7 | Toast error recovery pada link luar | `NavigationTest.kt` | DITINJAU |
-| 6 | `app/src/main/java/com/djlibandro/NavigationKeys.kt` | Host rute Compose, dialogs, & link intent safety | Ya | A2 / A7 | Toast error recovery pada link luar | `NavigationTest.kt` | DITINJAU |
-| 7 | `app/src/main/java/com/djlibandro/crash/CrashLogger.kt` | Pencatat crash lokal offline tanpa telemetri eksternal | Ya | A0 / A7 | Rotasi log 64KB & format stacktrace | `CrashLoggerTest.kt` | DITINJAU |
-| 8 | `app/src/main/java/com/djlibandro/crate/DjCrateExporter.kt` | Eksportir format .djcrate JSON UTF-8 via SAF | Ya | A4 / A5 | Sanitasi nama file & serialisasi Unicode 100% | `DjCrateExporterTest.kt` | DITINJAU |
-| 9 | `app/src/main/java/com/djlibandro/data/db/AppDatabase.kt` | Definisi Room database v5 & skema migrasi | Ya | A1 / A5 | Indeks gabungan track_crates & SQLite foreign keys | `MigrationTest.kt` | DITINJAU |
-| 10 | `app/src/main/java/com/djlibandro/data/db/LibraryQueryBuilder.kt` | Penyusun query filtering SQLite dinamis untuk Library | Ya | A1 / A5 | Pencegahan SQL injection via Room SimpleSQLiteQuery | `LibraryQueryBuilderTest.kt` | DITINJAU |
-| 11 | `app/src/main/java/com/djlibandro/data/db/dao/CrateDao.kt` | Data Access Object untuk entitas Crate | Ya | A1 / A5 | Query reactive Flow & transaksi atomic | `DatabaseDaoTest.kt` | DITINJAU |
-| 12 | `app/src/main/java/com/djlibandro/data/db/dao/DownloadCrateDao.kt` | Data Access Object untuk entitas DownloadCrate | Ya | A1 / A5 | Query reactive Flow & transaksi atomic | `DatabaseDaoTest.kt` | DITINJAU |
-| 13 | `app/src/main/java/com/djlibandro/data/db/dao/LinkDao.kt` | Data Access Object untuk entitas Link | Ya | A1 / A5 | Query reactive Flow & transaksi atomic | `DatabaseDaoTest.kt` | DITINJAU |
-| 14 | `app/src/main/java/com/djlibandro/data/db/dao/SettingsDao.kt` | Data Access Object untuk entitas Settings | Ya | A1 / A5 | Query reactive Flow & transaksi atomic | `DatabaseDaoTest.kt` | DITINJAU |
-| 15 | `app/src/main/java/com/djlibandro/data/db/dao/SourceDao.kt` | Data Access Object untuk entitas Source | Ya | A1 / A5 | Query reactive Flow & transaksi atomic | `DatabaseDaoTest.kt` | DITINJAU |
-| 16 | `app/src/main/java/com/djlibandro/data/db/dao/TrackDao.kt` | Data Access Object untuk entitas Track | Ya | A1 / A5 | Query reactive Flow & transaksi atomic | `DatabaseDaoTest.kt` | DITINJAU |
-| 17 | `app/src/main/java/com/djlibandro/data/db/entity/CrateEntity.kt` | Entitas persistensi Room untuk tabel Crate | Ya | A1 / A5 | Immutability & column mapping | `DatabaseDaoTest.kt` | DITINJAU |
-| 18 | `app/src/main/java/com/djlibandro/data/db/entity/CrateTrackCrossRef.kt` | Entitas persistensi Room untuk tabel CrateTrackCrossRef | Ya | A1 / A5 | Immutability & column mapping | `DatabaseDaoTest.kt` | DITINJAU |
-| 19 | `app/src/main/java/com/djlibandro/data/db/entity/DownloadCrateEntity.kt` | Entitas persistensi Room untuk tabel DownloadCrate | Ya | A1 / A5 | Immutability & column mapping | `DatabaseDaoTest.kt` | DITINJAU |
-| 20 | `app/src/main/java/com/djlibandro/data/db/entity/DownloadCrateTrackCrossRef.kt` | Entitas persistensi Room untuk tabel DownloadCrateTrackCrossRef | Ya | A1 / A5 | Immutability & column mapping | `DatabaseDaoTest.kt` | DITINJAU |
-| 21 | `app/src/main/java/com/djlibandro/data/db/entity/LinkEntity.kt` | Entitas persistensi Room untuk tabel Link | Ya | A1 / A5 | Immutability & column mapping | `DatabaseDaoTest.kt` | DITINJAU |
-| 22 | `app/src/main/java/com/djlibandro/data/db/entity/SettingEntity.kt` | Entitas persistensi Room untuk tabel Setting | Ya | A1 / A5 | Immutability & column mapping | `DatabaseDaoTest.kt` | DITINJAU |
-| 23 | `app/src/main/java/com/djlibandro/data/db/entity/SourceEntity.kt` | Entitas persistensi Room untuk tabel Source | Ya | A1 / A5 | Immutability & column mapping | `DatabaseDaoTest.kt` | DITINJAU |
-| 24 | `app/src/main/java/com/djlibandro/data/db/entity/TrackEntity.kt` | Entitas persistensi Room untuk tabel Track | Ya | A1 / A5 | Immutability & column mapping | `DatabaseDaoTest.kt` | DITINJAU |
-| 25 | `app/src/main/java/com/djlibandro/data/db/entity/TrackSourceCrossRef.kt` | Entitas persistensi Room untuk tabel TrackSourceCrossRef | Ya | A1 / A5 | Immutability & column mapping | `DatabaseDaoTest.kt` | DITINJAU |
-| 26 | `app/src/main/java/com/djlibandro/data/db/entity/TrackWithLinks.kt` | Entitas persistensi Room untuk tabel TrackWithLinks | Ya | A1 / A5 | Immutability & column mapping | `DatabaseDaoTest.kt` | DITINJAU |
-| 27 | `app/src/main/java/com/djlibandro/data/links/LinkExtractor.kt` | Ekstraksi & validasi keaktifan link unduhan pihak ketiga | Ya | A1 / A7 | Deteksi link mati, redirect & soft-404 | `LinkExtractorTest.kt` | DITINJAU |
-| 28 | `app/src/main/java/com/djlibandro/data/links/LinkValidator.kt` | Ekstraksi & validasi keaktifan link unduhan pihak ketiga | Ya | A1 / A7 | Deteksi link mati, redirect & soft-404 | `LinkExtractorTest.kt` | DITINJAU |
-| 29 | `app/src/main/java/com/djlibandro/data/repo/DjRepository.kt` | Repository data terpusat, abstraksi DAO & network | Ya | A1 / A5 | Sinkronisasi Room & cache | `DjRepositoryTest.kt` | DITINJAU |
-| 30 | `app/src/main/java/com/djlibandro/data/soundcloud/ArtworkUtils.kt` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 31 | `app/src/main/java/com/djlibandro/data/soundcloud/SoundCloudClient.kt` | Scraper & resolver API SoundCloud tanpa library luar | Ya | A1 / A7 | Ladder parser tanggal & isolasi rate limit 429 | `SoundCloudScannerRobustnessTest.kt` | DITINJAU |
-| 32 | `app/src/main/java/com/djlibandro/data/soundcloud/SoundCloudDto.kt` | Scraper & resolver API SoundCloud tanpa library luar | Ya | A1 / A7 | Ladder parser tanggal & isolasi rate limit 429 | `SoundCloudScannerRobustnessTest.kt` | DITINJAU |
-| 33 | `app/src/main/java/com/djlibandro/data/soundcloud/SoundCloudScanner.kt` | Scraper & resolver API SoundCloud tanpa library luar | Ya | A1 / A7 | Ladder parser tanggal & isolasi rate limit 429 | `SoundCloudScannerRobustnessTest.kt` | DITINJAU |
-| 34 | `app/src/main/java/com/djlibandro/data/soundcloud/SoundCloudUrlHelper.kt` | Scraper & resolver API SoundCloud tanpa library luar | Ya | A1 / A7 | Ladder parser tanggal & isolasi rate limit 429 | `SoundCloudScannerRobustnessTest.kt` | DITINJAU |
-| 35 | `app/src/main/java/com/djlibandro/data/soundcloud/StreamResolver.kt` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 36 | `app/src/main/java/com/djlibandro/mytag/MyTagRules.kt` | Logika wizard penandaan Genre, Energy, Vocal, Status | Ya | A2 / A5 | Snapshot state Compose & rememberSaveable | `MyTagWizardStateTest.kt` | DITINJAU |
-| 37 | `app/src/main/java/com/djlibandro/mytag/MyTagValues.kt` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 38 | `app/src/main/java/com/djlibandro/mytag/TrackTags.kt` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 39 | `app/src/main/java/com/djlibandro/player/AudioPreviewPlayer.kt` | Subsistem pemutar audio Media3 ExoPlayer & foreground service | Ya | A3 / A5 | AudioFocus handling & buffer 1.5s | `AudioPreviewPlayerTest.kt` | DITINJAU |
-| 40 | `app/src/main/java/com/djlibandro/player/DjForwardingPlayer.kt` | Subsistem pemutar audio Media3 ExoPlayer & foreground service | Ya | A3 / A5 | AudioFocus handling & buffer 1.5s | `AudioPreviewPlayerTest.kt` | DITINJAU |
-| 41 | `app/src/main/java/com/djlibandro/player/PlaybackOrder.kt` | Subsistem pemutar audio Media3 ExoPlayer & foreground service | Ya | A3 / A5 | AudioFocus handling & buffer 1.5s | `AudioPreviewPlayerTest.kt` | DITINJAU |
-| 42 | `app/src/main/java/com/djlibandro/player/PlaybackService.kt` | Subsistem pemutar audio Media3 ExoPlayer & foreground service | Ya | A3 / A5 | AudioFocus handling & buffer 1.5s | `AudioPreviewPlayerTest.kt` | DITINJAU |
-| 43 | `app/src/main/java/com/djlibandro/player/TrackPlaybackLauncher.kt` | Subsistem pemutar audio Media3 ExoPlayer & foreground service | Ya | A3 / A5 | AudioFocus handling & buffer 1.5s | `AudioPreviewPlayerTest.kt` | DITINJAU |
-| 44 | `app/src/main/java/com/djlibandro/ui/DjViewModelFactory.kt` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 45 | `app/src/main/java/com/djlibandro/ui/components/AppBottomBar.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 46 | `app/src/main/java/com/djlibandro/ui/components/AppleMusicButton.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 47 | `app/src/main/java/com/djlibandro/ui/components/AppTextButton.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 48 | `app/src/main/java/com/djlibandro/ui/components/ArtworkView.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 49 | `app/src/main/java/com/djlibandro/ui/components/AudioActivityIndicator.kt` | Subsistem pemutar audio Media3 ExoPlayer & foreground service | Ya | A3 / A5 | AudioFocus handling & buffer 1.5s | `AudioPreviewPlayerTest.kt` | DITINJAU |
-| 50 | `app/src/main/java/com/djlibandro/ui/components/BackToTopButton.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 51 | `app/src/main/java/com/djlibandro/ui/components/DominantColors.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 52 | `app/src/main/java/com/djlibandro/ui/components/ElasticSliders.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 53 | `app/src/main/java/com/djlibandro/ui/components/EmptyState.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 54 | `app/src/main/java/com/djlibandro/ui/components/ExpandablePlayer.kt` | Subsistem pemutar audio Media3 ExoPlayer & foreground service | Ya | A3 / A5 | AudioFocus handling & buffer 1.5s | `AudioPreviewPlayerTest.kt` | DITINJAU |
-| 55 | `app/src/main/java/com/djlibandro/ui/components/GradientField.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 56 | `app/src/main/java/com/djlibandro/ui/components/HeaderPill.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 57 | `app/src/main/java/com/djlibandro/ui/components/LargeTitle.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 58 | `app/src/main/java/com/djlibandro/ui/components/LinkStatusInline.kt` | Ekstraksi & validasi keaktifan link unduhan pihak ketiga | Ya | A1 / A7 | Deteksi link mati, redirect & soft-404 | `LinkExtractorTest.kt` | DITINJAU |
-| 59 | `app/src/main/java/com/djlibandro/ui/components/ListInsets.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 60 | `app/src/main/java/com/djlibandro/ui/components/ListStateStore.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 61 | `app/src/main/java/com/djlibandro/ui/components/MiniPlayer.kt` | Subsistem pemutar audio Media3 ExoPlayer & foreground service | Ya | A3 / A5 | AudioFocus handling & buffer 1.5s | `AudioPreviewPlayerTest.kt` | DITINJAU |
-| 62 | `app/src/main/java/com/djlibandro/ui/components/MorphingArtwork.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 63 | `app/src/main/java/com/djlibandro/ui/components/NavBar.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 64 | `app/src/main/java/com/djlibandro/ui/components/PlayerGeometry.kt` | Subsistem pemutar audio Media3 ExoPlayer & foreground service | Ya | A3 / A5 | AudioFocus handling & buffer 1.5s | `AudioPreviewPlayerTest.kt` | DITINJAU |
-| 65 | `app/src/main/java/com/djlibandro/ui/components/PlayerIconButton.kt` | Subsistem pemutar audio Media3 ExoPlayer & foreground service | Ya | A3 / A5 | AudioFocus handling & buffer 1.5s | `AudioPreviewPlayerTest.kt` | DITINJAU |
-| 66 | `app/src/main/java/com/djlibandro/ui/components/SegmentedControl.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 67 | `app/src/main/java/com/djlibandro/ui/components/SelectionBar.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 68 | `app/src/main/java/com/djlibandro/ui/components/SwipeSelectRow.kt` | Komponen gestur swipe-to-select baris lagu Inbox | Ya | A2 / A7 | Root-cause fix B1: pointerInput spring return ke 0f | `SwipeSelectRowTest.kt` | DITINJAU |
-| 69 | `app/src/main/java/com/djlibandro/ui/components/TrackRow.kt` | Komponen antarmuka atomik Jetpack Compose | Ya | A2 / A5 | Touch target >= 48dp & animasi halus | `UiComponentTest.kt` | DITINJAU |
-| 70 | `app/src/main/java/com/djlibandro/ui/crates/AddToCrateDialog.kt` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 71 | `app/src/main/java/com/djlibandro/ui/crates/CrateDetailScreen.kt` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 72 | `app/src/main/java/com/djlibandro/ui/crates/CratesScreen.kt` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 73 | `app/src/main/java/com/djlibandro/ui/crates/CratesViewModel.kt` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 74 | `app/src/main/java/com/djlibandro/ui/inbox/DateFilterBottomSheet.kt` | Layar kurasi Inbox lagu baru SoundCloud | Ya | A2 / A5 | Padding list konstan & AnimatedVisibility bar | `InboxScreenTest.kt` | DITINJAU |
-| 75 | `app/src/main/java/com/djlibandro/ui/inbox/InboxAccountsView.kt` | Layar kurasi Inbox lagu baru SoundCloud | Ya | A2 / A5 | Padding list konstan & AnimatedVisibility bar | `InboxScreenTest.kt` | DITINJAU |
-| 76 | `app/src/main/java/com/djlibandro/ui/inbox/InboxModels.kt` | Layar kurasi Inbox lagu baru SoundCloud | Ya | A2 / A5 | Padding list konstan & AnimatedVisibility bar | `InboxScreenTest.kt` | DITINJAU |
-| 77 | `app/src/main/java/com/djlibandro/ui/inbox/InboxScreen.kt` | Layar kurasi Inbox lagu baru SoundCloud | Ya | A2 / A5 | Padding list konstan & AnimatedVisibility bar | `InboxScreenTest.kt` | DITINJAU |
-| 78 | `app/src/main/java/com/djlibandro/ui/inbox/InboxViewModel.kt` | Layar kurasi Inbox lagu baru SoundCloud | Ya | A2 / A5 | Padding list konstan & AnimatedVisibility bar | `InboxScreenTest.kt` | DITINJAU |
-| 79 | `app/src/main/java/com/djlibandro/ui/library/CrateChipRow.kt` | Layar perpustakaan lagu, krate unduhan & filter | Ya | A2 / A5 | Touch target min 48dp pada chip krate | `LibraryViewModelTest.kt` | DITINJAU |
-| 80 | `app/src/main/java/com/djlibandro/ui/library/CrateDialogs.kt` | Layar perpustakaan lagu, krate unduhan & filter | Ya | A2 / A5 | Touch target min 48dp pada chip krate | `LibraryViewModelTest.kt` | DITINJAU |
-| 81 | `app/src/main/java/com/djlibandro/ui/library/CrateName.kt` | Layar perpustakaan lagu, krate unduhan & filter | Ya | A2 / A5 | Touch target min 48dp pada chip krate | `LibraryViewModelTest.kt` | DITINJAU |
-| 82 | `app/src/main/java/com/djlibandro/ui/library/LibraryScreen.kt` | Layar perpustakaan lagu, krate unduhan & filter | Ya | A2 / A5 | Touch target min 48dp pada chip krate | `LibraryViewModelTest.kt` | DITINJAU |
-| 83 | `app/src/main/java/com/djlibandro/ui/library/LibrarySortOrder.kt` | Layar perpustakaan lagu, krate unduhan & filter | Ya | A2 / A5 | Touch target min 48dp pada chip krate | `LibraryViewModelTest.kt` | DITINJAU |
-| 84 | `app/src/main/java/com/djlibandro/ui/library/LibraryTrackRow.kt` | Layar perpustakaan lagu, krate unduhan & filter | Ya | A2 / A5 | Touch target min 48dp pada chip krate | `LibraryViewModelTest.kt` | DITINJAU |
-| 85 | `app/src/main/java/com/djlibandro/ui/library/LibraryViewModel.kt` | Layar perpustakaan lagu, krate unduhan & filter | Ya | A2 / A5 | Touch target min 48dp pada chip krate | `LibraryViewModelTest.kt` | DITINJAU |
-| 86 | `app/src/main/java/com/djlibandro/ui/mytag/MyTagSheet.kt` | Lembar modal penandaan My Tag rekordbox | Ya | A2 / A7 | Root-cause fix B2: observable state & debounce 200ms | `MyTagSheetTest.kt` | DITINJAU |
-| 87 | `app/src/main/java/com/djlibandro/ui/mytag/TagSummaryRow.kt` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 88 | `app/src/main/java/com/djlibandro/ui/queue/QueueScreen.kt` | Layar antrean lagu untuk didengar dan diberi tag | Ya | A2 / A5 | Expandable mini player & aksi tandai done | `QueueViewModelTest.kt` | DITINJAU |
-| 89 | `app/src/main/java/com/djlibandro/ui/queue/QueueTrackRow.kt` | Layar antrean lagu untuk didengar dan diberi tag | Ya | A2 / A5 | Expandable mini player & aksi tandai done | `QueueViewModelTest.kt` | DITINJAU |
-| 90 | `app/src/main/java/com/djlibandro/ui/queue/QueueViewModel.kt` | Layar antrean lagu untuk didengar dan diberi tag | Ya | A2 / A5 | Expandable mini player & aksi tandai done | `QueueViewModelTest.kt` | DITINJAU |
-| 91 | `app/src/main/java/com/djlibandro/ui/sources/SourcesScreen.kt` | Layar pengelolaan akun sumber SoundCloud | Ya | A1 / A5 | Validasi URL profil & resolusi ID akun | `SourcesViewModelResolveTest.kt` | DITINJAU |
-| 92 | `app/src/main/java/com/djlibandro/ui/sources/SourcesViewModel.kt` | Layar pengelolaan akun sumber SoundCloud | Ya | A1 / A5 | Validasi URL profil & resolusi ID akun | `SourcesViewModelResolveTest.kt` | DITINJAU |
-| 93 | `app/src/main/java/com/djlibandro/ui/theme/Color.kt` | Token desain warna Apple Music dark, tipografi, dimensi | Ya | A2 / A7 | 100% kepatuhan tokens.md & larangan hex acak | `DesignTokensTest.kt` | DITINJAU |
-| 94 | `app/src/main/java/com/djlibandro/ui/theme/Dimens.kt` | Token desain warna Apple Music dark, tipografi, dimensi | Ya | A2 / A7 | 100% kepatuhan tokens.md & larangan hex acak | `DesignTokensTest.kt` | DITINJAU |
-| 95 | `app/src/main/java/com/djlibandro/ui/theme/Shape.kt` | Token desain warna Apple Music dark, tipografi, dimensi | Ya | A2 / A7 | 100% kepatuhan tokens.md & larangan hex acak | `DesignTokensTest.kt` | DITINJAU |
-| 96 | `app/src/main/java/com/djlibandro/ui/theme/Theme.kt` | Token desain warna Apple Music dark, tipografi, dimensi | Ya | A2 / A7 | 100% kepatuhan tokens.md & larangan hex acak | `DesignTokensTest.kt` | DITINJAU |
-| 97 | `app/src/main/java/com/djlibandro/ui/theme/Type.kt` | Token desain warna Apple Music dark, tipografi, dimensi | Ya | A2 / A7 | 100% kepatuhan tokens.md & larangan hex acak | `DesignTokensTest.kt` | DITINJAU |
-| 98 | `app/src/main/java/com/djlibandro/player/ShuffleOrder.kt` | Logika Spotify-style Shuffle bag, artist spread, history stack | Ya | A0 / A5 / A7 | TDD 15 unit test green, performa 10k < 20ms | `ShuffleOrderTest.kt` | DITINJAU |
-| 99 | `app/src/main/java/com/djlibandro/ui/diagnostics/DiagnosticsScreen.kt` | Layar diagnostik crash & sistem lokal offline 7 hari (G3) | Ya | A0 / A7 | Retensi lokal 7 hari, salin, bersihkan log | `CrashLoggerTest.kt` | DITINJAU |
-| 100 | `app/src/main/java/com/djlibandro/ui/settings/SettingsScreen.kt` | Layar pengaturan aplikasi, toggle haptik & diagnostik (G4) | Ya | A2 / A7 | Toggle haptik persisten & token styling | `UiComponentTest.kt` | DITINJAU |
-| 101 | `app/src/main/res/xml/backup_rules.xml` | Aturan backup cloud legacy eksklusi database (G1/Manifest) | Ya | A0 / A7 | Mengecualikan djlibandro.db dari cloud backup | `Lint Vital & Build` | DITINJAU |
-| 102 | `app/src/main/res/xml/data_extraction_rules.xml` | Aturan backup Android 12+ cloud/transfer (G1/Manifest) | Ya | A0 / A7 | Mengecualikan djlibandro.db dari cloud backup | `Lint Vital & Build` | DITINJAU |
-| 103 | `desktop/app/main.py` | Entrypoint desktop pywebview & RPC bridge API | Ya | A4 / A5 | Bridge JS-Python & penanganan WebView2 | `test_api.py` | DITINJAU |
-| 104 | `desktop/app/__init__.py` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 105 | `desktop/app/core/crate_file.py` | Parser & sanitizer format .djcrate desktop | Ya | A4 / A7 | Whitelist regex ID, sanitasi URL & format My Tag | `test_crate_file.py` | DITINJAU |
-| 106 | `desktop/app/core/opener.py` | Pembuka batch tautan unduhan sekuensial dengan jeda | Ya | A4 / A5 | Loop sekuensial, jeda acak & mekanisme stop | `test_opener.py` | DITINJAU |
-| 107 | `desktop/app/core/store.py` | Penyimpanan lokal crate desktop & status opened | Ya | A4 / A7 | Proteksi path traversal 11 vektor & lock thread | `test_store.py` | DITINJAU |
-| 108 | `desktop/app/core/__init__.py` | Modul pendukung kurasi dan penandaan | Ya | A0 / A5 | Diaudit dan memenuhi standar komersial | `Suite Unit Tests` | DITINJAU |
-| 109 | `desktop/web/app.js` | Aset antarmuka web WebView2 (HTML/CSS/JS Apple Music) | Ya | A4 / A2 | Metrik DOM bebas scrollbar, CSS ellipsis R1 | `Appendix A R1 Probe` | DITINJAU |
-| 110 | `desktop/web/index.html` | Aset antarmuka web WebView2 (HTML/CSS/JS Apple Music) | Ya | A4 / A2 | Metrik DOM bebas scrollbar, CSS ellipsis R1 | `Appendix A R1 Probe` | DITINJAU |
-| 111 | `desktop/web/style.css` | Aset antarmuka web WebView2 (HTML/CSS/JS Apple Music) | Ya | A4 / A2 | Metrik DOM bebas scrollbar, CSS ellipsis R1 | `Appendix A R1 Probe` | DITINJAU |
+| Kategori | Jumlah File | Basis Perhitungan |
+| --- | ---: | --- |
+| Kotlin Produksi (`app/src/main/java/**/*.kt`) | 101 | Inventory langsung tree `app/src/main/java` |
+| Android Manifest & Aturan Backup Produksi | 3 | `AndroidManifest.xml`, `backup_rules.xml`, `data_extraction_rules.xml` |
+| Android Sumber Khusus Debug (`app/src/debug/**/*`) | 3 | `app/src/debug/AndroidManifest.xml`, `DatabaseSeeder.kt`, `EmulatorGuard.kt` |
+| Android Resources (`app/src/main/res/**/*`) | 18 | `strings.xml` (`211` entries), `themes.xml`, `xml/*`, mipmap & drawable |
+| Desktop Python Inti (`desktop/app/**/*.py`) | 6 | Inventory langsung `desktop/app` |
+| Desktop Web UI (`desktop/web/*`) | 3 | `index.html`, `app.js`, `style.css` |
+| Skrip Build & Utilitas (`scripts/**/*` + `desktop/*.ps1`) | 26 | `24` file di bawah `scripts/` + `desktop/build.ps1`, `desktop/package_portable.ps1` |
+| JVM Unit Test (`app/src/test/java/**/*Test.kt`) | 56 | `56` kelas test (+ `FakeAudioPlayer.kt` helper & `sample.djcrate` fixture) = `401` kasus |
+| Android Instrumented Test (`app/src/androidTest/java/**/*Test.kt`) | 8 | `8` kelas test Android (`24` kasus aktif di `AVD-J7` & `AVD-36`) |
+| Desktop Python Unit/Seam Test (`desktop/tests/test_*.py`) | 6 | `6` modul `unittest` (`62` kasus: `61` lulus, `1` diskip kondisional `test_t5_tagged_if_available`) + `run_e2e_openall.py` + `5` fixture `.djcrate` |
+
+Aturan Kejujuran:
+- Seluruh kelas test yang disebut di dokumen ini ada secara nyata di `app/src/test`, `app/src/androidTest`, atau `desktop/tests`.
+- Uji release fisik pada `PHY-J7` (`3300dae0968f937b`) ditandai `PENDING-PHY` (`C30`) selama perangkat fisik tidak tersambung.
+
+---
+
+## 2. Katalog Lengkap Kotlin Produksi (`app/src/main/java` - 101 File)
+
+### 2.1 Root, Navigasi, Crash & Export (`7` file)
+
+| File | Baris | Simbol Utama / Peran | Cakupan Test Terdekat | Catatan Review |
+| --- | ---: | --- | --- | --- |
+| `com/djlibandro/AppContainer.kt` | 82 | `interface AppContainer`, `DefaultAppContainer` DI manual (`OkHttpClient`, `AppDatabase`, `SoundCloudClient`, `DjRepository`, `AudioPreviewPlayer`, `StreamResolver`) | `AppContainerTest`, `VerticalSeamI1ToI8Test` | Satu sumber DI tanpa framework eksternal; aman dari siklus |
+| `com/djlibandro/DjLibAndroApplication.kt` | 62 | `class DjLibAndroApplication`, uncaught crash handler & Coil `ImageLoaderFactory` | `CrashLoggerTest` | Menginisialisasi crash logger sebelum UI aktif; debug seeder terpisah |
+| `com/djlibandro/MainActivity.kt` | 47 | `class MainActivity`, edge-to-edge system bars & Compose host | `MainScreenTest`, `VerticalSeamInstrumentedTest` | Menggunakan `DjLibAndroApplication.container`; minim logika UI |
+| `com/djlibandro/Navigation.kt` | 329 | `MainNavigation`, Navigation3 back stack per tab, `ExpandablePlayer`, snackbar global & `CompositionLocalProvider` | `MainScreenTest`, `VerticalSeamInstrumentedTest`, `PageBoundaryPlaybackTest` | State backstack per-tab dijaga agar scroll tidak reset saat ganti tab |
+| `com/djlibandro/NavigationKeys.kt` | 25 | `sealed interface AppNavKey` (`HomeNavKey`, `SourcesNavKey`, `CratesNavKey`, `CrateDetailNavKey`, `SettingsNavKey`, `DiagnosticsNavKey`) | `MainScreenTest` | Key Navigation3 tipe-aman dan ringkas |
+| `com/djlibandro/crash/CrashLogger.kt` | 159 | `object CrashLogger`, penulisan & rotasi log crash maks `64 KB` ke `filesDir/crash` | `CrashLoggerTest` | Redaksi/rotasi berjalan; tetap perhatikan batas disk saat loop crash |
+| `com/djlibandro/crate/DjCrateExporter.kt` | 157 | `DjCrateFile`, serialisasi JSON `.djcrate` skema v1 (format kontrak I9 Android-Desktop) | `DjCrateExporterTest`, `VerticalSeamI1ToI8Test` | Kontrak sinkron dengan `desktop/app/core/crate_file.py` |
+
+### 2.2 Data Layer: Database, DAO, Entity, Links, Repo & SoundCloud (`27` file)
+
+| File | Baris | Simbol Utama / Peran | Cakupan Test Terdekat | Catatan Review |
+| --- | ---: | --- | --- | --- |
+| `data/db/AppDatabase.kt` | 135 | `@Database` Room v5 (`8` entitas + `settings`), `MIGRATION_1_2`..`MIGRATION_4_5` | `RoomDatabaseTest`, `Migration1To2Test`, `Migration2To3Test`, `Migration3To4Test`, `Migration4To5Test` | Semua migrasi v1->v5 diuji per segmen dan via `v1.5.0 -> v1.6.0` |
+| `data/db/LibraryQueryBuilder.kt` | 48 | `object LibraryQueryBuilder`, `escapeLikeToken`, SQL filter & sort terparameter | `LibraryQueryBuilderTest`, `PagingParityTest` | Escaping LIKE aman terhadap karakter `%`, `_`, `\` |
+| `data/db/dao/CrateDao.kt` | 70 | `@Dao interface CrateDao`, CRUD crate & cross-ref urutan track | `RoomDatabaseTest`, `CratesViewModelTest` | Query terindeks pada `crateId` & `trackId` |
+| `data/db/dao/DownloadCrateDao.kt` | 74 | `DownloadCrateWithCount`, `@Dao DownloadCrateDao` | `RoomDatabaseTest`, `DjCrateExporterTest` | Mengelompokkan link unduhan aktif untuk ekspor crate |
+| `data/db/dao/LinkDao.kt` | 37 | `@Dao interface LinkDao`, status tautan (`alive`/`dead`/`blocked`/`error`/`unchecked`) | `RoomDatabaseTest`, `LinkStatusInlineTest`, `VerticalSeamI1ToI8Test` | Mendukung update status hasil `LinkValidator` |
+| `data/db/dao/SettingsDao.kt` | 24 | `@Dao interface SettingsDao`, key-value preferensi (`haptics_enabled`, `client_id`) | `RoomDatabaseTest`, `VerticalSeamI1ToI8Test` | Sederhana; akses lewat `Flow` dan `suspend` |
+| `data/db/dao/SourceDao.kt` | 64 | `@Dao interface SourceDao`, sumber SoundCloud & toggle aktif | `SourceDeletionTest`, `RoomDatabaseTest`, `SourcesViewModelResolveTest` | `deleteSourceWithOrphanCleanup` menjaga integritas FK |
+| `data/db/dao/TrackDao.kt` | 267 | `@Dao interface TrackDao`, query state (`inbox`/`queue`/`library`), `PagingSource`, bulk updates | `PagingParityTest`, `LargeLibraryLoadTest`, `SourceDeletionTest`, `RoomDatabaseTest` | Mendukung paging & raw SQL terparameter lewat `LibraryQueryBuilder` |
+| `data/db/entity/CrateEntity.kt` | 22 | `@Entity CrateEntity` | `RoomDatabaseTest`, `CratesViewModelTest` | Nama crate dikunci maks 40 karakter di UI/ViewModel |
+| `data/db/entity/CrateTrackCrossRef.kt` | 39 | `@Entity CrateTrackCrossRef`, FK CASCADE ke `crates` & `tracks` | `RoomDatabaseTest` | Menjaga relasi many-to-many crate dan track |
+| `data/db/entity/DownloadCrateEntity.kt` | 14 | `@Entity DownloadCrateEntity`, UUID unik | `RoomDatabaseTest`, `DjCrateExporterTest` | Entitas riwayat ekspor crate |
+| `data/db/entity/DownloadCrateTrackCrossRef.kt` | 21 | `@Entity DownloadCrateTrackCrossRef` | `RoomDatabaseTest` | Relasi histori ekspor track |
+| `data/db/entity/LinkEntity.kt` | 51 | `@Entity LinkEntity`, URL, kategori, `status`, `checkedAt`, `httpCode` | `RoomDatabaseTest`, `LinkValidatorTest`, `TrackWithLinksTest` | Menyimpan hasil validasi tautan |
+| `data/db/entity/SettingEntity.kt` | 12 | `@Entity SettingEntity` | `RoomDatabaseTest` | Tabel pasangan `key`/`value` |
+| `data/db/entity/SourceEntity.kt` | 41 | `@Entity SourceEntity`, `scId`, `isPlaylist`, `permalinkUrl` | `SourceDeletionTest`, `SoundCloudScannerTest` | Menyimpan akun/playlist sumber |
+| `data/db/entity/TrackEntity.kt` | 82 | `@Entity TrackEntity`, metadata SoundCloud + field MyTag & `state` | `RoomDatabaseTest`, `TrackWithLinksTest`, `LargeLibraryLoadTest` | Skema inti untuk Inbox, Queue, dan Library |
+| `data/db/entity/TrackSourceCrossRef.kt` | 40 | `@Entity TrackSourceCrossRef`, FK CASCADE | `SourceDeletionTest` | Menjaga pelacakan asal sumber saat satu akun dihapus |
+| `data/db/entity/TrackWithLinks.kt` | 29 | `data class TrackWithLinks`, `isDownloadLinkActive` | `TrackWithLinksTest`, `LinkDisplayStateTest` | Agregasi track dan daftar link |
+| `data/links/LinkExtractor.kt` | 175 | `class LinkExtractor`, regex URL, sanitasi tanda baca, klasifikasi link unduhan vs sosial | `LinkExtractorTest` | Memisahkan tautan download potensial dari profil/sosial |
+| `data/links/LinkValidator.kt` | 535 | `class LinkValidator`, proteksi SSRF (`isBlockedIpLiteral`, `DnsResolver`, non-redirect + revalidasi hop) | `LinkValidatorTest`, `LinkValidatorOfflineTest`, `LinkValidatorSecurityTest` | Diperkeras di W7 terhadap DNS rebinding, IP privat, dan skema non-HTTP(S) |
+| `data/repo/DjRepository.kt` | 297 | `class DjRepository`, fasad transaksi DB Inbox/Queue/Library/Crates/Settings | `VerticalSeamI1ToI8Test`, `PagingParityTest`, `SourceDeletionTest`, `InboxViewModelTest`, `QueueViewModelTest`, `LibraryViewModelTest` | `CM-1` merapikan komentar usang tanpa mengubah logika transaksi |
+| `data/soundcloud/ArtworkUtils.kt` | 25 | `toThumbnailUrl`, `toLargeArtworkUrl` regex varian ukuran artwork SoundCloud | `ArtworkUtilsTest` | Transformasi murni URL gambar SoundCloud |
+| `data/soundcloud/SoundCloudClient.kt` | 333 | `class SoundCloudClient`, resolusi user/playlist/tracks + rotasi `client_id` + rate limit | `SoundCloudClientTest`, `SoundCloudClientRobustnessTest`, `SoundCloudFriendlyErrorTest`, `VerticalSeamI1ToI8Test` | Menggunakan `SoundCloudClient.friendlyError` dengan token terstruktur untuk ViewModel |
+| `data/soundcloud/SoundCloudDto.kt` | 198 | `soundCloudJson`, `SafeResolveTrackListSerializer`, DTO JSON `kotlinx.serialization` | `SoundCloudClientTest`, `SoundCloudClientRobustnessTest` | `SafeResolveTrackListSerializer` tahan terhadap item playlist parsial/rusak |
+| `data/soundcloud/SoundCloudScanner.kt` | 490 | `class SoundCloudScanner`, orkestrasi pemindaian bertahap sumber aktif & persistensi incremental | `SoundCloudScannerTest`, `SoundCloudScannerRobustnessTest`, `VerticalSeamI1ToI8Test` | Menggunakan `SoundCloudScanner.friendlyError`; progress state via `StateFlow` |
+| `data/soundcloud/SoundCloudUrlHelper.kt` | 81 | `object SoundCloudUrlHelper`, `sanitizeUrl`, `isPersonalYouUrl`, normalisasi URL SoundCloud | `SoundCloudUrlHelperTest`, `SourcesViewModelResolveTest` | Menolak tautan `/you/` personal yang tidak bisa di-resolve publik |
+| `data/soundcloud/StreamResolver.kt` | 114 | `class StreamResolver`, `StreamResolutionResult`, resolusi HLS/progressive stream | `StreamResolverTest`, `TrackPlaybackLauncherTest` | `CM-1` membersihkan komentar usang; caching + fallback aman |
+
+### 2.3 MyTag & Audio Player / Service Layer (`12` file)
+
+| File | Baris | Simbol Utama / Peran | Cakupan Test Terdekat | Catatan Review |
+| --- | ---: | --- | --- | --- |
+| `mytag/MyTagRules.kt` | 295 | `GenreRule`, wizard keputusan berbasis pertanyaan genre, `minYes` & fallback | `MyTagRulesTest`, `MyTagWizardStateTest` | Aturan domain DJ tanpa ketergantungan UI |
+| `mytag/MyTagValues.kt` | 42 | `object MyTagValues`, konstanta `GENRES`, `ENERGIES`, `VOCALS`, `STATUSES` | `MyTagValuesTest` | Sumber daftar tag baku UI & filter |
+| `mytag/TrackTags.kt` | 8 | `data class TrackTags` | `MyTagValuesTest` | Model nilai tag ringkas per track |
+| `player/AudioPreviewPlayer.kt` | 395 | `AudioPlayer`, `AudioPreviewPlayer`, wrapper Media3 `ExoPlayer` + fallback progresif | `AudioPreviewPlayerTest`, `PlaybackControllerTest` | Mengelola `PlayerState`, play/pause, seek, error ramah pengguna |
+| `player/DjForwardingPlayer.kt` | 69 | `class DjForwardingPlayer`, `ForwardingSimpleBasePlayer` untuk kontrol next/prev/shuffle di notifikasi | `PlaybackServiceControlsTest` | Sinkronisasi state shuffle ke sistem MediaSession |
+| `player/PlaybackContext.kt` | 271 | `PlaybackContextType`, `PlaybackController`, antrean & reshuffle non-blocking di `Dispatchers.Default` | `PlaybackControllerTest`, `PageBoundaryPlaybackTest`, `PlaybackShuffleInstrumentedTest` | Diperbaiki pada W2/AU-PLAY-1 agar shuffle 10k track tidak memblok main thread |
+| `player/PlaybackOrder.kt` | 28 | `nextPlayIndex`, `previousPlayIndex` | `PlaybackOrderTest` | Perhitungan indeks murni & bebas mutasi |
+| `player/PlaybackService.kt` | 151 | `class PlaybackService : MediaSessionService`, layanan foreground playback | `PlaybackServiceTest`, `PlaybackServiceControlsTest` | `AndroidManifest.xml` sudah `exported="false"` (AU-BUILD-2) |
+| `player/ShuffleOrder.kt` | 290 | `class ShuffleOrder`, `PreparedBag`, Fisher-Yates bag anti-pengulangan berdekatan | `ShuffleOrderTest`, `PlaybackShuffleInstrumentedTest` | Mendukung pembagian snapshot `PreparedBag` agar aman lintas thread |
+| `player/TrackPlaybackLauncher.kt` | 41 | `class TrackPlaybackLauncher`, pembatalan job resolusi sebelumnya sebelum memutar track baru | `TrackPlaybackLauncherTest`, `PageBoundaryPlaybackTest` | Mencegah race condition saat tap cepat berpindah track |
+
+### 2.4 UI Screens, ViewModels, Components & Theme (`55` file)
+
+| File | Baris | Simbol Utama / Peran | Cakupan Test Terdekat | Catatan Review |
+| --- | ---: | --- | --- | --- |
+| `ui/DjViewModelFactory.kt` | 69 | `class DjViewModelFactory` | `DjViewModelFactoryTest` | Factory tanpa reflection untuk 5 ViewModel utama |
+| `ui/components/AppBottomBar.kt` | 130 | `enum AppTab`, `AppBottomBar` | `MainScreenTest` | Bar navigasi 4 tab mengikuti token Apple Music gelap |
+| `ui/components/AppTextButton.kt` | 128 | `AppTextButton`, tombol teks konsisten dengan touch target memadai | `DesignTokensTest`, `InboxRecompositionTest` | Menggunakan warna & tipografi tema |
+| `ui/components/AppleMusicButton.kt` | 94 | `AppleMusicButton`, tombol kapsul aksen dengan animasi tekan | `DesignTokensTest` | Digunakan untuk aksi primer |
+| `ui/components/ArtworkView.kt` | 97 | `ArtworkView`, loader Coil dengan placeholder gelap & corner radius token | `ArtworkUtilsTest`, `InboxRecompositionTest` | Menghindari flicker dengan ukuran request eksplisit |
+| `ui/components/AudioActivityIndicator.kt` | 95 | `AudioActivityIndicator`, bar animasi equalizer responsif lifecycle `RESUMED` | `MainScreenTest` | Berhenti menganimasikan saat layar background untuk hemat baterai |
+| `ui/components/BackToTopButton.kt` | 75 | `BackToTopButton` | `MainScreenTest` | Muncul kondisional saat list digulir jauh |
+| `ui/components/ComposeDebugObserver.kt` | 9 | `LocalRecompositionObserver` | `InboxRecompositionTest` | CompositionLocal ringan (no-op di jalur produksi) |
+| `ui/components/DominantColors.kt` | 202 | `object DominantColors`, `Lab`, `deltaECIE94` + LRU cache 30 item | `DominantColorsTest` | Ekstraksi palet warna artwork untuk latar gradien player |
+| `ui/components/ElasticSliders.kt` | 280 | `ElasticPlaybackSlider`, slider elastis drag & scrub posisi lagu | `ElasticSlidersTest`, `PlayerGeometryTest` | Mengisolasi state scrub dari playback tick agar smooth |
+| `ui/components/EmptyState.kt` | 88 | `EmptyState`, status kosong seragam untuk Inbox/Queue/Library/Crates | `MainScreenTest` | Semua copy dipindah ke `strings.xml` |
+| `ui/components/ExpandablePlayer.kt` | 1022 | `ExpandablePlayer`, transisi morphing mini->full player, gradien, lyric/kontrol & download | `PlayerGeometryTest`, `PlayerTransitionMathTest`, `PlaybackShuffleInstrumentedTest` | File terbesar; layar interaktif penuh dengan sheet metadata & kontrol gesture |
+| `ui/components/GradientField.kt` | 292 | `GradientPoint`, `ensureGradientColors`, `computeGradientPixels` | `GradientCrossfadeTest` | Perhitungan gradien berbiaya terukur & crossfade halus |
+| `ui/components/HeaderPill.kt` | 55 | `HeaderPill` | `LargeTitleTest` | Pill header seragam lintas tab |
+| `ui/components/LargeTitle.kt` | 56 | `LargeTitle`, `largeTitleCollapse` | `LargeTitleTest` | Animasi collapse judul gaya iOS |
+| `ui/components/LinkStatusInline.kt` | 199 | `enum LinkDisplayState`, `linkDisplayState`, badge status inline link | `LinkDisplayStateTest`, `LinkStatusInlineTest`, `VerticalSeamI1ToI8Test` | Konsisten dengan warna status `ALIVE`/`DEAD`/`CHECKING` |
+| `ui/components/ListInsets.kt` | 7 | `LocalListBottomInset`, `LocalHapticsEnabled` | `VerticalSeamInstrumentedTest` | Memberikan ruang bawah bagi `MiniPlayer` dan bar bawah |
+| `ui/components/ListStateStore.kt` | 12 | `class ListStateStore<K>` | `ListStateStoreTest` | Menjaga `LazyListState` per kunci sub-filter |
+| `ui/components/MiniPlayer.kt` | 190 | `MiniPlayer`, bilah pemutar mengambang bawah | `MainScreenTest`, `PlaybackShuffleInstrumentedTest` | Terkait langsung dengan `ExpandablePlayer` |
+| `ui/components/MorphingArtwork.kt` | 116 | `artworkLargeRequest`, `MorphingArtwork` | `PlayerGeometryTest` | Menyelaraskan transisi gambar thumb ke artwork besar |
+| `ui/components/NavBar.kt` | 114 | `NavBar` | `LargeTitleTest` | Top bar translucent dengan hairline divider |
+| `ui/components/PlayerGeometry.kt` | 221 | `playerDownloadLinks`, `shouldMoveToQueueOnDownload`, `PlayerFrame` | `PlayerGeometryTest`, `PlayerTransitionMathTest` | Logika murni geometri dan perilaku tombol download |
+| `ui/components/PlayerIconButton.kt` | 94 | `PlayerIconButton` | `PlayerGeometryTest` | Touch target min 48dp untuk kontrol media |
+| `ui/components/SegmentedControl.kt` | 85 | `SegmentedControl` | `MainScreenTest` | Switch segmen filter Tracks vs Accounts / tag |
+| `ui/components/SelectionBar.kt` | 135 | `SelectionBar` | `VerticalSeamInstrumentedTest` | Bar multi-seleksi mengambang di atas daftar |
+| `ui/components/SwipeSelectRow.kt` | 153 | `SwipeSelectRow`, swipe horizontal dengan threshold & haptic opt-in | `SwipeSelectRowTest` | Mengisolasi modifier gesture dari sel konten |
+| `ui/components/TrackRow.kt` | 458 | `TrackRow`, item standar Inbox/detail dengan artwork, judul, badge link & preview | `InboxRecompositionTest`, `SwipeSelectRowTest` | W1 meredam recomposition berlebih lewat lambda stabil & key |
+| `ui/crates/AddToCrateDialog.kt` | 218 | `AddToCrateSelectionDialog`, `CreateCrateAndAddDialog` | `CratesViewModelTest`, `CrateNameLimitTest` | Batas 40 karakter nama crate diterapkan di dialog |
+| `ui/crates/CrateDetailScreen.kt` | 400 | `CrateDetailScreen`, detail crate, sortir/hapus track, ekspor `.djcrate` | `CratesViewModelTest`, `DjCrateExporterTest` | Memicu Share Sheet Android untuk kontrak I9 |
+| `ui/crates/CratesScreen.kt` | 257 | `CratesScreen`, daftar crate + jumlah track & stempel waktu | `CratesViewModelTest`, `MainScreenTest` | Menggunakan `pluralStringResource(R.plurals.track_count)` |
+| `ui/crates/CratesViewModel.kt` | 157 | `class CratesViewModel`, CRUD crate, `exportCrateToFile` | `CratesViewModelTest`, `VerticalSeamI1ToI8Test` | Meneruskan error ramah ke UI lewat `strings.xml` |
+| `ui/diagnostics/DiagnosticsScreen.kt` | 184 | `DiagnosticsScreen`, penampil crash log & tombol salin/bersihkan | `CrashLoggerTest`, `MainScreenTest` | Membantu debugging offline tanpa ADB |
+| `ui/inbox/DateFilterBottomSheet.kt` | 224 | `DateFilterBottomSheet`, preset rentang tanggal + Material3 `DateRangePicker` | `InboxViewModelTest` | Sheet tanggal kustom untuk filter Inbox |
+| `ui/inbox/InboxAccountsView.kt` | 204 | `InboxAccountsView`, tab Accounts di Inbox & pemindaian per sumber | `InboxViewModelTest`, `MainScreenTest` | Menampilkan status aktif dan jumlah track per akun |
+| `ui/inbox/InboxModels.kt` | 137 | `sealed class DateFilter`, enum tab & model ringkasan Inbox | `InboxViewModelTest` | Model terstruktur untuk filter tanggal dan tab |
+| `ui/inbox/InboxScreen.kt` | 692 | `InboxScreen`, daftar Inbox, filter, scan, multi-seleksi, Undo snackbar | `InboxRecompositionTest`, `VerticalSeamInstrumentedTest`, `InboxViewModelTest` | W6 memindahkan `coroutineScope` ke `InboxScreen` agar Undo bulk move tetap muncul saat list kosong |
+| `ui/inbox/InboxViewModel.kt` | 321 | `class InboxViewModel`, filter, bulk move/delete + restore, pemindaian SC | `InboxViewModelTest`, `VerticalSeamI1ToI8Test` | Error jaringan terstruktur di W4 memakai resource ID lokal |
+| `ui/library/CrateChipRow.kt` | 167 | `CrateChipRow`, deretan filter chip crate horizontal di Library | `LibraryViewModelTest` | Chip `All` plus crate pengguna |
+| `ui/library/CrateDialogs.kt` | 500 | `CreateCrateDialog`, `RenameCrateDialog`, dialog tambah/kelola crate dari Library | `CrateNameLimitTest`, `LibraryViewModelTest` | Menjaga panjang nama & validasi kosong |
+| `ui/library/CrateName.kt` | 12 | `CRATE_NAME_MAX_LENGTH = 40`, `capCrateName` | `CrateNameLimitTest` | Konstanta tunggal batas nama crate |
+| `ui/library/LibraryScreen.kt` | 417 | `LibraryScreen`, `LazyPagingItems`, search bar, chip filter & MyTag | `PagingParityTest`, `LibraryViewModelTest`, `MainScreenTest` | Terintegrasi `Paging 3` untuk ribuan track tanpa lag |
+| `ui/library/LibrarySortOrder.kt` | 10 | `enum class LibrarySortOrder` | `LibraryQueryBuilderTest`, `LibraryViewModelTest` | Enum opsi urutan Library dengan label `@StringRes` |
+| `ui/library/LibraryTrackRow.kt` | 263 | `LibraryTrackRow`, tampilan tag ringkas & status link di Library | `TagSummaryRowTest`, `InboxRecompositionTest` | Dioptimalkan agar scroll panjang tetap hemat recomposition |
+| `ui/library/LibraryViewModel.kt` | 296 | `class LibraryViewModel`, `pagedTracks` flow, search debounce, filter crate & MyTag | `LibraryViewModelTest`, `PagingParityTest`, `VerticalSeamI1ToI8Test` | W4 melokalisasi pesan error validasi link |
+| `ui/mytag/MyTagSheet.kt` | 979 | `MyTagSheet`, wizard multi-langkah + picker manual tag DJ | `MyTagWizardRapidTapTest`, `MyTagWizardStateTest`, `MyTagRulesTest` | Wizard rapid-tap aman dari double-submit; catatan teks bahasa wizard di `KM-01` |
+| `ui/mytag/TagSummaryRow.kt` | 74 | `formatTagSummary`, `TagSummaryRow` | `TagSummaryRowTest` | Menampilkan ringkasan Genre, Energy, Vocal, Status secara ringkas |
+| `ui/queue/QueueScreen.kt` | 404 | `QueueScreen`, antrean unduhan, validasi link, aksi MyTag & Archive | `QueueViewModelTest`, `VerticalSeamInstrumentedTest` | Menjalankan alur antrean menuju Library setelah tagged |
+| `ui/queue/QueueTrackRow.kt` | 562 | `QueueTrackRow`, kartu track Queue dengan daftar tautan & tombol status | `LinkStatusInlineTest`, `QueueViewModelTest` | Memisahkan state pengecekan link dari baris lain |
+| `ui/queue/QueueViewModel.kt` | 233 | `class QueueViewModel`, operasi Queue -> Library, validasi tautan & MyTag | `QueueViewModelTest`, `VerticalSeamI1ToI8Test` | Pesan error resolusi stream terstruktur di W4 |
+| `ui/settings/SettingsScreen.kt` | 262 | `SettingsScreen`, Haptics toggle, Diagnostics link, versi aplikasi | `VerticalSeamInstrumentedTest` | W6 menambahkan `.verticalScroll` & `weight(1f)` agar aman di `fontScale=1.5f`; `CM-1` merapikan komentar |
+| `ui/sources/SourcesScreen.kt` | 574 | `SourcesScreen`, kelola akun/playlist SoundCloud, resolve URL & tambah sumber | `SourcesViewModelResolveTest`, `MainScreenTest` | Menolak URL `/you/` & menuntun pengguna memperbaiki format |
+| `ui/sources/SourcesViewModel.kt` | 146 | `SourceWithCount`, `SourcesViewModel` | `SourcesViewModelResolveTest`, `SourceDeletionTest`, `VerticalSeamI1ToI8Test` | Error resolusi memakai resource string di W4 |
+| `ui/theme/Color.kt` | 39 | Palet gelap (`BgBlack`, `SurfaceDark`, `SurfaceRaised`, `SurfaceCard`, aksen Apple Music) | `DesignTokensTest` | Selaras dengan `docs/design/tokens.md` |
+| `ui/theme/Dimens.kt` | 35 | Dimensi `ScreenHeaderHeight`, `HeaderPillHeight`, jarak standar | `DesignTokensTest` | Token layout baku |
+| `ui/theme/Shape.kt` | 27 | `RadiusSm`, `RadiusMd`, `RadiusLg`, `RadiusPill` | `DesignTokensTest` | Konsistensi radius kartu & pill |
+| `ui/theme/Theme.kt` | 58 | `DjlibandroTheme`, skema gelap tunggal | `DesignTokensTest` | Tidak menyediakan tema terang untuk menjaga kontras gelap DJ booth |
+| `ui/theme/Type.kt` | 117 | `DjlibandroTypography`, skala `LargeTitle`, `NavTitle`, `SectionTitle` | `DesignTokensTest` | Mendukung dynamic font scaling |
+
+---
+
+## 3. Android Manifest, Backup Rules & Debug-Only Files (`6` File)
+
+| File | Baris | Peran | Verifikasi / Status |
+| --- | ---: | --- | --- |
+| `app/src/main/AndroidManifest.xml` | 42 | Izin `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `POST_NOTIFICATIONS`; deklarasi `MainActivity` & `PlaybackService` (`android:exported="false"`) | Lulus lint & install/upgrade API 27 & API 36 (`AU-BUILD-2`) |
+| `app/src/main/res/xml/backup_rules.xml` | 7 | Mengecualikan shared_prefs & file sensitif/cache yang tidak perlu di-backup Android Auto Backup (< API 31) | Diperiksa manual W8 |
+| `app/src/main/res/xml/data_extraction_rules.xml` | 15 | Aturan cloud-backup & device-transfer (>= API 31) | Diperiksa manual W8 |
+| `app/src/debug/AndroidManifest.xml` | 8 | Merge khusus varian debug | Tidak masuk ke build release |
+| `app/src/debug/java/com/djlibandro/debug/DatabaseSeeder.kt` | - | Seeder skenario uji di build debug | `EmulatorGuardTest`; diverifikasi tidak masuk release DEX |
+| `app/src/debug/java/com/djlibandro/debug/EmulatorGuard.kt` | - | Penanda pengaman saat berjalan di emulator pada varian debug | `EmulatorGuardTest`, `EmulatorGuardEmpiricalChallengeTest` |
+
+---
+
+## 4. Desktop Application: Python Core & Web UI (`9` File)
+
+### 4.1 `desktop/app/**/*.py` (`6` File)
+
+| File | Baris | Simbol / Peran | Cakupan Test Terdekat | Catatan Review |
+| --- | ---: | --- | --- | --- |
+| `desktop/app/__init__.py` | 2 | Penanda paket Python `desktop.app` | `test_api.py` | Kosong/minimal |
+| `desktop/app/core/__init__.py` | 1 | Penanda paket `desktop.app.core` | `test_crate_file.py` | Kosong/minimal |
+| `desktop/app/core/crate_file.py` | 300 | Parser & validator skema `.djcrate` (`parse_djcrate`, validasi URL & skema JSON) | `test_crate_file.py`, `test_security_w7.py`, `test_seams_i9_i10.py` | Menolak host non-HTTP(S) / IP berbahaya sebelum diteruskan ke UI & opener |
+| `desktop/app/core/opener.py` | 106 | Peluncur link aman (`open_url` via Windows Shell / webbrowser dengan allowlist skema & proteksi argumen) | `test_opener.py`, `test_security_w7.py`, `test_seams_i9_i10.py` | Memblok skema `file://`, `javascript:`, `cmd:`, atau argumen injeksi |
+| `desktop/app/core/store.py` | 294 | Penyimpanan lokal state crate/status unduhan JSON atomic write (`%LOCALAPPDATA%` / mode portabel) | `test_store.py`, `test_security_w7.py`, `test_seams_i9_i10.py` | Atomic write + toleransi file korup diperkeras di W7 |
+| `desktop/app/main.py` | 448 | Host `pywebview`, API JS-Python (`Api`), CSP, penolakan dev tools & pengelola portabel | `test_api.py`, `test_security_w7.py`, `test_seams_i9_i10.py` | Seluruh endpoint API dipantau oleh `test_security_w7.py` & `test_seams_i9_i10.py` |
+
+### 4.2 `desktop/web/*` (`3` File)
+
+| File | Baris | Peran | Cakupan Test Terdekat | Catatan Review |
+| --- | ---: | --- | --- | --- |
+| `desktop/web/index.html` | 56 | Dokumen tunggal UI crate desktop dengan meta CSP | `test_security_w7.py`, `test_seams_i9_i10.py` | Audit statis K4 lulus |
+| `desktop/web/app.js` | 723 | State UI, filter, progress download & pemanggilan `pywebview.api`; DOM rendering bebas `innerHTML` tidak aman | `test_security_w7.py`, `test_seams_i9_i10.py` | W7 menghilangkan sink XSS; `CM-1` merapikan komentar |
+| `desktop/web/style.css` | 521 | Gaya gelap Apple-like selaras Android, perbaikan responsif lebar `800px` di W11 | `test_seams_i9_i10.py`, inspeksi metrik `w11_ui_metrics.json` (`0` overflow di `800px`..`1440px`) | 1 catatan minor W11 (`sidebar` 232px sedikit di bawah 240px) dicatat di `METRICS.md` |
+
+---
+
+## 5. Skrip Build, Verifikasi & Utilitas (`26` File)
+
+### 5.1 Skrip Aktif Inti & Build (`8` file)
+
+| File | Peran | Status |
+| --- | --- | --- |
+| `desktop/build.ps1` | Membekukan DJ Crate Desktop via PyInstaller menjadi `desktop/dist/DJCrateDesktop.exe` | Aktif; dipakai memverifikasi build W11 |
+| `desktop/package_portable.ps1` | Memaketkan folder portabel & zip rilis desktop | Aktif; dipakai di W11 |
+| `scripts/audit_f7_strings.py` | Audit kelengkapan terjemahan & hardcoded UI string Compose (`audit_f7_strings.py`) | Aktif; 0 pelanggaran pada `60` file Kotlin |
+| `scripts/verify_cited_tests.py` | Memastikan seluruh nama `*Test` / `test_*.py` yang dikutip di 4 dokumen koordinasi/audit ada di disk | Aktif; diperbaiki di W6 |
+| `scripts/verify_comment_only_diff.py` | Verifikasi red-green bahwa commit `CM-1` hanya mengubah komentar/whitespace | Aktif; baru ditambahkan di W9 |
+| `scripts/clean_unused_strings.py` | Pemindai string resource yang tidak terpakai | Aktif (`211` entries aktif, `0` unused) |
+| `scripts/desktop/Create-Shortcut.ps1` | Membuat shortcut desktop Windows untuk aplikasi portabel | Aktif |
+| `scripts/ShuffleBenchmark.java` | Benchmark performa algoritma shuffle pada ribuan item | Aktif (referensi metrik shuffle JVM) |
+
+### 5.2 Skrip Bantu ADB, Diagnostik & Dokumentasi (`18` file)
+
+| File | Peran | Catatan / Keterbatasan |
+| --- | --- | --- |
+| `scripts/generate_verifications.py` | Pembantu generasi laporan verifikasi terstruktur | Utilitas Siklus sebelumnya |
+| `scripts/inspect_j7_screen.py` | Dump hirarki layar `PHY-J7` / emulator via ADB | Utilitas inspeksi ADB |
+| `scripts/j7_helper.py` | Helper koneksi & perintah ADB perangkat target | Utilitas ADB |
+| `scripts/j7_backup_pre_upgrade.py` | Snapshot database pra-upgrade via ADB backup/`run-as` | Utilitas backup (butuh tap manual di fisik sesuai `X1`) |
+| `scripts/j7_backup_and_verify.py` | Penarikan backup & cek integritas `PRAGMA` | Utilitas backup (`PENDING-PHY` untuk fisik) |
+| `scripts/j7_backup_post_upgrade.py` | Penarikan backup pasca-upgrade | Utilitas backup (`PENDING-PHY` untuk fisik) |
+| `scripts/j7_backup_final.py` | Snapshot backup akhir | Utilitas backup (`PENDING-PHY` untuk fisik) |
+| `scripts/j7_scenarios_and_metrics.py` | Pelari skenario uji ADB & pencatat metrik | Utilitas skenario perangkat |
+| `scripts/run_emulator_test.py` | Pembungkus jalankan instrumented test di emulator | Utilitas runner emulator |
+| `scripts/test_links_extraction.py` | Skrip uji cepat ekstraksi URL deskripsi track | Eksplorasi/manual (`LinkExtractorTest` versi JUnit utama) |
+| `scripts/test_soundcloud_m0.py` | Skrip uji manual endpoint SoundCloud publik | Tidak masuk suite Gradle/pytest; butuh jaringan publik |
+| `scripts/uji_adb/assert_m1_handoff_authenticity.ps1` | Verifikasi keaslian bukti artefak ADB | Skrip audit ADB |
+| `scripts/uji_adb/run_smoke_test.ps1` | Smoke test antarmuka dasar via ADB | Skrip uji ADB |
+| `scripts/uji_adb/seed_data.ps1` | Injeksi data uji melalui debug app/ADB | Hanya untuk build debug |
+| `scripts/uji_adb/test_b1_swipe.ps1` | Skenario swipe select baris via ADB input | Skrip uji ADB |
+| `scripts/uji_adb/test_b2_wizard.ps1` | Skenario wizard MyTag via ADB input | Skrip uji ADB |
+| `scripts/uji_adb/test_shuffle.ps1` | Skenario uji playback shuffle via ADB | Skrip uji ADB |
+| `scripts/uji_adb/verify_f1_f2_avd.ps1` | Verifikasi F1/F2 di emulator | Skrip uji ADB |
+
+---
+
+## 6. Inventaris Resmi Suite Pengujian (`70` Modul Test)
+
+### 6.1 JVM Unit Tests (`56` modul, `401` kasus - `app/src/test/java`)
+`AppContainerTest`, `ArtworkUtilsTest`, `AudioPreviewPlayerTest`, `CrashLoggerTest`, `CrateNameLimitTest`, `CratesViewModelTest`, `DesignTokensTest`, `DjCrateExporterTest`, `DjViewModelFactoryTest`, `DominantColorsTest`, `ElasticSlidersTest`, `EmulatorGuardTest`, `GradientCrossfadeTest`, `InboxViewModelTest`, `LargeLibraryLoadTest`, `LibraryQueryBuilderTest`, `LibraryViewModelTest`, `LinkDisplayStateTest`, `LinkExtractorTest`, `LinkValidatorOfflineTest`, `LinkValidatorSecurityTest`, `LinkValidatorTest`, `ListStateStoreTest`, `Migration1To2Test`, `Migration2To3Test`, `Migration3To4Test`, `Migration4To5Test`, `MyTagRulesTest`, `MyTagValuesTest`, `MyTagWizardStateTest`, `OptimizationAssetsTest`, `PageBoundaryPlaybackTest`, `PagingParityTest`, `PlaybackControllerTest`, `PlaybackOrderTest`, `PlaybackServiceTest`, `QueueViewModelTest`, `RoomDatabaseTest`, `ShuffleOrderTest`, `SoundCloudClientRobustnessTest`, `SoundCloudClientTest`, `SoundCloudFriendlyErrorTest`, `SoundCloudScannerRobustnessTest`, `SoundCloudScannerTest`, `SoundCloudUrlHelperTest`, `SourceDeletionTest`, `SourcesViewModelResolveTest`, `StreamResolverTest`, `TagSummaryRowTest`, `TrackPlaybackLauncherTest`, `TrackWithLinksTest`, `VerticalSeamI1ToI8Test`, `PlayerGeometryTest`, `PlayerTransitionMathTest`, `LargeTitleTest`, `LinkStatusInlineTest`
+(Helper non-test: `FakeAudioPlayer.kt`; fixture: `app/src/test/resources/golden/sample.djcrate`).
+
+### 6.2 Android Instrumented Tests (`8` modul, `24` kasus aktif - `app/src/androidTest/java`)
+`EmulatorGuardEmpiricalChallengeTest`, `InboxRecompositionTest`, `MainScreenTest`, `MyTagWizardRapidTapTest`, `PlaybackServiceControlsTest`, `PlaybackShuffleInstrumentedTest`, `SwipeSelectRowTest`, `VerticalSeamInstrumentedTest`.
+
+### 6.3 Desktop Python Tests (`6` modul aktif `unittest` - `desktop/tests`)
+`test_api.py`, `test_crate_file.py`, `test_opener.py`, `test_seams_i9_i10.py`, `test_security_w7.py`, `test_store.py` (`62` kasus: `61` lulus, `1` diskip kondisional `test_t5_tagged_if_available`).
+
+---
+
+## 7. Daftar Kesenjangan Cakupan & Jujur `PENDING-PHY`
+
+1. UI screens skala besar tanpa unit-test UI Compose murni di JVM (`ExpandablePlayer.kt` 1022L, `MyTagSheet.kt` 979L, `SourcesScreen.kt` 574L, `CrateDetailScreen.kt` 400L) mengandalkan matematika/helper murni yang teruji + `VerticalSeamInstrumentedTest` & `MainScreenTest` di emulator.
+2. Live network round-trip SoundCloud & Media3 release APK di perangkat fisik `PHY-J7` (`3300dae0968f937b`) belum dapat dijalankan karena perangkat tidak terpasang (`PENDING-PHY` sesuai aturan `C30`).

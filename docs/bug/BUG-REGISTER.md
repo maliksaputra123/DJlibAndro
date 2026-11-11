@@ -1,49 +1,39 @@
-# REGISTER CACAT & TEMUAN SISTEM (BUG-REGISTER.md)
+# Register Cacat & Temuan Sistem (BUG-REGISTER.md)
 
-Tanggal: 2026-10-28
-Penanggung Jawab: A1 (Android Bug Hunter)
-Verifikasi Audit: A7 (Adversarial Red Team)
-
----
-
-## 1. Defect (Bug)
-
-### B1: Inbox Row Swipe-to-Select Layout Shift & Visual Jitter
-- **Komponen:** `app\src\main\java\com\djlibandro\ui\components\SwipeSelectRow.kt`, `ui\inbox\InboxScreen.kt`
-- **Symptom:** Swipe baris berulang memicu lompatan scroll LazyColumn, clipping teks tipografi, dan kedipan frame hitam.
-- **Akar Masalah:**
-  1. `listBottomPadding` pada `LazyColumn` berubah dinamis (+64dp) saat `selectedIds.isNotEmpty()`, memicu remeasure/layout pass seketika di tengah animasi swipe.
-  2. `SwipeToDismissBox(confirmValueChange = { false })` memicu konflik internal snap-back dengan velocity gesture.
-- **Tingkat Keparahan:** HIGH (Merusak UX navigasi utama & gesture)
-- **Status:** Direproduksi -> Siap Diperbaiki di Fase 4
-
-### B2: MyTag Genre/Vocal Wizard First-Tap Freeze & Step Skips
-- **Komponen:** `app\src\main\java\com\djlibandro\ui\mytag\MyTagSheet.kt`, `mytag\MyTagRules.kt`
-- **Symptom:** Ketukan pertama pada tombol Ya/Tidak di wizard Genre tidak merespons secara visual (pertanyaan tidak berganti). Ketukan berulang memicu lompatan beberapa langkah sekaligus.
-- **Akar Masalah:** `GenreWizard` dan `VocalWizard` adalah Kotlin POJO biasa tanpa observasi Compose Snapshot State (`mutableStateOf`). Karena `selectedGenre` tetap `null` pada pertanyaan 1, Compose melewatkan rekomposisi secara total.
-- **Tingkat Keparahan:** HIGH (Menghambat alur kurasi MyTag)
-- **Status:** Direproduksi -> Siap Diperbaiki di Fase 4
-
-### B3: Silent Swallowing Exception on External Link Intent
-- **Komponen:** `app\src\main\java\com\djlibandro\Navigation.kt:183`, `ui\inbox\InboxScreen.kt:470`
-- **Symptom:** Jika browser eksternal tidak ditemukan atau `startActivity` gagal karena pembatasan sistem, exception ditelan tanpa feedback ke pengguna.
-- **Tingkat Keparahan:** LOW (Resiliensi intent)
-- **Status:** Diidentifikasi -> Diremediasi di Fase 5
+Terakhir diperbarui: 2026-11-11 (Siklus 4)
+Penanggung Jawab: Siklus 1-4 Engineering & QA (Independen `AUDIT-A7.md` diserahkan lewat `W13`)
 
 ---
 
-## 2. Design Flaw (Cacat Desain)
-*Nihil temuan aktif yang membutuhkan eskalasi ke Malik di luar B1 dan B2.*
+## 1. Cacat Historis B1, B2, B3 (Siklus 1-4 Terverifikasi)
+
+| ID | Keparahan | Komponen | Akar Masalah & Remediasi | Bukti Tes Terkini | Status |
+|---|---|---|---|---|---|
+| **B1** | HIGH | `SwipeSelectRow.kt`, `InboxScreen.kt` | Padding list dinamis +64dp & konflik `SwipeToDismissBox` menyebabkan scroll jump saat seleksi baris. Diperbaiki via buffer `listBottomPadding` konstan + `pointerInput` custom + `CustomAccessibilityAction` (`Select`/`Deselect`), diperkuat di Siklus 4 `3104ad9` (`AU-UI-2`) dengan isolasi `playbackStatus`/`selectedIdsState` | `SwipeSelectRowTest`, `InboxRecompositionTest` (`AVD-J7` & `AVD-36` `24/24` pass); target jank `<=5%` di HP fisik **`PENDING-PHY`** | **FIXED (AVD/JVM)** / **`PENDING-PHY` (J7 target)** |
+| **B2** | HIGH | `MyTagSheet.kt`, `MyTagRules.kt` | `GenreWizard`/`VocalWizard` memakai field biasa tanpa Snapshot State (`mutableStateOf`) sehingga tap 1 tidak memicu rekomposisi. Diperbaiki via `rememberGenreWizard` + debounce 200ms (`MyTagSheet.kt`), distabilkan test rapid-tap pada `9e4149f` | `MyTagWizardStateTest`, `MyTagWizardRapidTapTest` (`AVD-J7` & `AVD-36` `24/24` pass) | **FIXED (PROVEN)** |
+| **B3** | LOW | `Navigation.kt:234-241`, `InboxScreen.kt:500-506` | Intent browser eksternal menelan error diam-diam; diperbaiki dengan `try/catch` + `Toast` ramah (`R.string.player_unable_open_link`), string diekstrak bersih di `W4` | `audit_f7_strings.py` (`0` violations) | **FIXED (PROVEN)** |
 
 ---
 
-## 3. Spec-Compliant Behavior (Perilaku Sesuai Spesifikasi)
-- **Playback Otomatis Trek Berikutnya:** Pemutaran sekuensial setelah trek selesai adalah perilaku yang diinginkan (Klausul Kunci 2.1).
-- **Penghapusan BPM/Key:** Tetap dihapus dan dilarang dikembalikan (Klausul Kunci 2.1).
+## 2. Register Temuan & Perbaikan Siklus 4 (`AU-<layer>-<n>`)
+
+| ID | Keparahan | Kelas | Lokasi | Deskripsi & Dampak | Bukti / Verifikasi | Komit |
+|---|---|---|---|---|---|---|
+| `AU-BUILD-1` | P1 | Build / Quality Gate | `app/build.gradle.kts` | Mengaktifkan kembali Android Lint secara nyata; menormalkan status lint `0 error` sebelum build | `.\gradlew :app:lintDebug` (`0` error, `54` warning) | `0377846` |
+| `AU-COPY-1` | P2 | Localization | `strings.xml`, UI components | Ekstraksi & normalisasi awal string Inggris UI | `audit_f7_strings.py` | `2fa89c0` |
+| `AU-UI-1` | P1 | Flaky Test / Timing | `MyTagWizardRapidTapTest` | Perbaikan stabilitas test rapid-tap wizard agar tidak flake di emulator lambat | `connectedDebugAndroidTest` `24/24` pass | `9e4149f` |
+| `AU-BUILD-2` | **P0/P1** | Manifest Security (`DR-001`) | `AndroidManifest.xml:33` | `PlaybackService` `android:exported="true"` diubah ke `false` menutup bind komponen eksternal | `PlaybackServiceControlsTest` di `AVD-J7` & `AVD-36` | `ab93d10` |
+| `AU-PLAY-1` | **P1** | Main-Thread Blocking | `PlaybackContext.kt`, `ShuffleOrder.kt` | Shuffle bag & toggle 10.000 ID berjalan di Main thread (`67.30 ms` di Exynos J7); dipindah ke `Dispatchers.Default` lewat `prepareStart`/`prepareToggle` | `PlaybackControllerTest`, `ShuffleOrderTest` | `a89d4f6` |
+| `AU-UI-2` | **P1** | Perf / Recomposition | `InboxScreen.kt`, `QueueScreen.kt`, `LibraryScreen.kt`, `TrackWithLinks.kt`, `AudioActivityIndicator.kt`, `baseline-prof.txt` | Isolasi `playbackStatus` & `selectedIdsState`, `@Immutable` agar 10 tick progres = `0` rekomposisi baris Inbox; perluas Baseline Profile | `InboxRecompositionTest` (`AVD-J7` & `AVD-36`), `AVDJ7_w1_postfix_gfxinfo.txt` | `3104ad9` |
+| `AU-COPY-2` | **P1** | Copy & String Audit Integrity | `audit_f7_strings.py`, `SoundCloudUrlHelper.kt`, `SourcesViewModel.kt`, `LibraryViewModel.kt`, `CratesViewModel.kt`, `AppContainer.kt` | `*ViewModel.kt` ternyata dikecualikan dari `audit_f7_strings.py` sehingga "0 hardcoded" Siklus 3 palsu. Pengecualian dicabut + 12 error string dipindah ke `strings.xml` (`211` total) | `audit_f7_strings.py` (`60` file, `639` sinks, `0` pelanggaran) | `5f317b8` |
+| `AU-SEC-1` | **P0** | Security (SSRF + Desktop XSS + Path Safety) | `LinkValidator.kt`, `desktop/web/{index.html,app.js}`, `desktop/app/{main.py,core/crate_file.py,core/store.py}` | Penutupan total SSRF (`SafeDns`, literal IP hex/dec/oct/v6, redirect loop check, cap 64KB), CSP ketat WebView2, 0 `.innerHTML`, kedalaman JSON `<=64`, thread-safe atomic `state.json`, path traversal check `import/rename/list`, `SingleInstanceGuard` mutex | `LinkValidatorSecurityTest`, `desktop/tests/test_security_w7.py` (`test_live_webview2_hostile_fixture_renders_inert_text_and_zero_api_calls`) | `21e3781` |
+| `AU-DESK-1` | **P1** | Desktop Responsive Layout | `desktop/web/style.css`, `Create-Shortcut.ps1`, `test_crate_file.py` | Tangkapan `w11_800.png` mengungkap `.track-info` kolaps ke `0px` + scroll horizontal di lebar `800px`; diperbaiki via `min-width: 0` + media queries `1020px`/`680px` | `w11_{800,1080,2560}.png`, `w11_ui_metrics.json`, `62` desktop tests (`61` pass, `1` skip) | `40a6db4` |
+| `AU-SEAM-1` | **P1** | Real UI Bugs Caught by Seam Tests (`InboxScreen`, `SettingsScreen`) | `InboxScreen.kt:591`, `SettingsScreen.kt:120,180`, `CrashLogger.kt`, `SEAMS-I1-I12.md`, `verify_cited_tests.py` | (1) `InboxBottomOverlays` memakai `rememberCoroutineScope()` lokal di `!isTracksEmpty` sehingga memindahkan track terakhir menghilangkan Snackbar Undo; (2) `SettingsScreen` missing `weight(1f)` mendorong `Switch` ke luar layar pada `fontScale = 1.5f`; (3) Menghapus 5 nama tes fiktif Siklus 3 via `verify_cited_tests.py` | `VerticalSeamI1ToI8Test` (`6/6`), `VerticalSeamInstrumentedTest` (`AVD-J7` & `AVD-36` `24/24`), `I12_upgrade_avdj7.log` SHA-256 100% match | `477cf7a` |
+| `AU-W9-1` | P2 | Skill Adaptation & Calibration | `DESIGN.md`, `PRODUCT.md`, `CONFLICTS.md`, `SKILLS.md`, `verify_comment_only_diff.py` | Adaptasi `semua` (`K0-K7`), kalibrasi `patterns.js` (`0 Clean` di 19 strings), `avdj7_screen*.png`, konfirmasi hook `N/A - no hook for this harness` | `k4_*` artifacts, `DOC-1` | `0967b52` |
+| `AU-CM-1` | P3 | Code Comment Hygiene | `StreamResolver.kt`, `DjRepository.kt`, `SettingsScreen.kt`, `desktop/web/app.js` | Pembersihan komentar `Step 1..4:`, `Section 1..3:`, dan label echo tanpa menyentuh baris kode eksekusi | `verify_comment_only_diff.py` (`25` comment lines, `0` violations), `401` JVM + `62` Desktop pass | `cfabc69` |
 
 ---
 
-## 4. Hardware Boundary (Batas Perangkat Fisik)
-- **Exynos 7870 (14nm Cortex-A53 8-core) & 3GB RAM:**
-  - Keterbatasan decoding grafis: Image loading pada `LazyColumn` wajib dibatasi ke Coil disk cache 25MB RGB_565 untuk mencegah GC thrashing.
-  - Alokasi memori budget ketat: dilarang retain bitmap tak terkompresi di UI state.
+## 3. Batasan Perangkat Keras Terbuka (`C30`)
+
+- **GPU Mali-T830 MP1 & Exynos 7870 (`PHY-J7`):** Seluruh target metrik jank rilis (`<= 5,0%`), benchmark shuffle `<= 8 ms` main thread pada hardware nyata, pemutaran layar mati 10 menit terhadap Smart Manager Samsung, serta ekspor langsung `.djcrate` dari HP ke PC tetap berstatus **`PENDING-PHY`** hingga perangkat fisik `3300dae0968f937b` terhubung kembali.

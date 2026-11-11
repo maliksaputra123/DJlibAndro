@@ -1,54 +1,49 @@
-# AUDIT BASELINES & METRICS (METRICS.md)
+# Metrik Pengujian & Baseline Terukur (METRICS.md)
 
-**Tanggal**: 2026-11-01  
-**Fase**: Part III §III.6 / Part IV U3 Baseline Capture  
-**Status**: `PROVEN` (Metrik pengujian otomatis dan profil biner terverifikasi empiris; metrik rasa subjektif fisik HP J7 berstatus `PENDING-PHY`)
-
----
-
-## 1. Test Suite Baselines (Ground-Truth Riil)
-
-| Suite | Status | Jumlah Tes | Hasil / Rincian |
-|---|---|---|---|
-| **JVM Unit Tests (testDebugUnitTest)** | PROVEN | **381** | 381 lulus, 0 gagal, 0 dilewati (100% pass rate). Baseline: 359 (+15 F1, +1 F1 remed, -1 F8, +7 ShuffleOrderTest). |
-| **Desktop Python Unit Tests** | PROVEN | **52** | 51 lulus, 1 dilewati (`test_t5_tagged`), 0 gagal. Durasi: 3.568 detik. |
-| **Connected Android Tests (AVD-J7)** | PROVEN | **19** | 19 lulus di `emulator-5554` (API 27). Meliputi EmulatorGuard (5), MainScreen (3), MyTagWizard (2), PlaybackShuffle (7), SwipeSelectRow (2). |
-| **Skenario Shuffle 50-Transisi** | PROVEN | **51 transisi** | 51 ID unik, 0 pengulangan berturut-turut pada antrean 200 lagu di AVD-J7. |
+Terakhir diperbarui: 2026-11-11 (Siklus 4)
+Aturan: `C30` (emulator `gfxinfo` berlabel `INFORMATIONAL / EMULATOR-NOT-VALID-FOR-TARGET`, hardware fisik `PHY-J7` terpisah berstatus `PENDING-PHY`), `X2` (worst-child roll-up), `X3` (hanya nama tes aktual di codebase).
 
 ---
 
-## 2. Metrik Biner & Build (Keluaran Riil)
+## 1. Suite Pengujian Otomatis (Terverifikasi Siklus 4)
 
-| Metrik | Nilai Terukur | Keterangan / Verifikasi |
+| Suite | Status | Jumlah Berkas | Total Tes | Hasil Run Terakhir |
+|---|---|---|---|---|
+| **JVM Unit Tests (`testDebugUnitTest`)** | **PROVEN** | `56` XML suites | **`401`** | **401 lulus, 0 gagal, 0 dilewati** (termasuk `LinkValidatorSecurityTest`, `VerticalSeamI1ToI8Test`, `PlaybackControllerTest`, `SoundCloudFriendlyErrorTest`) |
+| **Desktop Python Tests (`desktop/tests`)** | **PROVEN** | `6` modul tes | **`62`** | **61 lulus, 1 dilewati (`desktop/tests/test_crate_file.py::TestCrateFile::test_t5_tagged_if_available`), 0 gagal** (`~6.26s`, termasuk live Edge WebView2 `TestSecurityW7`) |
+| **Connected Instrumented (`AVD-J7` API 27)** | **PROVEN** | `8` file `androidTest` | **`24`** | **24 lulus, 0 gagal, 0 dilewati** (meliputi `InboxRecompositionTest` 2, `PlaybackServiceControlsTest` 1, `VerticalSeamInstrumentedTest` 2, `PlaybackShuffleInstrumentedTest` 7, `MainScreenTest` 3, `MyTagWizardRapidTapTest` 2, `SwipeSelectRowTest` 2, `EmulatorGuardEmpiricalChallengeTest` 5) |
+| **Connected Instrumented (`AVD-36` API 36)** | **PROVEN** | `8` file `androidTest` | **`24`** | **24 lulus, 0 gagal, 0 dilewati** (paritas penuh API 27 & API 36) |
+| **Android Lint (`lintDebug`)** | **PROVEN** | `app/build/reports/lint-results-debug.xml` | - | **`0` error, `54` warning** (`0377846`..HEAD) |
+
+---
+
+## 2. Metrik String, Keamanan & Lokalisasi (`audit_f7_strings.py`)
+
+| Metrik | Nilai Terukur Siklus 4 | Catatan / Jalur Bukti |
 |---|---|---|
-| **Ukuran APK Release** | 3.652.896 bytes (3,48 MB) | SHA256: 561BDE4743349D50B2D0476FEDC39ACD804DC712040A676ADB0883203D4ED060 (versionCode=22, versionName=1.6.0) |
-| **Ukuran APK Debug** | 25.577.766 bytes (24,39 MB) | Memuat multi-dex dan seeder untuk pengujian di emulator |
-| **Skema Room Database** | v5 | Hash identik, `git diff ad571e1 -- app/schemas` = 0 byte |
-| **Filter ABI Release** | armeabi-v7a, arm64-v8a | Ditentukan eksplisit pada `buildTypes.release` |
-| **Filter ABI Debug** | armeabi-v7a, arm64-v8a, x86, x86_64 | Ditentukan eksplisit pada `buildTypes.debug` |
+| **Total `<string>` di `app/src/main/res/values/strings.xml`** | **`211`** | Ditambah 2 `<plurals>` (`track_count`, `link_count`) |
+| **String Tak Terpakai (`unused`)** | **`0`** | Diverifikasi `python scripts/audit_f7_strings.py` |
+| **File & Sink Diperiksa (`audit_f7_strings.py`)** | `60` file (`13,721` baris), `639` sink UI | `*ViewModel.kt` **tidak lagi dikecualikan** (`5f317b8`); pelanggaran = **`0`** |
+| **Wizard MyTag Bahasa Indonesia (`KM-01` / C13)** | `36` teks beku (`33` pertanyaan + `3` keterangan) | Di `MyTagRules.kt` & `MyTagValues.kt`, menunggu keputusan `KM-01` |
+| **Detector Penulisan (`avoid-ai-writing/detector/patterns.js`)** | Score **`0` (`Clean`, `0 P0/P1/P2`)** | Diuji di `19` string `strings.xml` + teks HTML Desktop (`k4_writing_calibration.md`) |
 
 ---
 
-## 3. Metrik String & Lokalisasi (F7)
+## 3. Metrik Upgrade & Lifecycle Emulator (`AVD-J7` & `AVD-36` - `INFORMATIONAL` untuk GPU)
 
-| Komponen | Jumlah | Status |
-|---|---|---|
-| **String Didefinisikan di `strings.xml`** | 91 | 35 string tak terpakai telah dibersihkan (target 0 terpenuhi) |
-| **String Tak Terpakai di `strings.xml`** | 0 | 0 string tak terpakai |
-| **String Literal Non-Wizard di UI** | 0 | Seluruh antarmuka luar (chrome) menggunakan `stringResource` |
-| **String Konten Wizard Bahasa Indonesia** | 36 | 33 pertanyaan + 3 catatan panduan (dibekukan per Charter C13 / KM-01) |
-
----
-
-## 4. Metrik Hardware Fisik (HP J7 Prime SM-G610F)
-
-| Metrik | Nilai di HP J7 | Jalur Berkas Bukti | Status |
+| Skenario | Nilai Terukur | Lingkungan & Klasifikasi | Bukti |
 |---|---|---|---|
-| **Alokasi Memori (meminfo)** | Total Pss: 72.214 KB (Dalvik Heap: 5.661 KB, Java Heap: 4.012 KB) | `_uji_adb/total_audit/2026-11-01/phy_j7/j7_meminfo_release.txt` | `PROVEN` |
-| **Visual Rendering: Scroll Inbox 30s** | 776 frame, 510 janky (65,72%), p50: 19ms, p90: 25ms, p95: 28ms | `_uji_adb/total_audit/2026-11-01/phy_j7/j7_gfxinfo_scroll_inbox.txt` | `PROVEN` |
-| **Visual Rendering: Buka/Tutup Player** | 860 frame, 30 janky (3,49%), p50: 9ms, p90: 10ms, p95: 11ms | `_uji_adb/total_audit/2026-11-01/phy_j7/j7_gfxinfo_buka_player.txt` | `PROVEN` |
-| **Visual Rendering: Toggle Shuffle** | 713 frame, 6 janky (0,84%), p50: 10ms, p90: 10ms, p95: 10ms | `_uji_adb/total_audit/2026-11-01/phy_j7/j7_gfxinfo_toggle_shuffle.txt` | `PROVEN` |
-| **Visual Rendering: Pindah Tab** | 965 frame, 2 janky (0,21%), p50: 10ms, p90: 10ms, p95: 10ms | `_uji_adb/total_audit/2026-11-01/phy_j7/j7_gfxinfo_pindah_tab.txt` | `PROVEN` |
-| **Konsumsi Baterai (batterystats)** | Terpantau aktif pada skenario rilis v1.6.0 | `_uji_adb/total_audit/2026-11-01/phy_j7/j7_batterystats_release.txt` | `PROVEN` |
-| **Benchmark Shuffle 10.000 ID (S13)** | Rata-rata 67,30 ms (SoC Exynos 7870 1.6 GHz) vs target spec 20 ms | `_uji_adb/total_audit/2026-11-01/phy_j7/s13_performance_benchmark.txt` | `PENDING-PHY` |
-| **Input $\to$ Visual Latency P95** | Belum diukur per-frame di HP J7 | Menunggu evaluasi Malik | `PENDING-PHY` |
+| **I12 In-Place Upgrade `v1.5.0 (21) -> v1.6.0 (22)`** | 8 tabel data + user settings **100% SHA-256 match**, `PRAGMA integrity_check=ok`, `PRAGMA foreign_key_check=[]`, 0 crash/ANR | `AVD-J7` (`emulator-5554`, Room v5 `djlibandro.db`) | `_uji_adb/total_audit/2026-11-11/seams/I12_upgrade_avdj7.log` |
+| **I11 Lifecycle Stress (`HOME` + `trim COMPLETE` + `SIGKILL` + Rotasi)** | Cold relaunch `PID 4533->5775` (`AVD-J7`) & `11993->12060` (`AVD-36`), `CRASHES_FOUND=0` | `AVD-J7` & `AVD-36` | `_uji_adb/total_audit/2026-11-11/seams/I11_lifecycle_*.log` |
+| **W1 Diagnostik `AVD-J7` (3.000 trek seeded)** | Inbox Run 1 `97.34%` (p50 `65ms`), Run 2 `96.53%` (p50 `61ms`), 20x swipe `96.01%` (p50 `65ms`), Queue `92.26%`, Library `95.78%` | `AVD-J7` (**`INFORMATIONAL / EMULATOR-NOT-VALID-FOR-TARGET`** - software x86 SwiftShader) | `_uji_adb/total_audit/2026-11-11/U4/AVDJ7_w1_postfix_gfxinfo.txt` |
+| **Desktop WebView2 Layout (`DJCrate.exe`)** | Bundle `40.23 MB`, Zip `18.96 MB`, `tracksScrollWidth == tracksClientWidth` di `800/1080/2560px` & zoom `1.5x/2.0x` | Windows 11 x64 | `_uji_adb/total_audit/2026-11-11/desktop/w11_ui_metrics.json` |
+
+---
+
+## 4. Metrik Perangkat Fisik `PHY-J7` (`3300dae0968f937b`)
+
+Seluruh item target perangkat keras di HP fisik Samsung Galaxy J7 Prime berstatus **`PENDING-PHY`** selama Siklus 4 karena perangkat fisik terputus (Charter C30):
+- Target jank W1 rilis (`<= 5,0%` pada 20x swipe, scroll Inbox/Queue/Library, Player, Tab switch di Mali-T830 MP1) -> **`PENDING-PHY`** (nilai historis Siklus 3 pra-perbaikan W1 tercatat di `_uji_adb/total_audit/2026-11-01/phy_j7/` dan **tidak** digeneralisasikan ke kode W1 baru).
+- Benchmark main-thread & waktu shuffle 10.000 ID di Exynos 7870 (target `<= 8 ms` main thread pasca `a89d4f6`) -> **`PENDING-PHY`**.
+- Uji baterai 30 menit `batterystats`, `meminfo` start/30-min, pemutaran layar-mati 10 menit vs Smart Manager, serta ekspor live `.djcrate` -> **`PENDING-PHY`**.
+- Evaluasi rasa sentuhan (*feel*, `KM-04`) -> **`PENDING-PHY` (`PERLU MALIK`)**.

@@ -7,7 +7,9 @@ Documents inspected (when present):
   - docs/audit/SEAMS-I1-I12.md
   - docs/koordinasi/GATE-STATUS.md
   - docs/audit/METRICS.md
-  - docs/audit/BUKU-CAKUPAN.md
+  - docs/koordinasi/BUKU-CAKUPAN.md
+  - docs/audit/AUDIT-TOTAL.md
+  - docs/audit/L1-L9-CONSOLIDATED-AUDIT.md
 """
 
 from __future__ import annotations
@@ -22,7 +24,9 @@ DOC_PATHS = [
     ROOT / "docs" / "audit" / "SEAMS-I1-I12.md",
     ROOT / "docs" / "koordinasi" / "GATE-STATUS.md",
     ROOT / "docs" / "audit" / "METRICS.md",
-    ROOT / "docs" / "audit" / "BUKU-CAKUPAN.md",
+    ROOT / "docs" / "koordinasi" / "BUKU-CAKUPAN.md",
+    ROOT / "docs" / "audit" / "AUDIT-TOTAL.md",
+    ROOT / "docs" / "audit" / "L1-L9-CONSOLIDATED-AUDIT.md",
 ]
 
 
@@ -93,7 +97,7 @@ def index_python_tests() -> tuple[set[str], set[str], int]:
 
 KOTLIN_METHOD_RE = re.compile(r"\b([A-Za-z0-9_]*Test)\.([A-Za-z_][A-Za-z0-9_]*)\b")
 KOTLIN_CLASS_RE = re.compile(r"\b([A-Za-z0-9_]+(?:Test|Suite))\b")
-PYTEST_SPEC_RE = re.compile(r"\b((?:desktop/tests/)?test_[A-Za-z0-9_]+\.py(?:::[A-Za-z0-9_]+){0,2})\b")
+PYTEST_SPEC_RE = re.compile(r"\b((?:(?:scripts|desktop/tests)/)?test_[A-Za-z0-9_]+\.py(?:::[A-Za-z0-9_]+){0,2})\b")
 
 
 def extract_citations(doc_path: pathlib.Path) -> list[tuple[int, str, str]]:
@@ -148,7 +152,9 @@ def main() -> int:
             elif kind == "kotlin_class":
                 ok = norm in kt_classes
             elif kind == "python":
-                if "::" in norm:
+                if norm.startswith("scripts/"):
+                    ok = "::" not in norm and (ROOT / norm).is_file()
+                elif "::" in norm:
                     ok = norm in py_methods
                 else:
                     ok = norm in py_files

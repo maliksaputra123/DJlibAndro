@@ -61,3 +61,28 @@ flowchart LR
   GENRE: Tech House | ENERGY: Peak | VOCAL: Rap | STATUS: Proven
   ```
 - Di Rekordbox, tempelkan informasi tag ini ke kolom komentar atau gunakan sebagai acuan penandaan cepat kategori *My Tag*.
+
+### 3.4 Shortcut Desktop Windows & Keamanan Impor
+- Jalankan `scripts\desktop\Create-Shortcut.ps1` dari folder ekstrak portabel `DJCrate` untuk membuat shortcut `DJ Crate.lnk` di Desktop.
+- Aplikasi memblokir file `.djcrate` rusak, tautan `javascript:`, dan hanya mengizinkan satu jendela `DJCrate.exe` berjalan bersamaan agar riwayat `state.json` tetap aman.
+- Bila membuka lebih dari 25 tautan sekaligus, aplikasi akan menampilkan dialog konfirmasi sebelum membuka tab peramban.
+
+---
+
+## 4. Fitur Putar Acak (Shuffle), Pengaturan & Diagnostik HP
+
+### 4.1 Putar Acak ala Spotify (*Shuffle*)
+- Tombol **Shuffle** tersedia di header layar **Queue**, **Crate Detail**, dan di dalam layar penuh **Expandable Player**.
+- Urutan acak memutar semua lagu satu kali per putaran (*no repeats*) sambil menyebar lagu dari artis yang sama agar tidak berurutan jika memungkinkan.
+- Menekan **Previous** memutar ulang lagu yang sebelumnya didengar; mengaktifkan/mematikan **Shuffle** saat lagu sedang berjalan tidak mengulang lagu yang sedang diputar.
+- Status acak tersimpan otomatis di database lokal sehingga bertahan saat aplikasi ditutup lalu dibuka kembali.
+
+### 4.2 Pengaturan & Umpan Balik Haptik (*Settings*)
+- Buka halaman **Sources**, lalu ketuk ikon gerigi **Settings** di pojok kanan atas (atau ikon Settings di **Library**).
+- Aktif/nonaktifkan **Haptic Feedback** untuk menyalakan atau mematikan getaran tipis saat geser-pilih (*swipe select*) dan penekanan tombol utama.
+
+### 4.3 Diagnostik & Log Crash Offline
+- Dari **Settings**, pilih **Diagnostics & Crash Logs** untuk melihat catatan error lokal atau laporan crash terakhir.
+- Tidak ada data yang dikirim ke server mana pun; log tersimpan privat di HP selama maksimal **7 hari** lalu terhapus otomatis.
+- Anda dapat menekan **Copy All** untuk menyalin log atau **Purge Logs** untuk menghapus seluruh log seketika.
+
