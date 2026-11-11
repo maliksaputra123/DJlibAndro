@@ -98,3 +98,26 @@ Start-Sleep -Seconds 2
 & $adb -s $device shell "input keyevent 6"
 ```
 *Kriteria Lulus:* Audio berhenti sementara saat panggilan aktif, dan kembali berputar saat panggilan berakhir.
+
+---
+
+## 5. Pengujian Ulang Kalibrasi Skill (W9 K4)
+
+Master skill global `semua` berada di `C:\Users\BAJAK-LAUT\.gemini\config\skills\semua\` (lihat `docs/koordinasi/SKILLS.md`). Untuk mengulang kalibrasi secara deterministik tanpa mengubah kode proyek:
+
+1. **Integritas 11 Modul Skill:**
+   ```powershell
+   py -3 "C:\Users\BAJAK-LAUT\.gemini\config\skills\semua\tools\verify_master.py"
+   ```
+2. **Audit Copywriting UI (`avoid-ai-writing` engine pada `strings.xml`):**
+   Jalankan detector lokal Node (`modules/avoid-ai-writing/detector/patterns.js`) pada string `app/src/main/res/values/strings.xml`, gabungkan dengan audit tag string:
+   ```powershell
+   python scripts/audit_f7_strings.py
+   ```
+3. **Verifikasi Diff Khusus Komentar (`antislop-code`):**
+   ```powershell
+   python scripts/verify_comment_only_diff.py --staged --require-changes
+   ```
+4. **Tangkapan Layar Compose & Uji Skala Font `1.5f` (`AVD-J7`):**
+   Pastikan `VerticalSeamInstrumentedTest` lulus (`24/24`) lewat `:app:connectedDebugAndroidTest` dan ambil `screencap -p` biner untuk layar Inbox, Queue, dan Library guna memeriksa kepatuhan `DESIGN.md`.
+

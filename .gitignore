@@ -43,3 +43,8 @@ skills/
 /desktop/build/
 /desktop/evidence/
 __pycache__/
+
+# Skill hook & inspection caches (W9)
+.impeccable/hook.*
+.impeccable/config.local.json
+.taste-skill/
