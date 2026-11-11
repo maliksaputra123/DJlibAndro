@@ -3,11 +3,13 @@ package com.djlibandro.ui.mytag
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Surface
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.djlibandro.debug.EmulatorGuard
 import com.djlibandro.mytag.GENRE_RULES
@@ -70,9 +72,12 @@ class MyTagWizardRapidTapTest {
 
         val yaButton = composeTestRule.onNode((hasText("Yes") or hasText("Ya")) and hasClickAction())
 
-        // Perform 2 rapid taps in immediate succession (< 50 ms apart)
-        yaButton.performClick()
-        yaButton.performClick()
+        // Perform 2 rapid taps in immediate succession (< 50 ms apart) without waitForIdle between taps
+        yaButton.performTouchInput {
+            click()
+            advanceEventTime(20L)
+            click()
+        }
 
         // Wait for UI layout pass
         composeTestRule.waitForIdle()
