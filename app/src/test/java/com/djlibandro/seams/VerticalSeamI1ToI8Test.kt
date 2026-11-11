@@ -453,14 +453,19 @@ class VerticalSeamI1ToI8Test {
 
         val tags = TrackTags(genre = "Afro", energy = MyTagValues.ENERGIES[3], vocal = "Indo", status = "Proven")
         libVm.saveTags(trackId, tags)
-        delay(50)
-        val updatedTrack = repository.getTrackById(trackId)!!
+        val updatedTrack = withTimeout(3000) {
+            while (repository.getTrackById(trackId)?.tagGenre != "Afro") {
+                delay(15)
+            }
+            repository.getTrackById(trackId)!!
+        }
         assertEquals("Afro · Peak · Indo · Proven", formatTagSummary(updatedTrack.tagGenre, updatedTrack.tagEnergy, updatedTrack.tagVocal, updatedTrack.tagStatus))
 
         // I6: Create Library Crate + enforce 40-char limit & duplicate rejection vs separate Download Crate
         var libCrateOk = false
-        libVm.createCrate("Peak Set") { ok, _ -> libCrateOk = ok }
-        delay(50)
+        val createLatch = CountDownLatch(1)
+        libVm.createCrate("Peak Set") { ok, _ -> libCrateOk = ok; createLatch.countDown() }
+        assertTrue(createLatch.await(3, TimeUnit.SECONDS))
         assertTrue(libCrateOk)
 
         var overLimitOk = true
@@ -470,13 +475,18 @@ class VerticalSeamI1ToI8Test {
         assertNotNull(overLimitErr)
 
         var dupOk = true
-        libVm.createCrate("Peak Set") { ok, _ -> dupOk = ok }
-        delay(50)
+        val dupLatch = CountDownLatch(1)
+        libVm.createCrate("Peak Set") { ok, _ -> dupOk = ok; dupLatch.countDown() }
+        assertTrue(dupLatch.await(3, TimeUnit.SECONDS))
         assertFalse(dupOk)
 
         val libCrates = withTimeout(5000) { libVm.crates.first { it.isNotEmpty() } }
         libVm.toggleTrackCrate(trackId, libCrates[0].id, isCurrentlyIn = false)
-        delay(50)
+        withTimeout(3000) {
+            while (repository.getCrateIdsForTrackSync(trackId).isEmpty()) {
+                delay(15)
+            }
+        }
 
         // Download crate is completely separate from Library crates
         val dlLatch = CountDownLatch(1)
@@ -497,7 +507,11 @@ class VerticalSeamI1ToI8Test {
 
         // Delete Library crate -> track itself survives + zero FK violations
         libVm.deleteCrate(libCrates[0].id)
-        delay(50)
+        withTimeout(3000) {
+            while (repository.getAllCrates().first().isNotEmpty()) {
+                delay(15)
+            }
+        }
         assertNotNull(repository.getTrackById(trackId))
         assertEquals(1, repository.getDownloadCratesWithCount().first().size)
         assertZeroForeignKeyViolations()

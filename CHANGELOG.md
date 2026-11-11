@@ -4,7 +4,7 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
-## [1.6.0-rc] - 2026-11-11 (Pengerasan Siklus 4)
+## [1.6.0-rc] (versionCode 23) - 2026-11-11 (Pengerasan Siklus 4)
 
 ### Diperbaiki & Diperkeras
 - **Keamanan Jaringan SSRF (`LinkValidator.kt`):** Validasi ketat skema `http/https`, blokir `localhost`/`.local`/`.internal`, parser IPv4 hex/desimal/oktal/shorthand dan IPv6, `SafeDns`, pengecekan ulang setiap hop redirect (maks 5 hop), serta batas baca body 64 KB (`AU-SEC-1`).
