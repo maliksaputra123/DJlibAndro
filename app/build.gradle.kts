@@ -188,6 +188,7 @@ dependencies {
   testImplementation(libs.androidx.test.ext.junit)
   testImplementation(libs.robolectric)
   testImplementation(libs.androidx.room.testing)
+  testImplementation(libs.mockwebserver)
 
   // Instrumented tests: jUnit rules and runners
   androidTestImplementation(libs.androidx.test.core)

@@ -62,7 +62,7 @@ class Api:
     def import_file(self, file_path: str) -> Dict[str, Any]:
         """Parses and imports a .djcrate file from the given path."""
         try:
-            if not file_path or not isinstance(file_path, str):
+            if not file_path or not isinstance(file_path, str) or "\x00" in file_path:
                 return {"success": False, "error": "Invalid file path"}
 
             crate_data = parse_crate_file(file_path)
@@ -84,11 +84,8 @@ class Api:
                 return {"success": False, "error": "Invalid content"}
             if len(content_str.encode('utf-8')) > 10 * 1024 * 1024:
                 return {"success": False, "error": "Content exceeds 10 MB limit"}
-            try:
-                data = json.loads(content_str)
-            except json.JSONDecodeError as e:
-                return {"success": False, "error": f"Invalid JSON in crate file: {e}"}
-            from app.core.crate_file import parse_crate_dict
+            from app.core.crate_file import parse_crate_dict, parse_json_payload
+            data = parse_json_payload(content_str)
             crate_data = parse_crate_dict(data)
             self.store.save_crate(crate_data)
             return {
@@ -116,6 +113,15 @@ class Api:
         except Exception as e:
             logger.error("Error getting crate %s: %s", crate_id, e)
             return None
+
+    def rename_crate(self, crate_id: str, new_name: str) -> Dict[str, Any]:
+        """Renames an imported crate safely."""
+        try:
+            success = self.store.rename_crate(crate_id, new_name)
+            return {"success": success}
+        except Exception as e:
+            logger.error("Error renaming crate %s: %s", crate_id, e)
+            return {"success": False, "error": str(e)}
 
     def delete_crate(self, crate_id: str) -> Dict[str, Any]:
         """Deletes a crate by ID."""
@@ -303,9 +309,140 @@ def create_app(store: Optional[CrateStore] = None):
     api.set_window(window)
     return window, api
 
+class SingleInstanceGuard:
+    """Ensures only one DJ Crate desktop instance runs at a time."""
+
+    def __init__(
+        self,
+        mutex_name: str = "DJCrate_SingleInstance_v1",
+        lock_dir: Optional[str] = None,
+    ):
+        self.mutex_name = mutex_name
+        self.lock_dir = lock_dir
+        self._handle: Optional[int] = None
+        self._kernel32 = None
+        self._lock_file = None
+
+    def acquire(self) -> bool:
+        if sys.platform == "win32":
+            import ctypes
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            ctypes.set_last_error(0)
+            handle = kernel32.CreateMutexW(None, False, self.mutex_name)
+            err = ctypes.get_last_error()
+            if not handle:
+                return False
+            if err == 183:  # ERROR_ALREADY_EXISTS
+                kernel32.CloseHandle(handle)
+                return False
+            self._kernel32 = kernel32
+            self._handle = handle
+            return True
+
+        base = self.lock_dir or os.path.expanduser("~")
+        os.makedirs(base, exist_ok=True)
+        lock_path = os.path.join(base, f".{self.mutex_name}.lock")
+        try:
+            fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.close(fd)
+            self._lock_file = lock_path
+            return True
+        except FileExistsError:
+            return False
+
+    def release(self) -> None:
+        if self._handle is not None and self._kernel32 is not None:
+            try:
+                self._kernel32.CloseHandle(self._handle)
+            except Exception:
+                pass
+            self._handle = None
+        if self._lock_file and os.path.exists(self._lock_file):
+            try:
+                os.remove(self._lock_file)
+            except OSError:
+                pass
+            self._lock_file = None
+
+
+def check_webview2_runtime() -> bool:
+    """Checks whether Microsoft Edge WebView2 Runtime is installed on Windows."""
+    if sys.platform != "win32":
+        return True
+    try:
+        import winreg
+        client_guid = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+        candidates = [
+            (winreg.HKEY_LOCAL_MACHINE, rf"SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{client_guid}"),
+            (winreg.HKEY_LOCAL_MACHINE, rf"SOFTWARE\Microsoft\EdgeUpdate\Clients\{client_guid}"),
+            (winreg.HKEY_CURRENT_USER, rf"Software\Microsoft\EdgeUpdate\Clients\{client_guid}"),
+        ]
+        for root_key, sub_key in candidates:
+            try:
+                with winreg.OpenKey(root_key, sub_key) as key:
+                    version, _ = winreg.QueryValueEx(key, "pv")
+                    if isinstance(version, str) and version.strip() and version.strip() != "0.0.0.0":
+                        return True
+            except OSError:
+                continue
+    except Exception as e:
+        logger.warning("WebView2 registry check failed: %s", e)
+    return False
+
+
+def show_error_dialog(title: str, message: str) -> None:
+    """Shows a native Windows error dialog (falling back to stderr off Windows)."""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            MB_OK = 0x0
+            MB_ICONERROR = 0x10
+            ctypes.windll.user32.MessageBoxW(0, message, title, MB_OK | MB_ICONERROR)
+            return
+        except Exception:
+            pass
+    logger.error("%s: %s", title, message)
+
+
+def launch_webview_with_guard(
+    runtime_check_fn=check_webview2_runtime,
+    error_dialog_fn=show_error_dialog,
+    start_fn=None,
+) -> bool:
+    """Verifies WebView2 runtime availability before starting pywebview."""
+    if not runtime_check_fn():
+        error_dialog_fn(
+            "DJ Crate - WebView2 Required",
+            "Microsoft Edge WebView2 Runtime is missing or not installed.\n\n"
+            "Please install the Evergreen WebView2 Runtime from Microsoft and launch DJ Crate again."
+        )
+        return False
+    try:
+        if start_fn is not None:
+            start_fn()
+        else:
+            webview.start(gui='edgechromium', debug=False)
+        return True
+    except Exception as e:
+        logger.exception("Failed starting WebView2 UI")
+        error_dialog_fn(
+            "DJ Crate - Startup Error",
+            f"Could not start the Microsoft Edge WebView2 window:\n{e}"
+        )
+        return False
+
+
 def main():
-    window, api = create_app()
-    webview.start(gui='edgechromium', debug=False)
+    guard = SingleInstanceGuard()
+    if not guard.acquire():
+        show_error_dialog("DJ Crate", "DJ Crate is already running.")
+        return
+    try:
+        create_app()
+        launch_webview_with_guard()
+    finally:
+        guard.release()
+
 
 if __name__ == '__main__':
     main()

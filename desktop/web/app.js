@@ -325,10 +325,11 @@
       const artworkSlot = document.createElement('div');
       artworkSlot.className = 'track-artwork-slot';
 
-      if (track.artworkUrl) {
+      const rawArtwork = track.artworkUrl ? String(track.artworkUrl).trim() : '';
+      if (/^https?:\/\//i.test(rawArtwork)) {
         const img = document.createElement('img');
         img.className = 'track-artwork-img';
-        img.src = track.artworkUrl;
+        img.src = rawArtwork;
         img.alt = '';
         img.onerror = function() {
           artworkSlot.removeChild(img);
@@ -356,6 +357,7 @@
       const checkEl = document.createElement('span');
       checkEl.className = 'track-opened-check';
       checkEl.id = 'check-' + track.scTrackId;
+      checkEl.dataset.trackId = String(track.scTrackId);
       if (track.isOpened) {
         checkEl.textContent = '✓';
       }
@@ -649,9 +651,13 @@
   }
 
   function markTrackAsOpened(scTrackId) {
-    const checkEl = document.getElementById('check-' + scTrackId);
-    if (checkEl) {
-      checkEl.textContent = '✓';
+    const targetId = String(scTrackId);
+    const checks = document.querySelectorAll('.track-opened-check');
+    for (let i = 0; i < checks.length; i++) {
+      if (checks[i].dataset.trackId === targetId) {
+        checks[i].textContent = '✓';
+        break;
+      }
     }
 
     if (currentCrateData && currentCrateData.tracks) {

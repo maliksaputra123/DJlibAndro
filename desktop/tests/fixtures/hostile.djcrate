@@ -1,0 +1,69 @@
+{
+  "format": "djcrate",
+  "schemaVersion": 1,
+  "crate": {
+    "id": "hostile-xss-01",
+    "name": "<img src=x onerror=window.pywebview.api.delete_crate('safe-crate-1')>\"><script>window.__xss=1</script>",
+    "createdAt": "2026-11-11T00:00:00Z",
+    "exportedAt": "2026-11-11T00:05:00Z"
+  },
+  "app": {
+    "name": "djlibandro",
+    "versionName": "1.6.0"
+  },
+  "tracks": [
+    {
+      "scTrackId": 9001,
+      "title": "<img src=x onerror=window.__xss=1>\"><script>window.pywebview.api.open_link('safe-crate-1',1)</script>",
+      "artist": "Evil\u0000\u0007\u001b\u202eArtist<svg onload=window.__xss=2>",
+      "artworkUrl": "javascript:window.pywebview.api.delete_crate('safe-crate-1')",
+      "permalinkUrl": "javascript:alert(1)",
+      "link": {
+        "url": "javascript:alert(2)",
+        "kind": "download_button",
+        "host": "evil\u0000host.com",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "<script>window.__xss=3</script>",
+        "energy": "Peak\u0000",
+        "vocal": "\"><img src=x onerror=alert(9)>",
+        "status": "Proven"
+      }
+    },
+    {
+      "scTrackId": "dup-id",
+      "title": "LONG_TITLE_PREFIX_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "artist": "First Dup",
+      "link": {
+        "url": "https://example.com/ok-1.mp3",
+        "kind": "download_button",
+        "host": "example.com",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": "House",
+        "energy": "Mid",
+        "vocal": "Dub",
+        "status": "Untested"
+      }
+    },
+    {
+      "scTrackId": "dup-id",
+      "title": "Duplicate ID Should Be Ignored",
+      "artist": "Second Dup",
+      "link": {
+        "url": "https://example.com/should-ignore.mp3",
+        "kind": "download_button",
+        "host": "example.com",
+        "status": "alive"
+      },
+      "tags": {
+        "genre": null,
+        "energy": null,
+        "vocal": null,
+        "status": null
+      }
+    }
+  ]
+}
