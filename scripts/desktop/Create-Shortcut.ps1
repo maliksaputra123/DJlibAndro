@@ -2,7 +2,8 @@
 # Creates a Windows Desktop shortcut for DJ Crate portable distribution.
 param(
     [string]$TargetPath = "$PSScriptRoot\..\..\desktop\dist\DJCrate\DJCrate.exe",
-    [string]$ShortcutName = "DJ Crate.lnk"
+    [string]$ShortcutName = "DJ Crate.lnk",
+    [string]$ShortcutDir = [Environment]::GetFolderPath("Desktop")
 )
 
 $ErrorActionPreference = "Stop"
@@ -20,8 +21,10 @@ if (-not $resolvedTarget) {
     $resolvedTarget = $resolvedTarget.Path
 }
 
-$desktopPath = [Environment]::GetFolderPath("Desktop")
-$shortcutFilePath = Join-Path $desktopPath $ShortcutName
+if (-not (Test-Path $ShortcutDir)) {
+    New-Item -ItemType Directory -Path $ShortcutDir -Force | Out-Null
+}
+$shortcutFilePath = Join-Path $ShortcutDir $ShortcutName
 
 $wscriptShell = New-Object -ComObject WScript.Shell
 $shortcut = $wscriptShell.CreateShortcut($shortcutFilePath)

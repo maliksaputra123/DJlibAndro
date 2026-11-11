@@ -32,9 +32,15 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 ## Running Tests
 Run unit tests from the `desktop/` directory:
 ```powershell
-python -m unittest discover tests
+python -m unittest discover -s tests -v
 ```
-All unit tests execute without opening an actual browser window.
+All unit tests execute without opening external browsers. Note: `test_t5_tagged_if_available` cleanly skips unless the optional manual PHY-J7 export `_uji_adb/fix17/t5_tagged.djcrate` is placed locally; committed fixtures (`sample.djcrate`, `real_t4_sample.djcrate`, `hostile.djcrate`, `local_links.djcrate`) provide deterministic offline coverage.
+
+To build the portable distribution zip:
+```powershell
+powershell -ExecutionPolicy Bypass -File build.ps1
+powershell -ExecutionPolicy Bypass -File package_portable.ps1
+```
 
 To run the offline local server end-to-end batch open validation suite:
 ```powershell

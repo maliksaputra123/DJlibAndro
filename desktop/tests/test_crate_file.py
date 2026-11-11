@@ -272,7 +272,7 @@ class TestCrateFile(unittest.TestCase):
                 chip_line = format_chip_tag(track.get('tags'))
                 self.assertTrue(len(chip_line) > 0)
         else:
-            self.skipTest("t5_tagged.djcrate tidak ditemukan")
+            self.skipTest("Optional manual PHY-J7 fixture _uji_adb/fix17/t5_tagged.djcrate not present in repo (covered by real_t4_sample.djcrate and sample.djcrate)")
 
     def test_sc_track_id_null_fallback(self):
         payload = {
