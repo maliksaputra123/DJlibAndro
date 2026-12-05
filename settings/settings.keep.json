@@ -3,36 +3,36 @@
     "vdjTargetVersion":  "2026 b9644",
     "generatedAt":  "2026-12-06T04:33:23+07:00",
     "flx4PadIndices":  {
-                           "stemsS_page":  2,
-                           "stemsR_page":  6,
-                           "padFx1_page":  1,
+                           "stemsR_alt0_page":  0,
+                           "hotcues_page":  1,
+                           "padFx1_page":  2,
+                           "stemsR_alt3_page":  3,
                            "keyboard_page":  4,
                            "loops_page":  5,
-                           "keyShift_page":  7
+                           "stemsR_page":  6,
+                           "stemsS_page":  7
                        },
     "flx4PadAssignments":  {
-                               "stemsS_page":  "Stems S",
-                               "stemsR_page":  "Stems R",
+                               "stemsR_alt0_page":  "Stems R",
+                               "hotcues_page":  "hotcues",
                                "padFx1_page":  "RB Pad FX 1",
+                               "stemsR_alt3_page":  "Stems R",
                                "keyboard_page":  "keycue",
                                "loops_page":  "RB Loops",
-                               "keyShift_page":  "RB Key Shift"
+                               "stemsR_page":  "Stems R",
+                               "stemsS_page":  "Stems S"
                            },
     "controllersCustomization":  [
                                      {
                                          "name":  "KEYBOARD",
                                          "mapper":  "Keyboard - RB-Style"
-                                     },
-                                     {
-                                         "name":  "PIFLX4",
-                                         "mapper":  "PIFLX4 - RB-Style"
                                      }
                                  ],
     "settings":  [
                      {
                          "group":  "automation",
                          "name":  "autoGain",
-                         "value":  "yes",
+                         "value":  "auto",
                          "modified":  "yes"
                      },
                      {
@@ -50,7 +50,7 @@
                      {
                          "group":  "automation",
                          "name":  "quantizeScratch",
-                         "value":  "yes",
+                         "value":  "no",
                          "modified":  "yes"
                      },
                      {
@@ -80,8 +80,26 @@
                      {
                          "group":  "controls",
                          "name":  "pitchRange",
-                         "value":  "12.0",
-                         "modified":  null
+                         "value":  "6.0",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "vinylMode",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "masterTempo",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "options",
+                         "name":  "loadSecurity",
+                         "value":  "silent",
+                         "modified":  "yes"
                      },
                      {
                          "group":  "controls",
