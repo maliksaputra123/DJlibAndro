@@ -1,7 +1,7 @@
 # Status Proyek — Profil Portable VirtualDJ "Rekordbox 7" (DDJ-FLX4)
 
-**Terakhir diperbarui:** 2026-12-06 06:39 (+07:00)  
-**Status Saat Ini:** **Mode Otonom — Fase G (Riset) Selesai, Lanjut Fase H–L**
+**Terakhir diperbarui:** 2026-12-06 06:41 (+07:00)  
+**Status Saat Ini:** **Mode Otonom — Fase H (Keputusan & Rencana) Selesai, Lanjut Fase I–L**
 
 ---
 
@@ -25,8 +25,8 @@
 - [x] **Fase F — Portabilitas, Pengujian Lokal, & GitHub Private:** Selesai (commit awal `cf77f5c`).
 - [x] **Pra-Fase G — Backup Baru & Screenshot Baseline VDJ:** Selesai. Backup `C:\Users\Gram\Documents\VDJ-Backups\2026-12-06_0625_pre_phaseG` dibuat; screenshot baseline [01_vdj_before.png](file:///d:/rekord%20to%20vdj/reference/vdj_now/01_vdj_before.png) diambil dengan penutupan VDJ secara graceful.
 - [x] **Fase G — Riset Mendalam Berbasis Sumber Resmi:** Selesai. 12 screenshot resmi RB 7.3.0 disimpan di [reference/rekordbox_ui/](file:///d:/rekord%20to%20vdj/reference/rekordbox_ui/SOURCES.md); dokumen riset dibuat: [RB7_BEHAVIOR_MATRIX.md](file:///d:/rekord%20to%20vdj/docs/RB7_BEHAVIOR_MATRIX.md), [RB7_FX_MAP.md](file:///d:/rekord%20to%20vdj/docs/RB7_FX_MAP.md), [RB7_GAPS.md](file:///d:/rekord%20to%20vdj/docs/RB7_GAPS.md), [RB7_SKIN_SPEC.md](file:///d:/rekord%20to%20vdj/docs/RB7_SKIN_SPEC.md), dan [RB7_SKIN_GAPS.md](file:///d:/rekord%20to%20vdj/docs/RB7_SKIN_GAPS.md).
-- [ ] **Fase H — Keputusan Otonom & Rencana (`DECISIONS.md`, `RB7_PLAN.md`):** Berikutnya.
-- [ ] **Fase I — Deck, Cue, Loop, Jog, Sync:** Menunggu.
+- [x] **Fase H — Keputusan Otonom & Rencana:** Selesai. [DECISIONS.md](file:///d:/rekord%20to%20vdj/docs/DECISIONS.md) (15 keputusan berdasar RB7 default), [RB7_PLAN.md](file:///d:/rekord%20to%20vdj/docs/RB7_PLAN.md), dan [TODO_SAYA.md](file:///d:/rekord%20to%20vdj/docs/TODO_SAYA.md) selesai dibuat.
+- [ ] **Fase I — Deck, Cue, Loop, Jog, Sync:** Berikutnya.
 - [ ] **Fase J — Beat FX, Pad FX, Smart CFX:** Menunggu.
 - [ ] **Fase K — Mixer, Browse, Library, Shortcut Keyboard:** Menunggu.
 - [ ] **Fase K2 — Tampilan / Skin `RB7 Performance`:** Menunggu.
