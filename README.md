@@ -1,0 +1,53 @@
+# Profil Portable VirtualDJ "Rekordbox 7" untuk Pioneer DDJ-FLX4
+
+Profil konfigurasi portable untuk membuat **VirtualDJ v2026 (build 9644)** di Windows terasa seperti **Rekordbox 7** dengan controller **Pioneer DDJ-FLX4**, lengkap dengan **dua layout Stems** (Serato Stems & Rekordbox-saya), mapper keyboard ala Rekordbox, custom skin, dan skrip otomasi PowerShell 5.1.
+
+---
+
+## Struktur Folder
+
+- `files/Mappers/` — [Keyboard - RB-Style.xml](files/Mappers/Keyboard%20-%20RB-Style.xml) & [PIFLX4 - RB-Style.xml](files/Mappers/PIFLX4%20-%20RB-Style.xml)
+- `files/Pads/` — [Stems S.xml](files/Pads/Stems%20S.xml), [Stems R.xml](files/Pads/Stems%20R.xml), [RB Pad FX 1.xml](files/Pads/RB%20Pad%20FX%201.xml), [RB Loops.xml](files/Pads/RB%20Loops.xml), [RB Key Shift.xml](files/Pads/RB%20Key%20Shift.xml)
+- `files/Skins/` — [RB7 Performance.zip](files/Skins/RB7%20Performance.zip) (salinan custom dari `Default:Performance`)
+- `settings/` — [settings.keep.json](settings/settings.keep.json) (hanya setting portable & indeks `PIFLX4-page*`, bukan `settings.xml` mentah)
+- `reference/` — [stem_ultimate.csv](reference/rekordbox/stem_ultimate.csv) & [stems_pad_reference.png](reference/serato/stems_pad_reference.png)
+- `scripts/` — `Detect-VDJHome.ps1`, `Export-VDJProfile.ps1`, `Import-VDJProfile.ps1`, `Rollback-VDJProfile.ps1`, `Set-FLX4PageIndex.ps1`, `Check-Secrets.ps1`
+- `docs/` — [FLX4_PAD_MAP.md](docs/FLX4_PAD_MAP.md), [SHORTCUTS.md](docs/SHORTCUTS.md), [CHANGES.md](docs/CHANGES.md), [AUDIO_SETUP.md](docs/AUDIO_SETUP.md), [LIBRARY_COLUMNS_PROPOSAL.md](docs/LIBRARY_COLUMNS_PROPOSAL.md), [STATUS.md](docs/STATUS.md)
+
+---
+
+## Cara Pasang di Laptop Windows Baru
+
+1. **Tutup VirtualDJ** jika sedang berjalan.
+2. Clone repo private ini dan jalankan script import (gunakan `-WhatIf` dulu jika ingin dry-run):
+   ```powershell
+   git clone <URL_REPO_PRIVATE_ANDA> "D:\vdj-rekordbox-profile"
+   cd "D:\vdj-rekordbox-profile"
+   powershell -ExecutionPolicy Bypass -File ".\scripts\Import-VDJProfile.ps1" -WhatIf
+   powershell -ExecutionPolicy Bypass -File ".\scripts\Import-VDJProfile.ps1"
+   ```
+   *(Script otomatis membuat backup lengkap folder VirtualDJ Anda sebelum mengubah apa pun, tanpa `Cache\` dan tanpa file stems.)*
+3. Buka **VirtualDJ** dan selesaikan **4 langkah manual**:
+   - **Settings → Licenses:** Login akun VirtualDJ Anda dan klik **Authorize computer** (lisensi tidak disimpan di repo).
+   - **Settings → Controllers:** Pastikan **Keyboard** memakai `Keyboard - RB-Style` dan **DDJ-FLX4** memakai `PIFLX4 - RB-Style`.
+   - **Settings → Interface:** Pastikan skin aktif adalah **`RB7 Performance`**.
+   - **Settings → Audio:** Atur output sesuai **Skenario A** (soundcard DDJ-FLX4) atau **Skenario B** (speaker laptop) pada [AUDIO_SETUP.md](docs/AUDIO_SETUP.md).
+
+---
+
+## Mengubah Indeks Halaman Pad FLX4 (`BEAT JUMP` / `SHIFT + BEAT JUMP`)
+
+Jika saat tes fisik tombol **`BEAT JUMP`** atau **`SHIFT + BEAT JUMP`** belum mengarah ke `Stems S` / `Stems R`:
+1. Tutup **VirtualDJ**.
+2. Jalankan (misal indeks asli ternyata `3` dan `7`):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File ".\scripts\Set-FLX4PageIndex.ps1" -StemsSPage 3 -StemsRPage 7
+   ```
+3. Lihat opsi cadangan (`pad_page` di mapper) di [FLX4_PAD_MAP.md](docs/FLX4_PAD_MAP.md).
+
+---
+
+## Rollback & Pemindaian Rahasia
+
+- **Undo perubahan terakhir:** Tutup VirtualDJ lalu jalankan `.\scripts\Rollback-VDJProfile.ps1`.
+- **Simpan perubahan dari mesin ini ke repo:** Tutup VirtualDJ lalu jalankan `.\scripts\Export-VDJProfile.ps1`, diikuti `.\scripts\Check-Secrets.ps1` sebelum `git commit`.

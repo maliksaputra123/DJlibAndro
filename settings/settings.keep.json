@@ -1,0 +1,153 @@
+{
+    "profileName":  "VDJ-Rekordbox7-FLX4",
+    "vdjTargetVersion":  "2026 b9644",
+    "generatedAt":  "2026-12-06T04:33:23+07:00",
+    "flx4PadIndices":  {
+                           "stemsS_page":  2,
+                           "stemsR_page":  6,
+                           "padFx1_page":  1,
+                           "keyboard_page":  4,
+                           "loops_page":  5,
+                           "keyShift_page":  7
+                       },
+    "flx4PadAssignments":  {
+                               "stemsS_page":  "Stems S",
+                               "stemsR_page":  "Stems R",
+                               "padFx1_page":  "RB Pad FX 1",
+                               "keyboard_page":  "keycue",
+                               "loops_page":  "RB Loops",
+                               "keyShift_page":  "RB Key Shift"
+                           },
+    "controllersCustomization":  [
+                                     {
+                                         "name":  "KEYBOARD",
+                                         "mapper":  "Keyboard - RB-Style"
+                                     },
+                                     {
+                                         "name":  "PIFLX4",
+                                         "mapper":  "PIFLX4 - RB-Style"
+                                     }
+                                 ],
+    "settings":  [
+                     {
+                         "group":  "automation",
+                         "name":  "autoGain",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "automation",
+                         "name":  "quantizeLoop",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "automation",
+                         "name":  "quantizeSetCue",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "automation",
+                         "name":  "quantizeScratch",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "hotcueMode",
+                         "value":  "play",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "updateHotCueOnCueCombo",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "loopDefault",
+                         "value":  "4.0",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "eqMode",
+                         "value":  "Frequency",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "pitchRange",
+                         "value":  "12.0",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "crossfaderCurve",
+                         "value":  "Scratch",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controllers",
+                         "name":  "PIFLX4-FaderStartStop",
+                         "value":  "no",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "skin",
+                         "value":  "RB7 Performance",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "showGridLines",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "waveUseFrequency",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "coloredWaveformsDynamicStems",
+                         "value":  "no",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "skinWaveformType",
+                         "value":  "colors",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "keyDisplay",
+                         "value":  "Harmonic",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "rhythmZoom",
+                         "value":  "0.218750",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "performance",
+                         "name":  "stemsRealtimeSeparation",
+                         "value":  "Prepared",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "performance",
+                         "name":  "stemsSavedStems",
+                         "value":  "Automatic",
+                         "modified":  "yes"
+                     }
+                 ]
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<page name="RB Loops">
+	<!-- Tahap 2 (Opsi A): Menyimpan halaman Auto Loops VDJ pada slot Shift + PAD FX 1 agar tetap tersedia -->
+	<pad1 name="`loop_pad 1`" color="color &apos;green&apos;">loop_pad 1</pad1>
+	<pad2 name="`loop_pad 2`" color="color &apos;green&apos;">loop_pad 2</pad2>
+	<pad3 name="`loop_pad 3`" color="color &apos;green&apos;">loop_pad 3</pad3>
+	<pad4 name="`loop_pad 4`" color="color &apos;green&apos;">loop_pad 4</pad4>
+	<pad5 name="`loop_pad 5`" color="color &apos;green&apos;">loop_pad 5</pad5>
+	<pad6 name="`loop_pad 6`" color="color &apos;green&apos;">loop_pad 6</pad6>
+	<pad7 name="`loop_pad 7`" color="color &apos;green&apos;">loop_pad 7</pad7>
+	<pad8 name="`loop_pad 8`" color="color &apos;green&apos;">loop_pad 8</pad8>
+	<param1 name="`loop_pad_page`">loop_pad_page</param1>
+	<param2 name="`loop_pad_mode`" visible="false">loop_pad_mode</param2>
+	<menu>`loop_pad_mode`</menu>
+</page>

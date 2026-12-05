@@ -1,0 +1,26 @@
+# Status Proyek — Profil Portable VirtualDJ "Rekordbox 7" (DDJ-FLX4)
+
+**Terakhir diperbarui:** 2026-12-06 04:38 (+07:00)  
+**Status Saat Ini:** **Fase B–F (Konfigurasi Lokal, Script, Uji Dry-Run/Rollback, & Check-Secrets) SELESAI — Menunggu Instalasi Git/`gh` (UAC) & `gh auth login` User**
+
+---
+
+## Ringkasan Penyelesaian per Fase
+
+- [x] **Fase A — Audit (Read-Only):** Selesai. Home folder `C:\Users\Gram\AppData\Local\VirtualDJ`, VDJ v2026 build `9644`, DDJ-FLX4 native `PIFLX4`.
+- [x] **Pra-Fase B — Penutupan VirtualDJ & Backup Penuh:** Selesai. `virtualdj.exe` dipastikan tertutup; backup penuh (`191` file, `30.57` MB, tanpa `Cache\` dan `*.vdjstems`) dibuat di `C:\Users\Gram\Documents\VDJ-Backups\2026-12-06_0422\`.
+- [x] **Fase B — Keyboard Mapper ala Rekordbox:** Selesai. [Keyboard - RB-Style.xml](file:///d:/rekord%20to%20vdj/files/Mappers/Keyboard%20-%20RB-Style.xml) (`66` mapping) dibuat dan dipasang ke `Mappers\`, didokumentasikan di [SHORTCUTS.md](file:///d:/rekord%20to%20vdj/docs/SHORTCUTS.md). (`;` & `SPACE` `# UNVERIFIED` di keyboard fisik).
+- [x] **Fase C — Halaman Stems & Mapping FLX4:** Selesai.
+  - [Stems S.xml](file:///d:/rekord%20to%20vdj/files/Pads/Stems%20S.xml) (`Stems S`) di `PIFLX4-page2` (`stemsS_page=2`, `# UNVERIFIED` indeks) — perbaikan bug LED/argumen `<pad7>` baris 49.
+  - [Stems R.xml](file:///d:/rekord%20to%20vdj/files/Pads/Stems%20R.xml) (`Stems R`) di `PIFLX4-page6` (`stemsR_page=6`, `# UNVERIFIED` indeks) — posisi pad mengikuti [stem_ultimate.csv](file:///d:/rekord%20to%20vdj/reference/rekordbox/stem_ultimate.csv).
+  - **TODO (Keputusan #2):** Pad 1 (`Echo Out 1bt`) dan Pad 5 (`Vinyl Brake`) pada `Stems R.xml` masih berupa placeholder — silakan ganti sesuai efek Pad FX1 Slot 4 & Slot 8 Rekordbox Anda nanti.
+  - Tahap 2 (Opsi A): `PIFLX4-page0` dibersihkan (`HOT CUE` kembali ke `hotcues`), `PIFLX4-page1=RB Pad FX 1`, `PIFLX4-page4=keycue`, `PIFLX4-page5=RB Loops`, `PIFLX4-page7=RB Key Shift`, dan [PIFLX4 - RB-Style.xml](file:///d:/rekord%20to%20vdj/files/Mappers/PIFLX4%20-%20RB-Style.xml) berisi template cadangan `pad_page`.
+  - Dokumentasi lengkap di [FLX4_PAD_MAP.md](file:///d:/rekord%20to%20vdj/docs/FLX4_PAD_MAP.md). (`CUE/LOOP CALL < >` tetap Saved Loop sesuai Keputusan #6f karena VDJ tidak punya Memory Cue terpisah).
+- [x] **Fase D — Setting Aman & Custom Skin:** Selesai.
+  - Custom skin [RB7 Performance.zip](file:///d:/rekord%20to%20vdj/files/Skins/RB7%20Performance.zip) (`546.527` bytes) dibuat dari `Default:Performance` dan dipasang ke `Skins\`.
+  - Setting diterapkan ke `settings.xml` (`PIFLX4-FaderStartStop=no`, `autoGain=yes`, `showGridLines=yes`, `waveUseFrequency=yes`, `coloredWaveformsDynamicStems=no`, `skin=RB7 Performance`, `padsPagesChanged`, `controllersCustomization`).
+  - `hotcueMode=play`, `pitchRange=12.0`, dan `keyDisplay=Harmonic` dipertahankan sebagai **"belum diputuskan"** di [CHANGES.md](file:///d:/rekord%20to%20vdj/docs/CHANGES.md).
+  - Usulan kolom library ala Rekordbox 7 ditulis di [LIBRARY_COLUMNS_PROPOSAL.md](file:///d:/rekord%20to%20vdj/docs/LIBRARY_COLUMNS_PROPOSAL.md) (belum diterapkan).
+- [x] **Fase E — Panduan Audio Skenario A & B:** Selesai di [AUDIO_SETUP.md](file:///d:/rekord%20to%20vdj/docs/AUDIO_SETUP.md) (termasuk catatan `fake_master` untuk knob `MASTER LEVEL` di Skenario B).
+- [x] **Fase F — Portabilitas & Pengujian Lokal:** Selesai. Seluruh 6 script PowerShell 5.1 lulus uji (`Detect-VDJHome`, `Import-VDJProfile -WhatIf`, `Import-VDJProfile` ke folder tiruan, `Set-FLX4PageIndex`, `Rollback-VDJProfile`, `Export-VDJProfile`, dan `Check-Secrets` = `0` temuan pada `27` file).
+- [ ] **Fase F (Akhir) — Git & GitHub Private Push:** Terhenti sementara karena installer `Git.Git` & `GitHub.cli` memerlukan persetujuan UAC Admin interaktif serta `gh auth login` interaktif oleh user.

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mapper device="KEYBOARD" author="VDJ-Rekordbox7-Profile" version="850" date="2026-12-06">
+	<!-- Fase B: Titik awal dari preset bawaan Default (Rekordbox compatible) + shortcut Rekordbox 7 Performance Mode -->
+	<!-- Deck 1 (Kiri) -->
+	<map value="Z" action="deck 1 play_pause" />
+	<map value="A" action="deck 1 cue_stop" />
+	<map value="SHIFT+A" action="deck 1 goto_start" />
+	<map value="Q" action="deck 1 sync" />
+	<map value="SHIFT+Q" action="deck 1 masterdeck" />
+	<map value="W" action="deck 1 pitch_bend +2%" />
+	<map value="E" action="deck 1 pitch_bend -2%" />
+	<map value="SHIFT+W" action="deck 1 pitch +0.5%" />
+	<map value="SHIFT+E" action="deck 1 pitch -0.5%" />
+	<map value="S" action="deck 1 dump while_pressed" />
+	<map value="CTRL+R" action="deck 1 goto -2" />
+	<map value="CTRL+T" action="deck 1 goto +2" />
+	<map value="1" action="deck 1 hot_cue 1" />
+	<map value="2" action="deck 1 hot_cue 2" />
+	<map value="3" action="deck 1 hot_cue 3" />
+	<map value="4" action="deck 1 hot_cue 4" />
+	<map value="CTRL+SHIFT+1" action="deck 1 delete_cue 1" />
+	<map value="CTRL+SHIFT+2" action="deck 1 delete_cue 2" />
+	<map value="CTRL+SHIFT+3" action="deck 1 delete_cue 3" />
+	<map value="CTRL+SHIFT+4" action="deck 1 delete_cue 4" />
+	<map value="D" action="deck 1 loop_in" />
+	<map value="F" action="deck 1 loop_out" />
+	<map value="G" action="deck 1 reloop_exit" />
+	<map value="SHIFT+5" action="deck 1 master_tempo" />
+
+	<!-- Deck 2 (Kanan) -->
+	<map value="N" action="deck 2 play_pause" />
+	<map value="H" action="deck 2 cue_stop" />
+	<map value="SHIFT+H" action="deck 2 goto_start" />
+	<map value="Y" action="deck 2 sync" />
+	<map value="SHIFT+Y" action="deck 2 masterdeck" />
+	<map value="U" action="deck 2 pitch_bend +2%" />
+	<map value="I" action="deck 2 pitch_bend -2%" />
+	<map value="SHIFT+U" action="deck 2 pitch +0.5%" />
+	<map value="SHIFT+I" action="deck 2 pitch -0.5%" />
+	<map value="J" action="deck 2 dump while_pressed" />
+	<map value="CTRL+O" action="deck 2 goto -2" />
+	<map value="CTRL+P" action="deck 2 goto +2" />
+	<map value="6" action="deck 2 hot_cue 1" />
+	<map value="7" action="deck 2 hot_cue 2" />
+	<map value="8" action="deck 2 hot_cue 3" />
+	<map value="9" action="deck 2 hot_cue 4" />
+	<map value="CTRL+SHIFT+6" action="deck 2 delete_cue 1" />
+	<map value="CTRL+SHIFT+7" action="deck 2 delete_cue 2" />
+	<map value="CTRL+SHIFT+8" action="deck 2 delete_cue 3" />
+	<map value="CTRL+SHIFT+9" action="deck 2 delete_cue 4" />
+	<map value="K" action="deck 2 loop_in" />
+	<map value="L" action="deck 2 loop_out" />
+	<!-- # UNVERIFIED: nama tombol literal ';' di Windows keyboard layout perlu diuji di Settings -> Controllers -->
+	<map value=";" action="deck 2 reloop_exit" />
+	<map value="SHIFT+0" action="deck 2 master_tempo" />
+
+	<!-- Browser, Loading & Tampilan -->
+	<map value="UP" action="browser_scroll -1" />
+	<map value="DOWN" action="browser_scroll +1" />
+	<map value="LEFT" action="browser_window 'folders'" />
+	<map value="RIGHT" action="browser_window 'songs'" />
+	<map value="TAB" action="browser_window 'folders,songs'" />
+	<map value="RETURN" action="browser_enter" />
+	<map value="SHIFT+LEFT" action="deck 1 load" />
+	<map value="SHIFT+RIGHT" action="deck 2 load" />
+	<map value="CTRL+SHIFT+LEFT" action="deck 1 clone_from_deck" />
+	<map value="CTRL+SHIFT+RIGHT" action="deck 2 clone_from_deck" />
+	<map value="ALT+Q" action="deck 1 load_previous" />
+	<map value="ALT+A" action="deck 1 load_next" />
+	<map value="ALT+Y" action="deck 2 load_previous" />
+	<map value="ALT+H" action="deck 2 load_next" />
+	<map value="CTRL+Z" action="undo_load any" />
+	<map value="ALT+F" action="search" />
+	<map value="CTRL+I" action="browsed_file_info" />
+	<!-- # UNVERIFIED: browser_zoom sebagai toggle layar browse penuh saat mengetik vs shortcut -->
+	<map value="SPACE" action="browser_zoom" />
+</mapper>

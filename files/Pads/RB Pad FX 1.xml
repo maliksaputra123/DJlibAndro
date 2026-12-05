@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<page name="RB Pad FX 1">
+	<!-- Tahap 2 (Opsi A): Menyelaraskan tombol fisik PAD FX 1 FLX4 dengan fungsinya di Rekordbox 7 -->
+	<pad1 name="Echo Out" color="padfx &apos;echo out&apos; 72% 1bt 50% 0% ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;echo out&apos; 72% 1bt 50% 0%</pad1>
+	<pad2 name="Echo" color="padfx &apos;echo&apos; 50% 1bt ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;echo&apos; 50% 1bt</pad2>
+	<pad3 name="Reverb" color="padfx &apos;reverb&apos; 50% ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;reverb&apos; 50%</pad3>
+	<pad4 name="Cut" color="padfx &apos;cut&apos; 50% 0.5bt ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;cut&apos; 50% 0.5bt</pad4>
+	<pad5 name="Flanger" color="padfx &apos;flanger&apos; 50% ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;flanger&apos; 50%</pad5>
+	<pad6 name="Wahwah" color="padfx &apos;wahwah&apos; 75% ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;wahwah&apos; 75%</pad6>
+	<pad7 name="Backspin" color="padfx &apos;backspin&apos; 50% 1bt ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;backspin&apos; 50% 1bt</pad7>
+	<pad8 name="Vinyl Brake" color="padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos;</pad8>
+</page>

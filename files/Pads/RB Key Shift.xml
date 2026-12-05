@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<page name="RB Key Shift">
+	<!-- Tahap 2 (Opsi A): Menyelaraskan SHIFT + SAMPLER (KEY SHIFT) ke geser semitone (key_move) ala Rekordbox 7 -->
+	<pad1 name="-4 st" color="key_move -4 ? color &apos;magenta&apos; : color &apos;off&apos;" autodim="false">key_move -4</pad1>
+	<pad2 name="-3 st" color="key_move -3 ? color &apos;magenta&apos; : color &apos;off&apos;" autodim="false">key_move -3</pad2>
+	<pad3 name="-2 st" color="key_move -2 ? color &apos;magenta&apos; : color &apos;off&apos;" autodim="false">key_move -2</pad3>
+	<pad4 name="-1 st" color="key_move -1 ? color &apos;magenta&apos; : color &apos;off&apos;" autodim="false">key_move -1</pad4>
+	<pad5 name="+1 st" color="key_move +1 ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">key_move +1</pad5>
+	<pad6 name="+2 st" color="key_move +2 ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">key_move +2</pad6>
+	<pad7 name="+3 st" color="key_move +3 ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">key_move +3</pad7>
+	<pad8 name="+4 st" color="key_move +4 ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">key_move +4</pad8>
+	<shift_pad1 name="Reset Key" color="color &apos;white&apos;">key_move 0</shift_pad1>
+	<shift_pad4 name="-1 st" color="color &apos;magenta&apos;">key_move -1</shift_pad4>
+	<shift_pad5 name="+1 st" color="color &apos;orange&apos;">key_move +1</shift_pad5>
+	<shift_pad8 name="Reset Key" color="color &apos;white&apos;">key_move 0</shift_pad8>
+</page>
