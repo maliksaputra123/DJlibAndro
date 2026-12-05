@@ -1,7 +1,7 @@
 # Status Proyek — Profil Portable VirtualDJ "Rekordbox 7" (DDJ-FLX4)
 
-**Terakhir diperbarui:** 2026-12-06 05:30 (+07:00)  
-**Status Saat Ini:** **SELESAI — Profil Terpasang Lokal & Dipush ke Repo GitHub PRIVATE**
+**Terakhir diperbarui:** 2026-12-06 06:39 (+07:00)  
+**Status Saat Ini:** **Mode Otonom — Fase G (Riset) Selesai, Lanjut Fase H–L**
 
 ---
 
@@ -22,7 +22,12 @@
   - `hotcueMode=play`, `pitchRange=12.0`, dan `keyDisplay=Harmonic` dipertahankan sebagai **"belum diputuskan"** di [CHANGES.md](file:///d:/rekord%20to%20vdj/docs/CHANGES.md).
   - Usulan kolom library ala Rekordbox 7 ditulis di [LIBRARY_COLUMNS_PROPOSAL.md](file:///d:/rekord%20to%20vdj/docs/LIBRARY_COLUMNS_PROPOSAL.md) (belum diterapkan).
 - [x] **Fase E — Panduan Audio Skenario A & B:** Selesai di [AUDIO_SETUP.md](file:///d:/rekord%20to%20vdj/docs/AUDIO_SETUP.md) (termasuk catatan `fake_master` untuk knob `MASTER LEVEL` di Skenario B).
-- [x] **Fase F — Portabilitas, Pengujian Lokal, & GitHub Private:** Selesai.
-  - Seluruh 6 script PowerShell 5.1 lulus uji (`Detect-VDJHome`, `Import-VDJProfile -WhatIf`, `Import-VDJProfile` ke folder tiruan, `Set-FLX4PageIndex`, `Rollback-VDJProfile`, `Export-VDJProfile`, dan `Check-Secrets` = `0` temuan pada `27` file).
-  - Repo Git diinisialisasi di `d:\rekord to vdj` (`main`), commit & push ke GitHub **PRIVATE** (`isPrivate: true`, `visibility: PRIVATE`): https://github.com/maliksaputra123/vdj-rekordbox7-flx4
-  - Menunggu tes manual user di VirtualDJ & controller DDJ-FLX4 (terutama verifikasi indeks `PIFLX4-page<N>` dan efek Pad 6–8 `Stems R`).
+- [x] **Fase F — Portabilitas, Pengujian Lokal, & GitHub Private:** Selesai (commit awal `cf77f5c`).
+- [x] **Pra-Fase G — Backup Baru & Screenshot Baseline VDJ:** Selesai. Backup `C:\Users\Gram\Documents\VDJ-Backups\2026-12-06_0625_pre_phaseG` dibuat; screenshot baseline [01_vdj_before.png](file:///d:/rekord%20to%20vdj/reference/vdj_now/01_vdj_before.png) diambil dengan penutupan VDJ secara graceful.
+- [x] **Fase G — Riset Mendalam Berbasis Sumber Resmi:** Selesai. 12 screenshot resmi RB 7.3.0 disimpan di [reference/rekordbox_ui/](file:///d:/rekord%20to%20vdj/reference/rekordbox_ui/SOURCES.md); dokumen riset dibuat: [RB7_BEHAVIOR_MATRIX.md](file:///d:/rekord%20to%20vdj/docs/RB7_BEHAVIOR_MATRIX.md), [RB7_FX_MAP.md](file:///d:/rekord%20to%20vdj/docs/RB7_FX_MAP.md), [RB7_GAPS.md](file:///d:/rekord%20to%20vdj/docs/RB7_GAPS.md), [RB7_SKIN_SPEC.md](file:///d:/rekord%20to%20vdj/docs/RB7_SKIN_SPEC.md), dan [RB7_SKIN_GAPS.md](file:///d:/rekord%20to%20vdj/docs/RB7_SKIN_GAPS.md).
+- [ ] **Fase H — Keputusan Otonom & Rencana (`DECISIONS.md`, `RB7_PLAN.md`):** Berikutnya.
+- [ ] **Fase I — Deck, Cue, Loop, Jog, Sync:** Menunggu.
+- [ ] **Fase J — Beat FX, Pad FX, Smart CFX:** Menunggu.
+- [ ] **Fase K — Mixer, Browse, Library, Shortcut Keyboard:** Menunggu.
+- [ ] **Fase K2 — Tampilan / Skin `RB7 Performance`:** Menunggu.
+- [ ] **Fase L — Setting Portable, Skrip & Checklist Tes Fisik:** Menunggu.
