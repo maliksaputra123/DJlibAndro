@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <page name="Stems R">
 	<!-- Layout R (Rekordbox-saya dari reference/rekordbox/stem_ultimate.csv) -->
-	<!-- TODO: Pad 1 dan Pad 5 memakai placeholder Echo Out 1bt & Vinyl Brake (ganti sesuai Pad FX1 Slot4/Slot8 Anda) -->
-	<pad1 name="FX Echo Out 1bt" color="padfx &apos;echo out&apos; 72% 1bt 50% 0% ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;echo out&apos; 72% 1bt 50% 0%</pad1>
+	<!-- Keputusan D5 (Fase J): Pad 1 = Pad FX1 Slot 4 (Delay 1/1), Pad 5 = Pad FX1 Slot 8 (Release Echo Out 1/8) momentary sesuai RB7 hal. 134 -->
+	<pad1 name="FX Delay 1bt" color="padfx &apos;delay&apos; 50% 1bt ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">padfx &apos;delay&apos; 50% 1bt while_pressed</pad1>
 	<pad2 name="Vocal" color="stem_pad &apos;vocal&apos; ? color &apos;#006aff&apos; : color &apos;off&apos;" autodim="false">stem_pad &apos;vocal&apos;</pad2>
 	<!-- # UNVERIFIED: query LED stem_pad 'melody' (enum 6 di binary VDJ 2026); fallback mute_stem 'melody' -->
 	<pad3 name="Inst" color="stem_pad &apos;melody&apos; ? color &apos;#006aff&apos; : color &apos;off&apos;" autodim="false">stem_pad &apos;melody&apos;</pad3>
 	<pad4 name="Drums" color="stem_pad &apos;rhythm&apos; ? color &apos;#006aff&apos; : color &apos;off&apos;" autodim="false">stem_pad &apos;rhythm&apos;</pad4>
-	<pad5 name="FX Vinyl Brake" color="padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos;</pad5>
+	<pad5 name="FX Echo Out 1/8" color="padfx &apos;echo out&apos; 72% 0.125bt 50% 0% ? color &apos;blue&apos; : color &apos;off&apos;" autodim="false">padfx_single &apos;echo out&apos; 72% 0.125bt 50% 0% while_pressed</pad5>
 	<!-- # UNVERIFIED: routing Beat FX per stem (effect_stems vs effect_arm_stem) perlu tes langsung di FLX4 -->
 	<pad6 name="FX Vocal" color="effect_stems &apos;vocal&apos; ? color &apos;#006aff&apos; : color &apos;off&apos;" autodim="false">effect_stems &apos;vocal&apos;</pad6>
 	<pad7 name="FX Inst" color="effect_stems &apos;melody&apos; ? color &apos;#006aff&apos; : color &apos;off&apos;" autodim="false">effect_stems &apos;melody&apos;</pad7>
