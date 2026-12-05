@@ -1,39 +1,34 @@
 # Catatan Perubahan Konfigurasi (`CHANGES.md`)
 
-Seluruh perubahan di bawah ini aman, bersifat portable di [settings.keep.json](file:///d:/rekord%20to%20vdj/settings/settings.keep.json), dan dapat dikembalikan ke kondisi awal melalui `scripts\Rollback-VDJProfile.ps1` dari backup `C:\Users\Gram\Documents\VDJ-Backups\2026-12-06_0422\`.
+Seluruh perubahan bersifat portable di [settings.keep.json](file:///d:/rekord%20to%20vdj/settings/settings.keep.json) dan dapat dikembalikan ke kondisi sebelum Fase G lewat `scripts\Rollback-VDJProfile.ps1` dari backup `C:\Users\Gram\Documents\VDJ-Backups\2026-12-06_0625_pre_phaseG` (atau backup awal `2026-12-06_0422`).
 
 ---
 
-## 1. Perubahan Setting (`settings.xml`)
+## 1. Perubahan Setting (`settings.xml` — Fase B–L)
 
-| Grup / Tag | Sebelum | Sesudah | Alasan / Keputusan |
+| Grup / Tag | Sebelum | Sesudah | Keputusan / Fase |
 |---|---|---|---|
-| `controllers/<PIFLX4-FaderStartStop>` | `yes` | **`no`** | **Keputusan 6a:** Default Rekordbox 7 tidak memutar/menghentikan dek saat fader digeser. |
-| `automation/<autoGain>` | `no` | **`yes`** | **Keputusan 6e:** Menyamakan Auto Gain default Rekordbox 7 agar volume antar lagu rata. |
-| `skins/<showGridLines>` | `no` | **`yes`** | **Keputusan 6d:** Menampilkan garis beatgrid pada waveform seperti Rekordbox 7. |
-| `skins/<waveUseFrequency>` | `no` | **`yes`** | **Keputusan 6d:** Mengaktifkan pewarnaan 3-Band / RGB berdasarkan frekuensi. |
-| `skins/<coloredWaveformsDynamicStems>` | `yes` | **`no`** | **Keputusan 6d:** Menonaktifkan timpaan warna stems dinamis agar warna 3-band tetap konsisten. |
-| `skins/<skin>` | `Default:Performance` | **`RB7 Performance`** | **Keputusan 5A:** Memakai salinan custom di `Skins\RB7 Performance.zip`. |
-| `controls/<padsPagesChanged>` | `PIFLX4-page0=Stems Pad FX, deck1-page1=Stems Pad FX` | **Hapus `PIFLX4-page0`**; tambahkan `PIFLX4-page2=Stems S`, `PIFLX4-page6=Stems R`, serta Tahap 2 (`page1=RB Pad FX 1`, `page4=keycue`, `page5=RB Loops`, `page7=RB Key Shift`), sambil menjaga `deck1-page1` | **Keputusan 4 & Catatan Tambahan:** Memulihkan `HOT CUE`, menaruh Layout S di `BEAT JUMP` dan Layout R di `SHIFT + BEAT JUMP`, serta menyelaraskan mode pad lain via `padsPagesChanged`. *(Indeks `page<N>` berstatus `# UNVERIFIED` sampai tes controller).* |
-| `controllers/<controllersCustomization>` | `KEYBOARD=[(Rekordbox compat.)]` | `KEYBOARD=Keyboard - RB-Style`, `PIFLX4=PIFLX4 - RB-Style` | **Fase B & C:** Mengaktifkan mapper custom portable di `Mappers\`. |
+| `controllers/<controllersCustomization>` | `PIFLX4=PIFLX4 - RB-Style` *(sempat mematikan FLX4)* | **`KEYBOARD=Keyboard - RB-Style`**, **`PIFLX4` factory default** | **D11 (Fase I):** Dihapus `PIFLX4 - RB-Style` dari nol agar mapping bawaan terenkripsi FLX4 aktif penuh. |
+| `controls/<padsPagesChanged>` | `PIFLX4-page2=Stems S...` *(asumsi awal)* | **Pertahankan hasil tes FLX4 user:** `page7=Stems S`, `page6/3/0=Stems R`, `page1=hotcues`, `page2=RB Pad FX 1`, `page4=keycue`, `page5=RB Loops` | **D12 (Fase I):** Mempertahankan indeks yang sudah berhasil dites fisik oleh user. |
+| `controls/<pitchRange>` | `12.0` | **`6.0`** (`±6%`) | **D2 (Fase I):** Default Tempo Range Rekordbox 7 & FLX4. |
+| `controls/<hotcueMode>` | `play` *(belum diputuskan)* | **`play`** *(resmi diputuskan)* | **D1 (Fase I):** Sama dengan `Gate Cue` OFF default RB7. |
+| `automation/<quantizeScratch>` | `yes` | **`no`** | **D8 (Fase I):** Scratch jog bebas tanpa snap paksa ala RB7. |
+| `options/<loadSecurity>` | `on` | **`silent`** | **D9 (Fase I):** Menyamakan `[Eject/Load Lock] = Lock` RB7 tanpa popup modal. |
+| `audio/<fxProcessing>` | `Post-fader` | **`Post-fader`** | **D13 (Fase J):** Menjaga ekor Echo/Reverb saat fader turun. |
+| `controls/<effects>`, `<pluginBanks>`, `<fxLists>`, `<fxListsCurrent>` | `Reverb,Loop Out,Wahwah` / `Default` | **`Echo,Flanger,Reverb\|Echo,Delay,Reverb`**, **`RB7 Beat FX`** list utama | **D13 (Fase J):** Menyamakan slot & urutan seleksi Beat FX dengan Rekordbox 7. |
+| `controls/<crossfaderCurve>` | `Scratch` (`0.99`) | **`0.5`** (Equal Power) | **D7 (Fase K):** Kurva tengah halus default RB7. |
+| `automation/<autoHeadphones>` & `pflOnSelect` | `always` / `yes` | **`no`** / **`no`** | **D10 (Fase K):** Headphone hanya pindah lewat tombol `CUE` mixer. |
+| `skins/<keyDisplay>` | `Harmonic` *(belum diputuskan)* | **`Musical`** (`Am`, `Em`) | **D3 (Fase K):** Menyamakan format `Classic` default Rekordbox 7. |
+| `browser/<browserBPMDigits>` & `tags/<getRatingFromTags>` | `1` / `no` | **`2`** / **`yes`** | **D4 (Fase K):** Tampilan BPM 2 desimal (`118.99`) & baca rating tag. |
+| `browser/<browserColumns>` | `titl,arti,mix,leng,bpm,key,wave` | **`wave,alba,titl,arti,albu,genr,bpm,rati,leng,key,comm`** | **D4 (Fase K):** Menyamakan urutan kolom browser Rekordbox 7 (`file`, `file(play)`, `file(virt)`). |
+| `skins/<skin>`, `skinPanels`, `options/VDJScriptGlobalVariables` | Salinan polos `Default:Performance` | **`RB7 Performance`** (RB7 Dark, `$spinner=2`, `@padfavorite_deck1/2`, `@loopdefault_deck1/2`, `showTipOfTheDay=no`) | **D15 (Fase K2):** Restyle penuh tanpa menyalin aset proprietary. |
 
 ---
 
-## 2. Setting yang Dipertahankan ("Belum Diputuskan" & Tetap)
+## 2. Perubahan File Pad, Mapper & Skin
 
-| Grup / Tag | Nilai Saat Ini | Status |
-|---|---|---|
-| `controls/<hotcueMode>` | `play` | **Belum diputuskan (Keputusan 6b):** Dipertahankan sesuai nilai aktif saat ini. |
-| `controls/<pitchRange>` | `12.0` | **Belum diputuskan (Keputusan 6c):** Dipertahankan sesuai nilai aktif saat ini. |
-| `skins/<keyDisplay>` | `Harmonic` | **Belum diputuskan (Keputusan 6e):** Dipertahankan sesuai nilai aktif saat ini. |
-| `performance/<stemsRealtimeSeparation>` | `Prepared` | **Keputusan 6g:** Dipertahankan `Prepared` (ringan di CPU Intel Iris Xe) bersama `stemsSavedStems=Automatic`. |
-| `browser/<browserColumns>` | *(tidak diubah)* | **Keputusan 6e:** Usulan kolom ala Rekordbox 7 ditulis terpisah di [LIBRARY_COLUMNS_PROPOSAL.md](file:///d:/rekord%20to%20vdj/docs/LIBRARY_COLUMNS_PROPOSAL.md). |
-| `CUE/LOOP CALL < >` (FLX4) | Saved Loop bawaan VDJ | **Keputusan 6f:** VirtualDJ tidak memiliki sistem Memory Cue terpisah dari Cue Points (`1..8` berbagi dengan Hot Cue), sehingga perilaku Saved Loop bawaan dipertahankan. |
-
----
-
-## 3. Batas Kemiripan Skin (`RB7 Performance.zip`)
-
-Salinan custom dibuat dari resource resmi `Performance.xml` milik VirtualDJ 2026 (`SKIN.ZIP`) ke [RB7 Performance.zip](file:///d:/rekord%20to%20vdj/files/Skins/RB7%20Performance.zip) (hak cipta Atomix Productions tetap dipertahankan):
-- **Yang mirip Rekordbox 7:** Waveform horizontal atas bertumpuk 2-deck (`$waveformpos=0`), garis beatgrid aktif (`showGridLines=yes`), warna frekuensi 3-band (`waveUseFrequency=yes`), jogwheel ringkas (`$decklayout=0`), panel 8 Performance Pads terlihat langsung (menampilkan nama halaman `Stems S` / `Stems R`), dan browser lebar di bawah.
-- **Batas jujur (tidak identik 1:1):** Ikon, font, posisi tombol *Phase Meter* & *Beat Jump* UI, serta tata letak 4-tab browser tetap mengikuti arsitektur `Default:Performance` VirtualDJ (tidak meniru merek/grafis Rekordbox 7 secara 1:1) agar tetap legal dan ringan di GPU Intel Iris Xe.
+- **[Keyboard - RB-Style.xml](file:///d:/rekord%20to%20vdj/files/Mappers/Keyboard%20-%20RB-Style.xml):** Memperbaiki arah terbalik `W/E` & `U/I` (`W/U` = `pitch_bend -2%`, `E/I` = `pitch_bend +2%`), menambah loop halve/double/auto (`SHIFT+D/G/F/K/;/L`), beat loop (`CTRL+1..0`), sampler (`X/C/V/B` + `SHIFT`), zoom (`=`/`-`/`SHIFT+=`), `CTRL+L` (`browser_gotofolder`), `CTRL+SHIFT+L` (`sidelist`), `CTRL+RETURN` (`record`) → total `93` mapping.
+- **[RB Pad FX 1.xml](file:///d:/rekord%20to%20vdj/files/Pads/RB%20Pad%20FX%201.xml):** Disamakan dengan 8 slot Bank 1 `rb7_manual` hal. 134 (`Sweep 75%`, `Echo 1/1`, `Slip Loop 1/4`, `Delay 1/1`, `Slip Loop 1/2`, `Filter LFO 4/1`, `[R] Backspin 1/1`, `[R] Echo Out 1/8`) dengan mode momentary `while_pressed` & `padfx_single` untuk Release FX.
+- **[Stems R.xml](file:///d:/rekord%20to%20vdj/files/Pads/Stems%20R.xml):** Mengganti placeholder Pad 1 & Pad 5 sesuai keputusan D5 (`Slot 4` = `FX Delay 1bt`, `Slot 8` = `FX Echo Out 1/8`, `while_pressed`); Pad 2–4, Pad 6–8, & Shift Pad tetap dipertahankan.
+- **[Stems S.xml](file:///d:/rekord%20to%20vdj/files/Pads/Stems%20S.xml):** Dipertahankan utuh sesuai permintaan user.
+- **[RB7 Performance.zip](file:///d:/rekord%20to%20vdj/files/Skins/RB7%20Performance.zip):** Diiterasi 3 putaran visual ([01_vdj_before.png](file:///d:/rekord%20to%20vdj/reference/vdj_now/01_vdj_before.png) → [04_vdj_round3_final.png](file:///d:/rekord%20to%20vdj/reference/vdj_now/04_vdj_round3_final.png)).

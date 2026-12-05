@@ -2,22 +2,20 @@
 
 Dokumen ini memetakan seluruh mode pad DDJ-FLX4 di VirtualDJ 2026 (`build 9644`) setelah menerapkan profil **Rekordbox 7** + dua layout Stems (**Layout S** & **Layout R**).
 
-> **Penting:** Penugasan halaman dilakukan melalui `<padsPagesChanged>` di `settings.xml` + file XML di `Pads\`, bukan menimpa nomor MIDI mentah. Karena indeks slot `PIFLX4-page<N>` ditetapkan tanpa tes fisik controller, seluruh indeks `page<N>` dan perilaku multi-toggle FX per-stem berstatus **`# UNVERIFIED`** hingga dites langsung di DDJ-FLX4.
+> **Penting:** Penugasan halaman dilakukan melalui `<padsPagesChanged>` di `settings.xml` + file XML di `Pads\`, menggunakan **mapping bawaan pabrik `PIFLX4`** (file `PIFLX4 - RB-Style.xml` dari nol **dihapus** pada Fase I karena menyebabkan FLX4 tidak merespons). Indeks slot di bawah mencerminkan hasil tes fisik FLX4 yang aktif di `settings.xml`.
 
 ---
 
-## 1. Ringkasan 8 Mode Pad FLX4 (Tahap 1 & Tahap 2)
+## 1. Ringkasan 8 Mode Pad FLX4 (Aktif Setelah Fase J)
 
-| Tombol Fisik FLX4 | Slot `padsPagesChanged` | Halaman Aktif Target | Tahap | Status Verifikasi |
-|---|---|---|---|---|
-| **1. `HOT CUE`** | `PIFLX4-page0` *(dihapus override `Stems Pad FX`)* | **`hotcues`** (bawaan VDJ) | Tahap 1 | Terverifikasi (`settings.xml` sebelumnya memakai `PIFLX4-page0`) |
-| **2. `PAD FX 1`** | `PIFLX4-page1` | **`RB Pad FX 1`** ([RB Pad FX 1.xml](file:///d:/rekord%20to%20vdj/files/Pads/RB%20Pad%20FX%201.xml)) | Tahap 2 | `# UNVERIFIED` indeks `page1` |
-| **3. `BEAT JUMP`** | `PIFLX4-page{stemsS_page}` (`2`) | **`Stems S`** — Layout S Serato ([Stems S.xml](file:///d:/rekord%20to%20vdj/files/Pads/Stems%20S.xml)) | Tahap 1 | `# UNVERIFIED` indeks `page2` |
-| **4. `SAMPLER`** | `PIFLX4-page3` *(default)* | **`Sampler`** (bawaan VDJ) | Tahap 1 | Default bawaan tidak ditimpa |
-| **5. `SHIFT + HOT CUE` (`KEYBOARD`)** | `PIFLX4-page4` | **`keycue`** (bawaan VDJ) | Tahap 2 | `# UNVERIFIED` indeks `page4` |
-| **6. `SHIFT + PAD FX 1` (`PAD FX 2`)** | `PIFLX4-page5` | **`RB Loops`** ([RB Loops.xml](file:///d:/rekord%20to%20vdj/files/Pads/RB%20Loops.xml)) | Tahap 2 | `# UNVERIFIED` indeks `page5` |
-| **7. `SHIFT + BEAT JUMP` (`BEAT LOOP`)** | `PIFLX4-page{stemsR_page}` (`6`) | **`Stems R`** — Layout R Rekordbox ([Stems R.xml](file:///d:/rekord%20to%20vdj/files/Pads/Stems%20R.xml)) | Tahap 1 | `# UNVERIFIED` indeks `page6` |
-| **8. `SHIFT + SAMPLER` (`KEY SHIFT`)** | `PIFLX4-page7` | **`RB Key Shift`** ([RB Key Shift.xml](file:///d:/rekord%20to%20vdj/files/Pads/RB%20Key%20Shift.xml)) | Tahap 2 | `# UNVERIFIED` indeks `page7` |
+| Slot `padsPagesChanged` | Halaman Aktif Target | Keterangan | Status Verifikasi |
+|---|---|---|---|
+| `PIFLX4-page1` | **`hotcues`** (bawaan VDJ) | `HOT CUE` (1–8 + `SHIFT` hapus) | Aktif di `settings.xml` hasil tes user |
+| `PIFLX4-page2` | **`RB Pad FX 1`** ([RB Pad FX 1.xml](file:///d:/rekord%20to%20vdj/files/Pads/RB%20Pad%20FX%201.xml)) | 8 Pad FX momentary (`while_pressed`) sesuai RB7 hal. 134 | Terverifikasi `English.xml` & `rb7_manual` |
+| `PIFLX4-page7` *(+ `page3`/`page0`)* | **`Stems S`** & **`Stems R`** | Layout S (`Stems S`) & Layout R (`Stems R`) dipertahankan utuh | Sudah dites fisik oleh user (`Stems S` & `Stems R`) |
+| `PIFLX4-page4` | **`keycue`** (bawaan VDJ) | Keyboard mode | Aktif di `settings.xml` |
+| `PIFLX4-page5` | **`RB Loops`** ([RB Loops.xml](file:///d:/rekord%20to%20vdj/files/Pads/RB%20Loops.xml)) | Auto Loops / Loop Roll | Aktif di `settings.xml` |
+| `PIFLX4-page6` | **`Stems R`** ([Stems R.xml](file:///d:/rekord%20to%20vdj/files/Pads/Stems%20R.xml)) | Pad 1 & 5 diperbarui ke Slot 4 (`Delay 1bt`) & Slot 8 (`Echo Out 1/8`) | Pad 1 & 5 `# UNVERIFIED` tes fisik |
 
 ---
 
@@ -44,11 +42,11 @@ File: [Stems R.xml](file:///d:/rekord%20to%20vdj/files/Pads/Stems%20R.xml) — p
 
 | Pad | Padanan CSV (`stem_ultimate.csv`) | Normal (Tekan) | Shift + Pad | Status Verifikasi |
 |---|---|---|---|---|
-| **1** | `PAD4_PadFx1` (`9720`/`9920` di CSV) | **Placeholder:** `padfx 'echo out' 72% 1bt 50% 0%` *(TODO ganti efek Slot 4)* | `stem_pad 'acapella'` | Verb terverifikasi (`TODO` user) |
+| **1** | `PAD4_PadFx1` (`9720`/`9920` di CSV) | `FX Delay 1bt`: `padfx 'delay' 50% 1bt while_pressed` *(Slot 4 RB7 hal. 134)* | `stem_pad 'acapella'` | Verb terverifikasi (`Keputusan D5`) |
 | **2** | `ActivePartVocal` (`9721`/`9921`) | `stem_pad 'vocal'` | `stem_pad isolate 'vocal'` | Terverifikasi `English.xml` |
 | **3** | `ActivePartInst` (`9722`/`9922`) | `stem_pad 'melody'` (`Instru+Bass`) | `stem_pad isolate 'melody'` | `# UNVERIFIED` query LED `'melody'` (fallback `mute_stem 'melody'`) |
 | **4** | `ActivePartDrums` (`9723`/`9923`) | `stem_pad 'rhythm'` (`Kick+HiHat`) | `stem_pad isolate 'rhythm'` | Terverifikasi `English.xml` |
-| **5** | `PAD8_PadFx1` (`9724`/`9924` di CSV) | **Placeholder:** `padfx 'vinylbrake' 60% 2bt 50% 50% 'BPF:off'` *(TODO ganti efek Slot 8)* | `stem_pad 'instrumental'` | Verb terverifikasi (`TODO` user) |
+| **5** | `PAD8_PadFx1` (`9724`/`9924` di CSV) | `FX Echo Out 1/8`: `padfx_single 'echo out' 72% 0.125bt 50% 0% while_pressed` *(Slot 8 RB7 hal. 134)* | `stem_pad 'instrumental'` | Verb terverifikasi (`Keputusan D5`) |
 | **6** | `FXPartSelectVocalOn` (`9725`/`9925`) | `effect_stems 'vocal'` | `effect_stems off` | `# UNVERIFIED` (tes Beat FX FLX4 vs `effect_arm_stem 'Vocal'`) |
 | **7** | `FXPartSelectInstOn` (`9726`/`9926`) | `effect_stems 'melody'` | — | `# UNVERIFIED` (alternatif `effect_arm_stem 'Instru+Bass'`) |
 | **8** | `FXPartSelectDrumsOn` (`9727`/`9927`) | `effect_stems 'rhythm'` | — | `# UNVERIFIED` (alternatif `effect_arm_stem 'HiHat+Kick'`) |
@@ -76,5 +74,4 @@ File: [Stems R.xml](file:///d:/rekord%20to%20vdj/files/Pads/Stems%20R.xml) — p
 ## 6. Cadangan (Fallback) Jika Indeks `padsPagesChanged` Meleset
 
 1. **Cara Tercepat (Parameter `padsPagesChanged`):** Jalankan `scripts\Set-FLX4PageIndex.ps1 -StemsSPage <N> -StemsRPage <M>` saat VirtualDJ tertutup (otomatis memperbarui `settings/settings.keep.json`, membuat backup, dan menulis ke `settings.xml`).
-2. **Fallback Level 1 (1 baris `pad_page` di mapper):** Jika `SHIFT + BEAT JUMP` pada `PIFLX4` tidak membuka slot halaman terpisah di `padsPagesChanged`, tambahkan `<map value="NAMA_TOMBOL" action="pad_page 'Stems R'" />` pada [PIFLX4 - RB-Style.xml](file:///d:/rekord%20to%20vdj/files/Mappers/PIFLX4%20-%20RB-Style.xml) (lihat komentar di dalam file).
-3. **Fallback Level 2 (MIDI Mentah):** Hanya jika dua cara di atas gagal, petakan langsung note MIDI pad (`9720–9727`/`9920–9927` untuk Beat Jump, `9760–9767`/`9960–9967` untuk Beat Loop) setelah membaca MIDI activity asli di `Settings → Controllers`.
+2. **Fallback Salinan Mapper UI (Hanya Jika Indeks `padsPagesChanged` Tetap Tidak Cocok):** Jangan membuat mapper FLX4 dari nol. Ikuti panduan membuat salinan mapping bawaan `PIFLX4` lewat `Settings → Controllers` di [TODO_SAYA.md](file:///d:/rekord%20to%20vdj/docs/TODO_SAYA.md), lalu ubah hanya baris kontrol terkait.

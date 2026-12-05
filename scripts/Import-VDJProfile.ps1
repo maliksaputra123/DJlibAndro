@@ -148,6 +148,11 @@ if (Test-Path -LiteralPath $settingsPath) {
             }
             $existing.SetAttribute("mapper", [string]$cItem.mapper)
         }
+        # Ensure PIFLX4 does not stay bound to deleted/broken from-scratch mapper
+        $piflx4Node = $ccNode.SelectSingleNode("controller[@name='PIFLX4']")
+        if ($piflx4Node -and ($piflx4Node.GetAttribute("mapper") -eq "PIFLX4 - RB-Style")) {
+            $piflx4Node.RemoveAttribute("mapper")
+        }
 
         $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
         $sw = New-Object System.IO.StreamWriter($settingsPath, $false, $utf8NoBom)
@@ -161,6 +166,6 @@ Write-Output "=== RINGKASAN IMPORT ==="
 Write-Output "Target VDJ Home : $vdjHome"
 Write-Output "Langkah manual tersisa setelah membuka VirtualDJ:"
 Write-Output "  1. Settings -> Licenses   : Login akun VirtualDJ dan otorisasi komputer ini."
-Write-Output "  2. Settings -> Controllers: Pastikan Keyboard = 'Keyboard - RB-Style' dan DDJ-FLX4 = 'PIFLX4 - RB-Style'."
+Write-Output "  2. Settings -> Controllers: Pastikan Keyboard = 'Keyboard - RB-Style' dan DDJ-FLX4 memakai mapping bawaan (factory default)."
 Write-Output "  3. Settings -> Interface  : Pastikan skin aktif = 'RB7 Performance'."
 Write-Output "  4. Settings -> Audio      : Pilih skenario A (DDJ-FLX4) atau B (Speaker Laptop) sesuai docs/AUDIO_SETUP.md."

@@ -5,10 +5,13 @@ Mengembalikan exit code 1 jika ditemukan rahasia atau file terlarang.
 #>
 [CmdletBinding()]
 param(
-    [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot)
+    [string]$RepoRoot = ""
 )
 
 $ErrorActionPreference = "Stop"
+if (-not $RepoRoot) {
+    $RepoRoot = Split-Path -Parent $PSScriptRoot
+}
 
 $forbiddenNames = @(
     "database.xml",
