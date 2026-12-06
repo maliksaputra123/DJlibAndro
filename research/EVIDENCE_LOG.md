@@ -42,17 +42,32 @@ Dokumen ini mencatat seluruh sumber primer & sekunder yang diunduh, diverifikasi
 
 ---
 
-## 3. Audit Spot-Check Acak (Fase G7 — 20 Klaim)
+## 3. Audit Spot-Check Acak (Fase G7 — 20 Klaim Terverifikasi Silang)
 
-Audit otomatis & silang terhadap seluruh sumber primer lokal (`vdj_verbs.html`, `vdj_options.html`, `vdj_2026_fx_db.html`, `mixxx_flx4.midi.xml`, `rekordbox7.3.0_manual_EN.pdf`, `DDJ-FLX4_manual_EN.pdf`) pada **2026-12-06**:
+Audit otomatis & silang pada **2026-12-06** terhadap 20 klaim acak dari `docs/RB7_FULL_PARITY_MATRIX.md` (mencakup kategori A–F) langsung ke sumber primer lokal (`vdj_verbs.html`, `vdj_options.html`, `vdj_2026_fx_db.html`, `mixxx_flx4.midi.xml`, `rekordbox7.0.5_default_keyboard_shortcut_reference_EN.pdf`, `settings/settings.keep.json`):
 
-- **Hasil:** **20 / 20 LULUS (100%)**
-- **Sampel terverifikasi:**
-  1. Verb `goto`, `loop_roll`, `padfx`, `padfx_single`, `key_move`, `key_match_button`, `pitch_range`, `crossfader_curve` (`smooth`/`full`/`scratch`/`cut`) — **8/8 LULUS** (`VDJVRB`).
-  2. Opsi `fxProcessing`, `keyDisplay`, `padsPagesChanged` — **3/3 LULUS** (`VDJOPT`).
-  3. Efek VDJ 2026 `Echo Out`, `Cut`, `Helix`, `Mobius Saw` & `Mobius Tri`, `Enigma Jet`, `MergeFX`, `VinylBrake` — **7/7 LULUS** (`VDJFXDB`).
-  4. MIDI FLX4 `SHIFT+BEAT SYNC` (`0x90 0x60` = `cycleTempoRange`) & `SHIFT+BROWSE turn` (`0xB6 0x64` = `waveformZoom`) — **2/2 LULUS** (`MIXXXFLX4` + `FLX4M`).
-- **Catatan Audit:**
-  - `RB7_FULL_PARITY_MATRIX.md` mencakup seluruh 162 fitur (A: 34, B: 46, C: 44, D: 16, E: 14, F: 8) termasuk seluruh tab Preferences (`RB730` hlm. 230–252) & Menu List (`RB730` hlm. 253–258).
-  - Paritas dihitung secara matematis lewat skrip: **Paritas Penuh 63.0%** (`102/162`), **Paritas Efektif 79.5%**.
-  - `6` kontrol FLX4 `SHIFT` ditandai `⚪ TIDAK TERVERIFIKASI` secara jujur hingga diuji fisik lewat `docs/TEST_CHECKLIST.md` v2.
+- **Temuan Awal Sebelum Koreksi:** **13 / 20 LULUS, 7 / 20 SALAH** (seluruh 7 kesalahan berupa nama opsi/verb VDJ yang tidak ada di `VDJOPT`/`VDJVRB` — semuanya telah dikoreksi di `docs/RB7_FULL_PARITY_MATRIX.md`).
+- **Hasil Setelah Koreksi:** **20 / 20 LULUS (100%)**.
+
+| # | ID | Klaim yang Diaudit | Sumber Primer (Kode + Lokasi) | Sebelum Koreksi | Koreksi / Hasil Akhir |
+|---|---|---|---|---|---|
+| 1 | `A03` | `filter_selectcolorfx`, `effect_colorfx`, `colorfx_slider` | `VDJVRB` (`vdj_verbs.html`) | ✅ LULUS | ✅ LULUS |
+| 2 | `A05` | `is_releasefx` verb | `VDJVRB` (`vdj_verbs.html`) | ✅ LULUS | ✅ LULUS |
+| 3 | `A06` | `MergeFX` ada di VDJ 2026 | `VDJFXDB` (`vdj_2026_fx_db.html`) | ✅ LULUS | ✅ LULUS |
+| 4 | `A07` | `fxProcessing=Post-fader` | `VDJOPT` + `settings.keep.json` | ✅ LULUS | ✅ LULUS |
+| 5 | `A15` | `Cut` & `Choppa` ada di VDJ 2026 | `VDJFXDB` (`vdj_2026_fx_db.html`) | ✅ LULUS | ✅ LULUS |
+| 6 | `A23` | `FDR Ring` ada di VDJ 2026 | `VDJFXDB` (`vdj_2026_fx_db.html`) | ✅ LULUS | ✅ LULUS |
+| 7 | `B03` | `SHIFT+Rotary` turn = `0xB6 0x64` (`waveformZoom`) | `MIXXXFLX4` + `FLX4M` hlm. 12 | ✅ LULUS | ✅ LULUS |
+| 8 | `B11` | `SHIFT+CUE` = `0x90 0x48` & `goto_start` | `MIXXXFLX4` + `VDJVRB` + `FLX4M` hlm. 18 | ✅ LULUS | ✅ LULUS |
+| 9 | `B17` | `SHIFT+BEAT SYNC` = `0x90 0x60` & `pitch_range` | `MIXXXFLX4` + `VDJVRB` + `FLX4M` hlm. 17, 21 | ✅ LULUS | ✅ LULUS |
+| 10 | `B20` | Active Loop verb disebut `cue_type` | `VDJVRB` (`vdj_verbs.html`) | ❌ SALAH (`cue_type` tidak ada) | ✅ Dikoreksi → `reloop_exit` / `loop_load` (Saved Loop) |
+| 11 | `B30` | `smart_fader` & `effect_mixfx` | `VDJVRB` (`vdj_verbs.html`) | ✅ LULUS | ✅ LULUS |
+| 12 | `C02` | Opsi font browser disebut `browserFontSize` | `VDJOPT` (`vdj_options.html`) | ❌ SALAH (`browserFontSize` tidak ada) | ✅ Dikoreksi → `fontSize` |
+| 13 | `C07` | Opsi klik waveform disebut `needleDrop` | `VDJOPT` (`vdj_options.html`) | ❌ SALAH (`needleDrop` tidak ada) | ✅ Dikoreksi → `song_pos` (`VDJVRB`) |
+| 14 | `C13` | `rampStopTime` & `rampStartTime` | `VDJOPT` (`vdj_options.html`) | ✅ LULUS | ✅ LULUS |
+| 15 | `C15` | Opsi sync disebut `smartSync` / `pitchSync` | `VDJOPT` (`vdj_options.html`) | ❌ SALAH (tidak ada di `VDJOPT`) | ✅ Dikoreksi → `autoBPMMatch=no`, `autoPitchLock`, `smartPlay` |
+| 16 | `C18` | Opsi headroom disebut `headroom` / `limiter` | `VDJOPT` (`vdj_options.html`) | ❌ SALAH (tidak ada di `VDJOPT`) | ✅ Dikoreksi → `zeroDB` + `autoGain=auto` |
+| 17 | `C19` | Opsi EQ kill disebut `eqKill` | `VDJOPT` (`vdj_options.html`) | ❌ SALAH (`eqKill` tidak ada) | ✅ Dikoreksi → `equalizerFrequencySpread=Default`/`Full Kill` + `eq_kill_high/mid/low` |
+| 18 | `C25` | `W/E` = Pitch Bend `-`/`+`, `SPACE` = Toggle Layout | `RBKBD` hlm. 3, 5 (`rekordbox7.0.5_...pdf`) | ✅ LULUS | ✅ LULUS |
+| 19 | `F06` | Opsi headroom/limiter disebut `limiter` | `VDJOPT` (`vdj_options.html`) | ❌ SALAH (`limiter` tidak ada) | ✅ Dikoreksi → `zeroDB` + `autoGain=auto` |
+| 20 | `F08` | `crossfader_hamster` (`VDJVRB`) & `touchWheelBackspin` (`VDJOPT`) | `VDJVRB` + `VDJOPT` | ✅ LULUS | ✅ LULUS |
