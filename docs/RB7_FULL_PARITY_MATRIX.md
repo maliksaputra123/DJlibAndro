@@ -161,7 +161,9 @@ Dokumen ini adalah sumber kebenaran tunggal (*single source of truth*) hasil ris
 
 ---
 
-## Bagian C — Perilaku Inti, Preferences (`RB730` hlm. 230–252) & Menu List (`RB730` hlm. 253–258)
+## Bagian C — Perilaku Inti, Preferences (`RB730` hlm. 230–252 / `RB728` hlm. 223–244) & Menu List (`RB730` hlm. 253–258)
+
+*(Lihat tabel rinci seluruh opsi Preferences beserta default RB7, padanan VDJ terverifikasi, dan nilai terapan di [docs/RB7_PREFERENCES_TABLE.md](RB7_PREFERENCES_TABLE.md).)*
 
 ### C1. Preferences — View & Color (`RB730` hlm. 230–236)
 
