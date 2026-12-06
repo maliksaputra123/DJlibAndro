@@ -20,12 +20,12 @@ Dokumen ini adalah sumber kebenaran tunggal (*single source of truth*) hasil ris
 | Kategori | Total Fitur | ✅/🟢 | 🟡 | 🟠 | 🔴 | ⚪ | Paritas Penuh | Paritas Efektif |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | **A. Efek (Beat FX, CFX, Release, Merge, Pad FX)** | 34 | 23 | 6 | 4 | 1 | 0 | **67.6%** | **86.8%** |
-| **B. Kontrol Fisik DDJ-FLX4 (Normal + SHIFT + 8 Pad Mode)** | 46 | 29 | 5 | 5 | 1 | 6 | **63.0%** | **76.6%** |
+| **B. Kontrol Fisik DDJ-FLX4 (Normal + SHIFT + 8 Pad Mode)** | 52 | 34 | 6 | 5 | 1 | 6 | **65.4%** | **78.8%** |
 | **C. Perilaku Inti, Preferences (hlm. 230–252) & Menu (hlm. 253–258)** | 44 | 28 | 4 | 6 | 6 | 0 | **63.6%** | **77.3%** |
 | **D. Library & Browser** | 16 | 8 | 3 | 3 | 2 | 0 | **50.0%** | **73.4%** |
 | **E. Skin / UI (`RB7 Performance` vs RB7.3.0)** | 14 | 8 | 2 | 3 | 1 | 0 | **57.1%** | **78.6%** |
 | **F. Audio, Latensi & Sistem** | 8 | 6 | 1 | 1 | 0 | 0 | **75.0%** | **90.6%** |
-| **TOTAL KESELURUHAN** | **162** | **102** | **21** | **22** | **11** | **6** | **63.0%** | **79.5%** |
+| **TOTAL KESELURUHAN** | **168** | **107** | **22** | **22** | **11** | **6** | **63.7%** | **80.1%** |
 
 ---
 
