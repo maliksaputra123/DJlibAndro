@@ -23,6 +23,9 @@ TracklistingToUpload.vdjsend
 *.key
 .env
 
+# Ekstrak / unduhan PDF manual resmi (hak cipta — JANGAN PERNAH DI-COMMIT)
+research/raw/
+
 # File sementara / OS
 *.tmp
 *.bak
