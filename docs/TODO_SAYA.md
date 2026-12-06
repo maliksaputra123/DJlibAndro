@@ -53,3 +53,18 @@ VirtualDJ tidak memiliki pool *Memory Cue* terpisah dari *Hot Cue* seperti Rekor
    - Cari tombol `SHIFT_LOAD2` → ubah action menjadi: `browser_zoom`
 3. **Pengaturan Audio Lokal (`docs/AUDIO_SETUP.md`):**
    - Tidak di-commit ke repo agar profil tetap portable. Pastikan `Settings → Audio` memilih `DDJ-FLX4` (WASAPI Exclusive / ASIO) saat FLX4 tercolok.
+
+---
+
+## Prioritas 4 — Uji `padfx` Multi-Kata & Varian Aman (`RB Pad FX 1/2.xml`)
+
+Sintaks resmi `VDJVRB` membuktikan `padfx` mendukung nama efek multi-kata ber-spasi (`padfx "echo out" 80% ...`; lihat [research/EVIDENCE_LOG.md](../research/EVIDENCE_LOG.md#4-bukti-dokumentasi-sintaks-padfx-multi-kata-rb-pad-fx-12xml)). Saat tes live di VirtualDJ 2026 b9644, jika ada salah satu dari 6 pad multi-kata di bawah yang **tidak memicu suara FX**, ganti isi pad dengan **Varian Aman A** (CamelCase tanpa spasi seperti `fxLists`) atau **Varian Aman B** (FX 1-kata terverifikasi di `Plugins64\native_*.ini`):
+
+| File & Pad | Sintaks Terpasang Saat Ini | Varian Aman A (Tanpa Spasi) | Varian Aman B (1-Kata Pasti Jalan) |
+|---|---|---|---|
+| `RB Pad FX 1` — `pad8` / `shift_pad8` | `padfx_single 'echo out' 72% 0.125bt 50% 0% while_pressed` | `padfx_single 'echoout' 72% 0.125bt 50% 0% while_pressed` | `padfx_single 'echo' 72% 0.125bt 50% while_pressed` |
+| `RB Pad FX 1` — `pad6` | `padfx 'lfo filter' 50% 4bt while_pressed` | `padfx 'lfofilter' 50% 4bt while_pressed` | `padfx 'filter' 70% while_pressed` |
+| `RB Pad FX 1` — `shift_pad5` | `padfx 'low cut echo' 65% 0.5bt while_pressed` | `padfx 'lowcutecho' 65% 0.5bt while_pressed` | `padfx 'echo' 65% 0.5bt while_pressed` |
+| `RB Pad FX 2` — `shift_pad2` | `padfx 'mobius saw' 70% 1bt 30% while_pressed` | `padfx 'mobiussaw' 70% 1bt 30% while_pressed` | `padfx 'flanger' 70% 1bt while_pressed` |
+| `RB Pad FX 2` — `shift_pad3` | `padfx 'mobius tri' 70% 1bt 30% while_pressed` | `padfx 'mobiustri' 70% 1bt 30% while_pressed` | `padfx 'phaser' 70% 1bt while_pressed` |
+| `RB Pad FX 2` — `shift_pad4` | `padfx 'enigma jet' 75% 4bt while_pressed` | `padfx 'enigmajet' 75% 4bt while_pressed` | `padfx 'flanger' 75% 4bt while_pressed` |

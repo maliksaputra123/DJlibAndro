@@ -1,7 +1,7 @@
 # Status Proyek — Profil Portable VirtualDJ "Rekordbox 7" (DDJ-FLX4)
 
-**Terakhir diperbarui:** 2026-12-06 07:23 (+07:00)  
-**Status Saat Ini:** **Riset Penuh & Paritas v2 (Fase G0–G8) Selesai — Menunggu Tes Fisik DDJ-FLX4 (`TEST_CHECKLIST.md` v2) & Keputusan Gate G-A..G-D (`TODO_SAYA.md`)**
+**Terakhir diperbarui:** 2026-12-06 07:51 (+07:00)  
+**Status Saat Ini:** **Fase G7 & Definition of Done Selesai (`168` fitur: `63.7%` penuh / `80.1%` efektif) — Menunggu Tes Fisik DDJ-FLX4 (`TEST_CHECKLIST.md` v2) & Keputusan Gate G-A..G-D (`TODO_SAYA.md`)**
 
 ---
 
@@ -38,4 +38,4 @@
   - `Check-Secrets.ps1` diperbarui agar mengecualikan `research\raw\` yang ter-gitignore.
   - Halaman pad baru & penyempurnaan terverifikasi: [RB Pad FX 2.xml](file:///d:/rekord%20to%20vdj/files/Pads/RB%20Pad%20FX%202.xml) (Bank 2 + SHIFT 9–16), [RB Beat Jump.xml](file:///d:/rekord%20to%20vdj/files/Pads/RB%20Beat%20Jump.xml) (`-1/+1..-8/+8` + SHIFT `±1/4..±32`), [RB Pad FX 1.xml](file:///d:/rekord%20to%20vdj/files/Pads/RB%20Pad%20FX%201.xml) (+ SHIFT 9–16), dan [RB Key Shift.xml](file:///d:/rekord%20to%20vdj/files/Pads/RB%20Key%20Shift.xml) (+ `key_match_button` Key Sync). `Stems S.xml`, `Stems R.xml`, dan mapper native `PIFLX4` tidak diubah.
   - Diterapkan ke `%LOCALAPPDATA%\VirtualDJ` via `Import-VDJProfile.ps1` + uji round-trip `Export-VDJProfile.ps1` lulus.
-- [x] **Fase G6–G8 — Checklist v2, Decision Gates, Audit 20/20 & Finalisasi:** Selesai. [docs/TEST_CHECKLIST.md](file:///d:/rekord%20to%20vdj/docs/TEST_CHECKLIST.md) v2 (`17` tes) & [docs/TODO_SAYA.md](file:///d:/rekord%20to%20vdj/docs/TODO_SAYA.md) (Gates G-A..G-D) diperbarui; audit spot-check acak G7 lulus **20 / 20**; `Check-Secrets.ps1` = `0` temuan.
+- [x] **Fase G6–G8 — Checklist v2, Decision Gates, Audit G7 & Definition of Done:** Selesai. Audit MIDI FLX4 (`281` input / `62` tipe unik vs `52` baris Bagian B `+B47..B52`), spot-check acak 20 klaim (`7` error nama opsi/verb VDJ ditemukan & semua dikoreksi → `20/20` lulus), hitung ulang paritas A–F (`168` fitur: **63.7% penuh / 80.1% efektif**), tabel penuh Preferences RB7 hlm. 223–244 / 230–252 ([docs/RB7_PREFERENCES_TABLE.md](file:///d:/rekord%20to%20vdj/docs/RB7_PREFERENCES_TABLE.md)), daftar berperingkat 39/39 item `🟠/🔴/⚪` ([docs/RB7_GAPS.md](file:///d:/rekord%20to%20vdj/docs/RB7_GAPS.md)), bukti sintaks `padfx` multi-kata + varian aman ([docs/TODO_SAYA.md](file:///d:/rekord%20to%20vdj/docs/TODO_SAYA.md)), dan `Check-Secrets.ps1` = `0` temuan.

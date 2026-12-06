@@ -71,3 +71,18 @@ Audit otomatis & silang pada **2026-12-06** terhadap 20 klaim acak dari `docs/RB
 | 18 | `C25` | `W/E` = Pitch Bend `-`/`+`, `SPACE` = Toggle Layout | `RBKBD` hlm. 3, 5 (`rekordbox7.0.5_...pdf`) | ✅ LULUS | ✅ LULUS |
 | 19 | `F06` | Opsi headroom/limiter disebut `limiter` | `VDJOPT` (`vdj_options.html`) | ❌ SALAH (`limiter` tidak ada) | ✅ Dikoreksi → `zeroDB` + `autoGain=auto` |
 | 20 | `F08` | `crossfader_hamster` (`VDJVRB`) & `touchWheelBackspin` (`VDJOPT`) | `VDJVRB` + `VDJOPT` | ✅ LULUS | ✅ LULUS |
+
+---
+
+## 4. Bukti Dokumentasi Sintaks `padfx` Multi-Kata (`RB Pad FX 1/2.xml`)
+
+1. **Dokumentasi Resmi VDJScript Verbs (`VDJVRB` — `vdj_verbs.html`):**
+   - Contoh resmi verbatim memakai nama efek multi-kata dengan spasi di dalam tanda kutip:
+     - `padfx "echo out" 80% "solostem:vocal"`
+     - `padfx "echo out" "mutestem:rhythm"`
+   - Di XML pad VDJ, kutip tunggal (`&apos;...&apos;`) setara dengan kutip ganda (`"..."`) sebagai literal string VDJScript.
+2. **Inspeksi Instalasi Live VDJ 2026 b9644 (`VDJLIVE` — `Plugins64\native_*.ini`):**
+   - Nama internal preset bawaan VDJ mempertahankan spasi: `native_Echo Out.ini`, `native_Slip Roll.ini`, `native_Beat Grid.ini`, `native_Scale Down.ini`, `native_Loop Out.ini`.
+3. **Database FX VDJ 2026 (`VDJFXDB` — `vdj_2026_fx_db.html`):**
+   - Nama resmi seluruh efek multi-kata yang dipakai di `RB Pad FX 1.xml` & `RB Pad FX 2.xml`: `Echo Out`, `LFO Filter`, `Low Cut Echo`, `Mobius Saw`, `Mobius Tri`, `Enigma Jet`.
+4. **Catatan Kehati-hatian:** Pada tag `fxLists` di `settings.xml`, VDJ menyimpan bentuk tanpa spasi (`EchoOut`, `LfoFilter`, `LowCutEcho`, `EnigmaJet`). Karena 5 efek selain `echo out` belum diuji dengar secara live di VDJ 2026 b9644, **varian aman (tanpa spasi & fallback 1-kata)** disiapkan di [docs/TODO_SAYA.md](../docs/TODO_SAYA.md).
