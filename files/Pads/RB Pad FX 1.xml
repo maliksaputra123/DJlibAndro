@@ -9,4 +9,13 @@
 	<pad6 name="Filter LFO 4/1" color="padfx &apos;lfofilter&apos; 50% 4bt ? color &apos;#00a896&apos; : color &apos;off&apos;" autodim="false">padfx &apos;lfofilter&apos; 50% 4bt while_pressed</pad6>
 	<pad7 name="R: Backspin 1/1" color="padfx &apos;backspin&apos; 50% 1bt ? color &apos;blue&apos; : color &apos;off&apos;" autodim="false">padfx_single &apos;backspin&apos; 50% 1bt while_pressed</pad7>
 	<pad8 name="R: Echo Out 1/8" color="padfx &apos;echo out&apos; 72% 0.125bt 50% 0% ? color &apos;blue&apos; : color &apos;off&apos;" autodim="false">padfx_single &apos;echo out&apos; 72% 0.125bt 50% 0% while_pressed</pad8>
+	<!-- SHIFT+Pad 1-8 (Slot I-P di FLX4M hlm. 58): Efek Beat FX & Release FX tambahan terverifikasi di vdj_2026_fx_db.html -->
+	<shift_pad1 name="Reverb 60%" color="padfx &apos;reverb&apos; 60% ? color &apos;#00a896&apos; : color &apos;off&apos;" autodim="false">padfx &apos;reverb&apos; 60% while_pressed</shift_pad1>
+	<shift_pad2 name="Flanger 4bt" color="padfx &apos;flanger&apos; 65% 4bt ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">padfx &apos;flanger&apos; 65% 4bt while_pressed</shift_pad2>
+	<shift_pad3 name="Phaser 4bt" color="padfx &apos;phaser&apos; 65% 4bt ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">padfx &apos;phaser&apos; 65% 4bt while_pressed</shift_pad3>
+	<shift_pad4 name="Spiral 1/2" color="padfx &apos;spiral&apos; 65% 0.5bt ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">padfx &apos;spiral&apos; 65% 0.5bt while_pressed</shift_pad4>
+	<shift_pad5 name="LowCut Echo 1/2" color="padfx &apos;low cut echo&apos; 65% 0.5bt ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">padfx &apos;low cut echo&apos; 65% 0.5bt while_pressed</shift_pad5>
+	<shift_pad6 name="Pitch Up" color="padfx &apos;pitch&apos; 75% 75% ? color &apos;#00a896&apos; : color &apos;off&apos;" autodim="false">padfx &apos;pitch&apos; 75% 75% while_pressed</shift_pad6>
+	<shift_pad7 name="R: V.Brake 1/1" color="padfx &apos;vinylbrake&apos; 60% 1bt 50% 50% &apos;BPF:off&apos; ? color &apos;blue&apos; : color &apos;off&apos;" autodim="false">padfx_single &apos;vinylbrake&apos; 60% 1bt 50% 50% &apos;BPF:off&apos; while_pressed</shift_pad7>
+	<shift_pad8 name="R: Echo Out 1/4" color="padfx &apos;echo out&apos; 75% 0.25bt 50% 0% ? color &apos;blue&apos; : color &apos;off&apos;" autodim="false">padfx_single &apos;echo out&apos; 75% 0.25bt 50% 0% while_pressed</shift_pad8>
 </page>

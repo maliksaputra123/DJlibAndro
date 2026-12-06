@@ -3,7 +3,7 @@
     "description":  "Profil portable VirtualDJ 2026 (b9644) bergaya Rekordbox 7 untuk Pioneer DDJ-FLX4 dengan dua layout Stems (S = Serato, R = Rekordbox-saya)",
     "vdjTargetVersion":  "2026 b9644",
     "controller":  "Pioneer DDJ-FLX4 (PIFLX4)",
-    "updatedAt":  "2026-12-06T06:50:16+07:00",
+    "updatedAt":  "2026-12-06T07:21:48+07:00",
     "files":  {
                   "Mappers":  [
                                   "Keyboard - RB-Style.xml"
@@ -12,6 +12,8 @@
                                "Stems S.xml",
                                "Stems R.xml",
                                "RB Pad FX 1.xml",
+                               "RB Pad FX 2.xml",
+                               "RB Beat Jump.xml",
                                "RB Loops.xml",
                                "RB Key Shift.xml"
                            ],

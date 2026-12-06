@@ -59,18 +59,44 @@ if (Test-Path -LiteralPath $settingsPath) {
         }
     }
 
-    # Update flx4PadIndices by matching page names in padsPagesChanged
+    # Update flx4PadIndices by matching page names in padsPagesChanged (preserving distinct indices for duplicate page names)
     $ppcNode = $xml.DocumentElement.SelectSingleNode("controls/padsPagesChanged")
     if ($ppcNode -and $ppcNode.InnerText) {
         $entries = $ppcNode.InnerText -split ',\s*'
+        $byName = @{}
         foreach ($entry in $entries) {
             if ($entry.Trim() -match '^PIFLX4-page(\d+)=(.+)$') {
                 $idx = [int]$Matches[1]
                 $pName = $Matches[2].Trim()
-                foreach ($prop in $keep.flx4PadAssignments.PSObject.Properties) {
-                    if ($prop.Value -eq $pName) {
-                        $keep.flx4PadIndices.($prop.Name) = $idx
-                    }
+                if (-not $byName.ContainsKey($pName)) {
+                    $byName[$pName] = New-Object System.Collections.Generic.List[int]
+                }
+                if (-not $byName[$pName].Contains($idx)) {
+                    $byName[$pName].Add($idx)
+                }
+            }
+        }
+        # First pass: keep keys whose current index still matches pName in live settings.xml
+        $usedByName = @{}
+        foreach ($k in $byName.Keys) { $usedByName[$k] = New-Object System.Collections.Generic.HashSet[int] }
+        $unmatchedProps = New-Object System.Collections.Generic.List[object]
+        foreach ($prop in $keep.flx4PadAssignments.PSObject.Properties) {
+            $pName = $prop.Value
+            $curIdx = [int]$keep.flx4PadIndices.($prop.Name)
+            if ($byName.ContainsKey($pName) -and $byName[$pName].Contains($curIdx) -and -not $usedByName[$pName].Contains($curIdx)) {
+                [void]$usedByName[$pName].Add($curIdx)
+            } else {
+                $unmatchedProps.Add($prop)
+            }
+        }
+        # Second pass: assign remaining unused live indices for each page name
+        foreach ($prop in $unmatchedProps) {
+            $pName = $prop.Value
+            if ($byName.ContainsKey($pName)) {
+                $avail = $byName[$pName] | Where-Object { -not $usedByName[$pName].Contains($_) } | Select-Object -First 1
+                if ($null -ne $avail) {
+                    $keep.flx4PadIndices.($prop.Name) = [int]$avail
+                    [void]$usedByName[$pName].Add([int]$avail)
                 }
             }
         }

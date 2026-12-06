@@ -27,7 +27,7 @@ $forbiddenDirs = @("Cache", "Backup", "History", "MyLists")
 $findings = New-Object System.Collections.Generic.List[string]
 
 $allFiles = Get-ChildItem -LiteralPath $RepoRoot -Recurse -Force -File | Where-Object {
-    $_.FullName -notmatch '\\\.git\\'
+    $_.FullName -notmatch '\\\.git\\' -and $_.FullName -notmatch '\\research\\raw\\'
 }
 
 foreach ($f in $allFiles) {

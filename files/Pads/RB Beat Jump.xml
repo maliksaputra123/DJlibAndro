@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<page name="RB Beat Jump">
+	<!-- Layout resmi DDJ-FLX4 Beat Jump (FLX4M hlm. 59-60): -1/+1, -2/+2, -4/+4, -8/+8 beats -->
+	<!-- Verb 'goto' diverifikasi terhadap vdj_verbs.html ('goto -4' = lompat mundur 4 beat) -->
+	<!-- SHIFT+Pad 1-8: Lompatan halus (1/4, 1/2 beat) & lompatan panjang (16, 32 beat) -->
+	<pad1 name="-1 Beat" color="color &apos;#1a8fe3&apos;" autodim="false">goto -1</pad1>
+	<pad2 name="+1 Beat" color="color &apos;#1a8fe3&apos;" autodim="false">goto +1</pad2>
+	<pad3 name="-2 Beats" color="color &apos;#00b4d8&apos;" autodim="false">goto -2</pad3>
+	<pad4 name="+2 Beats" color="color &apos;#00b4d8&apos;" autodim="false">goto +2</pad4>
+	<pad5 name="-4 Beats" color="color &apos;#22c55e&apos;" autodim="false">goto -4</pad5>
+	<pad6 name="+4 Beats" color="color &apos;#22c55e&apos;" autodim="false">goto +4</pad6>
+	<pad7 name="-8 Beats" color="color &apos;#f59e0b&apos;" autodim="false">goto -8</pad7>
+	<pad8 name="+8 Beats" color="color &apos;#f59e0b&apos;" autodim="false">goto +8</pad8>
+	<shift_pad1 name="-1/4 Beat" color="color &apos;#60a5fa&apos;" autodim="false">goto -0.25</shift_pad1>
+	<shift_pad2 name="+1/4 Beat" color="color &apos;#60a5fa&apos;" autodim="false">goto +0.25</shift_pad2>
+	<shift_pad3 name="-1/2 Beat" color="color &apos;#38bdf8&apos;" autodim="false">goto -0.5</shift_pad3>
+	<shift_pad4 name="+1/2 Beat" color="color &apos;#38bdf8&apos;" autodim="false">goto +0.5</shift_pad4>
+	<shift_pad5 name="-16 Beats" color="color &apos;#4ade80&apos;" autodim="false">goto -16</shift_pad5>
+	<shift_pad6 name="+16 Beats" color="color &apos;#4ade80&apos;" autodim="false">goto +16</shift_pad6>
+	<shift_pad7 name="-32 Beats" color="color &apos;#fbbf24&apos;" autodim="false">goto -32</shift_pad7>
+	<shift_pad8 name="+32 Beats" color="color &apos;#fbbf24&apos;" autodim="false">goto +32</shift_pad8>
+</page>
