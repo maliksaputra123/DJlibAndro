@@ -20,7 +20,7 @@ Dokumen ini mencatat seluruh sumber primer & sekunder yang diunduh, diverifikasi
 | **VDJPAD** | *VirtualDJ Official Pads & Pads Editor Manual* | `https://www.virtualdj.com/manuals/virtualdj/interface/pads.html` & `.../padseditor.html` | VDJ 2026 | Diunduh lokal (`vdj_pads.html`, `vdj_padseditor.html`) |
 | **VDJFXDB** | *VirtualDJ 2026 FX + Parameters Database* (Forum Teknis Resmi VDJ) | `https://virtualdj.com/forums/266455/VirtualDJ_Technical_Support/VDJ_2026_FX_%2B_parameters_%28database%29.html` | 53 efek VDJ 2026 lengkap dengan nomor slider & tombol | Diunduh & di-parse lokal (`vdj_2026_fx_db.html`) |
 | **DJKBFX** | *Pedro Estrela DJ Knowledge Base — Effects Cross-Reference* | `https://pestrela.github.io/dj_kb/effects/` | Perbandingan DSP/efek Pioneer vs VDJ/Traktor | Diunduh lokal (`dj_kb_effects.html`) |
-| **MIXXXFLX4** | *Mixxx Official Pioneer DDJ-FLX4 MIDI Preset* | `https://raw.githubusercontent.com/mixxxdj/mixxx/main/res/controllers/Pioneer-DDJ-FLX4.midi.xml` | 281 MIDI input controls, 112 MIDI output LEDs | Diunduh & di-parse lokal (`mixxx_flx4.midi.xml`). Dipakai sebagai verifikasi MIDI silang bersama **FLX4M** karena PDF daftar MIDI resmi di `pioneerdj.com` / `support.alphatheta.com` memblokir akses non-browser (HTTP 403 Cloudflare). |
+| **MIXXXFLX4** | *Mixxx Official Pioneer DDJ-FLX4 MIDI Preset* | `https://raw.githubusercontent.com/mixxxdj/mixxx/main/res/controllers/Pioneer-DDJ-FLX4.midi.xml` | 281 MIDI input controls, 112 MIDI output LEDs | **PERINGATAN JUJUR:** PDF *List of MIDI Messages* resmi Pioneer/AlphaTheta (`pioneerdj.com` / `support.alphatheta.com`) **TIDAK BISA DIUNDUH** (HTTP 403 Cloudflare, tersimpan sebagai halaman blokir `flx4_midi_article.html` 919 byte). Oleh karena itu, audit kontrol MIDI Bagian B **dicocokkan ke Mixxx (`mixxx_flx4.midi.xml`) + manual `FLX4M` saja**, dan **tidak diklaim 100% terhadap MIDI list resmi Pioneer**. |
 | **VDJLIVE** | *Inspeksi Read-Only Instalasi Lokal VirtualDJ 2026 b9644* | `C:\Users\Gram\AppData\Local\VirtualDJ\settings.xml` | VDJ 2026 b9644 | Inspeksi read-only nilai live `padsPagesChanged`, `crossfaderCurve`, `keyDisplay`, `eqMode`, `fxProcessing`, dll. |
 
 ---
@@ -71,6 +71,14 @@ Audit otomatis & silang pada **2026-12-06** terhadap 20 klaim acak dari `docs/RB
 | 18 | `C25` | `W/E` = Pitch Bend `-`/`+`, `SPACE` = Toggle Layout | `RBKBD` hlm. 3, 5 (`rekordbox7.0.5_...pdf`) | ✅ LULUS | ✅ LULUS |
 | 19 | `F06` | Opsi headroom/limiter disebut `limiter` | `VDJOPT` (`vdj_options.html`) | ❌ SALAH (`limiter` tidak ada) | ✅ Dikoreksi → `zeroDB` + `autoGain=auto` |
 | 20 | `F08` | `crossfader_hamster` (`VDJVRB`) & `touchWheelBackspin` (`VDJOPT`) | `VDJVRB` + `VDJOPT` | ✅ LULUS | ✅ LULUS |
+
+### 3.2 Audit Spot-Check Acak Sampel #2 (`seed=20261206`, 20 Klaim BARU — 0 Tumpang Tindih dengan Sampel #1)
+
+Sampel acak baru (`System.Random(20261206)`) atas 20 ID yang **belum pernah dicek pada Sampel #1**: `A10, A18, A20, A24, B07, B14, B26, B36, B38, B45, C08, C12, C27, C33, D05, D15, E10, E13, F04, F05`.
+
+- **Hasil Sebelum Koreksi:** **19 / 20 LULUS, 1 / 20 KURANG PRESISI** (`F05`: menulis `eqMode=frequency` huruf kecil & belum menyebut `equalizerFrequencySpread=Default`, padahal di `settings.keep.json` nilainya `eqMode=Frequency` + `equalizerFrequencySpread=Default`).
+- **Hasil Setelah Koreksi:** **20 / 20 LULUS (100%)**. Seluruh FX (`MT Delay`, `Phaser`, `Slip Roll`, `Rider`, `Scale Down`, `FDR Tone`), verb (`loop_roll`, `browser_zoom`, `effect_active`, `keycue_pad`, `keycue_pad_page`, `get_key_color`, `slicer`, `filter_selectcolorfx`), dan opsi (`autoCue=skip silence`, `masterTempo=yes`, `eqMode=Frequency`) cocok persis dengan `VDJFXDB`, `VDJVRB`, `VDJOPT`, dan `settings.keep.json`.
+- **Audit Otomatis Penuh Seluruh File Profil:** lihat [research/VDJ_SYMBOL_AUDIT.md](VDJ_SYMBOL_AUDIT.md) (`0` verb/opsi salah pada `files/Pads/*.xml`, `Keyboard - RB-Style.xml`, `settings.keep.json`, dan `profile.json`).
 
 ---
 
