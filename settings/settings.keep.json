@@ -247,6 +247,12 @@
                      },
                      {
                          "group":  "skins",
+                         "name":  "coloredWaveforms",
+                         "value":  "neutral",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "skins",
                          "name":  "coloredWaveformsDynamicStems",
                          "value":  "no",
                          "modified":  "yes"
@@ -271,8 +277,20 @@
                      },
                      {
                          "group":  "skins",
+                         "name":  "beatCounterRange",
+                         "value":  "16",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "skins",
                          "name":  "skinPanels",
                          "value":  "!@hotcues_2row_deck1, @fxknobs_deck1, !@hotcues_deck1, @customs_custom_deck1, !@savedloops_savedloops_top_deck1, !!@timecode_tc_deck1, !@loopadjust_deck1, @loopdefault_deck1, !@savedloops_deck1, !!@looprec_deck1, !@loopadjust_deck2, @loopdefault_deck2, !@padparams_deck2, @padfavorite_deck2, !@padparams_deck1, @padfavorite_deck1, browser",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "browser",
+                         "name":  "browserPadding",
+                         "value":  "Small",
                          "modified":  null
                      },
                      {
@@ -309,6 +327,12 @@
                          "group":  "options",
                          "name":  "VDJScriptGlobalVariables",
                          "value":  "$colorscheme=0=0.00000, $4decks=0=0.00000, $waveformpos=0=0.00000, $4mixer=0=0.00000, $phrasecircle=0=0.00000, $4waveforms=0=0.00000, $spinner=2=0.00000, $cfassign=0=0.00000, $decklayout=0=1.00000, $jogtype=1818584692=0.00000, $jogcoverart=0=0.00000",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "performance",
+                         "name":  "skinFPS",
+                         "value":  "30",
                          "modified":  null
                      },
                      {

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <page name="RB Pad FX 1">
 	<!-- Fase J: Disamakan dengan Rekordbox 7.3.0 Manual hal. 134 (PAD FX Bank 1, momentary while_pressed) -->
-	<pad1 name="Sweep 75%" color="padfx &apos;sweep&apos; 75% ? color &apos;#00a896&apos; : color &apos;off&apos;" autodim="false">padfx &apos;sweep&apos; 75% while_pressed</pad1>
+	<pad1 name="Filter HP 75%" color="padfx &apos;filter&apos; 75% ? color &apos;#00a896&apos; : color &apos;off&apos;" autodim="false">padfx &apos;filter&apos; 75% while_pressed</pad1>
 	<pad2 name="Echo 1/1" color="padfx &apos;echo&apos; 50% 1bt ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">padfx &apos;echo&apos; 50% 1bt while_pressed</pad2>
 	<pad3 name="Slip Loop 1/4" color="loop_roll 0.25 ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">loop_roll 0.25 while_pressed</pad3>
 	<pad4 name="Delay 1/1" color="padfx &apos;delay&apos; 50% 1bt ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">padfx &apos;delay&apos; 50% 1bt while_pressed</pad4>
 	<pad5 name="Slip Loop 1/2" color="loop_roll 0.5 ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">loop_roll 0.5 while_pressed</pad5>
-	<pad6 name="Filter LFO 4/1" color="padfx &apos;lfofilter&apos; 50% 4bt ? color &apos;#00a896&apos; : color &apos;off&apos;" autodim="false">padfx &apos;lfofilter&apos; 50% 4bt while_pressed</pad6>
+	<pad6 name="Filter LFO 4/1" color="padfx &apos;lfo filter&apos; 50% 4bt ? color &apos;#00a896&apos; : color &apos;off&apos;" autodim="false">padfx &apos;lfo filter&apos; 50% 4bt while_pressed</pad6>
 	<pad7 name="R: Backspin 1/1" color="padfx &apos;backspin&apos; 50% 1bt ? color &apos;blue&apos; : color &apos;off&apos;" autodim="false">padfx_single &apos;backspin&apos; 50% 1bt while_pressed</pad7>
 	<pad8 name="R: Echo Out 1/8" color="padfx &apos;echo out&apos; 72% 0.125bt 50% 0% ? color &apos;blue&apos; : color &apos;off&apos;" autodim="false">padfx_single &apos;echo out&apos; 72% 0.125bt 50% 0% while_pressed</pad8>
 	<!-- SHIFT+Pad 1-8 (Slot I-P di FLX4M hlm. 58): Efek Beat FX & Release FX tambahan terverifikasi di vdj_2026_fx_db.html -->

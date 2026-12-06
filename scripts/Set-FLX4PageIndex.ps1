@@ -13,16 +13,22 @@ param(
     [ValidateRange(0, 15)]
     [int]$StemsRPage,
 
-    [ValidateRange(0, 15)]
+    [ValidateRange(-1, 15)]
     [int]$PadFx1Page = -1,
 
-    [ValidateRange(0, 15)]
+    [ValidateRange(-1, 15)]
+    [int]$PadFx2Page = -1,
+
+    [ValidateRange(-1, 15)]
+    [int]$BeatJumpPage = -1,
+
+    [ValidateRange(-1, 15)]
     [int]$KeyboardPage = -1,
 
-    [ValidateRange(0, 15)]
+    [ValidateRange(-1, 15)]
     [int]$LoopsPage = -1,
 
-    [ValidateRange(0, 15)]
+    [ValidateRange(-1, 15)]
     [int]$KeyShiftPage = -1,
 
     [string]$TargetVDJHome = "",
@@ -40,14 +46,46 @@ if ($info.IsRunning -and -not $TargetVDJHome) {
 }
 
 $keep = Get-Content -LiteralPath $keepPath -Raw | ConvertFrom-Json
-$keep.flx4PadIndices.stemsS_page = $StemsSPage
-$keep.flx4PadIndices.stemsR_page = $StemsRPage
-if ($PadFx1Page -ge 0) { $keep.flx4PadIndices.padFx1_page = $PadFx1Page }
-if ($KeyboardPage -ge 0) { $keep.flx4PadIndices.keyboard_page = $KeyboardPage }
-if ($LoopsPage -ge 0) { $keep.flx4PadIndices.loops_page = $LoopsPage }
-if ($KeyShiftPage -ge 0) { $keep.flx4PadIndices.keyShift_page = $KeyShiftPage }
 
-# Prevent duplicate indices
+# Collect explicitly requested page assignments
+$requested = [ordered]@{
+    stemsS_page = @{ idx = $StemsSPage; name = "Stems S" }
+    stemsR_page = @{ idx = $StemsRPage; name = "Stems R" }
+}
+if ($PadFx1Page -ge 0)   { $requested["padFx1_page"]   = @{ idx = $PadFx1Page;   name = "RB Pad FX 1" } }
+if ($PadFx2Page -ge 0)   { $requested["padFx2_page"]   = @{ idx = $PadFx2Page;   name = "RB Pad FX 2" } }
+if ($BeatJumpPage -ge 0) { $requested["beatJump_page"] = @{ idx = $BeatJumpPage; name = "RB Beat Jump" } }
+if ($KeyboardPage -ge 0) { $requested["keyboard_page"] = @{ idx = $KeyboardPage; name = "keycue" } }
+if ($LoopsPage -ge 0)    { $requested["loops_page"]    = @{ idx = $LoopsPage;    name = "RB Loops" } }
+if ($KeyShiftPage -ge 0) { $requested["keyShift_page"] = @{ idx = $KeyShiftPage; name = "RB Key Shift" } }
+
+# Reject direct collisions between explicitly requested parameters
+$reqByIdx = @{}
+foreach ($k in $requested.Keys) {
+    $idxVal = [int]$requested[$k].idx
+    if ($reqByIdx.ContainsKey($idxVal)) {
+        throw "Konflik parameter: PIFLX4-page$idxVal diminta sekaligus untuk '$($reqByIdx[$idxVal])' dan '$($requested[$k].name)'."
+    }
+    $reqByIdx[$idxVal] = $requested[$k].name
+}
+
+# Remove any non-requested existing key that occupies a requested target index
+foreach ($prop in @($keep.flx4PadIndices.PSObject.Properties)) {
+    if (-not $requested.Contains($prop.Name) -and $reqByIdx.ContainsKey([int]$prop.Value)) {
+        $keep.flx4PadIndices.PSObject.Properties.Remove($prop.Name)
+        if ($keep.flx4PadAssignments.PSObject.Properties.Name -contains $prop.Name) {
+            $keep.flx4PadAssignments.PSObject.Properties.Remove($prop.Name)
+        }
+    }
+}
+
+# Apply requested assignments (creating properties if not yet present)
+foreach ($k in $requested.Keys) {
+    $keep.flx4PadIndices    | Add-Member -NotePropertyName $k -NotePropertyValue ([int]$requested[$k].idx) -Force
+    $keep.flx4PadAssignments | Add-Member -NotePropertyName $k -NotePropertyValue ([string]$requested[$k].name) -Force
+}
+
+# Final safety check against duplicate indices
 $used = @{}
 foreach ($prop in $keep.flx4PadAssignments.PSObject.Properties) {
     $idxVal = [int]$keep.flx4PadIndices.($prop.Name)
