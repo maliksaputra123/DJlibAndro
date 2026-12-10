@@ -1448,6 +1448,12 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - Pemutaran & tombol media (`NEXT`/`PAUSE`/`PLAY`) + layar mati (`KEYCODE_SLEEP`, 15 detik terukur langsung): `PlaybackService` tetap `isForeground=true` (`types=0x00000002`), `MediaSession` `PLAYING(3)`, posisi maju normal (`1,818 ms -> 19,083 ms`).
   - `meminfo` `com.djlibandro`: `85.1 MB` -> `114.0 MB` (`+28.9 MB` setelah scroll 1.163 lagu + cache artwork).
 - **Rilis v1.6.2 Build 27:** `testDebugUnitTest` `413/413` lulus, `assembleRelease` lulus, `apksigner verify` Scheme v2 `true` (SHA-256 `d355d295...d25a`), `adb install -r` di atas build 26 sukses (1.163 lagu utuh).
+- **Soak 30 Menit Layar Mati & Memori (`com.djlibandro` v1.6.2 build 27, 18:09–18:39 WIB):**
+  - `deviceidle whitelist`: `user,com.djlibandro,10395`; `am get-standby-bucket`: `5` (`EXEMPTED`).
+  - **LULUS PENUH:** 16/16 sampel tiap 2 menit `wake=Dozing`, `isForeground=true`, `state=PLAYING(3)`, 0 henti, auto-play acak (Shuffle ON) melintasi 10 lagu tanpa jeda, suhu turun `37.5°C -> 34.7°C`.
+  - **Memori (`meminfo` tiap 5 menit):** datar `88.3 -> 85.6 -> 85.4 -> 86.5 -> 93.4 -> 89.5 -> 91.0 MB` (delta bersih `+2.7 MB`, Java Heap turun `20.0 -> 9.9 MB`, 0 leak).
+  - **Pasca-bangun (t=30m):** lagu masih lanjut (`PLAYING(3)`), kontrol media `PAUSE`/`PLAY`/`NEXT` responsif. Bukti lengkap di `docs/uji/poco-x8-pro/soak/SOAK-30M-2026-12-10.md`.
+
 
 
 

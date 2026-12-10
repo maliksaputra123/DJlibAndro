@@ -1,0 +1,17 @@
+minute,timestamp,wakefulness,isForeground,mediaState,positionMs,batteryPct,temp,power,track
+0,18:09:15,Dozing,True,PLAYING(3),53098,71,37.5C,USB powered,"Prospa & Cloonee - Free Your Mind (LÉO DPL Remix), LÉO DPL, null"
+2,18:11:15,Dozing,True,PLAYING(3),173567,71,37.2C,USB powered,"Prospa & Cloonee - Free Your Mind (LÉO DPL Remix), LÉO DPL, null"
+4,18:13:15,Dozing,True,PLAYING(3),26095,72,36.9C,USB powered,"4. Ciko - Violino (feat. SENA), Ciko, null"
+6,18:15:15,Dozing,True,PLAYING(3),145622,72,36.3C,USB powered,"4. Ciko - Violino (feat. SENA), Ciko, null"
+8,18:17:15,Dozing,True,PLAYING(3),97505,73,36.2C,USB powered,"SAO PAULO, 2gone, null"
+10,18:19:15,Dozing,True,PLAYING(3),3161,73,36.2C,USB powered,"Childish Gambino - 3005 (Will Freeman Remix), Will Freeman, null"
+12,18:21:15,Dozing,True,PLAYING(3),123102,74,35.7C,USB powered,"Childish Gambino - 3005 (Will Freeman Remix), Will Freeman, null"
+14,18:23:15,Dozing,True,PLAYING(3),33096,74,35.6C,USB powered,"Put Em Up (arsyih Idrak Edit), arsyih Idrak, null"
+16,18:25:15,Dozing,True,PLAYING(3),152355,74,35.5C,USB powered,"Put Em Up (arsyih Idrak Edit), arsyih Idrak, null"
+18,18:27:15,Dozing,True,PLAYING(3),109161,75,35.9C,USB powered,"Gigi Perez - Sailor Song ( Julius Aji Edit ), Julius Aji 🧸, null"
+20,18:29:15,Dozing,True,PLAYING(3),231422,75,35.5C,USB powered,"Gigi Perez - Sailor Song ( Julius Aji Edit ), Julius Aji 🧸, null"
+22,18:31:15,Dozing,True,PLAYING(3),104275,76,35.3C,USB powered,"Backstreet Boys - Everybody (MALIFOO Remix), MALIFOO, null"
+24,18:33:15,Dozing,True,PLAYING(3),53085,76,35.1C,USB powered,"Victory Lap ( SATYA EDIT), SATYA, null"
+26,18:35:15,Dozing,True,PLAYING(3),0,77,35.0C,USB powered,"TOUCH IT, 2gone, null"
+28,18:37:15,Dozing,True,PLAYING(3),117681,77,34.9C,USB powered,"TOUCH IT, 2gone, null"
+30,18:39:15,Dozing,True,PLAYING(3),87031,78,34.7C,USB powered,David Guetta - Let's Go (La Hug'S & DLN Music Afro Baile Remix) Filtered Due Cop
