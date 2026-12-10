@@ -93,6 +93,12 @@ const val DragGripPaddingBottomDp = 6f
 const val ArtworkPaddingVerticalSmallDp = 10f
 const val ArtworkPaddingVerticalNormalDp = 24f
 const val PlayerContentHorizontalPaddingDp = 25f
+const val PlayerTransportControlsTotalWidthDp = 272f // 48 (shuffle) + 56 (prev) + 64 (play) + 56 (next) + 48 (balance)
+
+fun playerControlButtonSpacingDp(screenWidthDp: Float): Float {
+    val availableWidth = (screenWidthDp - PlayerContentHorizontalPaddingDp * 2f).coerceAtLeast(PlayerTransportControlsTotalWidthDp)
+    return ((availableWidth - PlayerTransportControlsTotalWidthDp) / 4f).coerceIn(4f, 28f)
+}
 
 data class PlayerArtworkRect(
     val x: Float,

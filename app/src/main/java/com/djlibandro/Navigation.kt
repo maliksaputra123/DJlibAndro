@@ -203,6 +203,7 @@ fun MainNavigation(
                                 onTabSelected = { selectedTab = it }
                             )
                         },
+                        contentWindowInsets = WindowInsets(0, 0, 0, 0),
                         containerColor = BgBlack
                     ) { innerPadding ->
                         val bottomPadding = listBottomPadding(

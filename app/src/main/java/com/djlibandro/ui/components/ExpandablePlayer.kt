@@ -830,7 +830,7 @@ private fun RegularNowPlayingContent(
         Spacer(modifier = Modifier.weight(1f))
 
         // Center Buttons block (Shuffle, Previous, Play/Pause, Next, and visual balance spacer)
-        val buttonSpacing = screenWidthDp * 0.08f
+        val buttonSpacing = playerControlButtonSpacingDp(screenWidthDp.value).dp
         Row(
             modifier = Modifier
                 .fillMaxWidth()

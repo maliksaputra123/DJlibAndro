@@ -324,5 +324,18 @@ class PlayerGeometryTest {
         assertEquals(false, shouldMoveToQueueOnDownload(null))
         assertEquals(false, shouldMoveToQueueOnDownload("random"))
     }
+
+    @Test
+    fun testPlayerControlButtonSpacingFitsPocoAndJ7WithoutClipping() {
+        // J7 Prime (360dp wide): available = 310dp, controls = 272dp -> 4 gaps of 9.5dp = 310dp <= 310dp
+        val j7Spacing = playerControlButtonSpacingDp(360f)
+        assertEquals(9.5f, j7Spacing, 0.01f)
+        assertTrue(PlayerTransportControlsTotalWidthDp + 4 * j7Spacing <= 360f - PlayerContentHorizontalPaddingDp * 2f + 0.01f)
+
+        // Poco X8 Pro (390.2dp wide): available = 340.2dp, controls = 272dp -> 4 gaps of 17.05dp
+        val pocoSpacing = playerControlButtonSpacingDp(390.2f)
+        assertEquals(17.05f, pocoSpacing, 0.01f)
+        assertTrue(PlayerTransportControlsTotalWidthDp + 4 * pocoSpacing <= 390.2f - PlayerContentHorizontalPaddingDp * 2f + 0.01f)
+    }
 }
 

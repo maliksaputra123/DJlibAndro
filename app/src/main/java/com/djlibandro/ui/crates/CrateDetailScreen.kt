@@ -133,7 +133,6 @@ fun CrateDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .statusBarsPadding()
         ) {
             NavBar(
                 title = crateEntity?.name ?: stringResource(R.string.crate_default_title),
