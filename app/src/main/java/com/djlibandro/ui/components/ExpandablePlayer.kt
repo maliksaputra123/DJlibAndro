@@ -834,7 +834,7 @@ private fun RegularNowPlayingContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .padding(vertical = if (isSmallScreen) 4.dp else 12.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -966,7 +966,7 @@ private fun RegularNowPlayingContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 16.dp)
+                .padding(bottom = if (isSmallScreen) 8.dp else 16.dp)
         ) {
             ElasticVolumeSlider(
                 currentVolume = currentVolume,
