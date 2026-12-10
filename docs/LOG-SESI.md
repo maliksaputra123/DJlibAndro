@@ -1418,5 +1418,22 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - Salinan terpisah keystore hasil rotasi: `C:\backup\keystore\release.jks` dan `C:\backup\keystore\keystore.properties`.
   - Salinan keystore lama pra-rotasi: `C:\backup\keystore\old_20261210-1652\`.
 
+---
+
+### Sesi Adaptasi Poco X8 Pro: 2026-12-10 (v1.6.1 Build 26, Android 16 / HyperOS 3, 120Hz, Tetap Kompatibel J7 Prime)
+
+- **Perangkat Utama Baru:** POCO X8 Pro (`2511FPC34G` / `klee`, serial `9XOJCIHAQGNBT8VW`), Android 16 (API 36), HyperOS `OS3.0`, MediaTek `MT6899`, RAM 12 GB (`11,597,816 kB`), layar `1268 x 2756` px (`520 dpi`, `390.2 x 848.0 dp`), `120 Hz`, punch-hole atas tengah (`48.0 dp`), 3-button (`47.1 dp`) & gesture nav.
+- **Perangkat Spek Minimum:** Samsung Galaxy J7 Prime (`SM-G610F`, serial `3300dae0968f937b`), Android 8.1.0 (API 27), `1080 x 1920` px (`480 dpi`, `360 x 640 dp`), `60 Hz`, RAM 3 GB. Tidak ada optimasi J7 yang dihapus.
+- **Perbaikan yang Diterapkan:**
+  - `dcdecd2` (Tahap 3 Layout & Edge-to-Edge): `SystemBarStyle.dark(TRANSPARENT)` di `MainActivity.kt`; `contentWindowInsets = WindowInsets(0, 0, 0, 0)` di `Navigation.kt` + `windowInsetsBottomHeight(WindowInsets.navigationBars)` berlatar `BgBlack` di `AppBottomBar.kt` (menutup bleed baris track di belakang nav bar 3-tombol); `playerControlButtonSpacingDp()` di `PlayerGeometry.kt` & `ExpandablePlayer.kt` (mencegah tombol Shuffle terpotong di lebar 390.2 dp / 360 dp, ditambah unit test); `.navigationBarsPadding()` di `SettingsScreen`, `DiagnosticsScreen`, `SourcesScreen`; hapus duplikasi `.statusBarsPadding()` di `CratesScreen` & `CrateDetailScreen` dan perbesar target sentuh tombol Back Crates ke `>= 48dp`.
+  - `6239d75` (Tahap 5 HyperOS): permintaan izin runtime `POST_NOTIFICATIONS` pada API 33+ di `MainActivity.kt` dan baris panduan *Background Playback (HyperOS)* di `SettingsScreen.kt` (membuka App Info standar untuk mengatur Battery "No restrictions" dan Autostart).
+- **Hasil Ukur & Pengujian:**
+  - **120Hz `gfxinfo` di Poco X8 Pro:** Inbox scroll `1 / 1068` janky (`0.09%`, 0 missed vsync, p95 `11ms`, GPU p99 `3ms`); transisi Mini ke Full Player `0 / 646` janky (`0.00%`, 0 missed vsync, p95 `10ms`, GPU p99 `4ms`). Tidak perlu memaksa refresh rate.
+  - **Unit Test (`testDebugUnitTest`):** 412/412 lulus (56 suite).
+  - **Connected Test (`connectedDebugAndroidTest`):** Poco X8 Pro fisik 8 lulus / 16 skipped (`EmulatorGuard`) / 2 gagal (`verifyNaturalEmulatorDetectionOnAvd` khusus AVD, `seamI8_I11` `scenario.recreate()` pada `ComponentActivity`); AVD `PocoX8Pro_API36` (`1268x2756`, `520 dpi`, API 36) 25/26 lulus (1 gagal `PlaybackServiceControlsTest` `KEYCODE_MEDIA_NEXT` di emulator `-no-audio`, yang lulus di Poco fisik). J7 Prime fisik belum tersambung ulang pada sesi ini.
+  - **Rilis v1.6.1 Build 26:** `assembleRelease` lulus, `apksigner verify` Scheme v2 `true`, SHA-256 sertifikat tetap `D3:55:D2:95:78:7A:3B:93:F4:1E:11:BB:5C:62:CC:64:42:AE:7D:B2:DA:A8:1F:42:87:9B:58:B9:4C:37:D2:5A`.
+- **Dokumen & Bukti:** Lihat `docs/uji/poco-x8-pro/PERANGKAT-UJI.md` dan tangkapan layar di `docs/uji/poco-x8-pro/after_fix/`.
+
+
 
 
