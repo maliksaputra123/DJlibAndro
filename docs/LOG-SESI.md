@@ -1399,4 +1399,24 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - [ ] Rasa tombol Add to crate di baris Queue (tidak sesak), nama crate, lokasi penyimpanan yang dipilih mudah dijangkau.
   - [ ] Ukuran dan kelancaran layar Crate pada daftar panjang.
 
+---
+
+### Log Pemulihan: 2026-12-10 (Pemulihan Proyek Pasca Kehilangan SSD D:, Rotasi Keystore, dan Backup Penuh)
+
+- **Kronologi Singkat:**
+  - Drive SSD `D:` hilang. Repo dasar di-clone ulang dari `https://github.com/maliksaputra123/DJlibAndro` (`0ba9d8f`, v1.0.4 build 5) ke `C:\08_VIBECODE_PROJECT\djlibandro`.
+  - Seluruh 178 commit asli (`bfe8f9f`, v1.6.0 build 24, Room v5, `app/`, `desktop/`, `docs/`, `scripts/uji_adb/`) dipulihkan lewat `git fetch` dari `C:\djlibandro`, dilanjutkan 2 commit bertahap untuk 5 file uncommitted build 25 (`40e7f07` dan `1450741`), tanpa mengubah source `C:\djlibandro`.
+  - Audit rahasia menemukan fallback password keystore lama di sejarah commit `3404b08`. Keystore lokal (`PKCS12`, alias `djlibandro`) dirotasi ke password acak baru (32 karakter) dengan fingerprint SHA-256 sertifikat tetap identik (`D3:55:D2:95:78:7A:3B:93:F4:1E:11:BB:5C:62:CC:64:42:AE:7D:B2:DA:A8:1F:42:87:9B:58:B9:4C:37:D2:5A`), lalu `.env`, `.env.*`, dan `google-services.json` ditambahkan ke `.gitignore` (`72e0d3e`).
+- **Verifikasi:**
+  - `gradlew clean assembleDebug`: lulus (`djlibandro-v1.6.0-build25-debug.apk`).
+  - `gradlew testDebugUnitTest`: 411/411 lulus (56 suite; 26 `@Test` lainnya berada di 9 file `app/src/androidTest`, 0 `@Ignore`, 0 parameterized).
+  - `gradlew assembleRelease` + `apksigner verify`: lulus, APK ter-sign Scheme v2 dengan SHA-256 sertifikat identik.
+  - `adb install -r` ke Samsung Galaxy J7 Prime (`SM_G610F`): `Success`.
+  - `pytest tests` di `desktop/`: 62 lulus, 1 skipped, 0 gagal (6 file).
+- **Lokasi Backup:**
+  - Arsip penuh proyek (termasuk `.git`, keystore hasil rotasi, `local.properties`, `.agent/`, `.agents/`; tanpa `build/` dan `.gradle/`): `C:\backup\djlibandro_full_20261210-1655.zip` (4,892,174 byte / 4.67 MB; SHA-256 `236cc8282754115ee82c1633137c3070284c5152684f8b86bec6250d7f06bc6d`).
+  - Salinan terpisah keystore hasil rotasi: `C:\backup\keystore\release.jks` dan `C:\backup\keystore\keystore.properties`.
+  - Salinan keystore lama pra-rotasi: `C:\backup\keystore\old_20261210-1652\`.
+
+
 
