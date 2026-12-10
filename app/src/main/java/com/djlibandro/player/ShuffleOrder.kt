@@ -25,7 +25,7 @@ class ShuffleOrder(
         val allIds: List<Long>,
         val artistMap: Map<Long, String>,
         val currentId: Long?,
-        val unplayed: List<Long>,
+        val unplayed: ArrayDeque<Long>,
         val enabled: Boolean,
         val random: Random
     )
@@ -38,8 +38,8 @@ class ShuffleOrder(
     private var _currentId: Long? = null
     val currentId: Long? get() = _currentId
 
-    private val unplayedBag = ArrayDeque<Long>()
-    private val history = mutableListOf<Long>()
+    private var unplayedBag = ArrayDeque<Long>()
+    private var history = mutableListOf<Long>()
     private var allIds: List<Long> = emptyList()
     private var artistMap: Map<Long, String> = emptyMap()
     private var consecutiveFailures: Int = 0
@@ -65,10 +65,10 @@ class ShuffleOrder(
         val idsCopy = ids.toList()
         val effectiveArtists = artistMap ?: this.artistMap
         if (idsCopy.isEmpty()) {
-            return PreparedBag(idsCopy, effectiveArtists, null, emptyList(), enabled, random)
+            return PreparedBag(idsCopy, effectiveArtists, null, ArrayDeque(), enabled, random)
         }
         if (!enabled) {
-            return PreparedBag(idsCopy, effectiveArtists, currentId ?: idsCopy.first(), emptyList(), false, random)
+            return PreparedBag(idsCopy, effectiveArtists, currentId ?: idsCopy.first(), ArrayDeque(), false, random)
         }
         val remaining = ArrayList<Long>(idsCopy.size)
         var foundCurrent = false
@@ -86,12 +86,14 @@ class ShuffleOrder(
         if (foundCurrent) {
             fisherYatesShuffle(remaining, random)
             val spread = spreadArtists(remaining, effectiveArtists, precedingId = currentId)
-            return PreparedBag(idsCopy, effectiveArtists, currentId, spread, true, random)
+            val deque = ArrayDeque<Long>(spread.size).apply { addAll(spread) }
+            return PreparedBag(idsCopy, effectiveArtists, currentId, deque, true, random)
         }
         fisherYatesShuffle(remaining, random)
         val spread = spreadArtists(remaining, effectiveArtists)
-        val firstId = spread.removeAt(0)
-        return PreparedBag(idsCopy, effectiveArtists, firstId, spread, true, random)
+        val deque = ArrayDeque<Long>(spread.size).apply { addAll(spread) }
+        val firstId = deque.removeFirst()
+        return PreparedBag(idsCopy, effectiveArtists, firstId, deque, true, random)
     }
 
     /**
@@ -105,7 +107,7 @@ class ShuffleOrder(
         val idsCopy = allIds.toList()
         val artistsCopy = artistMap
         if (!enabled) {
-            return PreparedBag(idsCopy, artistsCopy, curr, emptyList(), false, random)
+            return PreparedBag(idsCopy, artistsCopy, curr, ArrayDeque(), false, random)
         }
         if (curr != null && idsCopy.contains(curr)) {
             val remaining = ArrayList<Long>(idsCopy.size)
@@ -114,12 +116,13 @@ class ShuffleOrder(
             }
             fisherYatesShuffle(remaining, random)
             val spread = spreadArtists(remaining, artistsCopy, precedingId = curr)
-            return PreparedBag(idsCopy, artistsCopy, curr, spread, true, random)
+            val deque = ArrayDeque<Long>(spread.size).apply { addAll(spread) }
+            return PreparedBag(idsCopy, artistsCopy, curr, deque, true, random)
         }
         if (idsCopy.isNotEmpty()) {
             return prepareStart(idsCopy, curr, random, artistsCopy, enabled = true)
         }
-        return PreparedBag(idsCopy, artistsCopy, null, emptyList(), true, random)
+        return PreparedBag(idsCopy, artistsCopy, null, ArrayDeque(), true, random)
     }
 
     fun applyPrepared(prepared: PreparedBag, resetFailureCount: Boolean = true) {
@@ -128,9 +131,8 @@ class ShuffleOrder(
         this.artistMap = prepared.artistMap
         this._isEnabled = prepared.enabled
         this._currentId = prepared.currentId
-        history.clear()
-        unplayedBag.clear()
-        unplayedBag.addAll(prepared.unplayed)
+        this.history = mutableListOf()
+        this.unplayedBag = prepared.unplayed
         if (resetFailureCount) {
             consecutiveFailures = 0
         }

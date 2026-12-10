@@ -262,52 +262,202 @@ class PlaybackControllerTest {
         }
     }
 
+    private class RecordingCallerDispatcher(threadName: String) : kotlinx.coroutines.CoroutineDispatcher() {
+        private val executor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread(r, threadName)
+        }
+        val segmentsMs: MutableList<Double> = java.util.Collections.synchronizedList(mutableListOf())
+        val executionThreads: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
+
+        override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
+            executor.execute {
+                executionThreads.add(Thread.currentThread().name)
+                val t0 = System.nanoTime()
+                try {
+                    block.run()
+                } finally {
+                    segmentsMs.add((System.nanoTime() - t0) / 1_000_000.0)
+                }
+            }
+        }
+
+        fun clear() {
+            segmentsMs.clear()
+            executionThreads.clear()
+        }
+
+        fun shutdown() {
+            executor.shutdownNow()
+        }
+    }
+
+    private fun median(values: List<Double>): Double {
+        val sorted = values.sorted()
+        val mid = sorted.size / 2
+        return if (sorted.size % 2 == 1) sorted[mid] else (sorted[mid - 1] + sorted[mid]) / 2.0
+    }
+
     @Test
     fun setContextAsync_realLibrary1717And10k_callerThreadUnder8ms_andTotalUnder20ms() {
+        val callerThreadName = "sim-main"
+        val callerDispatcher = RecordingCallerDispatcher(callerThreadName)
         val controller = PlaybackController() // default Dispatchers.Default
-        kotlinx.coroutines.runBlocking {
-            controller.setContextAsync(
-                contextType = PlaybackContextType.LIBRARY,
-                ids = (1L..50L).toList(),
-                currentTrackId = 1L,
-                artistMap = mapOf(1L to "Warm"),
-                startShuffle = true,
-                random = Random(1)
-            )
+        try {
+            kotlinx.coroutines.runBlocking {
+                repeat(3) { w ->
+                    val warmJob = launch(callerDispatcher) {
+                        controller.setContextAsync(
+                            contextType = PlaybackContextType.LIBRARY,
+                            ids = (1L..500L).toList(),
+                            currentTrackId = 1L,
+                            artistMap = (1L..500L).associateWith { "Warm_${it % 7L}" },
+                            startShuffle = true,
+                            random = Random(w + 1)
+                        )
+                    }
+                    warmJob.join()
+                }
+            }
+            val sizes = listOf(1717, 1725, 10000)
+            for (size in sizes) {
+                val ids = (1L..size.toLong()).toList()
+                val artists = ids.associateWith { id ->
+                    if (id % 5L != 0L) "DJ Dominant" else "Artist_${id / 5L}"
+                }
+                val preList = mutableListOf<Double>()
+                val applyList = mutableListOf<Double>()
+                val totalCallerList = mutableListOf<Double>()
+                val buildList = mutableListOf<Double>()
+                val roundTripList = mutableListOf<Double>()
+
+                repeat(5) { iter ->
+                    callerDispatcher.clear()
+                    val totalStart = System.nanoTime()
+                    kotlinx.coroutines.runBlocking {
+                        val job = launch(callerDispatcher) {
+                            controller.setContextAsync(
+                                contextType = PlaybackContextType.LIBRARY,
+                                ids = ids,
+                                currentTrackId = 1L,
+                                artistMap = artists,
+                                startShuffle = true,
+                                random = Random(42 + iter)
+                            )
+                        }
+                        job.join()
+                    }
+                    val roundTripMs = (System.nanoTime() - totalStart) / 1_000_000.0
+                    val segs = callerDispatcher.segmentsMs.toList()
+                    val threads = callerDispatcher.executionThreads.toList()
+                    assertTrue("Expected >= 2 caller segments (pre + resume apply) for size=$size, got ${segs.size}", segs.size >= 2)
+                    assertTrue("All caller segments must execute on '$callerThreadName', got $threads", threads.all { it == callerThreadName })
+                    assertTrue(
+                        "Expected Dispatchers.Default build off caller thread '$callerThreadName', got '${controller.lastBuildThreadName}'",
+                        controller.lastBuildThreadName != null && controller.lastBuildThreadName != callerThreadName
+                    )
+                    assertEquals(size - 1, controller.shuffleOrder.unplayedCount)
+                    assertEquals(1L, controller.shuffleOrder.currentId)
+
+                    preList.add(segs.getOrElse(0) { 0.0 })
+                    applyList.add(segs.drop(1).sum())
+                    totalCallerList.add(segs.sum())
+                    buildList.add(controller.lastBuildDurationMs)
+                    roundTripList.add(roundTripMs)
+                }
+
+                val medPre = median(preList)
+                val medApply = median(applyList)
+                val medCallerTotal = median(totalCallerList)
+                val medBuild = median(buildList)
+                val medRt = median(roundTripList)
+                println(
+                    "W2_BENCH size=$size callerPreMs=$medPre callerApplyMs=$medApply " +
+                        "callerTotalMs=$medCallerTotal buildMs=$medBuild roundTripMs=$medRt " +
+                        "buildThread=${controller.lastBuildThreadName}"
+                )
+                assertTrue("Caller total (pre+apply) median for size=$size must be <= 8ms, was $medCallerTotal ms", medCallerTotal <= 8.0)
+                assertTrue("Background build median for size=$size must be < 20ms, was $medBuild ms", medBuild < 20.0)
+            }
+        } finally {
+            callerDispatcher.shutdown()
         }
-        val sizes = listOf(1717, 10000)
-        for (size in sizes) {
-            val ids = (1L..size.toLong()).toList()
+    }
+
+    @Test
+    fun toggleShuffleAsync_10k_callerThreadUnder8ms_onToOffAndOffToOn() {
+        val callerThreadName = "sim-main"
+        val callerDispatcher = RecordingCallerDispatcher(callerThreadName)
+        val controller = PlaybackController()
+        try {
+            val ids = (1L..10000L).toList()
             val artists = ids.associateWith { id ->
                 if (id % 5L != 0L) "DJ Dominant" else "Artist_${id / 5L}"
             }
-            val mainThreadName = Thread.currentThread().name
-            var callerHandoffMs = 0.0
-            val totalStart = System.nanoTime()
             kotlinx.coroutines.runBlocking {
-                val handoffStart = System.nanoTime()
-                val job = launch(kotlinx.coroutines.Dispatchers.Unconfined) {
-                    controller.setContextAsync(
-                        contextType = PlaybackContextType.LIBRARY,
-                        ids = ids,
-                        currentTrackId = 1L,
-                        artistMap = artists,
-                        startShuffle = true,
-                        random = Random(42)
-                    )
+                repeat(3) { w ->
+                    val warmJob = launch(callerDispatcher) {
+                        controller.setContextAsync(
+                            contextType = PlaybackContextType.LIBRARY,
+                            ids = ids,
+                            currentTrackId = 1L,
+                            artistMap = artists,
+                            startShuffle = true,
+                            random = Random(w + 1)
+                        )
+                    }
+                    warmJob.join()
                 }
-                callerHandoffMs = (System.nanoTime() - handoffStart) / 1_000_000.0
-                job.join()
             }
-            val roundTripMs = (System.nanoTime() - totalStart) / 1_000_000.0
-            val buildMs = controller.lastBuildDurationMs
-            println("W2_BENCH size=$size callerHandoffMs=$callerHandoffMs buildMs=$buildMs roundTripMs=$roundTripMs buildThread=${controller.lastBuildThreadName}")
-            assertTrue(
-                "Expected Dispatchers.Default build off caller thread '$mainThreadName', got '${controller.lastBuildThreadName}'",
-                controller.lastBuildThreadName != mainThreadName
-            )
-            assertTrue("Caller handoff for size=$size must be < 8ms, was $callerHandoffMs ms", callerHandoffMs < 8.0)
-            assertTrue("Background build for size=$size must be < 20ms, was $buildMs ms", buildMs < 20.0)
+
+            val onToOffTotals = mutableListOf<Double>()
+            val offToOnTotals = mutableListOf<Double>()
+            repeat(5) { iter ->
+                if (!controller.isShuffleEnabled) {
+                    kotlinx.coroutines.runBlocking { controller.toggleShuffleAsync(true, Random(400 + iter)) }
+                }
+
+                callerDispatcher.clear()
+                kotlinx.coroutines.runBlocking {
+                    val job = launch(callerDispatcher) {
+                        controller.toggleShuffleAsync(false, Random(500 + iter))
+                    }
+                    job.join()
+                }
+                val offSegs = callerDispatcher.segmentsMs.toList()
+                assertTrue("Expected >= 2 caller segments for ON->OFF toggle, got ${offSegs.size}", offSegs.size >= 2)
+                assertTrue(callerDispatcher.executionThreads.all { it == callerThreadName })
+                assertFalse(controller.isShuffleEnabled)
+                assertEquals(1L, controller.shuffleOrder.currentId)
+                assertEquals(0, controller.shuffleOrder.unplayedCount)
+                onToOffTotals.add(offSegs.sum())
+
+                callerDispatcher.clear()
+                kotlinx.coroutines.runBlocking {
+                    val job = launch(callerDispatcher) {
+                        controller.toggleShuffleAsync(true, Random(600 + iter))
+                    }
+                    job.join()
+                }
+                val onSegs = callerDispatcher.segmentsMs.toList()
+                assertTrue("Expected >= 2 caller segments for OFF->ON toggle, got ${onSegs.size}", onSegs.size >= 2)
+                assertTrue(callerDispatcher.executionThreads.all { it == callerThreadName })
+                assertTrue(
+                    "Expected Dispatchers.Default toggle build off caller thread '$callerThreadName', got '${controller.lastBuildThreadName}'",
+                    controller.lastBuildThreadName != null && controller.lastBuildThreadName != callerThreadName
+                )
+                assertTrue(controller.isShuffleEnabled)
+                assertEquals(1L, controller.shuffleOrder.currentId)
+                assertEquals(9999, controller.shuffleOrder.unplayedCount)
+                offToOnTotals.add(onSegs.sum())
+            }
+
+            val medOnToOff = median(onToOffTotals)
+            val medOffToOn = median(offToOnTotals)
+            println("W2_TOGGLE_BENCH onToOffCallerMs=$medOnToOff offToOnCallerMs=$medOffToOn")
+            assertTrue("Caller total median for ON->OFF 10k must be <= 8ms, was $medOnToOff ms", medOnToOff <= 8.0)
+            assertTrue("Caller total median for OFF->ON 10k must be <= 8ms, was $medOffToOn ms", medOffToOn <= 8.0)
+        } finally {
+            callerDispatcher.shutdown()
         }
     }
 

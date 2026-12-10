@@ -15,7 +15,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -100,7 +101,9 @@ class InboxViewModelTest {
     @After
     fun tearDown() {
         if (::viewModel.isInitialized) {
-            viewModel.viewModelScope.cancel()
+            runBlocking {
+                viewModel.viewModelScope.coroutineContext[Job]?.cancelAndJoin()
+            }
         }
         if (::player.isInitialized) {
             player.release()

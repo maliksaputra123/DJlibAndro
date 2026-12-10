@@ -545,4 +545,39 @@ class ShuffleOrderTest {
         }
         assertTrue("Expected < 50 adjacent same-artist pairs out of 10000, was $adjacentSame", adjacentSame < 50)
     }
+
+    @Test
+    fun applyPrepared_tenThousandIds_isO1ReferenceSwapUnder1Ms_andResetsHistory() {
+        val ids = (1L..10000L).toList()
+        val artists = ids.associateWith { id -> "Artist_${id % 5L}" }
+        val shuffle = ShuffleOrder(Random(42))
+        shuffle.start(ids.take(100), currentId = 1L, artistMap = artists)
+        shuffle.next()
+        shuffle.next()
+        assertEquals(2, shuffle.historyCount)
+
+        // Warm up JIT
+        val warmBag = shuffle.prepareStart(ids.take(200), currentId = 1L, random = Random(1), artistMap = artists, enabled = true)
+        shuffle.applyPrepared(warmBag, resetFailureCount = false)
+
+        val prepared = shuffle.prepareStart(ids, currentId = 1L, random = Random(7), artistMap = artists, enabled = true)
+        val t0 = System.nanoTime()
+        shuffle.applyPrepared(prepared, resetFailureCount = false)
+        val applyMs = (System.nanoTime() - t0) / 1_000_000.0
+
+        assertTrue("applyPrepared O(1) swap for 10k must be < 1.0ms, was $applyMs ms", applyMs < 1.0)
+        assertEquals(0, shuffle.historyCount)
+        assertEquals(9999, shuffle.unplayedCount)
+        assertEquals(1L, shuffle.currentId)
+
+        val played = mutableSetOf<Long>()
+        shuffle.currentId?.let { played.add(it) }
+        var n = shuffle.next()
+        while (n != null) {
+            played.add(n)
+            n = shuffle.next()
+        }
+        assertEquals(10000, played.size)
+        assertEquals(ids.toSet(), played)
+    }
 }
