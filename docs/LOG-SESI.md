@@ -1434,6 +1434,22 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - **Rilis v1.6.1 Build 26:** `assembleRelease` lulus, `apksigner verify` Scheme v2 `true`, SHA-256 sertifikat tetap `D3:55:D2:95:78:7A:3B:93:F4:1E:11:BB:5C:62:CC:64:42:AE:7D:B2:DA:A8:1F:42:87:9B:58:B9:4C:37:D2:5A`.
 - **Dokumen & Bukti:** Lihat `docs/uji/poco-x8-pro/PERANGKAT-UJI.md` dan tangkapan layar di `docs/uji/poco-x8-pro/after_fix/`.
 
+---
+
+### Sesi Penyempurnaan Poco X8 Pro: 2026-12-10 (v1.6.2 Build 27, Stress Monkey 15k, NavDisplay Crash Fix, Audio & 120Hz)
+
+- **Temuan & Perbaikan:**
+  - `9d2dca7`: Menjaga tinggi tombol Shuffle `>= 48dp` pada layar kompak (`isSmallScreen`) di `ExpandablePlayer.kt` + menambah `ExpandablePlayerShuffleVisibilityTest` (Poco `390x848dp` & J7 `360x640dp`, `2/2` lulus).
+  - `d457e2a` (Tahap 1): Memperbaiki 2 tes gagal di perangkat fisik: `verifyNaturalEmulatorDetectionOnAvd` (skip bersyarat `assumeTrue` di perangkat fisik) dan `seamI8_I11` (`scenario.onActivity` pasca `recreate()` di API 36). Seluruh `androidTest` di Poco fisik: `OK (28 tests)` (`0` gagal). Logcat baseline bersih (`0` FATAL, `0` ANR, `0` StrictMode, `0` skipped frames pada PID app; cold start rilis `257 ms`).
+  - `c026170` (Tahap 2): Monkey menemukan crash di semua 3 seed (`IllegalArgumentException: NavDisplay backstack cannot be empty`) saat tombol Back ditekan cepat. Diperbaiki via `popBackStackSafely()` di `Navigation.kt` + `NavigationBackStackTest.kt`. Uji ulang Monkey 5.000 event x3 seed (`101`, `202`, `303` = 15.000 event): **0 crash, 0 ANR**.
+- **Stres UI, Audio & Memori (Poco X8 Pro):**
+  - Font scale `0.85`, `1.3`, `2.0`: tombol Shuffle dan seluruh kontrol Full Player tetap berada di dalam bounds `1268x2756` (bukti di `docs/uji/poco-x8-pro/stress/`). Display density `440`/`580`, system light/dark mode, rotasi landscape-portrait, process death (`WARM 112 ms`), warm resume (`HOT 67 ms`), dan penolakan izin `POST_NOTIFICATIONS`: **0 crash**.
+  - Scroll cepat 1.163 lagu di 120Hz (`gfxinfo`, 1.544 frame): **`1` janky (`0.06%`)**, `0` missed vsync, p95 `11ms`, GPU p99 `3ms`.
+  - Pemutaran & tombol media (`NEXT`/`PAUSE`/`PLAY`) + layar mati (`KEYCODE_SLEEP`, 15 detik terukur langsung): `PlaybackService` tetap `isForeground=true` (`types=0x00000002`), `MediaSession` `PLAYING(3)`, posisi maju normal (`1,818 ms -> 19,083 ms`).
+  - `meminfo` `com.djlibandro`: `85.1 MB` -> `114.0 MB` (`+28.9 MB` setelah scroll 1.163 lagu + cache artwork).
+- **Rilis v1.6.2 Build 27:** `testDebugUnitTest` `413/413` lulus, `assembleRelease` lulus, `apksigner verify` Scheme v2 `true` (SHA-256 `d355d295...d25a`), `adb install -r` di atas build 26 sukses (1.163 lagu utuh).
+
+
 
 
 

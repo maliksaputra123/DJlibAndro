@@ -25,8 +25,11 @@ Dokumen acuan perangkat uji resmi proyek DJlibAndro per 2026-12-10.
 
 ## Ringkasan Performa 120Hz (Poco X8 Pro)
 
-- Scroll daftar Inbox (1.068 frame): `1` janky (`0.09%`), `0` missed vsync, p50 `7ms`, p90 `10ms`, p95 `11ms`, p99 `12ms`, GPU p99 `3ms`.
+- Scroll cepat daftar Inbox 1.163 lagu (1.544 frame): `1` janky (`0.06%`), `0` missed vsync, p50 `7ms`, p90 `10ms`, p95 `11ms`, p99 `12ms`, GPU p99 `3ms`.
 - Transisi Mini ke Full Player (646 frame): `0` janky (`0.00%`), `0` missed vsync, p50 `7ms`, p90 `9ms`, p95 `10ms`, p99 `11ms`, GPU p99 `4ms`.
+- Cold start rilis (`am start -W`): `257 ms`; warm resume: `67 ms`.
+- Monkey stress (3 seed x 5.000 event = 15.000 event di `com.djlibandro.debug`): `0` crash, `0` ANR (pasca perbaikan `popBackStackSafely()` `c026170`).
+- Font scale `0.85`, `1.3`, `2.0`: Shuffle dan kontrol Full Player tetap di dalam bounds layar (`docs/uji/poco-x8-pro/stress/`).
 
 ## Bukti Tangkapan Layar (`docs/uji/poco-x8-pro/after_fix/`)
 
