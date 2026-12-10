@@ -18,6 +18,9 @@ build/
 *.jks
 release.jks
 keystore.properties
+.env
+.env.*
+google-services.json
 .tmp*
 # Tool bundles and archival
 /_arsip/alat/
