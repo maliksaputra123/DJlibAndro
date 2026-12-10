@@ -245,7 +245,10 @@ class VerticalSeamInstrumentedTest {
         assertFalse(CrashLogger.getAllDiagnostics(context).contains("Seam diagnostic line 1"))
 
         // Verify activity recreation (lifecycle / rotation seam I11) completes cleanly
+        // ComponentActivity has no Compose hierarchy after recreate(), so assert Activity state directly.
         composeRule.activityRule.scenario.recreate()
-        composeRule.waitForIdle()
+        composeRule.activityRule.scenario.onActivity { activity ->
+            assertFalse("Recreated activity must not be finishing", activity.isFinishing)
+        }
     }
 }
