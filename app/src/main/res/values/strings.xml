@@ -207,6 +207,8 @@
     <string name="player_stopped_consecutive_failures">Stopped after 3 unavailable tracks</string>
     <string name="notification_channel_playback">Playback</string>
     <string name="notification_channel_playback_desc">Audio playback controls</string>
+    <string name="settings_battery_guide_title">Background Playback (HyperOS)</string>
+    <string name="settings_battery_guide_desc">Open App Info to set Battery to "No restrictions" and enable Autostart so playback continues with screen off.</string>
     <string name="brand_soundcloud">SoundCloud</string>
     <plurals name="track_count">
         <item quantity="one">1 track</item>
