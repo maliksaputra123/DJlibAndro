@@ -186,7 +186,7 @@ fun MainNavigation(
 
     NavDisplay(
         backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
+        onBack = { popBackStackSafely(backStack) },
         entryProvider = entryProvider {
             entry<HomeNavKey> {
                 val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -291,7 +291,7 @@ fun MainNavigation(
                 SourcesScreen(
                     viewModel = sourcesViewModel,
                     onNavigateBack = {
-                        backStack.removeLastOrNull()
+                        popBackStackSafely(backStack)
                     },
                     onNavigateToSettings = {
                         backStack.add(SettingsNavKey)
@@ -303,7 +303,7 @@ fun MainNavigation(
                 SettingsScreen(
                     repository = container.repository,
                     onNavigateBack = {
-                        backStack.removeLastOrNull()
+                        popBackStackSafely(backStack)
                     },
                     onNavigateToDiagnostics = {
                         backStack.add(DiagnosticsNavKey)
@@ -314,7 +314,7 @@ fun MainNavigation(
             entry<DiagnosticsNavKey> {
                 DiagnosticsScreen(
                     onNavigateBack = {
-                        backStack.removeLastOrNull()
+                        popBackStackSafely(backStack)
                     }
                 )
             }
@@ -323,7 +323,7 @@ fun MainNavigation(
                 CratesScreen(
                     viewModel = cratesViewModel,
                     onNavigateBack = {
-                        backStack.removeLastOrNull()
+                        popBackStackSafely(backStack)
                     },
                     onNavigateToDetail = { crateId ->
                         backStack.add(CrateDetailNavKey(crateId))
@@ -336,12 +336,23 @@ fun MainNavigation(
                     crateId = key.crateId,
                     viewModel = cratesViewModel,
                     onNavigateBack = {
-                        backStack.removeLastOrNull()
+                        popBackStackSafely(backStack)
                     }
                 )
             }
         }
     )
+}
+
+/**
+ * Pops the top entry only when more than one entry exists so Navigation3 NavDisplay
+ * never crashes with IllegalArgumentException("NavDisplay backstack cannot be empty")
+ * on rapid double-back or Monkey stress events.
+ */
+fun <T> popBackStackSafely(backStack: MutableList<T>): Boolean {
+    if (backStack.size <= 1) return false
+    backStack.removeLastOrNull()
+    return true
 }
 
 /**
