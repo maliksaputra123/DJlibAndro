@@ -407,10 +407,39 @@ def main():
 
         elif m == "d1_pads_check":
             val = plist_data.get("GlobalPadModeToReplaceWithNeuralMix")
-            act = [c for c in controls if c["midiChannel"] == 7 and 32 <= (c["midiData"] or -1) < 36 and "unmixerGenericChannel" in c["keyPath"] and "Active" in c["keyPath"]]
-            solo = [c for c in controls if c["midiChannel"] == 7 and 36 <= (c["midiData"] or -1) < 40 and "unmixerGenericChannel" in c["keyPath"] and "SoloExclusive" in c["keyPath"]]
-            rec["status"] = "DEVIATION_OK" if (val == 10 and len(act) == 4 and len(solo) == 4) else "FAIL"
-            rec["evidence"] = {"GlobalPadModeToReplaceWithNeuralMix": val, "mute_pads": len(act), "solo_pads": len(solo)}
+            expected_norm = {
+                32: "turntable1.instantFx4",
+                33: "turntable1.unmixerGenericChannel4Active",
+                34: "turntable1.unmixerGenericChannel3Active",
+                35: "turntable1.unmixerGenericChannel1Active",
+                36: "turntable1.instantFx8",
+                37: "turntable1.padFxRouting.routingGenericChannel4",
+                38: "turntable1.padFxRouting.routingGenericChannel3",
+                39: "turntable1.padFxRouting.routingGenericChannel1",
+            }
+            expected_shift = {
+                34: "turntable1.unmixerGenericChannel2Active",
+                38: "turntable1.padFxRouting.routingGenericChannel2",
+            }
+            norm_map = {
+                c["midiData"]: c["keyPath"]
+                for c in controls
+                if c["midiChannel"] == 7 and (c.get("raw") or {}).get("condition") == "GlobalPadModeToReplaceWithNeuralMix == 10" and 32 <= (c["midiData"] or -1) < 40
+            }
+            shift_map = {
+                c["midiData"]: c["keyPath"]
+                for c in controls
+                if c["midiChannel"] == 8 and (c.get("raw") or {}).get("condition") == "GlobalPadModeToReplaceWithNeuralMix == 10" and 32 <= (c["midiData"] or -1) < 40
+            }
+            norm_ok = all(norm_map.get(k) == v for k, v in expected_norm.items())
+            shift_ok = all(shift_map.get(k) == v for k, v in expected_shift.items())
+            rec["status"] = "DEVIATION_OK" if (val == 10 and norm_ok and shift_ok) else "FAIL"
+            rec["evidence"] = {
+                "GlobalPadModeToReplaceWithNeuralMix": val,
+                "stem_ultimate_normal_ok": norm_ok,
+                "stem_ultimate_shift_bass_ok": shift_ok,
+                "normal_pads": norm_map,
+            }
 
         elif m == "tempo_slider_check":
             matches = [

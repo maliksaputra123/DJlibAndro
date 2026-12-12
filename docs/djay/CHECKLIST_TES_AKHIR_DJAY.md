@@ -26,7 +26,7 @@
 | # | Tombol / Pad (Normal & Shift) | Seharusnya (Sama Seperti Rekordbox 7 / D1) | Hasil di djay Pro (Isi: OK / Beda / Catatan) |
 |---|---|---|---|
 | **1** | **Mapping aktif `FLX4 RB7-Style`** | Terpilih di `MIDI Devices > DDJ-FLX4 > Configure`, semua tombol & LED merespons normal tanpa lag | [ ] |
-| **2** | **Mode Pad `BEAT JUMP` (Penyimpangan D1)** | Masuk mode **Neural Mix Stems** (karena `Pad Mode for Stems = Beat Jump`): Pad 1–4 = Mute/Unmute (Drums, Bass, Harmonic, Vocals); Pad 5–8 = Solo masing-masing stem; `SHIFT + Pad 1–8` = Scheduled Mute/Solo | [ ] |
+| **2** | **Mode Pad `BEAT JUMP` (D1 — Layout `stem_ultimate.csv`)** | Masuk mode **Neural Mix Stems** (`Pad Mode for Stems = Beat Jump`): **Pad 1** = Instant FX 4 (`PAD4_PadFx1`); **Pad 2/3/4** = Mute/Unmute **Vocal / Harmonic(Inst) / Drums**; **Pad 5** = Instant FX 8 (`PAD8_PadFx1`); **Pad 6/7/8** = Route Pad FX ke **Vocal / Harmonic(Inst) / Drums**. **Shift:** `SHIFT+Pad 1/5` = Echo Out / Brake Out; `SHIFT+Pad 3/7` = Mute/FX Routing **Bass**; `SHIFT+Pad 2/4` = Solo Vocal/Drums; `SHIFT+Pad 6/8` = Scheduled Mute Vocal/Drums | [ ] |
 | **3** | **Mode Pad `HOT CUE` (Normal & Shift)** | Pad 1–8 pasang/panggil Hot Cue A–H (saat pause langsung play karena `Start playback when triggering cue = On`); `SHIFT + Pad 1–8` hapus Hot Cue | [ ] |
 | **4** | **Mode Pad `BEAT LOOP` (`SHIFT + BEAT JUMP`)** | Pad 1–8 memicu Auto Loop `1/4, 1/2, 1, 2, 4, 8, 16, 32` beats | [ ] |
 | **5** | **Mode Pad `PAD FX 1` & `SHIFT + PAD FX 1`** | Normal = 8 Instant FX momentary; `SHIFT + PAD FX 1` = Bounce Loop (Slip Roll 1..1/12 beat) | [ ] |
@@ -44,9 +44,9 @@
 
 ## 3. Daftar Penyimpangan & Keterbatasan
 
-1. **Penyimpangan Disengaja D1 — DITERAPKAN NATIVE:**
+1. **Penyimpangan Disengaja D1 — DITERAPKAN (Layout `stem_ultimate.csv`):**
    - `Settings > MIDI Devices > Stems > Pad Mode for Stems = Beat Jump` (`GlobalPadModeToReplaceWithNeuralMix == 10`).
-   - Alasan: djay Pro 6.0.2 menyediakan pengalihan mode pad `Beat Jump` ke Neural Mix Stems (Pad 1–4 Mute, Pad 5–8 Solo, Shift = Scheduled) secara bawaan tanpa merusak `PioneerDDJFLX4`.
+   - 32 entri pad Beat Jump Neural Mix (Deck 1 & 2, Normal & Shift) di `FLX4 RB7-Style.djayMidiMapping` dipetakan persis ke `reference/rekordbox/stem_ultimate.csv`: Pad 1/5 = `instantFx4`/`instantFx8`, Pad 2–4 = Mute Vocal/Harmonic/Drums, Pad 6–8 = `padFxRouting` Vocal/Harmonic/Drums, ditambah `SHIFT+Pad 3/7` untuk Bass dan `SHIFT+Pad 1/5` untuk Echo/Brake Out. Catatan: `padFxRouting.routingGenericChannel*` perlu diverifikasi 1x langsung di FLX4 fisik.
 2. **Tempo Range `10%` (bukan `12%`):**
    - djay Pro 6.0.2 menyediakan `6%, 8%, 10%, 16%, ...`; dipilih `10%` sebagai nilai terdekat dari target `12%`.
 3. **`TIDAK BISA DISAMAKAN` (Keterbatasan djay Pro Windows 6.0.2):**

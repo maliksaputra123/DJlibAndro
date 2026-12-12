@@ -66,7 +66,7 @@ Updated Loop Roll sizes.</string>
 		<key>baseMapping</key>
 		<string>Pioneer DDJ-FLX4 (built-in djay Pro 6.0.2)</string>
 		<key>deviationD1</key>
-		<string>Pad Mode for Stems = Beat Jump (Neural Mix Mute 1-4 / Solo 5-8)</string>
+		<string>Pad Mode for Stems = Beat Jump -&gt; stem_ultimate.csv layout (Pad 1/5 InstantFX 4/8, Pad 2-4 Mute V/I/D, Pad 6-8 PadFX Routing V/I/D; Shift+Pad 3/7 Bass)</string>
 	</dict>
 	<key>controls</key>
 	<array>
@@ -1732,7 +1732,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable1.unmixerGenericChannel1Active</string>
+			<string>turntable1.instantFx4</string>
 			<key>midiChannel</key>
 			<integer>7</integer>
 			<key>midiData</key>
@@ -1746,7 +1746,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable1.unmixerGenericChannel2Active</string>
+			<string>turntable1.unmixerGenericChannel4Active</string>
 			<key>midiChannel</key>
 			<integer>7</integer>
 			<key>midiData</key>
@@ -1774,7 +1774,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable1.unmixerGenericChannel4Active</string>
+			<string>turntable1.unmixerGenericChannel1Active</string>
 			<key>midiChannel</key>
 			<integer>7</integer>
 			<key>midiData</key>
@@ -1788,7 +1788,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable1.unmixerGenericChannel1SoloExclusive</string>
+			<string>turntable1.instantFx8</string>
 			<key>midiChannel</key>
 			<integer>7</integer>
 			<key>midiData</key>
@@ -1802,7 +1802,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable1.unmixerGenericChannel2SoloExclusive</string>
+			<string>turntable1.padFxRouting.routingGenericChannel4</string>
 			<key>midiChannel</key>
 			<integer>7</integer>
 			<key>midiData</key>
@@ -1816,11 +1816,151 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable1.unmixerGenericChannel3SoloExclusive</string>
+			<string>turntable1.padFxRouting.routingGenericChannel3</string>
 			<key>midiChannel</key>
 			<integer>7</integer>
 			<key>midiData</key>
 			<integer>38</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
+			<key>keyPath</key>
+			<string>turntable1.padFxRouting.routingGenericChannel1</string>
+			<key>midiChannel</key>
+			<integer>7</integer>
+			<key>midiData</key>
+			<integer>39</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable1</string>
+			<key>midiChannel</key>
+			<integer>8</integer>
+			<key>midiData</key>
+			<integer>32</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable1</string>
+			<key>midiChannel</key>
+			<integer>8</integer>
+			<key>midiData</key>
+			<integer>33</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable1</string>
+			<key>midiChannel</key>
+			<integer>8</integer>
+			<key>midiData</key>
+			<integer>34</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable1</string>
+			<key>midiChannel</key>
+			<integer>8</integer>
+			<key>midiData</key>
+			<integer>35</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable1</string>
+			<key>midiChannel</key>
+			<integer>8</integer>
+			<key>midiData</key>
+			<integer>36</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable1</string>
+			<key>midiChannel</key>
+			<integer>8</integer>
+			<key>midiData</key>
+			<integer>37</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable1</string>
+			<key>midiChannel</key>
+			<integer>8</integer>
+			<key>midiData</key>
+			<integer>38</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable1</string>
+			<key>midiChannel</key>
+			<integer>8</integer>
+			<key>midiData</key>
+			<integer>39</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
+			<key>keyPath</key>
+			<string>turntable1.echoTransitionEffect</string>
+			<key>midiChannel</key>
+			<integer>8</integer>
+			<key>midiData</key>
+			<integer>32</integer>
 			<key>midiMessageType</key>
 			<integer>1</integer>
 			<key>output</key>
@@ -1832,34 +1972,6 @@ Updated Loop Roll sizes.</string>
 			<key>keyPath</key>
 			<string>turntable1.unmixerGenericChannel4SoloExclusive</string>
 			<key>midiChannel</key>
-			<integer>7</integer>
-			<key>midiData</key>
-			<integer>39</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
-			<key>keyPath</key>
-			<string>turntable1</string>
-			<key>midiChannel</key>
-			<integer>8</integer>
-			<key>midiData</key>
-			<integer>32</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
-			<key>keyPath</key>
-			<string>turntable1</string>
-			<key>midiChannel</key>
 			<integer>8</integer>
 			<key>midiData</key>
 			<integer>33</integer>
@@ -1870,9 +1982,9 @@ Updated Loop Roll sizes.</string>
 		</dict>
 		<dict>
 			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable1</string>
+			<string>turntable1.unmixerGenericChannel2Active</string>
 			<key>midiChannel</key>
 			<integer>8</integer>
 			<key>midiData</key>
@@ -1884,9 +1996,9 @@ Updated Loop Roll sizes.</string>
 		</dict>
 		<dict>
 			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable1</string>
+			<string>turntable1.unmixerGenericChannel1SoloExclusive</string>
 			<key>midiChannel</key>
 			<integer>8</integer>
 			<key>midiData</key>
@@ -1898,97 +2010,13 @@ Updated Loop Roll sizes.</string>
 		</dict>
 		<dict>
 			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable1</string>
+			<string>turntable1.brakeTransitionEffect</string>
 			<key>midiChannel</key>
 			<integer>8</integer>
 			<key>midiData</key>
 			<integer>36</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
-			<key>keyPath</key>
-			<string>turntable1</string>
-			<key>midiChannel</key>
-			<integer>8</integer>
-			<key>midiData</key>
-			<integer>37</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
-			<key>keyPath</key>
-			<string>turntable1</string>
-			<key>midiChannel</key>
-			<integer>8</integer>
-			<key>midiData</key>
-			<integer>38</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
-			<key>keyPath</key>
-			<string>turntable1</string>
-			<key>midiChannel</key>
-			<integer>8</integer>
-			<key>midiData</key>
-			<integer>39</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
-			<key>keyPath</key>
-			<string>turntable1.unmixerGenericChannel1ScheduleActive</string>
-			<key>midiChannel</key>
-			<integer>8</integer>
-			<key>midiData</key>
-			<integer>32</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
-			<key>keyPath</key>
-			<string>turntable1.unmixerGenericChannel2ScheduleActive</string>
-			<key>midiChannel</key>
-			<integer>8</integer>
-			<key>midiData</key>
-			<integer>33</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
-			<key>keyPath</key>
-			<string>turntable1.unmixerGenericChannel3ScheduleActive</string>
-			<key>midiChannel</key>
-			<integer>8</integer>
-			<key>midiData</key>
-			<integer>34</integer>
 			<key>midiMessageType</key>
 			<integer>1</integer>
 			<key>output</key>
@@ -2002,34 +2030,6 @@ Updated Loop Roll sizes.</string>
 			<key>midiChannel</key>
 			<integer>8</integer>
 			<key>midiData</key>
-			<integer>35</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
-			<key>keyPath</key>
-			<string>turntable1.unmixerGenericChannel1ScheduleSoloExclusive</string>
-			<key>midiChannel</key>
-			<integer>8</integer>
-			<key>midiData</key>
-			<integer>36</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
-			<key>keyPath</key>
-			<string>turntable1.unmixerGenericChannel2ScheduleSoloExclusive</string>
-			<key>midiChannel</key>
-			<integer>8</integer>
-			<key>midiData</key>
 			<integer>37</integer>
 			<key>midiMessageType</key>
 			<integer>1</integer>
@@ -2040,7 +2040,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable1.unmixerGenericChannel3ScheduleSoloExclusive</string>
+			<string>turntable1.padFxRouting.routingGenericChannel2</string>
 			<key>midiChannel</key>
 			<integer>8</integer>
 			<key>midiData</key>
@@ -2054,7 +2054,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable1.unmixerGenericChannel4ScheduleSoloExclusive</string>
+			<string>turntable1.unmixerGenericChannel1ScheduleActive</string>
 			<key>midiChannel</key>
 			<integer>8</integer>
 			<key>midiData</key>
@@ -3942,7 +3942,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable2.unmixerGenericChannel1Active</string>
+			<string>turntable2.instantFx4</string>
 			<key>midiChannel</key>
 			<integer>9</integer>
 			<key>midiData</key>
@@ -3956,7 +3956,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable2.unmixerGenericChannel2Active</string>
+			<string>turntable2.unmixerGenericChannel4Active</string>
 			<key>midiChannel</key>
 			<integer>9</integer>
 			<key>midiData</key>
@@ -3984,7 +3984,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable2.unmixerGenericChannel4Active</string>
+			<string>turntable2.unmixerGenericChannel1Active</string>
 			<key>midiChannel</key>
 			<integer>9</integer>
 			<key>midiData</key>
@@ -3998,7 +3998,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable2.unmixerGenericChannel1SoloExclusive</string>
+			<string>turntable2.instantFx8</string>
 			<key>midiChannel</key>
 			<integer>9</integer>
 			<key>midiData</key>
@@ -4012,7 +4012,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable2.unmixerGenericChannel2SoloExclusive</string>
+			<string>turntable2.padFxRouting.routingGenericChannel4</string>
 			<key>midiChannel</key>
 			<integer>9</integer>
 			<key>midiData</key>
@@ -4026,11 +4026,151 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable2.unmixerGenericChannel3SoloExclusive</string>
+			<string>turntable2.padFxRouting.routingGenericChannel3</string>
 			<key>midiChannel</key>
 			<integer>9</integer>
 			<key>midiData</key>
 			<integer>38</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
+			<key>keyPath</key>
+			<string>turntable2.padFxRouting.routingGenericChannel1</string>
+			<key>midiChannel</key>
+			<integer>9</integer>
+			<key>midiData</key>
+			<integer>39</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable2</string>
+			<key>midiChannel</key>
+			<integer>10</integer>
+			<key>midiData</key>
+			<integer>32</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable2</string>
+			<key>midiChannel</key>
+			<integer>10</integer>
+			<key>midiData</key>
+			<integer>33</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable2</string>
+			<key>midiChannel</key>
+			<integer>10</integer>
+			<key>midiData</key>
+			<integer>34</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable2</string>
+			<key>midiChannel</key>
+			<integer>10</integer>
+			<key>midiData</key>
+			<integer>35</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable2</string>
+			<key>midiChannel</key>
+			<integer>10</integer>
+			<key>midiData</key>
+			<integer>36</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable2</string>
+			<key>midiChannel</key>
+			<integer>10</integer>
+			<key>midiData</key>
+			<integer>37</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable2</string>
+			<key>midiChannel</key>
+			<integer>10</integer>
+			<key>midiData</key>
+			<integer>38</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<key>keyPath</key>
+			<string>turntable2</string>
+			<key>midiChannel</key>
+			<integer>10</integer>
+			<key>midiData</key>
+			<integer>39</integer>
+			<key>midiMessageType</key>
+			<integer>1</integer>
+			<key>output</key>
+			<dict/>
+		</dict>
+		<dict>
+			<key>condition</key>
+			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
+			<key>keyPath</key>
+			<string>turntable2.echoTransitionEffect</string>
+			<key>midiChannel</key>
+			<integer>10</integer>
+			<key>midiData</key>
+			<integer>32</integer>
 			<key>midiMessageType</key>
 			<integer>1</integer>
 			<key>output</key>
@@ -4042,34 +4182,6 @@ Updated Loop Roll sizes.</string>
 			<key>keyPath</key>
 			<string>turntable2.unmixerGenericChannel4SoloExclusive</string>
 			<key>midiChannel</key>
-			<integer>9</integer>
-			<key>midiData</key>
-			<integer>39</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
-			<key>keyPath</key>
-			<string>turntable2</string>
-			<key>midiChannel</key>
-			<integer>10</integer>
-			<key>midiData</key>
-			<integer>32</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
-			<key>keyPath</key>
-			<string>turntable2</string>
-			<key>midiChannel</key>
 			<integer>10</integer>
 			<key>midiData</key>
 			<integer>33</integer>
@@ -4080,9 +4192,9 @@ Updated Loop Roll sizes.</string>
 		</dict>
 		<dict>
 			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable2</string>
+			<string>turntable2.unmixerGenericChannel2Active</string>
 			<key>midiChannel</key>
 			<integer>10</integer>
 			<key>midiData</key>
@@ -4094,9 +4206,9 @@ Updated Loop Roll sizes.</string>
 		</dict>
 		<dict>
 			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable2</string>
+			<string>turntable2.unmixerGenericChannel1SoloExclusive</string>
 			<key>midiChannel</key>
 			<integer>10</integer>
 			<key>midiData</key>
@@ -4108,97 +4220,13 @@ Updated Loop Roll sizes.</string>
 		</dict>
 		<dict>
 			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
+			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable2</string>
+			<string>turntable2.brakeTransitionEffect</string>
 			<key>midiChannel</key>
 			<integer>10</integer>
 			<key>midiData</key>
 			<integer>36</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
-			<key>keyPath</key>
-			<string>turntable2</string>
-			<key>midiChannel</key>
-			<integer>10</integer>
-			<key>midiData</key>
-			<integer>37</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
-			<key>keyPath</key>
-			<string>turntable2</string>
-			<key>midiChannel</key>
-			<integer>10</integer>
-			<key>midiData</key>
-			<integer>38</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix != 10</string>
-			<key>keyPath</key>
-			<string>turntable2</string>
-			<key>midiChannel</key>
-			<integer>10</integer>
-			<key>midiData</key>
-			<integer>39</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
-			<key>keyPath</key>
-			<string>turntable2.unmixerGenericChannel1ScheduleActive</string>
-			<key>midiChannel</key>
-			<integer>10</integer>
-			<key>midiData</key>
-			<integer>32</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
-			<key>keyPath</key>
-			<string>turntable2.unmixerGenericChannel2ScheduleActive</string>
-			<key>midiChannel</key>
-			<integer>10</integer>
-			<key>midiData</key>
-			<integer>33</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
-			<key>keyPath</key>
-			<string>turntable2.unmixerGenericChannel3ScheduleActive</string>
-			<key>midiChannel</key>
-			<integer>10</integer>
-			<key>midiData</key>
-			<integer>34</integer>
 			<key>midiMessageType</key>
 			<integer>1</integer>
 			<key>output</key>
@@ -4212,34 +4240,6 @@ Updated Loop Roll sizes.</string>
 			<key>midiChannel</key>
 			<integer>10</integer>
 			<key>midiData</key>
-			<integer>35</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
-			<key>keyPath</key>
-			<string>turntable2.unmixerGenericChannel1ScheduleSoloExclusive</string>
-			<key>midiChannel</key>
-			<integer>10</integer>
-			<key>midiData</key>
-			<integer>36</integer>
-			<key>midiMessageType</key>
-			<integer>1</integer>
-			<key>output</key>
-			<dict/>
-		</dict>
-		<dict>
-			<key>condition</key>
-			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
-			<key>keyPath</key>
-			<string>turntable2.unmixerGenericChannel2ScheduleSoloExclusive</string>
-			<key>midiChannel</key>
-			<integer>10</integer>
-			<key>midiData</key>
 			<integer>37</integer>
 			<key>midiMessageType</key>
 			<integer>1</integer>
@@ -4250,7 +4250,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable2.unmixerGenericChannel3ScheduleSoloExclusive</string>
+			<string>turntable2.padFxRouting.routingGenericChannel2</string>
 			<key>midiChannel</key>
 			<integer>10</integer>
 			<key>midiData</key>
@@ -4264,7 +4264,7 @@ Updated Loop Roll sizes.</string>
 			<key>condition</key>
 			<string>GlobalPadModeToReplaceWithNeuralMix == 10</string>
 			<key>keyPath</key>
-			<string>turntable2.unmixerGenericChannel4ScheduleSoloExclusive</string>
+			<string>turntable2.unmixerGenericChannel1ScheduleActive</string>
 			<key>midiChannel</key>
 			<integer>10</integer>
 			<key>midiData</key>
