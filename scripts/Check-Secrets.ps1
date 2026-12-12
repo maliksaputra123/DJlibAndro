@@ -36,9 +36,15 @@ if (Test-Path -LiteralPath $gitignorePath) {
     if ($gi -notmatch '(?m)^\.venv/?\s*$') {
         $findings.Add("ATURAN KEAMANAN: folder '.venv/' belum masuk .gitignore")
     }
+    if ($gi -notmatch '(?m)^djay/\.venv/?\s*$') {
+        $findings.Add("ATURAN KEAMANAN: folder 'djay/.venv/' belum masuk .gitignore")
+    }
+    if ($gi -notmatch '(?m)^djay/snapshots/?\s*$') {
+        $findings.Add("ATURAN KEAMANAN: folder 'djay/snapshots/' belum masuk .gitignore")
+    }
 }
 if (Get-Command git -ErrorAction SilentlyContinue) {
-    $trackedArtifacts = @(git -C $RepoRoot ls-files -- artifacts .venv 2>$null)
+    $trackedArtifacts = @(git -C $RepoRoot ls-files -- artifacts .venv djay/.venv djay/snapshots 2>$null)
     if ($trackedArtifacts.Count -gt 0) {
         foreach ($ta in $trackedArtifacts) {
             $findings.Add("FILE TERLARANG TER-TRACK GIT (artifacts/.venv): $ta")
@@ -53,7 +59,9 @@ $allFiles = Get-ChildItem -LiteralPath $RepoRoot -Recurse -Force -File | Where-O
     $_.FullName -notmatch '\\\.git\\' -and
     $_.FullName -notmatch '\\research\\raw\\' -and
     $_.FullName -notmatch '\\artifacts\\' -and
-    $_.FullName -notmatch '\\\.venv\\'
+    $_.FullName -notmatch '\\\.venv\\' -and
+    $_.FullName -notmatch '\\djay\\\.venv\\' -and
+    $_.FullName -notmatch '\\djay\\snapshots\\'
 }
 
 foreach ($f in $allFiles) {

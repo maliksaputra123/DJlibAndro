@@ -29,6 +29,8 @@ research/raw/
 # Artefak uji otonom (screenshot, trek uji, token sementara) & Python venv (JANGAN PERNAH DI-COMMIT)
 artifacts/
 .venv/
+djay/.venv/
+djay/snapshots/
 __pycache__/
 *.pyc
 
