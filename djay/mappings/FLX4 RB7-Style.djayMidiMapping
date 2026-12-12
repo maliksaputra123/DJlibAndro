@@ -52,6 +52,15 @@ Updated Loop Roll sizes.</string>
 	</dict>
 	<key>userInfo</key>
 	<dict>
+		<key>dimensions</key>
+		<dict>
+			<key>x</key>
+			<real>0.482</real>
+			<key>y</key>
+			<real>0.0592</real>
+			<key>z</key>
+			<real>0.2724</real>
+		</dict>
 		<key>profile</key>
 		<string>FLX4 RB7-Style</string>
 		<key>baseMapping</key>

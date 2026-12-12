@@ -1,8 +1,8 @@
 """Build FLX4 RB7-Style.djayMidiMapping from the official built-in Pioneer DDJ-FLX4 mapping.
 
-Preserves all 419 official controls, customClassName (DDJFLX4Handler), padConfiguration,
-and LED outputs, with a distinct UUID so it sits cleanly alongside (never overwriting)
-the built-in Pioneer DDJ-FLX4 mapping.
+Preserves all 419 official controls, customClassName (PioneerDDJFLX4), padConfiguration,
+userInfo (including physical dimensions), and LED outputs, with a distinct UUID so it sits
+cleanly alongside (never overwriting) the built-in Pioneer DDJ-FLX4 mapping.
 """
 import copy
 import os
@@ -14,7 +14,7 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
 import parse_mapping
 
-REPO = r"C:\08_VIBECODE_PROJECT\rekorbox to virtual dj"
+REPO = os.path.dirname(os.path.dirname(TOOLS))
 REPO_OUT = os.path.join(REPO, "djay", "mappings", "FLX4 RB7-Style.djayMidiMapping")
 USER_DIR = os.path.join(os.path.expandvars("%USERPROFILE%"), "Music", "djay", "MIDI Mappings")
 USER_OUT = os.path.join(USER_DIR, "FLX4 RB7-Style.djayMidiMapping")
@@ -28,12 +28,14 @@ def main():
 
     out_data = copy.deepcopy(data)
     out_data["uuid"] = CUSTOM_UUID
-    # Strip any personal userInfo if present, add clean metadata
-    out_data["userInfo"] = {
+    # Preserve built-in userInfo (such as controller dimensions) and add clean profile metadata
+    user_info = dict(out_data.get("userInfo") or {})
+    user_info.update({
         "profile": "FLX4 RB7-Style",
         "baseMapping": "Pioneer DDJ-FLX4 (built-in djay Pro 6.0.2)",
         "deviationD1": "Pad Mode for Stems = Beat Jump (Neural Mix Mute 1-4 / Solo 5-8)",
-    }
+    })
+    out_data["userInfo"] = user_info
 
     os.makedirs(os.path.dirname(REPO_OUT), exist_ok=True)
     with open(REPO_OUT, "wb") as f:

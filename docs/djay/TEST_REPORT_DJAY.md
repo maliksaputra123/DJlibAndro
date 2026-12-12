@@ -7,9 +7,9 @@ Ringkasan hasil regresi penuh **3 kali berturut-turut** pada Fase Q9 (`djay/test
 | Run ID | Total Kasus | `PASS` | `DEVIATION_OK` (D1) | `UNVERIFIABLE` (Hardware) | `FAIL` | `FLAKY` | Pesan OSC Tertangkap |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `baseline_q4` *(sebelum Q5/Q6)* | 37 | 31 | 2 | 4 | 0 | — | 11.838 |
-| `q9_reg_1` *(sesudah Q5/Q6)* | 37 | 31 | 2 | 4 | 0 | 0 | 13.712 |
-| `q9_reg_2` *(sesudah Q5/Q6)* | 37 | 31 | 2 | 4 | 0 | 0 | 13.568 |
-| `q9_reg_3` *(sesudah Q5/Q6)* | 37 | 31 | 2 | 4 | 0 | 0 | 13.496 |
+| `q9_reg_1` *(sesudah Q5/Q6)* | 37 | 31 | 2 | 4 | 0 | 0 | 13.819 |
+| `q9_reg_2` *(sesudah Q5/Q6)* | 37 | 31 | 2 | 4 | 0 | 0 | 12.580 |
+| `q9_reg_3` *(sesudah Q5/Q6)* | 37 | 31 | 2 | 4 | 0 | 0 | 12.559 |
 
 **Konsistensi 3x run:** **37/37 kasus konsisten (0 `FLAKY`, 0 `FAIL`)**.
 

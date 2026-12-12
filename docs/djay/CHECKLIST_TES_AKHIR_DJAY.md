@@ -46,7 +46,7 @@
 
 1. **Penyimpangan Disengaja D1 — DITERAPKAN NATIVE:**
    - `Settings > MIDI Devices > Stems > Pad Mode for Stems = Beat Jump` (`GlobalPadModeToReplaceWithNeuralMix == 10`).
-   - Alasan: djay Pro 6.0.2 menyediakan pengalihan mode pad `Beat Jump` ke Neural Mix Stems (Pad 1–4 Mute, Pad 5–8 Solo, Shift = Scheduled) secara bawaan tanpa merusak `DDJFLX4Handler`.
+   - Alasan: djay Pro 6.0.2 menyediakan pengalihan mode pad `Beat Jump` ke Neural Mix Stems (Pad 1–4 Mute, Pad 5–8 Solo, Shift = Scheduled) secara bawaan tanpa merusak `PioneerDDJFLX4`.
 2. **Tempo Range `10%` (bukan `12%`):**
    - djay Pro 6.0.2 menyediakan `6%, 8%, 10%, 16%, ...`; dipilih `10%` sebagai nilai terdekat dari target `12%`.
 3. **`TIDAK BISA DISAMAKAN` (Keterbatasan djay Pro Windows 6.0.2):**

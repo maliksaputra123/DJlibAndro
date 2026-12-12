@@ -11,7 +11,8 @@ import plistlib
 import sys
 import time
 
-REPO = r"C:\08_VIBECODE_PROJECT\rekorbox to virtual dj"
+TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(TESTS_DIR))
 TOOLS = os.path.join(REPO, "djay", "tools")
 sys.path.insert(0, TOOLS)
 
@@ -138,25 +139,43 @@ def run_osc_live_suite(oracle: osc_listen.DjayOSCOracle, main_win, l0_only: bool
         click_play_d1()
         time.sleep(0.4)
 
-    # L0-01: Focus library track list, load row A to Deck 1 and row B to Deck 2
+    # L0-01: Focus library track list, load a playable track to Deck 1 and a different-BPM track to Deck 2
     cx = r.left + int((r.right - r.left) * 0.45)
-    cy = r.top + int((r.bottom - r.top) * 0.85)
+    cy = r.top + int((r.bottom - r.top) * 0.84)
     ctypes.windll.user32.SetCursorPos(cx, cy)
     ctypes.windll.user32.mouse_event(2, 0, 0, 0, 0)
     ctypes.windll.user32.mouse_event(4, 0, 0, 0, 0)
     time.sleep(0.3)
-    send_keys("{HOME}")
-    time.sleep(0.2)
-    send_keys("^{LEFT}")
-    time.sleep(0.7)
-    handle_protected_dialog("Load")
-    time.sleep(0.8)
-    send_keys("{DOWN}{DOWN}")
-    time.sleep(0.3)
-    send_keys("^{RIGHT}")
-    time.sleep(0.7)
-    handle_protected_dialog("Load")
-    time.sleep(0.8)
+
+    # Ensure Deck 1 loads a playable track (step down if current row is unplayable/missing)
+    for _ in range(5):
+        send_keys("^{LEFT}")
+        time.sleep(0.7)
+        handle_protected_dialog("Load")
+        time.sleep(0.6)
+        snap = oracle.snapshot()
+        if snap.get("/djay/turntable1/song/loaded") == 1.0 or snap.get("/djay/turntable1/song/bpm"):
+            break
+        send_keys("{DOWN}")
+        time.sleep(0.25)
+
+    d1_bpm_init = oracle.get("/djay/turntable1/playback/bpm") or oracle.get("/djay/turntable1/song/bpm")
+
+    # Ensure Deck 2 loads a playable track (preferring a different BPM from Deck 1 for non-tautological Sync test)
+    for _ in range(6):
+        send_keys("{DOWN}")
+        time.sleep(0.25)
+        send_keys("^{RIGHT}")
+        time.sleep(0.7)
+        handle_protected_dialog("Load")
+        time.sleep(0.6)
+        snap = oracle.snapshot()
+        d2_bpm_try = snap.get("/djay/turntable2/playback/bpm") or snap.get("/djay/turntable2/song/bpm")
+        if (snap.get("/djay/turntable2/song/loaded") == 1.0 or d2_bpm_try) and (
+            not d1_bpm_init or not d2_bpm_try or abs(float(d1_bpm_init) - float(d2_bpm_try)) >= 0.5
+        ):
+            break
+
     snap = oracle.snapshot()
     d1_loaded = snap.get("/djay/turntable1/song/loaded")
     d2_loaded = snap.get("/djay/turntable2/song/loaded")
@@ -165,7 +184,7 @@ def run_osc_live_suite(oracle: osc_listen.DjayOSCOracle, main_win, l0_only: bool
     d1_bpm = snap.get("/djay/turntable1/song/bpm") or snap.get("/djay/turntable1/playback/bpm")
     d2_bpm = snap.get("/djay/turntable2/song/bpm") or snap.get("/djay/turntable2/playback/bpm")
     d1_ok = (d1_loaded == 1 or bool(d1_title) or (d1_bpm is not None and d1_bpm > 0))
-    d2_ok = (d2_loaded == 1 or bool(d2_title) or (d2_bpm is not None and d2_bpm > 0) or snap.get("/djay/turntable2/playback/time") is not None)
+    d2_ok = (d2_loaded == 1 or bool(d2_title) or (d2_bpm is not None and d2_bpm > 0))
 
     ev["L0-01"] = {
         "status": "PASS" if (d1_ok and d2_ok) else "FAIL",
@@ -242,14 +261,48 @@ def run_osc_live_suite(oracle: osc_listen.DjayOSCOracle, main_win, l0_only: bool
     }
 
     if not l0_only:
-        # L3-01: Sync Deck 1 to Deck 2 via UIA SyncButtonDesktop
+        # L3-01: Sync Deck 1 to Deck 2 via UIA SyncButtonDesktop (non-tautological: require different BPMs before Sync!)
+        b1_pre = oracle.get("/djay/turntable1/playback/bpm") or oracle.get("/djay/turntable1/song/bpm")
+        b2_pre = oracle.get("/djay/turntable2/playback/bpm") or oracle.get("/djay/turntable2/song/bpm")
+        if b1_pre and b2_pre and abs(float(b1_pre) - float(b2_pre)) < 0.5:
+            # Focus library list and load a different-BPM track onto Deck 2
+            ctypes.windll.user32.SetCursorPos(cx, cy)
+            ctypes.windll.user32.mouse_event(2, 0, 0, 0, 0)
+            ctypes.windll.user32.mouse_event(4, 0, 0, 0, 0)
+            time.sleep(0.2)
+            for _ in range(8):
+                send_keys("{DOWN}")
+                time.sleep(0.2)
+                send_keys("^{RIGHT}")
+                time.sleep(0.7)
+                handle_protected_dialog("Load")
+                time.sleep(0.6)
+                b2_try = oracle.get("/djay/turntable2/playback/bpm") or oracle.get("/djay/turntable2/song/bpm")
+                if b2_try and abs(float(b1_pre) - float(b2_try)) >= 0.5:
+                    b2_pre = b2_try
+                    break
+        # Click Sync on Deck 1 and verify Deck 1 BPM converges to Deck 2 BPM
         click_deck1_btn(aid_contains="SyncButtonDesktop")
-        time.sleep(0.6)
-        b1 = oracle.get("/djay/turntable1/playback/bpm") or oracle.get("/djay/turntable1/song/bpm")
-        b2 = oracle.get("/djay/turntable2/playback/bpm") or oracle.get("/djay/turntable2/song/bpm")
+        time.sleep(0.7)
+        b1_post = oracle.get("/djay/turntable1/playback/bpm") or oracle.get("/djay/turntable1/song/bpm")
+        b2_post = oracle.get("/djay/turntable2/playback/bpm") or oracle.get("/djay/turntable2/song/bpm")
+        # If Sync was already toggled on and turned off, toggle once more
+        if b1_post and b2_post and abs(float(b1_post) - float(b2_post)) >= 0.25:
+            click_deck1_btn(aid_contains="SyncButtonDesktop")
+            time.sleep(0.7)
+            b1_post = oracle.get("/djay/turntable1/playback/bpm") or oracle.get("/djay/turntable1/song/bpm")
+            b2_post = oracle.get("/djay/turntable2/playback/bpm") or oracle.get("/djay/turntable2/song/bpm")
+        bpm_differed = bool(b1_pre and b2_pre and abs(float(b1_pre) - float(b2_pre)) >= 0.5)
+        bpm_matched = bool(b1_post and b2_post and abs(float(b1_post) - float(b2_post)) < 0.25)
         ev["L3-01"] = {
-            "status": "PASS" if (b1 and b2 and abs(float(b1) - float(b2)) < 0.25) else "FAIL",
-            "evidence": {"d1_bpm": b1, "d2_bpm": b2},
+            "status": "PASS" if (bpm_differed and bpm_matched) else "FAIL",
+            "evidence": {
+                "d1_bpm_before": b1_pre,
+                "d2_bpm_before": b2_pre,
+                "d1_bpm_after": b1_post,
+                "d2_bpm_after": b2_post,
+                "bpm_differed_before_sync": bpm_differed,
+            },
         }
 
         # L3-02: Skip forward Deck 1 via UIA Skip Forward button
@@ -358,6 +411,25 @@ def main():
             solo = [c for c in controls if c["midiChannel"] == 7 and 36 <= (c["midiData"] or -1) < 40 and "unmixerGenericChannel" in c["keyPath"] and "SoloExclusive" in c["keyPath"]]
             rec["status"] = "DEVIATION_OK" if (val == 10 and len(act) == 4 and len(solo) == 4) else "FAIL"
             rec["evidence"] = {"GlobalPadModeToReplaceWithNeuralMix": val, "mute_pads": len(act), "solo_pads": len(solo)}
+
+        elif m == "tempo_slider_check":
+            matches = [
+                c for c in controls
+                if c["keyPath"] == case["expect_keypath"]
+                and c["midiChannel"] == case["expect_ch"]
+                and c["midiData"] == case["expect_d1"]
+            ]
+            trange = plist_data.get("DJTempoSliderRange")
+            inverted = bool(plist_data.get("DJTempoSliderInverted", False))
+            range_ok = (trange is not None and abs(float(trange) - float(case["expect_range"])) < 0.005)
+            dir_ok = (not inverted)
+            rec["status"] = "PASS" if (matches and range_ok and dir_ok) else "FAIL"
+            rec["evidence"] = {
+                "mapping": os.path.basename(mapping_path),
+                "midi_matches": len(matches),
+                "DJTempoSliderRange": trange,
+                "DJTempoSliderInverted": inverted,
+            }
 
         elif m == "plist_check":
             actual = plist_data.get(case["plist_key"])

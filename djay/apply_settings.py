@@ -9,8 +9,9 @@ import os
 import sys
 import time
 
-REPO = r"C:\08_VIBECODE_PROJECT\rekorbox to virtual dj"
-TOOLS = os.path.join(REPO, "djay", "tools")
+DJAY_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(DJAY_DIR)
+TOOLS = os.path.join(DJAY_DIR, "tools")
 sys.path.insert(0, TOOLS)
 
 import djay_ui
@@ -200,15 +201,16 @@ def set_combobox(w, drawer, ctrl, target_candidates):
     return chosen, list(available.keys())
 
 
-def set_edit_seconds(ctrl, numeric_str: str):
+def set_edit_seconds(drawer, ctrl, numeric_str: str):
     """Set QML Spinner/Edit to target integer seconds by clicking its +/- buttons (commits to backend)."""
     import ctypes, re
+    scroll_control_into_view(drawer, ctrl)
     target = int(numeric_str)
     r = ctrl.element_info.rectangle
     plus_x = r.right - 14
     minus_x = r.left + 14
     cy = (r.top + r.bottom) // 2
-    for _ in range(70):
+    for _ in range(150):
         cur_str = read_control_value(ctrl, "edit_seconds") or "0"
         m = re.search(r"(\d+)", cur_str)
         cur = int(m.group(1)) if m else 0
@@ -282,6 +284,7 @@ def run(dry_run: bool = False, desired_path: str = DESIRED_PATH):
                     try:
                         ctrl.toggle()
                     except Exception:
+                        scroll_control_into_view(drawer, ctrl)
                         ctrl.click_input()
                     time.sleep(0.4)
                     # Re-find to read fresh state
@@ -303,7 +306,7 @@ def run(dry_run: bool = False, desired_path: str = DESIRED_PATH):
                         rec["available_options"] = avail[:20]
 
                 elif ctype == "edit_seconds":
-                    set_edit_seconds(ctrl, item["numeric"])
+                    set_edit_seconds(drawer, ctrl, item["numeric"])
                     drawer = get_drawer(w)
                     ctrl2 = find_control_in_drawer(drawer, label, ctype, heading)
                     rec["after"] = read_control_value(ctrl2, ctype) if ctrl2 else None
