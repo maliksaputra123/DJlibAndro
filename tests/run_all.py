@@ -1,0 +1,423 @@
+"""Autonomous test runner for VirtualDJ Rekordbox 7 + DDJ-FLX4 parity (L0-L3).
+
+Uses P2e fallback oracle:
+  - PID-filtered Win32 PrintWindow screenshot & pixel/OpenCV visual verification
+  - Live keyboard shortcut simulation (SPACE enlarged browse toggle)
+  - Graceful VDJ close & settings.xml read-back against settings.keep.json
+  - XML & VDJScript verb validation for Pads and Keyboard mapper
+  - Honest UNVERIFIABLE classification for physical-hardware-only checks
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+import win32api
+import win32con
+import win32gui
+
+from tests.vdj_window import capture_vdj_window, close_vdj, launch_vdj
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+CASES_PATH = REPO_ROOT / "tests" / "cases.json"
+KEEP_PATH = REPO_ROOT / "settings" / "settings.keep.json"
+RESULTS_DIR = REPO_ROOT / "tests" / "results"
+VDJ_HOME = Path(os.environ["LOCALAPPDATA"]) / "VirtualDJ"
+SETTINGS_XML = VDJ_HOME / "settings.xml"
+
+CUSTOM_PAD_FILES = [
+    "RB Beat Jump.xml",
+    "RB Key Shift.xml",
+    "RB Loops.xml",
+    "RB Pad FX 1.xml",
+    "RB Pad FX 2.xml",
+    "Stems R.xml",
+    "Stems S.xml",
+]
+
+
+def _press_vk(hwnd: int, vk: int) -> None:
+    try:
+        win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
+        win32gui.SetForegroundWindow(hwnd)
+    except Exception:
+        pass
+    time.sleep(0.3)
+    win32api.keybd_event(vk, 0, 0, 0)
+    time.sleep(0.08)
+    win32api.keybd_event(vk, 0, win32con.KEYEVENTF_KEYUP, 0)
+    time.sleep(0.8)
+
+
+def _img_stats(path: Path) -> dict:
+    arr = np.asarray(Image.open(path).convert("RGB"), dtype=np.float32)
+    return {
+        "width": int(arr.shape[1]),
+        "height": int(arr.shape[0]),
+        "mean_rgb": [round(float(x), 2) for x in arr.mean(axis=(0, 1))],
+        "mean_luma": round(float(arr.mean()), 2),
+        "std_luma": round(float(arr.std()), 2),
+    }
+
+
+def _img_diff_ratio(p1: Path, p2: Path) -> float:
+    a1 = np.asarray(Image.open(p1).convert("RGB"), dtype=np.int16)
+    a2 = np.asarray(Image.open(p2).convert("RGB"), dtype=np.int16)
+    if a1.shape != a2.shape:
+        return 1.0
+    diff = np.abs(a1 - a2).mean(axis=2)
+    return round(float((diff > 12).mean()), 4)
+
+
+def _load_settings_map(xml_path: Path) -> tuple[dict[tuple[str, str], tuple[str, str | None]], dict[int, str], list[dict]]:
+    root = ET.parse(xml_path).getroot()
+    smap: dict[tuple[str, str], tuple[str, str | None]] = {}
+    for grp in root:
+        for elem in grp:
+            smap[(grp.tag, elem.tag)] = ((elem.text or "").strip(), elem.attrib.get("modified"))
+
+    # Parse padsPagesChanged
+    ppc_map: dict[int, str] = {}
+    ppc_text = smap.get(("controls", "padsPagesChanged"), ("", None))[0]
+    for item in ppc_text.split(","):
+        t = item.strip()
+        if t.startswith("PIFLX4-page") and "=" in t:
+            left, right = t.split("=", 1)
+            idx_str = left.replace("PIFLX4-page", "").strip()
+            if idx_str.isdigit():
+                ppc_map[int(idx_str)] = right.strip()
+
+    # Parse controllersCustomization
+    cc_list: list[dict] = []
+    cc_node = root.find("./controllers/controllersCustomization")
+    if cc_node is not None:
+        for d in cc_node:
+            cc_list.append(dict(d.attrib))
+
+    return smap, ppc_map, cc_list
+
+
+def _validate_pad_xml(path: Path, check_shift: bool = False) -> tuple[bool, dict]:
+    if not path.exists():
+        return False, {"error": f"Missing file: {path.name}"}
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError as e:
+        return False, {"error": f"XML parse error: {e}"}
+
+    raw_text = path.read_text(encoding="utf-8", errors="replace")
+    if "BFP:off" in raw_text:
+        return False, {"error": "Found known typo 'BFP:off'"}
+
+    prefix = "shift_pad" if check_shift else "pad"
+    found_pads = []
+    empty_pads = []
+    for i in range(1, 9):
+        node = root.find(f"{prefix}{i}")
+        if node is not None:
+            txt = (node.text or "").strip()
+            if txt:
+                found_pads.append(i)
+            else:
+                empty_pads.append(i)
+
+    ok = len(found_pads) >= 6 and len(empty_pads) == 0
+    return ok, {
+        "file": path.name,
+        "prefix": prefix,
+        "defined_pads": found_pads,
+        "empty_pads": empty_pads,
+    }
+
+
+def run_suite(run_id: str | None = None) -> dict:
+    if run_id is None:
+        run_id = dt.datetime.now().strftime("run_%Y%m%d_%H%M%S")
+
+    cases_doc = json.loads(CASES_PATH.read_text(encoding="utf-8"))
+    keep_doc = json.loads(KEEP_PATH.read_text(encoding="utf-8"))
+    cases = cases_doc["cases"]
+
+    # Step 1: Launch VDJ, capture main window, run live keyboard SPACE toggle, close gracefully
+    launch_ok = False
+    launch_err = None
+    main_shot: Path | None = None
+    space_on_shot: Path | None = None
+    space_off_shot: Path | None = None
+    main_stats: dict = {}
+    space_diff_on = 0.0
+    space_diff_back = 0.0
+
+    try:
+        hwnd = launch_vdj(wait_sec=5.0)
+        main_shot = capture_vdj_window(f"{run_id}_main", hwnd)
+        main_stats = _img_stats(main_shot)
+        launch_ok = main_stats["width"] >= 800 and main_stats["height"] >= 500 and main_stats["std_luma"] > 5.0
+
+        # Live keyboard SPACE enlarged browse toggle
+        _press_vk(hwnd, win32con.VK_SPACE)
+        space_on_shot = capture_vdj_window(f"{run_id}_space_on", hwnd)
+        space_diff_on = _img_diff_ratio(main_shot, space_on_shot)
+
+        _press_vk(hwnd, win32con.VK_SPACE)
+        space_off_shot = capture_vdj_window(f"{run_id}_space_off", hwnd)
+        space_diff_back = _img_diff_ratio(main_shot, space_off_shot)
+    except Exception as exc:
+        launch_err = str(exc)
+    finally:
+        close_vdj(timeout=15.0)
+        time.sleep(1.0)
+
+    # Step 2: Parse settings.xml after clean close
+    settings_valid = False
+    settings_err = None
+    smap: dict[tuple[str, str], tuple[str, str | None]] = {}
+    ppc_map: dict[int, str] = {}
+    cc_list: list[dict] = []
+    try:
+        smap, ppc_map, cc_list = _load_settings_map(SETTINGS_XML)
+        settings_valid = True
+    except Exception as exc:
+        settings_err = str(exc)
+
+    # Compute managed settings diffs
+    managed_diffs = []
+    if settings_valid:
+        for item in keep_doc["settings"]:
+            g, n, exp_v = item["group"], item["name"], str(item["value"])
+            got_v, got_mod = smap.get((g, n), ("<MISSING>", None))
+            if got_v != exp_v:
+                managed_diffs.append({"key": f"{g}/{n}", "expected": exp_v, "actual": got_v})
+
+    # Step 3: Evaluate every case
+    results = []
+    counts = {"PASS": 0, "FAIL": 0, "UNVERIFIABLE": 0, "DEVIATION_OK": 0}
+
+    for c in cases:
+        ct = c["check_type"]
+        status = "FAIL"
+        evidence: dict = {}
+
+        if ct == "l0_launch_and_render":
+            status = "PASS" if launch_ok else "FAIL"
+            evidence = {
+                "screenshot_id": main_shot.name if main_shot else None,
+                "stats": main_stats,
+                "error": launch_err,
+            }
+        elif ct == "l0_skin_palette":
+            ok = launch_ok and main_stats.get("mean_luma", 255) < 85.0 and main_stats.get("std_luma", 0) > 10.0
+            status = "PASS" if ok else "FAIL"
+            evidence = {"screenshot_id": main_shot.name if main_shot else None, "stats": main_stats}
+        elif ct == "l0_keyboard_space_toggle":
+            ok = launch_ok and space_diff_on >= 0.05 and space_diff_back < space_diff_on
+            status = "PASS" if ok else "FAIL"
+            evidence = {
+                "screenshot_before": main_shot.name if main_shot else None,
+                "screenshot_after_space": space_on_shot.name if space_on_shot else None,
+                "screenshot_after_restore": space_off_shot.name if space_off_shot else None,
+                "diff_ratio_on": space_diff_on,
+                "diff_ratio_restore_vs_before": space_diff_back,
+            }
+        elif ct == "l0_settings_xml_valid":
+            status = "PASS" if settings_valid else "FAIL"
+            evidence = {"valid_xml": settings_valid, "error": settings_err}
+        elif ct == "l0_managed_settings_diff":
+            status = "PASS" if (settings_valid and len(managed_diffs) == 0) else "FAIL"
+            evidence = {
+                "managed_keys_checked": len(keep_doc["settings"]),
+                "diff_count": len(managed_diffs),
+                "diffs": managed_diffs,
+            }
+        elif ct == "l0_safety_set_tags_auto":
+            val, mod = smap.get(("tags", "setTagsAuto"), ("<MISSING>", None))
+            status = "PASS" if (val == "no" and mod == "yes") else "FAIL"
+            evidence = {"setTagsAuto": val, "modified": mod}
+        elif ct == "l0_license_present":
+            lic_exists = (VDJ_HOME / "license.dat").exists()
+            status = "PASS" if lic_exists else "FAIL"
+            evidence = {"license_dat_present": lic_exists}
+        elif ct == "l0_profile_files_installed":
+            missing = []
+            parse_errors = []
+            for pf in CUSTOM_PAD_FILES:
+                p = VDJ_HOME / "Pads" / pf
+                if not p.exists():
+                    missing.append(f"Pads/{pf}")
+                else:
+                    try:
+                        ET.parse(p)
+                    except ET.ParseError as e:
+                        parse_errors.append(f"Pads/{pf}: {e}")
+            km = VDJ_HOME / "Mappers" / "Keyboard - RB-Style.xml"
+            if not km.exists():
+                missing.append("Mappers/Keyboard - RB-Style.xml")
+            else:
+                try:
+                    ET.parse(km)
+                except ET.ParseError as e:
+                    parse_errors.append(f"Keyboard: {e}")
+            sk = VDJ_HOME / "Skins" / "RB7 Performance.zip"
+            if not sk.exists():
+                missing.append("Skins/RB7 Performance.zip")
+            status = "PASS" if (not missing and not parse_errors) else "FAIL"
+            evidence = {"missing": missing, "parse_errors": parse_errors}
+        elif ct == "l1_pad_mode":
+            target = c["target_page"]
+            slot_key = c["pad_slot_key"]
+            indices = keep_doc.get("flx4PadIndices", {})
+            assigns = keep_doc.get("flx4PadAssignments", {})
+            slot_idx = indices.get(slot_key)
+            assigned_name = assigns.get(slot_key)
+            live_name = ppc_map.get(slot_idx) if slot_idx is not None else None
+
+            # Built-in pages (hotcues, Sampler, keycue) may be default if not overridden in padsPagesChanged
+            file_ok = True
+            if target not in ("hotcues", "keycue", "Sampler"):
+                file_ok = (VDJ_HOME / "Pads" / f"{target}.xml").exists()
+
+            if slot_idx is not None and assigned_name == target and live_name == target and file_ok:
+                status = "DEVIATION_OK" if c.get("deviation") == "D1" else "PASS"
+            elif target in ("hotcues", "Sampler") and slot_idx is None:
+                # Slot is not explicitly overridden (uses VDJ factory default) -> hardware press needed to verify
+                status = "UNVERIFIABLE"
+            else:
+                status = "UNVERIFIABLE" if slot_idx is None else "FAIL"
+            evidence = {
+                "target_page": target,
+                "slot_key": slot_key,
+                "slot_idx": slot_idx,
+                "keep_assigned": assigned_name,
+                "live_padsPagesChanged": live_name,
+                "pad_file_installed": file_ok,
+                "hardware_button_note": "Physical FLX4 button press verification required in CHECKLIST_TES_AKHIR.md",
+            }
+        elif ct == "l2_builtin_hotcues":
+            hm = smap.get(("controls", "hotcueMode"), ("", None))[0]
+            hsl = smap.get(("controls", "hotcueSavesLoop"), ("", None))[0]
+            status = "PASS" if (hm == "play" and hsl == "yes") else "FAIL"
+            evidence = {"hotcueMode": hm, "hotcueSavesLoop": hsl}
+        elif ct == "l2_pad_xml":
+            ok, ev = _validate_pad_xml(VDJ_HOME / "Pads" / c["pad_file"], check_shift=bool(c.get("pad_shift")))
+            if ok:
+                status = "DEVIATION_OK" if c.get("deviation") == "D1" else "PASS"
+            else:
+                status = "FAIL"
+            evidence = ev
+        elif ct in ("l2_hardware_unverifiable", "l3_hardware_unverifiable"):
+            status = "UNVERIFIABLE"
+            evidence = {"reason": "Requires physical DDJ-FLX4 hardware input/output (P2e fallback oracle active)"}
+        elif ct == "l3_option_check":
+            val = smap.get((c["option_group"], c["option_name"]), ("<MISSING>", None))[0]
+            status = "PASS" if val == c["expected_value"] else "FAIL"
+            evidence = {"option": f"{c['option_group']}/{c['option_name']}", "expected": c["expected_value"], "actual": val}
+        elif ct == "l3_quantize_bundle":
+            checks = {
+                "quantizeLoop": ("yes", smap.get(("automation", "quantizeLoop"), ("", None))[0]),
+                "quantizeSetCue": ("yes", smap.get(("automation", "quantizeSetCue"), ("", None))[0]),
+                "quantizeScratch": ("no", smap.get(("automation", "quantizeScratch"), ("", None))[0]),
+                "smartLoop": ("yes", smap.get(("automation", "smartLoop"), ("", None))[0]),
+            }
+            status = "PASS" if all(e == a for e, a in checks.values()) else "FAIL"
+            evidence = checks
+        elif ct == "l3_loop_bundle":
+            checks = {
+                "loopBackMode": ("smart", smap.get(("controls", "loopBackMode"), ("", None))[0]),
+                "hotcueSavesLoop": ("yes", smap.get(("controls", "hotcueSavesLoop"), ("", None))[0]),
+            }
+            status = "PASS" if all(e == a for e, a in checks.values()) else "FAIL"
+            evidence = checks
+        elif ct == "l3_fader_bundle":
+            checks = {
+                "faderCurve": ("0.50", smap.get(("audio", "faderCurve"), ("", None))[0]),
+                "faderStart": ("no", smap.get(("controls", "faderStart"), ("", None))[0]),
+                "faderStartStop": ("no", smap.get(("controls", "faderStartStop"), ("", None))[0]),
+                "PIFLX4-FaderStartStop": ("no", smap.get(("controllers", "PIFLX4-FaderStartStop"), ("", None))[0]),
+            }
+            status = "PASS" if all(e == a for e, a in checks.values()) else "FAIL"
+            evidence = checks
+        elif ct == "l3_eq_bundle":
+            checks = {
+                "eqMode": ("Frequency", smap.get(("controls", "eqMode"), ("", None))[0]),
+                "equalizerFrequencySpread": ("Default", smap.get(("audio", "equalizerFrequencySpread"), ("", None))[0]),
+            }
+            status = "PASS" if all(e == a for e, a in checks.values()) else "FAIL"
+            evidence = checks
+        elif ct == "l3_mixer_bundle":
+            checks = {
+                "autoGain": ("auto", smap.get(("automation", "autoGain"), ("", None))[0]),
+                "autoHeadphones": ("no", smap.get(("automation", "autoHeadphones"), ("", None))[0]),
+                "pflOnSelect": ("no", smap.get(("automation", "pflOnSelect"), ("", None))[0]),
+            }
+            status = "PASS" if all(e == a for e, a in checks.values()) else "FAIL"
+            evidence = checks
+        elif ct == "l3_fx_bundle":
+            checks = {
+                "fxProcessing": ("Post-fader", smap.get(("audio", "fxProcessing"), ("", None))[0]),
+                "fxListsCurrent": ("RB7 Beat FX", smap.get(("controls", "fxListsCurrent"), ("", None))[0]),
+            }
+            status = "PASS" if all(e == a for e, a in checks.values()) else "FAIL"
+            evidence = checks
+        elif ct == "l3_browser_display_bundle":
+            checks = {
+                "keyDisplay": ("Harmonic", smap.get(("skins", "keyDisplay"), ("", None))[0]),
+                "browserBPMDigits": ("2", smap.get(("browser", "browserBPMDigits"), ("", None))[0]),
+                "historyDelay": ("60", smap.get(("browser", "historyDelay"), ("", None))[0]),
+                "rhythmZoom": ("0.218750", smap.get(("skins", "rhythmZoom"), ("", None))[0]),
+                "loadSecurity": ("silent", smap.get(("options", "loadSecurity"), ("", None))[0]),
+                "stemsRealtimeSeparation": ("Prepared", smap.get(("performance", "stemsRealtimeSeparation"), ("", None))[0]),
+            }
+            status = "PASS" if all(e == a for e, a in checks.values()) else "FAIL"
+            evidence = checks
+        elif ct == "l3_keyboard_mapper":
+            km = VDJ_HOME / "Mappers" / "Keyboard - RB-Style.xml"
+            kb_active = any(d.get("name") == "KEYBOARD" and d.get("mapper") == "Keyboard - RB-Style" for d in cc_list)
+            map_count = 0
+            if km.exists():
+                kroot = ET.parse(km).getroot()
+                map_count = len(kroot.findall(".//map"))
+            status = "PASS" if (kb_active and map_count >= 90) else "FAIL"
+            evidence = {"keyboard_mapper_active": kb_active, "map_count": map_count}
+
+        counts[status] += 1
+        results.append(
+            {
+                "id": c["id"],
+                "tier": c["tier"],
+                "control": c["control"],
+                "mode": c["mode"],
+                "oracle": c["oracle"],
+                "status": status,
+                "deviation": c.get("deviation"),
+                "evidence": evidence,
+            }
+        )
+
+    report = {
+        "run_id": run_id,
+        "timestamp": dt.datetime.now().isoformat(timespec="seconds"),
+        "oracle_mode": "P2e_fallback_oracle",
+        "total_cases": len(results),
+        "summary": counts,
+        "results": results,
+    }
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    out_file = RESULTS_DIR / f"{run_id}.json"
+    out_file.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
+
+
+if __name__ == "__main__":
+    rep = run_suite()
+    print(f"Run ID: {rep['run_id']}")
+    print("Summary:", json.dumps(rep["summary"]))
+    for r in rep["results"]:
+        if r["status"] == "FAIL":
+            print(f"  FAIL {r['id']} ({r['control']}): {r['evidence']}")
