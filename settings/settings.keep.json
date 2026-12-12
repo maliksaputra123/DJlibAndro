@@ -44,8 +44,8 @@
                      {
                          "group":  "automation",
                          "name":  "autoBPMMatch",
-                         "value":  "no",
-                         "modified":  null
+                         "value":  "smart",
+                         "modified":  "yes"
                      },
                      {
                          "group":  "automation",
@@ -133,12 +133,6 @@
                      },
                      {
                          "group":  "controls",
-                         "name":  "loopDefault",
-                         "value":  "4.0",
-                         "modified":  "yes"
-                     },
-                     {
-                         "group":  "controls",
                          "name":  "eqMode",
                          "value":  "Frequency",
                          "modified":  "yes"
@@ -146,7 +140,7 @@
                      {
                          "group":  "controls",
                          "name":  "pitchRange",
-                         "value":  "6.0",
+                         "value":  "12.0",
                          "modified":  "yes"
                      },
                      {
@@ -176,13 +170,7 @@
                      {
                          "group":  "controls",
                          "name":  "crossfaderCurve",
-                         "value":  "Full",
-                         "modified":  "yes"
-                     },
-                     {
-                         "group":  "controls",
-                         "name":  "effects",
-                         "value":  "Echo,Flanger,Reverb|Echo,Delay,Reverb",
+                         "value":  "Scratch",
                          "modified":  "yes"
                      },
                      {
@@ -225,12 +213,12 @@
                          "group":  "controllers",
                          "name":  "PIFLX4-FaderStartStop",
                          "value":  "no",
-                         "modified":  null
+                         "modified":  "yes"
                      },
                      {
                          "group":  "skins",
                          "name":  "skin",
-                         "value":  "RB7 Performance",
+                         "value":  "RB7 Performance:skin",
                          "modified":  "yes"
                      },
                      {
@@ -266,7 +254,7 @@
                      {
                          "group":  "skins",
                          "name":  "keyDisplay",
-                         "value":  "Musical",
+                         "value":  "Harmonic",
                          "modified":  "yes"
                      },
                      {
@@ -306,9 +294,27 @@
                          "modified":  "yes"
                      },
                      {
+                         "group":  "browser",
+                         "name":  "historyDelay",
+                         "value":  "60",
+                         "modified":  "yes"
+                     },
+                     {
                          "group":  "tags",
                          "name":  "getRatingFromTags",
                          "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "tags",
+                         "name":  "useKeyFromTag",
+                         "value":  "no",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "tags",
+                         "name":  "setTagsAuto",
+                         "value":  "no",
                          "modified":  "yes"
                      },
                      {
@@ -321,7 +327,7 @@
                          "group":  "options",
                          "name":  "showTipOfTheDay",
                          "value":  "no",
-                         "modified":  null
+                         "modified":  "yes"
                      },
                      {
                          "group":  "options",
@@ -339,7 +345,7 @@
                          "group":  "performance",
                          "name":  "stemsRealtimeSeparation",
                          "value":  "Prepared",
-                         "modified":  null
+                         "modified":  "yes"
                      },
                      {
                          "group":  "performance",

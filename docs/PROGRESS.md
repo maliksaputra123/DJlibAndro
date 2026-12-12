@@ -10,9 +10,9 @@
 
 | Fase | Nama | Status | Commit Lokal | Backup VDJ Terkait |
 |---|---|---|---|---|
-| **P0** | Persiapan | **SELESAI** | *(sedang di-commit)* | `Documents\VDJ-Backups\pageindex_2026-12-12_174454` (pra-sesi) |
-| **P1** | Koreksi nilai profil | BERIKUTNYA | — | — |
-| **P2** | Studi kelayakan emulator FLX4 & oracle | BELUM | — | — |
+| **P0** | Persiapan | **SELESAI** | `c1feac3` | `Documents\VDJ-Backups\pageindex_2026-12-12_174454` (pra-sesi) |
+| **P1** | Koreksi nilai profil | **SELESAI** | *(sedang di-commit)* | `Documents\VDJ-Backups\2026-12-12_175825` |
+| **P2** | Studi kelayakan emulator FLX4 & oracle | BERIKUTNYA | — | — |
 | **P3** | Harness uji (`tests\`) | BELUM | — | — |
 | **P4** | Kalibrasi dan layout pad | BELUM | — | — |
 | **P5** | Paritas fungsi tombol | BELUM | — | — |

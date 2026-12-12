@@ -32,3 +32,27 @@ Seluruh perubahan bersifat portable di [settings.keep.json](file:///d:/rekord%20
 - **[Stems R.xml](file:///d:/rekord%20to%20vdj/files/Pads/Stems%20R.xml):** Mengganti placeholder Pad 1 & Pad 5 sesuai keputusan D5 (`Slot 4` = `FX Delay 1bt`, `Slot 8` = `FX Echo Out 1/8`, `while_pressed`); Pad 2–4, Pad 6–8, & Shift Pad tetap dipertahankan.
 - **[Stems S.xml](file:///d:/rekord%20to%20vdj/files/Pads/Stems%20S.xml):** Dipertahankan utuh sesuai permintaan user.
 - **[RB7 Performance.zip](file:///d:/rekord%20to%20vdj/files/Skins/RB7%20Performance.zip):** Diiterasi 3 putaran visual ([01_vdj_before.png](file:///d:/rekord%20to%20vdj/reference/vdj_now/01_vdj_before.png) → [04_vdj_round3_final.png](file:///d:/rekord%20to%20vdj/reference/vdj_now/04_vdj_round3_final.png)).
+
+---
+
+## 3. Koreksi Profil Otonom (Fase P1 — Bagian 4 Mandat User)
+
+Backup otomatis sebelum import P1: `Documents\VDJ-Backups\2026-12-12_175825`.
+
+| Grup / Tag | Sebelum (Tahap A) | Sesudah (P1) | Alasan (Bagian 4) |
+|---|---|---|---|
+| `controls/crossfaderCurve` | `Full` | **`Scratch`** (`modified="yes"`) | Membatalkan perubahan Tahap A; sesuai preferensi pilihan user. |
+| `skins/keyDisplay` | `Musical` | **`Harmonic`** (`modified="yes"`) | Membatalkan perubahan Tahap A; sesuai preferensi pilihan user (`1A`/`2A`). |
+| `controls/pitchRange` | `6.0` | **`12.0`** (`modified="yes"`) | Membatalkan perubahan Tahap A; sesuai preferensi pilihan user (`±12%`). |
+| `skins/rhythmZoom` | `0.218750` (live sempat `0.250`) | **`0.218750`** (`modified="yes"`) | Disinkronkan kembali ke nilai pilihan user. |
+| `browser/historyDelay` | *(belum dikelola, live `45`)* | **`60`** (`modified="yes"`) | Menyamakan ambang masuk History dengan aturan 1 menit Rekordbox 7. |
+| `audio/equalizerFrequencySpread` | `Default` | **`Default`** | User memakai EQ biasa, bukan ISOLATOR. |
+| `skins/coloredWaveformsDynamicStems` | `no` (`modified="yes"`) | **`no`** (`modified="yes"`) | Tetap menampilkan waveform asli saat stem di-mute. |
+| `tags/useKeyFromTag` | *(belum dikelola)* | **`no`** (`modified="yes"`) | Dikelola eksplisit sesuai pilihan user. |
+| `tags/setTagsAuto` | *(belum dikelola)* | **`no`** (`modified="yes"`) | Penjaga keamanan: memastikan VirtualDJ tidak pernah menulis tag ke file musik user. |
+| `performance/stemsRealtimeSeparation` | `Prepared` (`modified=null`, sempat ditimpa VDJ jadi `Always`) | **`Prepared`** (`modified="yes"`) | Ditandai `modified="yes"` agar tidak ditimpa balik ke `Always` saat VirtualDJ ditutup. |
+| `automation/autoBPMMatch` | `no` (`modified=null`) | **`smart`** (`modified="yes"`) | Mengikuti nilai live sesuai mandat Bagian 4. |
+| `skins/skin` | `RB7 Performance` | **`RB7 Performance:skin`** (`modified="yes"`) | Menyamakan format exact yang ditulis VirtualDJ saat tutup agar 0 selisih saat read-back. |
+| `controls/effects` & `controls/loopDefault` | Dikelola di `settings.keep.json` | **Dihapus dari profil portabel** | **Alasan:** Kedua kunci ini merupakan kondisi sesi aktif (*session state*) yang selalu berubah setiap kali DJ memilih efek atau mengubah ukuran loop di sesi berjalan, sehingga selalu menimbulkan selisih palsu (*drift*) terhadap profil portabel. |
+| `controllers/PIFLX4-FaderStartStop`, `options/showTipOfTheDay` | `modified=null` | **`modified="yes"`** | Melindungi nilai yang diinginkan dari penimpaan otomatis VirtualDJ saat ditutup. |
+
