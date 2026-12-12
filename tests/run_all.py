@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import sys
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -22,6 +23,7 @@ from PIL import Image
 import win32api
 import win32con
 import win32gui
+import win32process
 
 from tests.vdj_window import capture_vdj_window, close_vdj, launch_vdj
 
@@ -43,16 +45,48 @@ CUSTOM_PAD_FILES = [
 ]
 
 
-def _press_vk(hwnd: int, vk: int) -> None:
+def _focus_vdj_browser(hwnd: int) -> None:
+    """Bring VirtualDJ window to foreground and click a track row so SPACE is not captured by search box."""
     try:
         win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
+        fg = win32gui.GetForegroundWindow()
+        fg_tid = win32process.GetWindowThreadProcessId(fg)[0] if fg else 0
+        cur_tid = win32api.GetCurrentThreadId()
+        if fg_tid and fg_tid != cur_tid:
+            win32process.AttachThreadInput(fg_tid, cur_tid, True)
+        try:
+            win32gui.SetForegroundWindow(hwnd)
+        finally:
+            if fg_tid and fg_tid != cur_tid:
+                win32process.AttachThreadInput(fg_tid, cur_tid, False)
+    except Exception:
+        pass
+
+    time.sleep(0.25)
+    # Click safely inside the browser track list (center-lower area of VDJ window)
+    try:
+        left, top, right, bottom = win32gui.GetWindowRect(hwnd)
+        cx = left + int((right - left) * 0.45)
+        cy = top + int((bottom - top) * 0.72)
+        win32api.SetCursorPos((cx, cy))
+        win32api.mouse_event(win32con.MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0)
+        time.sleep(0.05)
+        win32api.mouse_event(win32con.MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
+        time.sleep(0.3)
+    except Exception:
+        pass
+
+
+def _press_vk(hwnd: int, vk: int) -> None:
+    try:
         win32gui.SetForegroundWindow(hwnd)
     except Exception:
         pass
-    time.sleep(0.3)
-    win32api.keybd_event(vk, 0, 0, 0)
+    time.sleep(0.15)
+    scan = win32api.MapVirtualKey(vk, 0)
+    win32api.keybd_event(vk, scan, 0, 0)
     time.sleep(0.08)
-    win32api.keybd_event(vk, 0, win32con.KEYEVENTF_KEYUP, 0)
+    win32api.keybd_event(vk, scan, win32con.KEYEVENTF_KEYUP, 0)
     time.sleep(0.8)
 
 
@@ -104,7 +138,11 @@ def _load_settings_map(xml_path: Path) -> tuple[dict[tuple[str, str], tuple[str,
     return smap, ppc_map, cc_list
 
 
-def _validate_pad_xml(path: Path, check_shift: bool = False) -> tuple[bool, dict]:
+def _validate_pad_xml(
+    path: Path,
+    check_shift: bool = False,
+    min_shift_pads: int | None = None,
+) -> tuple[bool, dict]:
     if not path.exists():
         return False, {"error": f"Missing file: {path.name}"}
     try:
@@ -116,25 +154,42 @@ def _validate_pad_xml(path: Path, check_shift: bool = False) -> tuple[bool, dict
     if "BFP:off" in raw_text:
         return False, {"error": "Found known typo 'BFP:off'"}
 
-    prefix = "shift_pad" if check_shift else "pad"
-    found_pads = []
-    empty_pads = []
-    for i in range(1, 9):
-        node = root.find(f"{prefix}{i}")
-        if node is not None:
-            txt = (node.text or "").strip()
-            if txt:
-                found_pads.append(i)
-            else:
-                empty_pads.append(i)
+    def _collect(prefix: str) -> tuple[list[int], list[int]]:
+        found, empty = [], []
+        for i in range(1, 9):
+            node = root.find(f"{prefix}{i}")
+            if node is not None:
+                if (node.text or "").strip():
+                    found.append(i)
+                else:
+                    empty.append(i)
+        return found, empty
 
-    ok = len(found_pads) >= 6 and len(empty_pads) == 0
-    return ok, {
+    if check_shift:
+        found_shift, empty_shift = _collect("shift_pad")
+        ok = len(found_shift) == 8 and len(empty_shift) == 0
+        return ok, {
+            "file": path.name,
+            "prefix": "shift_pad",
+            "defined_pads": found_shift,
+            "empty_pads": empty_shift,
+        }
+
+    found_pads, empty_pads = _collect("pad")
+    ok = len(found_pads) == 8 and len(empty_pads) == 0
+    ev: dict = {
         "file": path.name,
-        "prefix": prefix,
+        "prefix": "pad",
         "defined_pads": found_pads,
         "empty_pads": empty_pads,
     }
+    if min_shift_pads is not None:
+        found_shift, empty_shift = _collect("shift_pad")
+        ev["defined_shift_pads"] = found_shift
+        ev["empty_shift_pads"] = empty_shift
+        ev["min_shift_pads"] = min_shift_pads
+        ok = ok and len(found_shift) >= min_shift_pads and len(empty_shift) == 0
+    return ok, ev
 
 
 def run_suite(run_id: str | None = None) -> dict:
@@ -161,7 +216,8 @@ def run_suite(run_id: str | None = None) -> dict:
         main_stats = _img_stats(main_shot)
         launch_ok = main_stats["width"] >= 800 and main_stats["height"] >= 500 and main_stats["std_luma"] > 5.0
 
-        # Live keyboard SPACE enlarged browse toggle
+        # Live keyboard SPACE enlarged browse toggle (focus browser track list first)
+        _focus_vdj_browser(hwnd)
         _press_vk(hwnd, win32con.VK_SPACE)
         space_on_shot = capture_vdj_window(f"{run_id}_space_on", hwnd)
         space_diff_on = _img_diff_ratio(main_shot, space_on_shot)
@@ -197,6 +253,8 @@ def run_suite(run_id: str | None = None) -> dict:
                 managed_diffs.append({"key": f"{g}/{n}", "expected": exp_v, "actual": got_v})
 
     # Step 3: Evaluate every case
+    lic_exists = (VDJ_HOME / "license.dat").exists()
+    stop_triggered = None if lic_exists else "STOP #5: VirtualDJ license.dat not detected after relaunch"
     results = []
     counts = {"PASS": 0, "FAIL": 0, "UNVERIFIABLE": 0, "DEVIATION_OK": 0}
 
@@ -206,10 +264,12 @@ def run_suite(run_id: str | None = None) -> dict:
         evidence: dict = {}
 
         if ct == "l0_launch_and_render":
-            status = "PASS" if launch_ok else "FAIL"
+            status = "PASS" if (launch_ok and lic_exists) else "FAIL"
             evidence = {
                 "screenshot_id": main_shot.name if main_shot else None,
                 "stats": main_stats,
+                "license_dat_present": lic_exists,
+                "stop_triggered": stop_triggered,
                 "error": launch_err,
             }
         elif ct == "l0_skin_palette":
@@ -241,9 +301,8 @@ def run_suite(run_id: str | None = None) -> dict:
             status = "PASS" if (val == "no" and mod == "yes") else "FAIL"
             evidence = {"setTagsAuto": val, "modified": mod}
         elif ct == "l0_license_present":
-            lic_exists = (VDJ_HOME / "license.dat").exists()
             status = "PASS" if lic_exists else "FAIL"
-            evidence = {"license_dat_present": lic_exists}
+            evidence = {"license_dat_present": lic_exists, "stop_triggered": stop_triggered}
         elif ct == "l0_profile_files_installed":
             missing = []
             parse_errors = []
@@ -283,13 +342,14 @@ def run_suite(run_id: str | None = None) -> dict:
             if target not in ("hotcues", "keycue", "Sampler"):
                 file_ok = (VDJ_HOME / "Pads" / f"{target}.xml").exists()
 
-            if slot_idx is not None and assigned_name == target and live_name == target and file_ok:
-                status = "DEVIATION_OK" if c.get("deviation") == "D1" else "PASS"
-            elif target in ("hotcues", "Sampler") and slot_idx is None:
-                # Slot is not explicitly overridden (uses VDJ factory default) -> hardware press needed to verify
-                status = "UNVERIFIABLE"
-            else:
-                status = "UNVERIFIABLE" if slot_idx is None else "FAIL"
+            # Per PROMPT_ULTIMATE §2.6 & §4: static padsPagesChanged persistence does NOT prove
+            # physical FLX4 button -> slot index mapping. Under P2e fallback oracle (no MIDI press),
+            # broken static config is FAIL, while intact static config is honestly UNVERIFIABLE.
+            static_ok = (
+                (slot_idx is None and target in ("hotcues", "Sampler") and file_ok)
+                or (slot_idx is not None and assigned_name == target and live_name == target and file_ok)
+            )
+            status = "UNVERIFIABLE" if static_ok else "FAIL"
             evidence = {
                 "target_page": target,
                 "slot_key": slot_key,
@@ -297,7 +357,8 @@ def run_suite(run_id: str | None = None) -> dict:
                 "keep_assigned": assigned_name,
                 "live_padsPagesChanged": live_name,
                 "pad_file_installed": file_ok,
-                "hardware_button_note": "Physical FLX4 button press verification required in CHECKLIST_TES_AKHIR.md",
+                "static_config_ok": static_ok,
+                "hardware_button_note": "Button->slot mapping UNVERIFIABLE without MIDI emulator or physical FLX4 press (P4/CHECKLIST_TES_AKHIR.md)",
             }
         elif ct == "l2_builtin_hotcues":
             hm = smap.get(("controls", "hotcueMode"), ("", None))[0]
@@ -305,7 +366,11 @@ def run_suite(run_id: str | None = None) -> dict:
             status = "PASS" if (hm == "play" and hsl == "yes") else "FAIL"
             evidence = {"hotcueMode": hm, "hotcueSavesLoop": hsl}
         elif ct == "l2_pad_xml":
-            ok, ev = _validate_pad_xml(VDJ_HOME / "Pads" / c["pad_file"], check_shift=bool(c.get("pad_shift")))
+            ok, ev = _validate_pad_xml(
+                VDJ_HOME / "Pads" / c["pad_file"],
+                check_shift=bool(c.get("pad_shift")),
+                min_shift_pads=c.get("min_shift_pads"),
+            )
             if ok:
                 status = "DEVIATION_OK" if c.get("deviation") == "D1" else "PASS"
             else:
@@ -404,6 +469,7 @@ def run_suite(run_id: str | None = None) -> dict:
         "run_id": run_id,
         "timestamp": dt.datetime.now().isoformat(timespec="seconds"),
         "oracle_mode": "P2e_fallback_oracle",
+        "stop_triggered": stop_triggered,
         "total_cases": len(results),
         "summary": counts,
         "results": results,
@@ -417,7 +483,13 @@ def run_suite(run_id: str | None = None) -> dict:
 if __name__ == "__main__":
     rep = run_suite()
     print(f"Run ID: {rep['run_id']}")
+    if rep.get("stop_triggered"):
+        print(f"STOP TRIGGERED: {rep['stop_triggered']}")
     print("Summary:", json.dumps(rep["summary"]))
     for r in rep["results"]:
         if r["status"] == "FAIL":
             print(f"  FAIL {r['id']} ({r['control']}): {r['evidence']}")
+    if rep.get("stop_triggered"):
+        sys.exit(2)
+    if rep["summary"]["FAIL"] > 0:
+        sys.exit(1)

@@ -292,6 +292,7 @@ def build_cases() -> dict:
             "check_type": "l2_pad_xml",
             "pad_file": "Stems S.xml",
             "pad_shift": False,
+            "min_shift_pads": 4,
             "deviation": "D1",
         },
         {
@@ -305,6 +306,7 @@ def build_cases() -> dict:
             "check_type": "l2_pad_xml",
             "pad_file": "Stems R.xml",
             "pad_shift": False,
+            "min_shift_pads": 6,
             "deviation": "D1",
         },
         {
@@ -329,6 +331,7 @@ def build_cases() -> dict:
             "check_type": "l2_pad_xml",
             "pad_file": "RB Key Shift.xml",
             "pad_shift": False,
+            "min_shift_pads": 6,
             "deviation": None,
         },
         {
@@ -342,6 +345,7 @@ def build_cases() -> dict:
             "check_type": "l2_pad_xml",
             "pad_file": "RB Beat Jump.xml",
             "pad_shift": False,
+            "min_shift_pads": 8,
             "deviation": None,
         },
         {
@@ -355,6 +359,7 @@ def build_cases() -> dict:
             "check_type": "l2_pad_xml",
             "pad_file": "RB Loops.xml",
             "pad_shift": False,
+            "min_shift_pads": 0,
             "deviation": None,
         },
         # ================= L3: DECK, MIXER, BROWSE, BEAT FX, KEYBOARD =================

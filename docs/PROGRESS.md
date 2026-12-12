@@ -61,10 +61,11 @@
 - **Yang sudah selesai di P3:**
   - `tests/build_cases.py` + `tests/cases.json` (`50` kasus uji L0–L3 berbasis `docs/FLX4_RB_CONTROLS.md` dan `tests/flx4_midi_map.json`).
   - `tests/run_all.py` (runner otomatis: buka VDJ, tangkap jendela via `PrintWindow` PID-filtered, uji shortcut `SPACE`, tutup VDJ, read-back `settings.xml` vs `settings.keep.json`, audit XML Pads & Keyboard, tulis hasil ke `tests/results/<run-id>.json`).
-  - Eksekusi perdana `run_20261212_181758`: `32 PASS`, `4 DEVIATION_OK` (D1), `12 UNVERIFIABLE` (hardware fisik), **`2 FAIL`**:
-    1. **`L0-07` (`FAIL` — pemicu STOP #5):** `license_dat_present: False` dan `artifacts\screens\run_20261212_181758_main.png` kembali menampilkan **`NOT LOGGED IN`**.
-    2. **`L0-03` (`FAIL` — minor fokus input):** simulasi tombol `SPACE` menghasilkan `diff_ratio_on: 0.0005` (karena jendela VDJ belum menerima fokus keyboard / cursor sedang di kotak pencarian; perlu diperbaiki setelah STOP #5 selesai).
-  - `L0-04` & `L0-05` **PASS**: `settings.xml` valid XML dengan **`0` selisih** terhadap seluruh `54` kunci terkelola di `settings.keep.json`, dan `setTagsAuto=no` (`modified="yes"`).
+  - Eksekusi perdana `run_20261212_181758` menemukan 2 FAIL (`L0-07` STOP #5 dan `L0-03` fokus `SPACE`), serta review P3 memperbaiki 5 bug harness (honesty `L0-01` license gate, honesty `L1-01..L1-08` `UNVERIFIABLE` tanpa tekanan tombol MIDI/fisik, validasi `pad1..8` + `shift_pad` pada `L2-*`, perbaikan fokus browser `L0-03` `SPACE`, dan exit code `2` untuk STOP #5).
+  - Eksekusi verifikasi `run_20261212_182215` (exit code `2`): `28 PASS`, `2 DEVIATION_OK` (D1 `Stems S/R` XML), `18 UNVERIFIABLE` (8 tombol mode pad L1 + 10 kontrol hardware fisik), **`2 FAIL`** (hanya terkait STOP #5):
+    1. **`L0-01` & `L0-07` (`FAIL` — pemicu STOP #5):** `license_dat_present: False` dan `artifacts\screens\run_20261212_182215_main.png` menampilkan **`NOT LOGGED IN`**.
+  - **`L0-03` (`SPACE` enlarged browse toggle) kini PASS** setelah perbaikan fokus browser (`_focus_vdj_browser`).
+  - `L0-04`, `L0-05`, & `L0-06` **PASS**: `settings.xml` valid XML dengan **`0` selisih** terhadap seluruh `54` kunci terkelola di `settings.keep.json`, dan `setTagsAuto=no` (`modified="yes"`).
 - **Diagnosis Kritis Penyebab STOP #5 (berulang setiap VDJ direstart):**
   1. Pada awal sesi ini (`p2c_license_verify_main.png`, saat VDJ masih terbuka dari login user), `NOT LOGGED IN` hilang, `Settings > Licenses` menampilkan centang hijau **VDJ PRO** (`VDJ Infinity license`), dan `license.dat` ada.
   2. Segera setelah VirtualDJ ditutup (`close_vdj()`) dan dibuka ulang via `C:\Program Files\Atomix\Virtual DJ\virtualdj.exe`, VirtualDJ sendiri menghapus/membatalkan `license.dat` dan menampilkan **`NOT LOGGED IN`** (`run_20261212_181758_main.png`). Skrip kita sama sekali tidak menyentuh `license.dat`.

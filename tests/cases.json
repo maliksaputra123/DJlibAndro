@@ -342,6 +342,7 @@
       "check_type": "l2_pad_xml",
       "pad_file": "Stems S.xml",
       "pad_shift": false,
+      "min_shift_pads": 4,
       "deviation": "D1"
     },
     {
@@ -359,6 +360,7 @@
       "check_type": "l2_pad_xml",
       "pad_file": "Stems R.xml",
       "pad_shift": false,
+      "min_shift_pads": 6,
       "deviation": "D1"
     },
     {
@@ -391,6 +393,7 @@
       "check_type": "l2_pad_xml",
       "pad_file": "RB Key Shift.xml",
       "pad_shift": false,
+      "min_shift_pads": 6,
       "deviation": null
     },
     {
@@ -404,6 +407,7 @@
       "check_type": "l2_pad_xml",
       "pad_file": "RB Beat Jump.xml",
       "pad_shift": false,
+      "min_shift_pads": 8,
       "deviation": null
     },
     {
@@ -417,6 +421,7 @@
       "check_type": "l2_pad_xml",
       "pad_file": "RB Loops.xml",
       "pad_shift": false,
+      "min_shift_pads": 0,
       "deviation": null
     },
     {
