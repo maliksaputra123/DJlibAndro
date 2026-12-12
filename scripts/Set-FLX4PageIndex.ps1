@@ -14,6 +14,12 @@ param(
     [int]$StemsRPage,
 
     [ValidateRange(-1, 15)]
+    [int]$HotCuesPage = -1,
+
+    [ValidateRange(-1, 15)]
+    [int]$SamplerPage = -1,
+
+    [ValidateRange(-1, 15)]
     [int]$PadFx1Page = -1,
 
     [ValidateRange(-1, 15)]
@@ -52,6 +58,8 @@ $requested = [ordered]@{
     stemsS_page = @{ idx = $StemsSPage; name = "Stems S" }
     stemsR_page = @{ idx = $StemsRPage; name = "Stems R" }
 }
+if ($HotCuesPage -ge 0)  { $requested["hotcues_page"]  = @{ idx = $HotCuesPage;  name = "hotcues" } }
+if ($SamplerPage -ge 0)  { $requested["sampler_page"]  = @{ idx = $SamplerPage;  name = "Sampler" } }
 if ($PadFx1Page -ge 0)   { $requested["padFx1_page"]   = @{ idx = $PadFx1Page;   name = "RB Pad FX 1" } }
 if ($PadFx2Page -ge 0)   { $requested["padFx2_page"]   = @{ idx = $PadFx2Page;   name = "RB Pad FX 2" } }
 if ($BeatJumpPage -ge 0) { $requested["beatJump_page"] = @{ idx = $BeatJumpPage; name = "RB Beat Jump" } }

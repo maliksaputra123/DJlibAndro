@@ -20,6 +20,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+import requests
 import win32api
 import win32con
 import win32gui
@@ -31,8 +32,44 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CASES_PATH = REPO_ROOT / "tests" / "cases.json"
 KEEP_PATH = REPO_ROOT / "settings" / "settings.keep.json"
 RESULTS_DIR = REPO_ROOT / "tests" / "results"
+NC_TOKEN_PATH = REPO_ROOT / "artifacts" / "nc_token.txt"
+NC_BASE_URL = "http://127.0.0.1:8080"
 VDJ_HOME = Path(os.environ["LOCALAPPDATA"]) / "VirtualDJ"
 SETTINGS_XML = VDJ_HOME / "settings.xml"
+
+
+def _make_nc_client():
+    """Return (session, headers) if temporary Network Control token exists, else None."""
+    if not NC_TOKEN_PATH.exists():
+        return None
+    token = NC_TOKEN_PATH.read_text(encoding="utf-8").strip()
+    if not token:
+        return None
+    sess = requests.Session()
+    sess.trust_env = False
+    return sess, {"Authorization": f"Bearer {token}"}
+
+
+def _nc_query(nc, script: str) -> str | None:
+    if not nc:
+        return None
+    sess, hdrs = nc
+    try:
+        r = sess.get(f"{NC_BASE_URL}/query", params={"script": script}, headers=hdrs, timeout=3)
+        return r.text.strip() if r.status_code == 200 else None
+    except Exception:
+        return None
+
+
+def _nc_exec(nc, script: str) -> bool:
+    if not nc:
+        return False
+    sess, hdrs = nc
+    try:
+        r = sess.get(f"{NC_BASE_URL}/execute", params={"script": script}, headers=hdrs, timeout=3)
+        return r.status_code == 200 and r.text.strip().lower() == "true"
+    except Exception:
+        return False
 
 CUSTOM_PAD_FILES = [
     "RB Beat Jump.xml",
@@ -209,22 +246,76 @@ def run_suite(run_id: str | None = None) -> dict:
     main_stats: dict = {}
     space_diff_on = 0.0
     space_diff_back = 0.0
+    nc_active = False
+    nc_live_pad_pages: dict[str, str | None] = {}
+    nc_live_checks: dict[str, object] = {}
 
     try:
-        hwnd = launch_vdj(wait_sec=5.0)
+        hwnd = launch_vdj(wait_sec=6.0)
         main_shot = capture_vdj_window(f"{run_id}_main", hwnd)
         main_stats = _img_stats(main_shot)
         launch_ok = main_stats["width"] >= 800 and main_stats["height"] >= 500 and main_stats["std_luma"] > 5.0
 
-        # Live keyboard SPACE enlarged browse toggle (focus browser track list first)
-        _focus_vdj_browser(hwnd)
-        _press_vk(hwnd, win32con.VK_SPACE)
-        space_on_shot = capture_vdj_window(f"{run_id}_space_on", hwnd)
-        space_diff_on = _img_diff_ratio(main_shot, space_on_shot)
+        nc = _make_nc_client()
+        if nc and _nc_query(nc, "get_clock"):
+            nc_active = True
+            # Deterministic browser_zoom verification via Network Control + screenshot diff
+            _nc_exec(nc, "browser_zoom on")
+            time.sleep(0.5)
+            nc_live_checks["browser_zoom_on"] = _nc_query(nc, "browser_zoom")
+            space_on_shot = capture_vdj_window(f"{run_id}_space_on", hwnd)
+            space_diff_on = _img_diff_ratio(main_shot, space_on_shot)
 
-        _press_vk(hwnd, win32con.VK_SPACE)
-        space_off_shot = capture_vdj_window(f"{run_id}_space_off", hwnd)
-        space_diff_back = _img_diff_ratio(main_shot, space_off_shot)
+            _nc_exec(nc, "browser_zoom off")
+            time.sleep(0.5)
+            nc_live_checks["browser_zoom_off"] = _nc_query(nc, "browser_zoom")
+            space_off_shot = capture_vdj_window(f"{run_id}_space_off", hwnd)
+            space_diff_back = _img_diff_ratio(main_shot, space_off_shot)
+
+            # Live pad_page switching verification across all 8 target pages
+            for pg in ["hotcues", "keycue", "RB Pad FX 1", "RB Pad FX 2", "Stems S", "Stems R", "Sampler", "RB Key Shift"]:
+                _nc_exec(nc, f"deck 1 pad_page '{pg}'")
+                time.sleep(0.12)
+                nc_live_pad_pages[pg] = _nc_query(nc, "deck 1 pad_page")
+            _nc_exec(nc, "deck 1 pad_page 'hotcues'")
+
+            # Live synthetic track load + transport + loop + mixer sanity
+            t120 = REPO_ROOT / "artifacts" / "testtracks" / "test_click_120bpm_2min.wav"
+            if t120.exists():
+                _nc_exec(nc, f"deck 1 load '{t120}'")
+                time.sleep(0.8)
+                nc_live_checks["deck1_loaded"] = _nc_query(nc, "deck 1 loaded")
+                _nc_exec(nc, "deck 1 play")
+                time.sleep(0.25)
+                nc_live_checks["deck1_play"] = _nc_query(nc, "deck 1 play")
+                _nc_exec(nc, "deck 1 pause")
+                time.sleep(0.15)
+                nc_live_checks["deck1_pause"] = _nc_query(nc, "deck 1 play")
+                _nc_exec(nc, "deck 1 loop 4")
+                time.sleep(0.15)
+                nc_live_checks["deck1_loop4"] = _nc_query(nc, "deck 1 loop_length")
+                _nc_exec(nc, "deck 1 loop_half")
+                time.sleep(0.1)
+                nc_live_checks["deck1_loop_half"] = _nc_query(nc, "deck 1 loop_length")
+                _nc_exec(nc, "deck 1 loop_double")
+                time.sleep(0.1)
+                nc_live_checks["deck1_loop_double"] = _nc_query(nc, "deck 1 loop_length")
+                _nc_exec(nc, "deck 1 loop")
+                _nc_exec(nc, "deck 1 goto_start")
+                _nc_exec(nc, "deck 1 unload")
+            nc_live_checks["pitch_range"] = _nc_query(nc, "deck 1 pitch_range")
+            nc_live_checks["key_lock"] = _nc_query(nc, "deck 1 key_lock")
+            nc_live_checks["vinyl_mode"] = _nc_query(nc, "deck 1 vinyl_mode")
+        else:
+            # Fallback keyboard SPACE enlarged browse toggle (focus browser track list first)
+            _focus_vdj_browser(hwnd)
+            _press_vk(hwnd, win32con.VK_SPACE)
+            space_on_shot = capture_vdj_window(f"{run_id}_space_on", hwnd)
+            space_diff_on = _img_diff_ratio(main_shot, space_on_shot)
+
+            _press_vk(hwnd, win32con.VK_SPACE)
+            space_off_shot = capture_vdj_window(f"{run_id}_space_off", hwnd)
+            space_diff_back = _img_diff_ratio(main_shot, space_off_shot)
     except Exception as exc:
         launch_err = str(exc)
     finally:
@@ -468,7 +559,10 @@ def run_suite(run_id: str | None = None) -> dict:
     report = {
         "run_id": run_id,
         "timestamp": dt.datetime.now().isoformat(timespec="seconds"),
-        "oracle_mode": "P2e_fallback_oracle",
+        "oracle_mode": "P2e_network_control_oracle" if nc_active else "P2e_fallback_oracle",
+        "network_control_active": nc_active,
+        "network_control_live_checks": nc_live_checks,
+        "network_control_live_pad_pages": nc_live_pad_pages,
         "stop_triggered": stop_triggered,
         "total_cases": len(results),
         "summary": counts,
