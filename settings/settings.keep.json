@@ -1,26 +1,26 @@
 {
     "profileName":  "VDJ-Rekordbox7-FLX4",
     "vdjTargetVersion":  "2026 b9644",
-    "generatedAt":  "2026-12-06T07:21:48+07:00",
+    "generatedAt":  "2026-12-12T17:44:54+07:00",
     "flx4PadIndices":  {
-                           "stemsR_alt0_page":  0,
-                           "hotcues_page":  1,
+                           "stemsS_page":  0,
+                           "stemsR_page":  1,
                            "padFx1_page":  2,
-                           "stemsR_alt3_page":  3,
-                           "keyboard_page":  4,
-                           "loops_page":  5,
-                           "stemsR_page":  6,
-                           "stemsS_page":  7
+                           "padFx2_page":  3,
+                           "beatJump_page":  4,
+                           "keyboard_page":  5,
+                           "loops_page":  6,
+                           "keyShift_page":  7
                        },
     "flx4PadAssignments":  {
-                               "stemsR_alt0_page":  "Stems R",
-                               "hotcues_page":  "hotcues",
+                               "stemsS_page":  "Stems S",
+                               "stemsR_page":  "Stems R",
                                "padFx1_page":  "RB Pad FX 1",
-                               "stemsR_alt3_page":  "Stems R",
+                               "padFx2_page":  "RB Pad FX 2",
+                               "beatJump_page":  "RB Beat Jump",
                                "keyboard_page":  "keycue",
                                "loops_page":  "RB Loops",
-                               "stemsR_page":  "Stems R",
-                               "stemsS_page":  "Stems S"
+                               "keyShift_page":  "RB Key Shift"
                            },
     "controllersCustomization":  [
                                      {

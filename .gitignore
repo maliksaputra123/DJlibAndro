@@ -26,6 +26,10 @@ TracklistingToUpload.vdjsend
 # Ekstrak / unduhan PDF manual resmi (hak cipta — JANGAN PERNAH DI-COMMIT)
 research/raw/
 
+# Artefak uji otonom (screenshot, trek uji, token sementara) & Python venv (JANGAN PERNAH DI-COMMIT)
+artifacts/
+.venv/
+
 # File sementara / OS
 *.tmp
 *.bak

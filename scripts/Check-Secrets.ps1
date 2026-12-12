@@ -26,8 +26,34 @@ $forbiddenNames = @(
 $forbiddenDirs = @("Cache", "Backup", "History", "MyLists")
 $findings = New-Object System.Collections.Generic.List[string]
 
+# Verify artifacts/ and .venv/ are in .gitignore and have 0 git-tracked files
+$gitignorePath = Join-Path $RepoRoot ".gitignore"
+if (Test-Path -LiteralPath $gitignorePath) {
+    $gi = Get-Content -LiteralPath $gitignorePath -Raw
+    if ($gi -notmatch '(?m)^artifacts/?\s*$') {
+        $findings.Add("ATURAN KEAMANAN: folder 'artifacts/' belum masuk .gitignore")
+    }
+    if ($gi -notmatch '(?m)^\.venv/?\s*$') {
+        $findings.Add("ATURAN KEAMANAN: folder '.venv/' belum masuk .gitignore")
+    }
+}
+if (Get-Command git -ErrorAction SilentlyContinue) {
+    $trackedArtifacts = @(git -C $RepoRoot ls-files -- artifacts .venv 2>$null)
+    if ($trackedArtifacts.Count -gt 0) {
+        foreach ($ta in $trackedArtifacts) {
+            $findings.Add("FILE TERLARANG TER-TRACK GIT (artifacts/.venv): $ta")
+        }
+    }
+}
+
+$currentUser = $env:USERNAME
+$currentProfile = $env:USERPROFILE
+
 $allFiles = Get-ChildItem -LiteralPath $RepoRoot -Recurse -Force -File | Where-Object {
-    $_.FullName -notmatch '\\\.git\\' -and $_.FullName -notmatch '\\research\\raw\\'
+    $_.FullName -notmatch '\\\.git\\' -and
+    $_.FullName -notmatch '\\research\\raw\\' -and
+    $_.FullName -notmatch '\\artifacts\\' -and
+    $_.FullName -notmatch '\\\.venv\\'
 }
 
 foreach ($f in $allFiles) {
@@ -51,8 +77,16 @@ foreach ($f in $allFiles) {
         continue
     }
 
-    # Skip scanning binary images/archives content, only text-like files
-    if ($f.Extension -in @(".png", ".jpg", ".jpeg", ".zip", ".exe", ".dll", ".dat")) {
+    # Forbid image files outside reference/ (e.g., stray screenshots)
+    if ($f.Extension -in @(".png", ".jpg", ".jpeg", ".bmp", ".webp")) {
+        if ($parts[0] -ne "reference") {
+            $findings.Add("FILE GAMBAR/SCREENSHOT DI LUAR reference/ & artifacts/: $rel")
+        }
+        continue
+    }
+
+    # Skip scanning binary archives/executables content, only text-like files
+    if ($f.Extension -in @(".zip", ".exe", ".dll", ".dat", ".wav", ".mp3", ".flac")) {
         continue
     }
 
@@ -60,7 +94,7 @@ foreach ($f in $allFiles) {
     $lineNo = 0
     foreach ($line in $lines) {
         $lineNo++
-        # Ignore self-reference regex/documentation lines inside Check-Secrets.ps1 or docs mentioning rules
+        # Ignore self-reference regex/documentation lines inside Check-Secrets.ps1
         if ($f.Name -eq "Check-Secrets.ps1") { continue }
 
         # Email detection
@@ -71,19 +105,29 @@ foreach ($f in $allFiles) {
             }
         }
 
-        # GitHub / API tokens / Private keys
-        if ($line -match '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)') {
-            $findings.Add("TOKEN/KEY TERDETEKSI di ${rel}:${lineNo}")
+        # GitHub / API tokens / Bearer tokens / Private keys
+        if ($line -match '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?i)Bearer\s+[A-Za-z0-9._\-]{12,})') {
+            $findings.Add("TOKEN/KEY/BEARER TERDETEKSI di ${rel}:${lineNo}")
         }
 
         # VDJ sensitive XML tags
-        if ($line -match '<(internetLogin|internetPassword|internetSession|licenseKey|serial)\b') {
+        if ($line -match '<(internetLogin|internetPassword|internetSession|licenseKey|serial|networkControlToken)\b') {
             $findings.Add("TAG KREDENSIAL VDJ di ${rel}:${lineNo} -> $($Matches[1])")
         }
 
         # Generic secret assignment (skip prose docs mentioning keywords without secret values)
-        if ($line -match '(?i)\b(password|passwd|api_key|apikey|client_secret|auth_token)\s*[:=]\s*["'']?[A-Za-z0-9_\-]{8,}') {
+        if ($line -match '(?i)\b(password|passwd|api_key|apikey|client_secret|auth_token|bearer_token)\s*[:=]\s*["'']?[A-Za-z0-9_\-]{8,}') {
             $findings.Add("NILAI RAHASIA TERDETEKSI di ${rel}:${lineNo}")
+        }
+
+        # Current Windows username or user profile path leak
+        if ($currentUser -and $currentUser.Length -ge 3) {
+            if ($line -match [regex]::Escape($currentUser)) {
+                $findings.Add("NAMA PENGGUNA WINDOWS TERDETEKSI di ${rel}:${lineNo}")
+            }
+        }
+        if ($currentProfile -and $line -match [regex]::Escape($currentProfile)) {
+            $findings.Add("PATH LOKAL USERPROFILE TERDETEKSI di ${rel}:${lineNo}")
         }
     }
 }
