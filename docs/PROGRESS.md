@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | **P0** | Persiapan | **SELESAI** | `c1feac3` | `Documents\VDJ-Backups\pageindex_2026-12-12_174454` (pra-sesi) |
 | **P1** | Koreksi nilai profil | **SELESAI** | `a5fe1d4` | `Documents\VDJ-Backups\2026-12-12_175825` |
-| **P2** | Studi kelayakan emulator FLX4 & oracle | **STOP (Kondisi STOP #5 & #2)** | `2747cd6`, `aae288c` *(+ perbaikan rollback & feasibility doc)* | `Documents\VDJ-Backups\2026-12-12_175825` |
+| **P2** | Studi kelayakan emulator FLX4 & oracle | **SELESAI (Jalur Cadangan P2e)** | `2747cd6`, `aae288c`, `67a407f`, *(commit P2c/P2e)* | `Documents\VDJ-Backups\2026-12-12_175825` |
 | **P3** | Harness uji (`tests\`) | BELUM | — | — |
 | **P4** | Kalibrasi dan layout pad | BELUM | — | — |
 | **P5** | Paritas fungsi tombol | BELUM | — | — |
@@ -41,19 +41,17 @@
 
 ---
 
-## Catatan Fase P2 — BERHENTI PADA KONDISI STOP (#5 & #2)
-- **Yang sudah selesai di P2 sebelum STOP:**
-  - `.venv` Python 3.14.7 dibuat di `<proyek>\.venv` dengan paket whitelist (`requests`, `pillow`, `numpy`, `soundfile`, `pygetwindow`, `mss`, `pywinauto`, `opencv-python`, `mido`).
-  - `tests/flx4_midi_map.json` dibuat dari Mixxx `Pioneer-DDJ-FLX4.midi.xml` (`281` input, `112` LED output; seluruh entri ditandai `mixxx_secondary_only` karena PDF resmi Pioneer/AlphaTheta terblokir HTTP 403).
-  - Trek uji sintetik dibuat di `artifacts\testtracks\test_click_120bpm_2min.wav` & `test_click_128bpm_2min.wav` (gitignored).
-  - `tests/vdj_window.py` dibuat untuk membuka, menangkap **hanya jendela VirtualDJ** via Win32 `PrintWindow` (bukan seluruh layar), dan menutup VirtualDJ dengan aman.
-  - DDJ-FLX4 fisik tetap terdeteksi aktif, sehingga emulator `loopMIDI` tidak dijalankan (jalur cadangan P2e).
-- **Penyebab STOP (Bagian 3 — Kondisi STOP #5 & #2):**
-  1. Saat VirtualDJ diluncurkan pada uji P2 (`artifacts\screens\p2_vdj_launch_check.png`), bilah atas VirtualDJ menampilkan **`NOT LOGGED IN`** (tidak ada sesi login/otorisasi aktif).
-  2. File `license.dat` yang terdeteksi ada di `%LOCALAPPDATA%\VirtualDJ` pada Fase P0 (dan ter-backup utuh di `Documents\VDJ-Backups\2026-12-12_175825\license.dat` sebelum VirtualDJ dibuka) **tidak lagi ada** di `%LOCALAPPDATA%\VirtualDJ` setelah VirtualDJ diluncurkan dan ditutup (VirtualDJ menghapus/membatalkannya sendiri saat start; tidak disentuh oleh skrip profil).
-  3. Extension resmi **Network Control** (yang wajib dipasang di P2c lewat `Config > Extensions > Effects > Other`) mensyaratkan **lisensi Pro aktif** dan login akun VirtualDJ.
-  4. Sesuai aturan keras Bagian 3: dilarang menyentuh/memodifikasi `license.dat` atau kredensial, dan **WAJIB STOP** bila **(5) lisensi VirtualDJ tidak terdeteksi** atau **(2) butuh kredensial**.
-- **Langkah lanjut setelah user login ulang:**
-  1. Buka VirtualDJ, login akun berlisensi Pro di `Settings > Licenses`, dan pasang extension resmi **Network Control** (`Settings > Extensions > Effects > Other > Network Control`) — atau cukup login ulang lalu lanjutkan sesi otonom dari Fase P2c.
-  2. Pastikan `settings.xml` tetap utuh (`0` selisih terhadap `settings.keep.json`, sudah terverifikasi sebelum STOP).
+## Catatan Fase P2 — SELESAI (Jalur Cadangan P2e)
+- **Verifikasi Lisensi (P2c):**
+  - Tangkapan layar jendela utama VirtualDJ (`artifacts\screens\p2c_license_verify_main.png`, setelah perbaikan filter PID ketat di `tests/vdj_window.py`) membuktikan **`NOT LOGGED IN` sudah hilang**.
+  - `Settings > Licenses` menunjukkan centang hijau aktif pada **VDJ PRO** (`VDJ Infinity license`). Tangkapan layar tab Licenses langsung dihapus demi privasi; `license.dat` tidak disentuh.
+- **Verifikasi Perangkat MIDI (P2b):**
+  - Pengecekan WinMM (`IN[0]: DDJ-FLX4`, `OUT[1]: DDJ-FLX4`), PnP (`USB\VID_2B73&PID_0045`, `Present=True`, `Status=OK`), dan VirtualDJ `Settings > Controllers` (`Pioneer DDJ-FLX4` aktif) menunjukkan **DDJ-FLX4 fisik masih tercolok di USB**.
+  - Sesuai aturan keras P0/P2b, emulator `loopMIDI` bernama `DDJ-FLX4` tidak dijalankan agar tidak terjadi konflik perangkat.
+- **Verifikasi Network Control (P2c):**
+  - Tab `Settings > Extensions` tetap `Loading...` karena ada aturan Windows Firewall keluar aktif `virtual dj internet block` pada `virtualdj.exe` (tidak disentuh sesuai larangan Bagian 3).
+  - Beralih ke **Oracle Cadangan** (P2c/P2e): `PrintWindow` (PID-filtered) + OpenCV/analisis visual + `settings.xml` read-back + simulasi keyboard + inspeksi read-only UI `Controllers > Edit mapping`.
+- **Sumber MIDI (P2a):** `reference\pioneer\` tidak ada; tetap memakai `tests/flx4_midi_map.json` (Mixxx) dengan seluruh entri ditandai `mixxx_secondary_only` (belum terverifikasi resmi).
+- **Trek Uji (P2d):** `artifacts\testtracks\test_click_120bpm_2min.wav` & `test_click_128bpm_2min.wav` siap.
+- **Langkah berikutnya:** Fase P3 (Harness uji `tests\cases.json` + `tests\run_all.py`).
 

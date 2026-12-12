@@ -9,6 +9,7 @@ from pathlib import Path
 
 from PIL import Image
 import win32gui
+import win32process
 import win32ui
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -28,21 +29,44 @@ def find_vdj_exe() -> Path:
     raise FileNotFoundError("VirtualDJ executable not found")
 
 
+def _get_vdj_pids() -> set[int]:
+    out = subprocess.run(
+        [
+            "powershell",
+            "-NoProfile",
+            "-Command",
+            "(Get-Process -Name '*virtualdj*' -ErrorAction SilentlyContinue).Id",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout
+    pids: set[int] = set()
+    for line in out.splitlines():
+        line = line.strip()
+        if line.isdigit():
+            pids.add(int(line))
+    return pids
+
+
 def find_vdj_hwnd(timeout: float = 20.0) -> int | None:
     deadline = time.time() + timeout
     while time.time() < deadline:
+        vdj_pids = _get_vdj_pids()
         found = []
 
         def enum_cb(hwnd, _):
             if not win32gui.IsWindowVisible(hwnd):
                 return
+            _, pid = win32process.GetWindowThreadProcessId(hwnd)
+            if pid not in vdj_pids:
+                return
             title = win32gui.GetWindowText(hwnd) or ""
-            if "VirtualDJ" in title:
-                rect = win32gui.GetWindowRect(hwnd)
-                w = rect[2] - rect[0]
-                h = rect[3] - rect[1]
-                if w > 400 and h > 300:
-                    found.append((hwnd, w * h))
+            rect = win32gui.GetWindowRect(hwnd)
+            w = rect[2] - rect[0]
+            h = rect[3] - rect[1]
+            if w > 400 and h > 300:
+                found.append((hwnd, w * h, title))
 
         win32gui.EnumWindows(enum_cb, None)
         if found:
