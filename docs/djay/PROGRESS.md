@@ -7,7 +7,7 @@ Status pengerjaan per fase (Q0–Q10):
 | **Q0** | Persiapan | **SELESAI** | djay Pro `6.0.2438.0` (MS Store) berjalan, logo `djay PRO` + 4-stem Neural Mix + Manual FX terverifikasi (`artifacts/screens/q0_djay_main.png`), FLX4 fisik terdeteksi (`USB\VID_2B73&PID_0045`), `djay\.venv` terpasang, backup dibuat di `%USERPROFILE%\Documents\djay-backups\2026-12-12_182856\`, `STORAGE_FINDINGS.md` & `DECISIONS_AUTO.md` ditulis, `Check-Secrets.ps1` BERSIH. |
 | **Q1** | Inventaris Settings djay Pro | **SELESAI** | Seluruh bagian Settings (`Decks`, `Mixer`, `Magic Cue Points`, `Library`, `Appearance` 4 sub-halaman, `MIDI Devices`, `Keyboard Shortcuts`, `Advanced`) dibaca langsung via UIA + screenshot (`q1_*.png`); akun PRO terverifikasi (`Active Subscription`); `docs/djay/DJAY_SETTINGS_INVENTORY.md` selesai. |
 | **Q2** | Matriks Paritas | **SELESAI** | `docs/djay/SETTINGS_PARITY_DJAY.md` dan `docs/djay/FLX4_PARITY_DJAY.md` selesai dibuat dari inventaris UIA Q1 + parser statis 419 kontrol mapping bawaan `Pioneer DDJ-FLX4.djayMidiMapping`. |
-| **Q3** | Studi Kelayakan Alat Uji | BELUM | — |
+| **Q3** | Studi Kelayakan Alat Uji | **SELESAI** | UIA (Q3a), parser statis 419 kontrol `.djayMidiMapping` (Q3b), OSC live 3.146 pesan/3d di `127.0.0.1:10000` (Q3c), jalur cadangan Q3e (karena FLX4 fisik tercolok), dan WAV uji 120/128 BPM (Q3f) terverifikasi; `docs/djay/TOOLING_FEASIBILITY.md` selesai. |
 | **Q4** | Harness Uji | BELUM | — |
 | **Q5** | Terapkan Settings | BELUM | — |
 | **Q6** | Paritas Tombol FLX4 | BELUM | — |
