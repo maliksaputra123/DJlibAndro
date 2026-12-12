@@ -29,7 +29,8 @@ def main() -> None:
         status = (ctrl.findtext("status") or "").strip()
         midino = (ctrl.findtext("midino") or "").strip()
         desc = (ctrl.findtext("description") or "").strip()
-        opts = [child.tag for child in (ctrl.find("options") or [])]
+        opts_el = ctrl.find("options")
+        opts = [child.tag for child in opts_el] if opts_el is not None else []
 
         status_int = int(status, 16) if status.lower().startswith("0x") else None
         channel = (status_int & 0x0F) + 1 if status_int is not None else None

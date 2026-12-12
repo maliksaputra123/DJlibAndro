@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | **P0** | Persiapan | **SELESAI** | `c1feac3` | `Documents\VDJ-Backups\pageindex_2026-12-12_174454` (pra-sesi) |
 | **P1** | Koreksi nilai profil | **SELESAI** | `a5fe1d4` | `Documents\VDJ-Backups\2026-12-12_175825` |
-| **P2** | Studi kelayakan emulator FLX4 & oracle | **STOP (Kondisi STOP #5 & #2)** | *(sedang di-commit)* | `Documents\VDJ-Backups\2026-12-12_175825` |
+| **P2** | Studi kelayakan emulator FLX4 & oracle | **STOP (Kondisi STOP #5 & #2)** | `2747cd6`, `aae288c` *(+ perbaikan rollback & feasibility doc)* | `Documents\VDJ-Backups\2026-12-12_175825` |
 | **P3** | Harness uji (`tests\`) | BELUM | — | — |
 | **P4** | Kalibrasi dan layout pad | BELUM | — | — |
 | **P5** | Paritas fungsi tombol | BELUM | — | — |

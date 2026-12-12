@@ -23,7 +23,7 @@ if (-not $BackupPath) {
     if (-not (Test-Path -LiteralPath $BackupRoot)) {
         throw "Folder backup '$BackupRoot' tidak ditemukan."
     }
-    $latest = Get-ChildItem -LiteralPath $BackupRoot -Directory | Sort-Object Name -Descending | Select-Object -First 1
+    $latest = Get-ChildItem -LiteralPath $BackupRoot -Directory | Sort-Object LastWriteTime, Name -Descending | Select-Object -First 1
     if (-not $latest) {
         throw "Tidak ada subfolder backup di '$BackupRoot'."
     }
