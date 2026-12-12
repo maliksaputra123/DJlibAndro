@@ -9,7 +9,7 @@ Status pengerjaan per fase (Q0–Q10):
 | **Q2** | Matriks Paritas | **SELESAI** | `docs/djay/SETTINGS_PARITY_DJAY.md` dan `docs/djay/FLX4_PARITY_DJAY.md` selesai dibuat dari inventaris UIA Q1 + parser statis 419 kontrol mapping bawaan `Pioneer DDJ-FLX4.djayMidiMapping`. |
 | **Q3** | Studi Kelayakan Alat Uji | **SELESAI** | UIA (Q3a), parser statis 419 kontrol `.djayMidiMapping` (Q3b), OSC live 3.146 pesan/3d di `127.0.0.1:10000` (Q3c), jalur cadangan Q3e (karena FLX4 fisik tercolok), dan WAV uji 120/128 BPM (Q3f) terverifikasi; `docs/djay/TOOLING_FEASIBILITY.md` selesai. |
 | **Q4** | Harness Uji | **SELESAI** | `djay/tests/cases.json` (37 kasus L0–L3) & `djay/tests/run_all.py` (OSC live + static mapping + plist + UIA) berjalan penuh; baseline dicatat di `djay/tests/results/baseline_q4.json`. |
-| **Q5** | Terapkan Settings | BELUM | — |
+| **Q5** | Terapkan Settings | **SELESAI** | Semua 19 kontrol profil (`djay/settings.desired.json` & `djay/apply_settings.py`) diterapkan via UIA dan diverifikasi persisten `19/19 ALREADY_OK` via `--dry-run`; uji acak-dan-pulihkan (`Protect active deck` 1->0->1) & health check L0 LULUS; screenshot bukti di `artifacts/screens/q5_after_*.png`. |
 | **Q6** | Paritas Tombol FLX4 | BELUM | — |
 | **Q7** | Shortcut Keyboard | BELUM | — |
 | **Q8** | Library Rekordbox (Read-Only) | BELUM | — |

@@ -1,0 +1,106 @@
+{
+  "run_id": "q5_health_check",
+  "timestamp": "2026-12-12T18:54:13",
+  "l0_only": true,
+  "mapping_used": "Pioneer DDJ-FLX4.djayMidiMapping",
+  "osc_messages_captured": 12158,
+  "screenshot": "test_q5_health_check.png",
+  "summary": {
+    "PASS": 7,
+    "FAIL": 0,
+    "UNVERIFIABLE": 0,
+    "DEVIATION_OK": 0
+  },
+  "total_cases": 7,
+  "results": [
+    {
+      "id": "L0-01",
+      "level": "L0",
+      "control": "LOAD Deck 1 & 2",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "d1_loaded": 1.0,
+        "d2_loaded": 1.0,
+        "d1_title": "apologize (sujaatse edit w Teershades)",
+        "d2_title": "i wana dance (sujaatse w Raditho edit)",
+        "d1_bpm": 130.0,
+        "d2_bpm": 130.0
+      }
+    },
+    {
+      "id": "L0-02",
+      "level": "L0",
+      "control": "PLAY/PAUSE Deck 1",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "p_init": 1.0,
+        "t_paused1": 4.2303853034973145,
+        "t_paused2": 4.2303853034973145,
+        "t_playing": 5.2190022468566895,
+        "playing_flag": 1.0
+      }
+    },
+    {
+      "id": "L0-03",
+      "level": "L0",
+      "control": "CUE / Jump Start Deck 1",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "t_pre_cue": 5.2190022468566895,
+        "t_post_cue": 14.816825866699219,
+        "p_post_cue": 0.0
+      }
+    },
+    {
+      "id": "L0-04",
+      "level": "L0",
+      "control": "CROSSFADER",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "cf_left": 0.0,
+        "cf_mid": 0.5,
+        "cf_right": 1.0
+      }
+    },
+    {
+      "id": "L0-05",
+      "level": "L0",
+      "control": "AUTO LOOP 4-Beat",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "loop_on": 1.0,
+        "loop_beats": null,
+        "loop_off": 0.0
+      }
+    },
+    {
+      "id": "L0-06",
+      "level": "L0",
+      "control": "FX 1 ON/OFF",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "fx_before": 0,
+        "fx_toggled": 1.0,
+        "fx_after": 0.0
+      }
+    },
+    {
+      "id": "L0-07",
+      "level": "L0",
+      "control": "JOG / EQ / LINE FADER / FILTER mapping",
+      "method": "static_mapping",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "Pioneer DDJ-FLX4.djayMidiMapping",
+        "checked": 7,
+        "missing": []
+      }
+    }
+  ]
+}

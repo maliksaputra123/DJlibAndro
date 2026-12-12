@@ -48,6 +48,35 @@ def run_osc_live_suite(oracle: osc_listen.DjayOSCOracle, main_win, l0_only: bool
     import ctypes
     r = main_win.element_info.rectangle
 
+    # Dismiss any "deck protected" modal dialog if present
+    def handle_protected_dialog(action="Load"):
+        for c in main_win.descendants(control_type="Button"):
+            if (c.element_info.name or "").strip() == action:
+                try:
+                    c.invoke()
+                except Exception:
+                    c.click_input()
+                time.sleep(0.4)
+                return True
+        return False
+
+    handle_protected_dialog("Cancel")
+
+    # Ensure full 2-Deck view is active (not Expanded Library mode)
+    has_q = any((c.element_info.name or "").strip() == "Quantize" for c in main_win.descendants(control_type="Button"))
+    if not has_q:
+        mid_x_tmp = (r.left + r.right) // 2
+        for c in main_win.descendants(control_type="Button"):
+            aid = c.element_info.automation_id or ""
+            br = c.element_info.rectangle
+            if "TitleBarButton" in aid and br and abs(((br.left + br.right) // 2) - mid_x_tmp) < 60:
+                try:
+                    c.invoke()
+                except Exception:
+                    c.click_input()
+                time.sleep(0.7)
+                break
+
     # Ensure Deck 1 & 2 are paused before loading (important once Protect active deck = On in Q5!)
     # Check if already playing via quick OSC sample
     time.sleep(0.3)
@@ -98,13 +127,20 @@ def run_osc_live_suite(oracle: osc_listen.DjayOSCOracle, main_win, l0_only: bool
             return True
         return False
 
-    if oracle.get("/djay/turntable1/playback/playing", 0.0) == 1.0:
+    # Detect whether Deck 1 is playing via playback/time delta (OSC 'playing' only emits on change)
+    def is_d1_playing():
+        t1 = oracle.get("/djay/turntable1/playback/time", 0.0)
+        time.sleep(0.25)
+        t2 = oracle.get("/djay/turntable1/playback/time", 0.0)
+        return (t2 - t1) > 0.05
+
+    if is_d1_playing():
         click_play_d1()
-        time.sleep(0.3)
+        time.sleep(0.4)
 
     # L0-01: Focus library track list, load row A to Deck 1 and row B to Deck 2
     cx = r.left + int((r.right - r.left) * 0.45)
-    cy = r.top + int((r.bottom - r.top) * 0.80)
+    cy = r.top + int((r.bottom - r.top) * 0.85)
     ctypes.windll.user32.SetCursorPos(cx, cy)
     ctypes.windll.user32.mouse_event(2, 0, 0, 0, 0)
     ctypes.windll.user32.mouse_event(4, 0, 0, 0, 0)
@@ -112,11 +148,15 @@ def run_osc_live_suite(oracle: osc_listen.DjayOSCOracle, main_win, l0_only: bool
     send_keys("{HOME}")
     time.sleep(0.2)
     send_keys("^{LEFT}")
-    time.sleep(1.2)
+    time.sleep(0.7)
+    handle_protected_dialog("Load")
+    time.sleep(0.8)
     send_keys("{DOWN}{DOWN}")
     time.sleep(0.3)
     send_keys("^{RIGHT}")
-    time.sleep(1.2)
+    time.sleep(0.7)
+    handle_protected_dialog("Load")
+    time.sleep(0.8)
     snap = oracle.snapshot()
     d1_loaded = snap.get("/djay/turntable1/song/loaded")
     d2_loaded = snap.get("/djay/turntable2/song/loaded")
@@ -133,7 +173,7 @@ def run_osc_live_suite(oracle: osc_listen.DjayOSCOracle, main_win, l0_only: bool
     }
 
     # L0-02: Play/Pause Deck 1
-    p_init = oracle.get("/djay/turntable1/playback/playing", 0.0)
+    p_init = 1.0 if is_d1_playing() else 0.0
     if p_init == 1.0:
         click_play_d1()
         time.sleep(0.5)

@@ -1,0 +1,51 @@
+{
+  "profileName": "djayPro-Rekordbox7-FLX4",
+  "djayTargetVersion": "6.0.2",
+  "source": "docs/djay/SETTINGS_PARITY_DJAY.md & Mandat Bagian 4",
+  "sections": [
+    {
+      "path": ["Library"],
+      "controls": [
+        {"label": "Minimum playback time", "type": "edit_seconds", "value": "60 seconds", "numeric": "60"},
+        {"label": "Format", "after_heading": "Key", "type": "combobox", "value": "Numerical Key (1A / 1B)"}
+      ]
+    },
+    {
+      "path": ["Appearance", "Waveforms"],
+      "controls": [
+        {"label": "Color", "after_heading": "Overview Waveform", "type": "combobox", "value": "RGB"},
+        {"label": "Color", "after_heading": "Detail Waveform", "type": "combobox", "value": "RGB"}
+      ]
+    },
+    {
+      "path": ["Decks"],
+      "controls": [
+        {"label": "Protect active deck", "type": "checkbox", "value": 1},
+        {"label": "Sync Mode", "type": "combobox", "value": "Beat"},
+        {"label": "Tempo range", "type": "combobox", "value": "10%"},
+        {"label": "Slider direction", "type": "combobox", "value": "Increase Down"},
+        {"label": "Start playback when triggering cue", "type": "checkbox", "value": 1},
+        {"label": "Auto loops", "after_heading": "Quantize", "type": "combobox", "value": "Beat"},
+        {"label": "Manual loops", "after_heading": "Quantize", "type": "combobox", "value": "Beat"},
+        {"label": "Cue points & saved loops", "after_heading": "Quantize", "type": "combobox", "value": "1"},
+        {"label": "Sections", "after_heading": "Quantize", "type": "combobox", "value": "1"}
+      ]
+    },
+    {
+      "path": ["Mixer"],
+      "controls": [
+        {"label": "Crossfader curve", "type": "combobox", "value": "Cut"},
+        {"label": "EQ type", "type": "combobox", "value": "Classic"},
+        {"label": "FX routing", "type": "combobox", "value": "Post-Fader"},
+        {"label": "Auto Gain", "type": "checkbox", "value": 1},
+        {"label": "Auto Select", "after_heading": "Pre-Cueing", "type": "checkbox", "value": 0}
+      ]
+    },
+    {
+      "path": ["MIDI Devices"],
+      "controls": [
+        {"label": "Pad Mode for Stems", "type": "combobox", "value": "Beat Jump"}
+      ]
+    }
+  ]
+}
