@@ -1454,6 +1454,27 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
   - **Memori (`meminfo` tiap 5 menit):** datar `88.3 -> 85.6 -> 85.4 -> 86.5 -> 93.4 -> 89.5 -> 91.0 MB` (delta bersih `+2.7 MB`, Java Heap turun `20.0 -> 9.9 MB`, 0 leak).
   - **Pasca-bangun (t=30m):** lagu masih lanjut (`PLAYING(3)`), kontrol media `PAUSE`/`PLAY`/`NEXT` responsif. Bukti lengkap di `docs/uji/poco-x8-pro/soak/SOAK-30M-2026-12-10.md`.
 
+---
+
+### Sesi Audit & Poles UI Menyeluruh: 2026-12-16 (v1.6.3 Build 28, Sistem Desain, Aksesibilitas & 120Hz)
+
+- **Audit Baseline (`e8ea04b`):** Audit non-destruktif 43 screenshot + 20 `uiautomator dump` di Poco X8 Pro (`390.2 x 848.0 dp`, Android 16, 120Hz) menghasilkan `docs/uji/poco-x8-pro/ui_audit/AUDIT-UI-LENGKAP.md`.
+- **Perubahan Bertahap (4 Commit Kode + 1 Commit Rilis):**
+  - `726c2bd` (Tahap 1, 8 Bug Visual Audit): Header `DiagnosticsScreen` pindah ke `NavBar` + ikon `48dp` (hapus tabrakan & pecah 5 baris di font 1.3); tinggi kapsul `MiniPlayer` adaptif (`adaptiveMiniPlayerHeightDp`); `CrateChipRow` rata kiri & urutan modifier diperbaiki (dari 62dp jadi 48dp); `AccountRow` Inbox pakai `heightIn(min = 56.dp)`; `Navigation.kt` isolasi pohon aksesibilitas layar belakang (`clearAndSetSemantics { hideFromAccessibility() }`) saat Full Player aktif; `SourcesScreen` rapikan metadata `maxLines = 2` & sejajarkan tombol `Resolve`/`Cancel` di `AddSourceDialog`; `formatDefaultCrateName` memastikan spasi (`Crate yyyy-MM-dd HH:mm`); `MyTagRules`/`MyTagValues` diseragamkan ke bahasa Inggris. Tambah `Stage1AuditFixesTest`.
+  - `4e01a45` (Tahap 2, Sistem Desain): Hardcode `Color.*` turun `29 -> 0`, `RoundedCornerShape(N.dp)` statis turun `25 -> 0`; header `Sources`/`Settings`/`Diagnostics` seragam di `NavBar`; kartu `Settings`/`Diagnostics` pakai `RadiusCard`/`RadiusSm` (tidak lagi 0dp); ekstraksi `TrackRowShared.kt` (`TrackRowArtwork` + `ExpandableLinksCard`) dipakai bersama oleh `TrackRow`, `QueueTrackRow`, `LibraryTrackRow` (net `-104` baris); radius artwork `CrateDetailScreen` seragam `6.dp`; token `SegmentedThumb` & `ChevronMuted` (~4.1:1 di atas `BgBlack`). Ringkasan di `docs/uji/poco-x8-pro/ui_polish/RINGKASAN-SISTEM-DESAIN.md`.
+  - `f407920` (Tahap 3, Poles per Layar): Target sentuh `>= 48dp` di `SelectionBar`, `SegmentedControl`, pil `QueueTrackRow`, tombol `Download` Full Player; `Shuffle` Queue sejajar baris `LargeTitle`; kotak Search Library pindah ke bawah `LargeTitle`; Full Player fade marquee aktif hanya saat teks overflow (`onTextLayout`), kontras timestamp/volume dinaikkan (`PureWhite` 88%/80%), dan `adaptiveFullArtworkSizeDp` menjaga kontrol tetap muat di `360x640dp` & font 2.0. Tambah `Stage3PolishGeometryTest`.
+  - `ae3dd04` (Tahap 4, Gerak 120Hz): Tambah `MotionPrefs.kt` (`LocalReducedMotion` membaca `ANIMATOR_DURATION_SCALE == 0f`); `Crossfade` 150ms antar tab, `animateColorAsState` di `SegmentedControl` & `TrackRow`, serta hormati "Remove animations" di `AudioActivityIndicator` dan `ExpandablePlayer`. Tambah `Stage4MotionTest`.
+  - `1c73088` (Tahap 5/6): `QueueTrackRow` aksi memakai `FlowRow` agar ikon folder tidak terhimpit di font 2.0; naik versi ke `1.6.3` (`versionCode = 28`).
+- **Hasil Verifikasi (Poco X8 Pro, `com.djlibandro` v1.6.3 build 28):**
+  - **Unit Test (`testDebugUnitTest`):** `419/419` lulus (`0` gagal, `0` skip, `60` suite).
+  - **120Hz `gfxinfo` Scroll Inbox 1.163 lagu:** `1 / 1.680` janky (`0.06%`, `< 1%`), `0` missed vsync, p50 `7ms`, p95 `11ms`, p99 `13ms`, GPU p99 `3ms`.
+  - **Cold Start & Memori:** Cold start median `212 ms` (`322 / 204 / 212 ms`); `meminfo` Total PSS `64.3 MB` (`64.258 KB`, baseline `62.2 MB`).
+  - **Aksesibilitas Full Player:** `0` node layar belakang bocor di `uiautomator dump` (`[]`).
+  - **Stress Monkey (`com.djlibandro.debug`):** `5.000` event x 3 seed (`101`, `202`, `303` = `15.000` event), **0 crash, 0 ANR**.
+  - **Screenshot & Perbandingan:** 14 pasangan sebelum/sesudah berdampingan di `docs/uji/poco-x8-pro/ui_polish/side_by_side/`.
+  - **Rilis & Keamanan:** `assembleRelease` lulus (`3.72 MB`), `apksigner verify` Scheme v2 `true`, SHA-256 sertifikat tetap `d355d295787a3b93f41e11bb5c62cc6442ae7db2daa81f42879b58b94c37d25a`, `adb install -r` sukses (1.163+ lagu utuh), audit rahasia `0` temuan.
+  - **Tertunda / Catatan:** `connectedDebugAndroidTest` di Poco gagal di tahap instalasi APK uji (`INSTALL_FAILED_USER_RESTRICTED: Install canceled by user` oleh prompt keamanan HyperOS "Install via USB"); verifikasi visual `J7Prime_API27` AVD belum dijalankan langsung (geometri `360x640dp` + font `2.0x` teruji via `Stage3PolishGeometryTest`). GitHub Release `v1.6.3` menunggu persetujuan Malik.
+
 
 
 
