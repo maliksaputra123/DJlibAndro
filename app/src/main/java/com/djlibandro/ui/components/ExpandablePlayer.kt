@@ -278,6 +278,7 @@ fun ExpandablePlayer(
     val isGradientExpanded by remember {
         derivedStateOf { isSettled }
     }
+    val reducedMotion = LocalReducedMotion.current
     val isDragEnabled by remember {
         derivedStateOf { isOpen && progress.value >= 0.99f }
     }
@@ -458,7 +459,7 @@ fun ExpandablePlayer(
                 GradientField(
                     colors = dominantColors,
                     isPlaying = playerState.isPlaying,
-                    isExpanded = isGradientExpanded,
+                    isExpanded = isGradientExpanded && !reducedMotion,
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
@@ -580,7 +581,11 @@ fun ExpandablePlayer(
                                     fullReady = true
                                     withFrameNanos { }
                                 }
-                                progress.animateTo(1f, playerSpring())
+                                if (reducedMotion) {
+                                    progress.snapTo(1f)
+                                } else {
+                                    progress.animateTo(1f, playerSpring())
+                                }
                             }
                         }
                     } else null,

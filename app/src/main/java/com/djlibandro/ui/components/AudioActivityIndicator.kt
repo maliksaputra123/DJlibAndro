@@ -39,7 +39,8 @@ fun AudioActivityIndicator(
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val lifecycleState by lifecycleOwner.lifecycle.currentStateFlow.collectAsState()
     val isResumed = lifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
-    val shouldAnimate = isPlaying && isResumed
+    val reducedMotion = LocalReducedMotion.current
+    val shouldAnimate = isPlaying && isResumed && !reducedMotion
 
     val phase by if (shouldAnimate) {
         val infiniteTransition = rememberInfiniteTransition(label = "spectrum")

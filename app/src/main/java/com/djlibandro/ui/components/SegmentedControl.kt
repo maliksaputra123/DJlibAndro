@@ -1,6 +1,9 @@
 package com.djlibandro.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -61,10 +64,20 @@ fun SegmentedControl(
                 .padding(2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val reducedMotion = LocalReducedMotion.current
             items.forEachIndexed { index, title ->
                 val isSelected = index == selectedIndex
-                val backgroundColor = if (isSelected) SegmentedThumbColor else Color.Transparent
-                val textColor = if (isSelected) OnAccent else TextSecondary
+                val animDur = motionDurationMs(140, reducedMotion)
+                val backgroundColor by animateColorAsState(
+                    targetValue = if (isSelected) SegmentedThumbColor else Color.Transparent,
+                    animationSpec = tween(animDur),
+                    label = "seg_bg_$index"
+                )
+                val textColor by animateColorAsState(
+                    targetValue = if (isSelected) OnAccent else TextSecondary,
+                    animationSpec = tween(animDur),
+                    label = "seg_txt_$index"
+                )
                 val fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
 
                 Box(

@@ -1,5 +1,7 @@
 package com.djlibandro.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -121,7 +123,13 @@ fun TrackRow(
 
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val rowBg = if (isPressed) RowPressed else if (isSelected) SurfaceRaised else if (isActive) ActiveRowTint else Color.Transparent
+    val reducedMotion = LocalReducedMotion.current
+    val targetRowBg = if (isPressed) RowPressed else if (isSelected) SurfaceRaised else if (isActive) ActiveRowTint else Color.Transparent
+    val rowBg by animateColorAsState(
+        targetValue = targetRowBg,
+        animationSpec = tween(motionDurationMs(120, reducedMotion)),
+        label = "track_row_bg"
+    )
 
     Column(
         modifier = modifier

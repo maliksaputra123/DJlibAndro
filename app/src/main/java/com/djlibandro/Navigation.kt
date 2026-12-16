@@ -3,6 +3,8 @@ package com.djlibandro
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,7 +52,10 @@ import com.djlibandro.ui.components.AppTab
 import com.djlibandro.ui.components.ExpandablePlayer
 import com.djlibandro.ui.components.LocalHapticsEnabled
 import com.djlibandro.ui.components.LocalListBottomInset
+import com.djlibandro.ui.components.LocalReducedMotion
 import com.djlibandro.ui.components.ListStateStore
+import com.djlibandro.ui.components.isReducedMotionEnabled
+import com.djlibandro.ui.components.motionDurationMs
 import com.djlibandro.ui.components.shouldMoveToQueueOnDownload
 import com.djlibandro.ui.crates.CratesScreen
 import com.djlibandro.ui.crates.CrateDetailScreen
@@ -222,34 +227,42 @@ fun MainNavigation(
                             hasTrack = hasTrack,
                             miniPlayerHeight = miniHeightDp
                         )
+                        val reducedMotion = remember(context) { isReducedMotionEnabled(context) }
                         CompositionLocalProvider(
                             LocalListBottomInset provides bottomPadding,
-                            LocalHapticsEnabled provides hapticsEnabled
+                            LocalHapticsEnabled provides hapticsEnabled,
+                            LocalReducedMotion provides reducedMotion
                         ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .background(BgBlack)
                             ) {
-                                when (selectedTab) {
-                                    AppTab.INBOX -> InboxScreen(
-                                        viewModel = inboxViewModel,
-                                        onNavigateToSources = {
-                                            backStack.add(SourcesNavKey)
-                                        },
-                                        listStates = inboxListStates
-                                    )
-                                    AppTab.QUEUE -> QueueScreen(
-                                        viewModel = queueViewModel,
-                                        listState = queueListState,
-                                        onNavigateToCrates = {
-                                            backStack.add(CratesNavKey)
-                                        }
-                                    )
-                                    AppTab.LIBRARY -> LibraryScreen(
-                                        viewModel = libraryViewModel,
-                                        listState = libraryListState
-                                    )
+                                Crossfade(
+                                    targetState = selectedTab,
+                                    animationSpec = tween(motionDurationMs(150, reducedMotion)),
+                                    label = "tab_crossfade"
+                                ) { tab ->
+                                    when (tab) {
+                                        AppTab.INBOX -> InboxScreen(
+                                            viewModel = inboxViewModel,
+                                            onNavigateToSources = {
+                                                backStack.add(SourcesNavKey)
+                                            },
+                                            listStates = inboxListStates
+                                        )
+                                        AppTab.QUEUE -> QueueScreen(
+                                            viewModel = queueViewModel,
+                                            listState = queueListState,
+                                            onNavigateToCrates = {
+                                                backStack.add(CratesNavKey)
+                                            }
+                                        )
+                                        AppTab.LIBRARY -> LibraryScreen(
+                                            viewModel = libraryViewModel,
+                                            listState = libraryListState
+                                        )
+                                    }
                                 }
                             }
                         }
