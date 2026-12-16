@@ -13,6 +13,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -100,6 +102,7 @@ private val StatusDeadColor = LinkDead
 private val StatusBlockedColor = LinkUnverified
 private val StatusCheckingColor = LinkCheckingMuted
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun QueueTrackRow(
     trackWithLinks: TrackWithLinks,
@@ -231,12 +234,13 @@ fun QueueTrackRow(
             }
         }
 
-        // Action Buttons Row: Done & Not Done (both SurfaceRaised background)
-        Row(
+        // Action Buttons Row: Done, Not Done, and Add to Crate (FlowRow wraps cleanly at font scale 2.0)
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 76.dp, end = RowHorizontalPadding, top = 4.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(ActionPillGap)
+            horizontalArrangement = Arrangement.spacedBy(ActionPillGap),
+            verticalArrangement = Arrangement.spacedBy(ActionPillGap)
         ) {
             // Done Button (moves to Library, SurfaceRaised, MusicRed, >= 48dp touch target)
             Box(
