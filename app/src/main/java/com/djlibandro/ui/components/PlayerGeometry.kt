@@ -53,6 +53,16 @@ fun playerFrame(
     return PlayerFrame((parentW - w) / 2f, parentH - bottomMargin - h, w, h, lerpF(miniCorner, 0f, p))
 }
 
+/**
+ * Adaptive collapsed MiniPlayer height that stays compact at fontScale <= 1.0 (48dp)
+ * and grows gracefully at larger system font scales (1.3x -> ~56dp, 2.0x -> 76dp)
+ * so title + artist lines never clip inside the capsule.
+ */
+fun adaptiveMiniPlayerHeightDp(fontScale: Float, baseHeightDp: Float = 48f): Float {
+    val extra = (fontScale - 1f).coerceAtLeast(0f) * 28f
+    return (baseHeightDp + extra).coerceIn(baseHeightDp, 80f)
+}
+
 fun lerpF(a: Float, b: Float, t: Float): Float = a + (b - a) * t
 
 fun playerFullContentAlpha(p: Float): Float = smooth((p - 0.35f) / 0.65f)

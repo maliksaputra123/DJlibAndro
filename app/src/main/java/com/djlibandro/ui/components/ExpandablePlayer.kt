@@ -148,6 +148,7 @@ fun ExpandablePlayer(
     onDownloadLinkClick: (LinkEntity) -> Unit = {},
     isShuffleEnabled: Boolean = false,
     onToggleShuffle: () -> Unit = {},
+    onExpandedChange: ((Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val track = playerState.currentTrack ?: return
@@ -159,6 +160,16 @@ fun ExpandablePlayer(
     val dragY = remember { mutableFloatStateOf(0f) }
     var isOpen by remember { mutableStateOf(false) }
     var dragAnimJob by remember { mutableStateOf<Job?>(null) }
+
+    val isExpandedForA11y by remember {
+        derivedStateOf { isOpen || progress.value > 0.01f }
+    }
+    LaunchedEffect(isExpandedForA11y) {
+        onExpandedChange?.invoke(isExpandedForA11y)
+    }
+    DisposableEffect(Unit) {
+        onDispose { onExpandedChange?.invoke(false) }
+    }
 
     // Dominant colors extraction: retain previous colors across track changes to avoid pop (B6)
     var dominantColors by remember { mutableStateOf<List<Color>>(emptyList()) }
@@ -358,9 +369,10 @@ fun ExpandablePlayer(
         val parentWidth = maxWidth
         val wPx = constraints.maxWidth.toFloat()
         val hPx = constraints.maxHeight.toFloat()
-        val miniHeightPx = with(density) { MiniPlayerHeight.toPx() }
+        val adaptiveMiniHeightDp = adaptiveMiniPlayerHeightDp(density.fontScale, MiniPlayerHeight.value).dp
+        val miniHeightPx = with(density) { adaptiveMiniHeightDp.toPx() }
         val miniSideMarginPx = with(density) { 12.dp.toPx() }
-        val miniCornerPx = with(density) { 24.dp.toPx() }
+        val miniCornerPx = miniHeightPx / 2f
         val dragCornerPx = with(density) { PlayerDragCornerDp.toPx() }
         val rampPx = with(density) { 48.dp.toPx() }
 
@@ -371,7 +383,7 @@ fun ExpandablePlayer(
         val miniArtSize = with(density) { MiniArtworkSize.toPx() }
         val miniBottomMarginPx0 = with(density) { miniPlayerBottomMargin(bottomBarHeight, 0f).toPx() }
         val topKapsulPx = hPx - miniBottomMarginPx0 - miniHeightPx
-        val miniArtY = topKapsulPx + with(density) { ((48.dp - MiniArtworkSize) / 2).toPx() }
+        val miniArtY = topKapsulPx + (miniHeightPx - miniArtSize) / 2f
         val miniRect = PlayerArtworkRect(miniArtX, miniArtY, miniArtSize, miniArtSize)
 
         val miniRadiusPx = with(density) { MiniArtworkRadius.toPx() }

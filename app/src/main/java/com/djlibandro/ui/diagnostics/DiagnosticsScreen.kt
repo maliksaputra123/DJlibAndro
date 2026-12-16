@@ -42,12 +42,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.R
 import com.djlibandro.crash.CrashLogger
-import com.djlibandro.ui.components.AppTextButton
+import com.djlibandro.ui.components.NavBar
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.MusicRed
+import com.djlibandro.ui.theme.RadiusSm
 import com.djlibandro.ui.theme.SurfaceDark
-import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
+import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.launch
 
 @Composable
@@ -74,104 +76,95 @@ fun DiagnosticsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp)
         ) {
-            // Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            val copiedToast = stringResource(R.string.diagnostics_copied_toast)
+            val purgedToast = stringResource(R.string.diagnostics_purged_toast)
+
+            NavBar(
+                title = stringResource(R.string.diagnostics_title),
+                navigationIcon = {
                     IconButton(
                         onClick = onNavigateBack,
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.action_back),
+                            contentDescription = stringResource(R.string.action_back),
                             tint = TextPrimary
                         )
                     }
-                    Text(
-                        text = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.diagnostics_title),
-                        color = TextPrimary,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val copiedToast = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.diagnostics_copied_toast)
-                    val purgedToast = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.diagnostics_purged_toast)
-
-                    AppTextButton(
-                        text = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.diagnostics_copy),
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Outlined.ContentCopy,
-                                contentDescription = null,
-                                tint = TextPrimary
-                            )
-                        },
+                },
+                actions = {
+                    IconButton(
                         onClick = {
                             clipboardManager.setText(AnnotatedString(logContent))
                             coroutineScope.launch {
                                 snackbarHostState.showSnackbar(copiedToast)
                             }
-                        }
-                    )
-
-                    AppTextButton(
-                        text = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.diagnostics_purge),
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Outlined.DeleteSweep,
-                                contentDescription = null,
-                                tint = TextPrimary
-                            )
                         },
+                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.ContentCopy,
+                            contentDescription = stringResource(R.string.diagnostics_copy),
+                            tint = MusicRed
+                        )
+                    }
+
+                    IconButton(
                         onClick = {
                             CrashLogger.purgeAllLogs(context)
                             logContent = CrashLogger.getAllDiagnostics(context)
                             coroutineScope.launch {
                                 snackbarHostState.showSnackbar(purgedToast)
                             }
-                        }
-                    )
+                        },
+                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.DeleteSweep,
+                            contentDescription = stringResource(R.string.diagnostics_purge),
+                            tint = MusicRed
+                        )
+                    }
                 }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = stringResource(R.string.diagnostics_retention_notice),
-                color = TextSecondary,
-                fontSize = 12.sp
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Log output viewport
-            Box(
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .background(SurfaceDark)
-                    .padding(12.dp)
+                    .fillMaxSize()
+                    .padding(16.dp)
             ) {
-                Column(
+                Text(
+                    text = stringResource(R.string.diagnostics_retention_notice),
+                    color = TextSecondary,
+                    fontSize = 12.sp
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Log output viewport
+                Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .clip(RadiusSm)
+                        .background(SurfaceDark)
+                        .padding(12.dp)
                 ) {
-                    Text(
-                        text = logContent,
-                        color = TextPrimary,
-                        fontSize = 11.sp,
-                        fontFamily = FontFamily.Monospace,
-                        lineHeight = 16.sp
-                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        Text(
+                            text = logContent,
+                            color = TextPrimary,
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            lineHeight = 16.sp
+                        )
+                    }
                 }
             }
         }

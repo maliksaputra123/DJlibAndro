@@ -368,7 +368,7 @@ private fun SourceItemRow(
                         text = stringResource(R.string.sources_scan_format, trackCountText, formattedDate),
                         color = TextSecondary,
                         fontSize = 12.sp,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -472,36 +472,6 @@ private fun AddSourceDialog(
                     modifier = Modifier.padding(top = 4.dp, start = 4.dp)
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Resolve button
-                Box(
-                    modifier = Modifier
-                        .clip(RadiusPill)
-                        .background(if (isResolving) SurfaceRaised else MusicRed)
-                        .clickable(role = Role.Button, enabled = !isResolving && inputUrl.isNotBlank()) {
-                            onResolveUrl(inputUrl)
-                        }
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                        .align(Alignment.End),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (isResolving) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(16.dp),
-                            color = TextPrimary,
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Text(
-                            text = stringResource(R.string.action_resolve),
-                            color = TextPrimary,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-
                 if (resolveError != null) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
@@ -564,6 +534,25 @@ private fun AddSourceDialog(
                     }
                 ) {
                     Text(stringResource(R.string.action_save_source), color = MusicRed, fontWeight = FontWeight.SemiBold)
+                }
+            } else {
+                TextButton(
+                    enabled = !isResolving && inputUrl.isNotBlank(),
+                    onClick = { onResolveUrl(inputUrl) }
+                ) {
+                    if (isResolving) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            color = MusicRed,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.action_resolve),
+                            color = if (inputUrl.isNotBlank()) MusicRed else TextSecondary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
         },

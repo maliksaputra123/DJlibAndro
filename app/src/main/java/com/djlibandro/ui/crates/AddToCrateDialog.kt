@@ -153,11 +153,21 @@ fun AddToCrateSelectionDialog(
     )
 }
 
+fun formatDefaultCrateName(
+    prefix: String,
+    date: Date = Date(),
+    locale: Locale = Locale.getDefault()
+): String {
+    val cleanPrefix = prefix.trim()
+    val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm", locale).format(date)
+    return if (cleanPrefix.isEmpty()) timestamp else "$cleanPrefix $timestamp"
+}
+
 @Composable
 fun CreateCrateAndAddDialog(
     defaultPrefix: String = stringResource(R.string.crates_default_name_prefix),
     initialName: String = remember(defaultPrefix) {
-        defaultPrefix + SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date())
+        formatDefaultCrateName(defaultPrefix)
     },
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit

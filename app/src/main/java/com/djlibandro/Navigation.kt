@@ -24,7 +24,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.djlibandro.ui.DjViewModelFactory
 import androidx.compose.ui.unit.Dp
@@ -191,12 +194,20 @@ fun MainNavigation(
             entry<HomeNavKey> {
                 val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                 val bottomBarHeight = TabBarFadeHeight + TabBarRowHeight + navBarInset
+                val density = LocalDensity.current
+                val miniHeightDp = com.djlibandro.ui.components.adaptiveMiniPlayerHeightDp(density.fontScale, MiniPlayerHeight.value).dp
+                var isPlayerExpanded by remember { mutableStateOf(false) }
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(BgBlack)
                 ) {
                     Scaffold(
+                        modifier = if (isPlayerExpanded) {
+                            Modifier.clearAndSetSemantics { hideFromAccessibility() }
+                        } else {
+                            Modifier
+                        },
                         bottomBar = {
                             AppBottomBar(
                                 selectedTab = selectedTab,
@@ -208,7 +219,8 @@ fun MainNavigation(
                     ) { innerPadding ->
                         val bottomPadding = listBottomPadding(
                             bottomBarHeight = innerPadding.calculateBottomPadding(),
-                            hasTrack = hasTrack
+                            hasTrack = hasTrack,
+                            miniPlayerHeight = miniHeightDp
                         )
                         CompositionLocalProvider(
                             LocalListBottomInset provides bottomPadding,
@@ -254,6 +266,7 @@ fun MainNavigation(
                             bottomBarHeight = bottomBarHeight,
                             downloadLinks = downloadLinks,
                             isShuffleEnabled = isShuffleEnabled,
+                            onExpandedChange = { isPlayerExpanded = it },
                             onToggleShuffle = {
                                 val nextState = !isShuffleEnabled
                                 coroutineScope.launch {
@@ -360,9 +373,13 @@ fun <T> popBackStackSafely(backStack: MutableList<T>): Boolean {
  * Formula: bottomBarHeight + (if hasTrack: MiniPlayerHeight + MiniPlayerGap - TabBarFadeHeight else 0.dp)
  * When bottomBar is 86.dp and a track is playing: 86.dp + (48.dp + 6.dp - 30.dp) = 86.dp + 24.dp = 110.dp.
  */
-fun listBottomPadding(bottomBarHeight: Dp, hasTrack: Boolean): Dp {
+fun listBottomPadding(
+    bottomBarHeight: Dp,
+    hasTrack: Boolean,
+    miniPlayerHeight: Dp = MiniPlayerHeight
+): Dp {
     val extra = if (hasTrack) {
-        MiniPlayerHeight + MiniPlayerGap - TabBarFadeHeight
+        miniPlayerHeight + MiniPlayerGap - TabBarFadeHeight
     } else {
         0.dp
     }

@@ -23,7 +23,7 @@ object MyTagValues {
 
     const val GENRE_FALLBACK = "Pop/Dance"
 
-    const val GENRE_NOTE = "Jangan menilai dari siapa penyanyinya. Nilai dari pola drum."
+    const val GENRE_NOTE = "Don't judge by the vocalist. Judge by the drum pattern."
 }
 
 data class EnergyOption(
@@ -34,9 +34,9 @@ data class EnergyOption(
 
 object MyTagDescriptions {
     val ENERGIES = listOf(
-        EnergyOption("Low", "Bisa ngobrol sambil dengar", "Opener, chill"),
-        EnergyOption("Mid", "Goyang pelan", "Warm-up, builder"),
-        EnergyOption("High", "Orang sudah joget", "Isi set"),
-        EnergyOption("Peak", "Semua teriak atau lompat", "Puncak set")
+        EnergyOption("Low", "Easy to talk over", "Opener, chill"),
+        EnergyOption("Mid", "Light head-nod groove", "Warm-up, builder"),
+        EnergyOption("High", "Crowd is dancing", "Main set"),
+        EnergyOption("Peak", "Hands up and jumping", "Peak time")
     )
 }

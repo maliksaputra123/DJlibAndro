@@ -195,7 +195,7 @@ fun CratesScreen(
 
     if (showCreateDialog) {
         val defaultPrefix = stringResource(R.string.crates_default_name_prefix)
-        val defaultName = remember(defaultPrefix) { defaultPrefix + dateFormat.format(Date()) }
+        val defaultName = remember(defaultPrefix) { formatDefaultCrateName(defaultPrefix) }
         var crateName by remember { mutableStateOf(defaultName) }
 
         AlertDialog(

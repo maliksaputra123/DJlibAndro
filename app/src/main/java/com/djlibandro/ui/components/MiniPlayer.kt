@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,6 +37,7 @@ import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.player.PlayerState
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.MiniArtworkSize
+import com.djlibandro.ui.theme.MiniPlayerHeight
 import com.djlibandro.ui.theme.RadiusMiniPlayer
 import com.djlibandro.ui.theme.SurfaceRaised
 import com.djlibandro.ui.theme.TextPrimary
@@ -70,13 +71,13 @@ fun MiniPlayer(
         Modifier
             .padding(horizontal = 12.dp)
             .fillMaxWidth()
-            .height(48.dp)
+            .heightIn(min = MiniPlayerHeight)
             .clip(RadiusMiniPlayer)
             .background(SurfaceRaised)
     } else {
         modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .heightIn(min = MiniPlayerHeight)
     }
 
     val expandDescription = stringResource(R.string.player_expand)
@@ -92,7 +93,7 @@ fun MiniPlayer(
             ) {
                 onExpandClick?.invoke()
             }
-            .padding(start = 16.dp, end = 13.dp),
+            .padding(start = 16.dp, end = 13.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Fixed slot for morphing artwork (MiniArtworkSize = 36.dp)

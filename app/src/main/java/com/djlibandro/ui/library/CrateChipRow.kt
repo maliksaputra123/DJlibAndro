@@ -62,18 +62,18 @@ fun CrateChipRow(
                     .horizontalScroll(rememberScrollState())
                     .widthIn(min = maxWidth)
                     .padding(start = 16.dp, end = rightPadding),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.Start),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // "All" Chip
                 val isAllSelected = selectedCrateId == null
                 Box(
                     modifier = Modifier
+                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                         .clip(RadiusPill)
                         .background(if (isAllSelected) MusicRed else SurfaceRaised)
                         .clickable(role = Role.Button) { onSelectCrate(null) }
-                        .padding(horizontal = 14.dp, vertical = 7.dp)
-                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -89,11 +89,11 @@ fun CrateChipRow(
                     val isSelected = selectedCrateId == crate.id
                     Box(
                         modifier = Modifier
+                            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                             .clip(RadiusPill)
                             .background(if (isSelected) MusicRed else SurfaceRaised)
                             .clickable(role = Role.Button) { onSelectCrate(if (isSelected) null else crate.id) }
-                            .padding(horizontal = 14.dp, vertical = 7.dp)
-                            .sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Row(
@@ -119,11 +119,11 @@ fun CrateChipRow(
                 // "+ Crate" Chip
                 Box(
                     modifier = Modifier
+                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                         .clip(RadiusPill)
                         .background(SurfaceDark)
                         .clickable(role = Role.Button, onClick = onCreateCrateClick)
-                        .padding(horizontal = 12.dp, vertical = 7.dp)
-                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(

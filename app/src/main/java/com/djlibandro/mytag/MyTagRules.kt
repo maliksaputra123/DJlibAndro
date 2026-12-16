@@ -27,88 +27,88 @@ val GENRE_RULES: List<GenreRule> = listOf(
     GenreRule(
         genre = "Sample",
         questions = listOf(
-            "Durasinya pendek atau berupa loop?",
-            "Tidak ada struktur lagu (intro, verse, drop)?",
-            "Hanya satu elemen (drum, vokal, atau efek)?"
+            "Is it short or a loop?",
+            "Does it lack a full song structure (intro, verse, drop)?",
+            "Is it just one element (drums, vocal, or FX)?"
         ),
         minYes = 2
     ),
     GenreRule(
         genre = "Jersey Club",
         questions = listOf(
-            "Kick patah-patah dan cepat, bukan lurus?",
-            "Ada vokal yang dipotong-potong berulang atau bunyi cicit kasur?",
-            "Judul ada kata Jersey?"
+            "Is the kick fast and syncopated, not four-on-the-floor?",
+            "Are there rapid chopped vocals or bed-squeak sounds?",
+            "Does the title mention Jersey?"
         ),
         minYes = 2
     ),
     GenreRule(
         genre = "Baile/Miami",
         questions = listOf(
-            "Bass 808 panjang dan bergetar?",
-            "Perkusi ramai seperti drum Brasil?",
-            "Judul ada Baile, Miami, Funk, atau Booty?"
+            "Is there a long, booming 808 bass?",
+            "Is there busy Brazilian-style percussion?",
+            "Does the title mention Baile, Miami, Funk, or Booty?"
         ),
         minYes = 2
     ),
     GenreRule(
         genre = "UK Garage",
         questions = listOf(
-            "Ritme melompat atau shuffle, kick tidak di tiap ketukan?",
-            "Bass dalam dan bergoyang?",
-            "Vokal R&B dipotong-potong?",
-            "Judul ada UKG, Garage, Bassline, atau 2-Step?"
+            "Does the rhythm skip or shuffle instead of hitting every beat?",
+            "Is the bass deep and bouncy?",
+            "Are there chopped R&B vocals?",
+            "Does the title mention UKG, Garage, Bassline, or 2-Step?"
         ),
         minYes = 2
     ),
     GenreRule(
         genre = "Afro",
         questions = listOf(
-            "Ada bunyi bass bulat \"dug-dug\" (log drum) atau perkusi Afrika?",
-            "Judul ada Amapiano atau Afro?"
+            "Does it have a round log-drum bass or African percussion?",
+            "Does the title mention Amapiano or Afro?"
         ),
         minYes = 2
     ),
     GenreRule(
         genre = "Bass",
         questions = listOf(
-            "Ada bunyi wobble atau growl?",
-            "Drop berat dan agresif?",
-            "Judul ada Dubstep atau Bass?"
+            "Does it have wobble or growl bass?",
+            "Is the drop heavy and aggressive?",
+            "Does the title mention Dubstep or Bass?"
         ),
         minYes = 2
     ),
     GenreRule(
         genre = "Breaks",
         questions = listOf(
-            "Drum patah-patah (break) tanpa kick lurus?",
-            "Judul ada Breaks?"
+            "Are the drums broken beats without a straight kick?",
+            "Does the title mention Breaks?"
         ),
         minYes = 2
     ),
     GenreRule(
         genre = "House",
         questions = listOf(
-            "Kick lurus di tiap ketukan (dug-dug-dug-dug)?",
-            "Hi-hat \"tss\" di sela kick?"
+            "Is there a steady four-on-the-floor kick on every beat?",
+            "Are there off-beat open hi-hats between the kicks?"
         ),
         minYes = 2
     ),
     GenreRule(
         genre = "Hip-Hop",
         questions = listOf(
-            "Ada rap di dalam lagu?",
-            "Beat trap (hi-hat cepat) atau boom-bap (snare tebal)?",
-            "Artisnya rapper?"
+            "Is there rapping in the track?",
+            "Is it a trap beat (fast hi-hats) or boom-bap (heavy snare)?",
+            "Is the artist a rapper?"
         ),
         minYes = 2
     ),
     GenreRule(
         genre = "R&B",
         questions = listOf(
-            "Vokal halus atau sensual?",
-            "Tempo pelan atau berupa blend?",
-            "Judul ada R&B, RNB, Blend, atau Slowed?"
+            "Are the vocals smooth or sensual?",
+            "Is the tempo slow or a blend?",
+            "Does the title mention R&B, RNB, Blend, or Slowed?"
         ),
         minYes = 2
     )
@@ -120,11 +120,11 @@ data class VocalRule(
 )
 
 val VOCAL_RULES: List<VocalRule> = listOf(
-    VocalRule("Instrumental", "Tidak ada vokal utama, atau hanya chop pendek dan teriakan?"),
-    VocalRule("Indo", "Liriknya bahasa Indonesia?"),
-    VocalRule("Rap", "Ada bagian rap?"),
-    VocalRule("R&B", "Vokalnya halus, soulful, atau gaya diva?"),
-    VocalRule("Pop", "Ada hook catchy yang mudah dinyanyikan bareng?")
+    VocalRule("Instrumental", "No lead vocals, or only short chops and ad-libs?"),
+    VocalRule("Indo", "Are the lyrics in Indonesian?"),
+    VocalRule("Rap", "Is there a rap section?"),
+    VocalRule("R&B", "Are the vocals smooth, soulful, or diva-style?"),
+    VocalRule("Pop", "Is there a catchy sing-along hook?")
 )
 
 class GenreWizard(
