@@ -169,23 +169,24 @@ fun QueueScreen(
                         modifier = Modifier.fillMaxSize()
                     ) {
                         item(key = "large_title") {
-                            LargeTitle(title = stringResource(R.string.tab_queue))
-                        }
-                        item(key = "queue_shuffle_header") {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                                horizontalArrangement = Arrangement.End,
-                                verticalAlignment = Alignment.CenterVertically
+                                    .padding(end = 16.dp),
+                                verticalAlignment = Alignment.Bottom,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
+                                LargeTitle(
+                                    title = stringResource(R.string.tab_queue),
+                                    modifier = Modifier.weight(1f)
+                                )
                                 Box(
                                     modifier = Modifier
                                         .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                         .clip(RadiusPill)
                                         .background(SurfaceRaised)
                                         .clickable(role = Role.Button) { viewModel.playShuffle() }
-                                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                                        .padding(horizontal = 14.dp, vertical = 10.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Row(
@@ -202,7 +203,8 @@ fun QueueScreen(
                                             text = stringResource(R.string.player_shuffle),
                                             color = TextPrimary,
                                             fontSize = 13.sp,
-                                            fontWeight = FontWeight.SemiBold
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1
                                         )
                                     }
                                 }

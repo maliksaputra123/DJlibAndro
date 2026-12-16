@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,42 +46,51 @@ fun SegmentedControl(
     onItemSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(SegmentedHeight)
-            .clip(RadiusSm)
-            .background(SegmentedTrackColor)
-            .padding(2.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .heightIn(min = 48.dp),
+        contentAlignment = Alignment.Center
     ) {
-        items.forEachIndexed { index, title ->
-            val isSelected = index == selectedIndex
-            val backgroundColor = if (isSelected) SegmentedThumbColor else Color.Transparent
-            val textColor = if (isSelected) OnAccent else TextSecondary
-            val fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 36.dp)
+                .clip(RadiusSm)
+                .background(SegmentedTrackColor)
+                .padding(2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items.forEachIndexed { index, title ->
+                val isSelected = index == selectedIndex
+                val backgroundColor = if (isSelected) SegmentedThumbColor else Color.Transparent
+                val textColor = if (isSelected) OnAccent else TextSecondary
+                val fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
 
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clip(RadiusXs)
-                    .background(backgroundColor)
-                    .clickable(
-                        role = Role.Tab,
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) {
-                        onItemSelected(index)
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = title,
-                    color = textColor,
-                    fontSize = 13.sp,
-                    fontWeight = fontWeight
-                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 44.dp)
+                        .clip(RadiusXs)
+                        .background(backgroundColor)
+                        .clickable(
+                            role = Role.Tab,
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {
+                            onItemSelected(index)
+                        }
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = title,
+                        color = textColor,
+                        fontSize = 13.sp,
+                        fontWeight = fontWeight,
+                        maxLines = 1
+                    )
+                }
             }
         }
     }

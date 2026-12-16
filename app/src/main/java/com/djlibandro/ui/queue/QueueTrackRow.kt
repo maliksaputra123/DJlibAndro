@@ -238,17 +238,17 @@ fun QueueTrackRow(
                 .padding(start = 76.dp, end = RowHorizontalPadding, top = 4.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(ActionPillGap)
         ) {
-            // Done Button (moves to Library, SurfaceRaised, MusicRed)
+            // Done Button (moves to Library, SurfaceRaised, MusicRed, >= 48dp touch target)
             Box(
                 modifier = Modifier
-                    .width(ActionPillWidth)
-                    .height(HeaderPillHeight)
+                    .sizeIn(minWidth = ActionPillWidth, minHeight = 48.dp)
                     .clip(RadiusPill)
                     .background(SurfaceRaised)
                     .clickable(role = Role.Button, enabled = !actionTriggered) {
                         actionTriggered = true
                         onDoneClick()
-                    },
+                    }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Row(
@@ -259,7 +259,7 @@ fun QueueTrackRow(
                         imageVector = Icons.Outlined.Check,
                         contentDescription = null,
                         tint = if (actionTriggered) MusicRed.copy(alpha = 0.5f) else MusicRed,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(15.dp)
                     )
                     Text(
                         text = stringResource(R.string.action_done),
@@ -271,17 +271,17 @@ fun QueueTrackRow(
                 }
             }
 
-            // Not Done Button (moves back to Inbox, SurfaceRaised, TextSecondary)
+            // Not Done Button (moves back to Inbox, SurfaceRaised, TextSecondary, >= 48dp touch target)
             Box(
                 modifier = Modifier
-                    .width(ActionPillWidth)
-                    .height(HeaderPillHeight)
+                    .sizeIn(minWidth = ActionPillWidth, minHeight = 48.dp)
                     .clip(RadiusPill)
                     .background(SurfaceRaised)
                     .clickable(role = Role.Button, enabled = !actionTriggered) {
                         actionTriggered = true
                         onNotDoneClick()
-                    },
+                    }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Row(
@@ -292,7 +292,7 @@ fun QueueTrackRow(
                         imageVector = Icons.Outlined.Inbox,
                         contentDescription = null,
                         tint = if (actionTriggered) TextSecondary.copy(alpha = 0.5f) else TextSecondary,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(15.dp)
                     )
                     Text(
                         text = stringResource(R.string.queue_not_done),
@@ -304,11 +304,11 @@ fun QueueTrackRow(
                 }
             }
 
-            // Add to crate Button (without changing Done / Not done buttons)
+            // Add to crate Button (>= 48dp touch target)
             if (onAddToCrateClick != null) {
                 Box(
                     modifier = Modifier
-                        .height(HeaderPillHeight)
+                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                         .clip(RadiusPill)
                         .background(SurfaceRaised)
                         .clickable(role = Role.Button) {

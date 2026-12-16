@@ -152,16 +152,16 @@ fun ElasticPlaybackSlider(
 
             Text(
                 text = formatDuration(elapsedMs),
-                color = TextSecondary,
+                color = PureWhite.copy(alpha = 0.88f),
                 fontSize = 12.sp,
-                fontWeight = FontWeight.Normal
+                fontWeight = FontWeight.Medium
             )
 
             Text(
                 text = "-${formatDuration(remainingMs)}",
-                color = TextSecondary,
+                color = PureWhite.copy(alpha = 0.88f),
                 fontSize = 12.sp,
-                fontWeight = FontWeight.Normal
+                fontWeight = FontWeight.Medium
             )
         }
     }
@@ -267,7 +267,7 @@ fun ElasticVolumeSlider(
         Icon(
             imageVector = Icons.AutoMirrored.Filled.VolumeUp,
             contentDescription = stringResource(R.string.volume_up),
-            tint = PlayerTranslucent.copy(alpha = 0.6f),
+            tint = PureWhite.copy(alpha = 0.80f),
             modifier = Modifier.size(20.dp)
         )
     }

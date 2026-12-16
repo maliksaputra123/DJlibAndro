@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,8 +67,8 @@ fun SelectionBar(
             .clip(shape)
             .background(SurfaceRaised)
             .border(width = 0.5.dp, color = ArtworkBorder, shape = shape)
-            .height(52.dp)
-            .padding(horizontal = 16.dp),
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -86,6 +86,7 @@ fun SelectionBar(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
+                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                         .clip(RadiusPill)
                         .clickable(
                             role = Role.Button,
@@ -94,7 +95,6 @@ fun SelectionBar(
                             onClick = onClearClick
                         )
                         .alpha(if (isClearPressed) 0.6f else 1f)
-                        .sizeIn(minWidth = 48.dp, minHeight = 36.dp)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -110,7 +110,7 @@ fun SelectionBar(
 
                 Box(
                     modifier = Modifier
-                        .height(36.dp)
+                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                         .clip(RadiusPill)
                         .background(MusicRed)
                         .clickable(
@@ -120,7 +120,7 @@ fun SelectionBar(
                             onClick = onMoveToQueueClick
                         )
                         .alpha(if (isMovePressed) 0.75f else 1f)
-                        .padding(horizontal = 14.dp),
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(

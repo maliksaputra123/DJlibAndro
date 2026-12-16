@@ -151,6 +151,21 @@ fun fullArtworkRect(
     return PlayerArtworkRect(x = x, y = y, width = size, height = size)
 }
 
+/**
+ * Adaptive full-player artwork size that keeps Shuffle, transport controls, and volume slider
+ * visible on compact 360x640dp screens and up to 2.0x system font scale.
+ */
+fun adaptiveFullArtworkSizeDp(
+    screenWidthDp: Float,
+    screenHeightDp: Float,
+    fontScale: Float
+): Float {
+    val maxByWidth = (screenWidthDp - PlayerContentHorizontalPaddingDp * 2f).coerceAtLeast(120f)
+    val reservedControlsDp = 290f + ((fontScale - 1f).coerceAtLeast(0f) * 68f)
+    val maxByHeight = (screenHeightDp - reservedControlsDp).coerceAtLeast(120f)
+    return minOf(maxByWidth, maxByHeight)
+}
+
 // Background tone capping for player gradient (F6-A5)
 const val PlayerBackgroundMaxLightness = 0.50f
 

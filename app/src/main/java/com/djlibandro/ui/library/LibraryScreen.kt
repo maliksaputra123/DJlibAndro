@@ -192,41 +192,42 @@ fun LibraryScreen(
                 }
             )
 
-            // Search Bar (Expanded)
-            AnimatedVisibility(visible = isSearchExpanded) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp)
-                ) {
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { viewModel.setSearchQuery(it) },
-                        placeholder = { Text(stringResource(R.string.library_search_tracks_placeholder), color = TextSecondary) },
-                        singleLine = true,
-                        leadingIcon = {
-                            Icon(Icons.Outlined.Search, contentDescription = null, tint = TextSecondary)
-                        },
-                        trailingIcon = {
-                            if (searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { viewModel.setSearchQuery("") }) {
-                                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_clear), tint = TextSecondary)
+            // Track list or Empty state (Search box placed BELOW LargeTitle so title never jumps)
+            val searchBox: @Composable () -> Unit = {
+                AnimatedVisibility(visible = isSearchExpanded) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { viewModel.setSearchQuery(it) },
+                            placeholder = { Text(stringResource(R.string.library_search_tracks_placeholder), color = TextSecondary) },
+                            singleLine = true,
+                            leadingIcon = {
+                                Icon(Icons.Outlined.Search, contentDescription = null, tint = TextSecondary)
+                            },
+                            trailingIcon = {
+                                if (searchQuery.isNotEmpty()) {
+                                    IconButton(onClick = { viewModel.setSearchQuery("") }) {
+                                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_clear), tint = TextSecondary)
+                                    }
                                 }
-                            }
-                        },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MusicRed,
-                            unfocusedBorderColor = SurfaceRaised,
-                            focusedTextColor = TextPrimary,
-                            unfocusedTextColor = TextPrimary,
-                            cursorColor = MusicRed
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                            },
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = MusicRed,
+                                unfocusedBorderColor = SurfaceRaised,
+                                focusedTextColor = TextPrimary,
+                                unfocusedTextColor = TextPrimary,
+                                cursorColor = MusicRed
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
             }
 
-            // Track list or Empty state
             if (isTracksEmpty) {
                 val hasFilter = searchQuery.isNotBlank() || selectedCrateId != null
                 Column(
@@ -235,6 +236,7 @@ fun LibraryScreen(
                         .weight(1f)
                 ) {
                     LargeTitle(title = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.tab_library))
+                    searchBox()
                     CrateChipRow(
                         crates = crates,
                         selectedCrateId = selectedCrateId,
@@ -273,6 +275,9 @@ fun LibraryScreen(
                     ) {
                         item(key = "large_title") {
                             LargeTitle(title = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.tab_library))
+                        }
+                        item(key = "search_bar") {
+                            searchBox()
                         }
                         item(key = "crate_chips") {
                             CrateChipRow(

@@ -221,8 +221,8 @@ fun TrackRow(
                 Icon(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                     contentDescription = if (isPlaying) stringResource(R.string.preview_pause) else stringResource(R.string.preview_play),
-                    tint = if (isPlaying) MusicRed else TextSecondary,
-                    modifier = Modifier.size(22.dp)
+                    tint = if (isPlaying) MusicRed else TextPrimary.copy(alpha = 0.85f),
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }
