@@ -61,7 +61,11 @@ import com.djlibandro.ui.theme.EnergyCardSelectedBg
 import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.HairlineThickness
 import com.djlibandro.ui.theme.MusicRed
+import com.djlibandro.ui.theme.OnAccent
+import com.djlibandro.ui.theme.RadiusCard
+import com.djlibandro.ui.theme.RadiusItem
 import com.djlibandro.ui.theme.RadiusPill
+import com.djlibandro.ui.theme.RadiusSm
 import com.djlibandro.ui.theme.StrokeGray
 import com.djlibandro.ui.theme.SurfaceDark
 import com.djlibandro.ui.theme.SurfaceRaised
@@ -262,7 +266,7 @@ fun MyTagSheet(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(RadiusCard)
                                     .background(SurfaceRaised)
                                     .padding(16.dp)
                             ) {
@@ -349,7 +353,7 @@ fun MyTagSheet(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RadiusCard)
                                 .background(SurfaceRaised)
                                 .padding(16.dp)
                         ) {
@@ -487,7 +491,7 @@ fun MyTagSheet(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(RadiusCard)
                                     .background(SurfaceRaised)
                                     .padding(16.dp)
                             ) {
@@ -578,7 +582,7 @@ fun MyTagSheet(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RadiusCard)
                                 .background(SurfaceRaised)
                                 .padding(16.dp)
                         ) {
@@ -673,7 +677,7 @@ fun MyTagSheet(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RadiusCard)
                             .background(SurfaceRaised)
                             .padding(16.dp)
                     ) {
@@ -730,7 +734,7 @@ fun MyTagSheet(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RadiusCard)
                             .background(SurfaceRaised)
                             .padding(horizontal = 16.dp, vertical = 8.dp)
                     ) {
@@ -847,7 +851,7 @@ private fun SummaryLineRow(
             modifier = Modifier
                 .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                 .clip(RadiusPill)
-                .background(Color.White.copy(alpha = 0.08f))
+                .background(OnAccent.copy(alpha = 0.08f))
                 .clickable(role = Role.Button, onClick = onUbahClick)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center
@@ -875,11 +879,11 @@ private fun EnergyCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RadiusSm)
             .background(bgColor)
             .border(
                 border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, borderColor),
-                shape = RoundedCornerShape(10.dp)
+                shape = RadiusSm
             )
             .clickable(role = Role.Button, onClick = onClick)
             .padding(14.dp)
@@ -954,7 +958,7 @@ private fun SheetPrimaryButton(
     Box(
         modifier = modifier
             .height(48.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RadiusItem)
             .background(MusicRed)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
@@ -963,7 +967,7 @@ private fun SheetPrimaryButton(
             text = text,
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = OnAccent
         )
     }
 }
@@ -977,9 +981,9 @@ private fun SheetSecondaryButton(
     Box(
         modifier = modifier
             .height(48.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RadiusItem)
             .background(SurfaceRaised)
-            .border(BorderStroke(1.dp, StrokeGray), RoundedCornerShape(8.dp))
+            .border(BorderStroke(1.dp, StrokeGray), RadiusItem)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -1001,7 +1005,7 @@ private fun SheetTextButton(
     Box(
         modifier = modifier
             .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RadiusItem)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center

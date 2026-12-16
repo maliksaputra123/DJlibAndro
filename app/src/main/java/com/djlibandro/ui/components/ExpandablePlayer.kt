@@ -109,6 +109,8 @@ import com.djlibandro.ui.theme.PlayerDragCornerDp
 import com.djlibandro.ui.theme.PlayerSpringDampingRatio
 import com.djlibandro.ui.theme.PlayerSpringStiffness
 import com.djlibandro.ui.theme.PlayerTranslucent
+import com.djlibandro.ui.theme.PureBlack
+import com.djlibandro.ui.theme.PureWhite
 import com.djlibandro.ui.theme.MiniArtworkRadius
 import com.djlibandro.ui.theme.MiniArtworkSize
 import com.djlibandro.ui.theme.MiniPlayerGap
@@ -547,7 +549,7 @@ fun ExpandablePlayer(
             Box(
                 modifier = Modifier
                     .width(parentWidth - 24.dp)
-                    .height(MiniPlayerHeight)
+                    .height(adaptiveMiniHeightDp)
                     .graphicsLayer {
                         alpha = playerMiniContentAlpha(progress.value)
                         compositingStrategy = CompositingStrategy.Auto
@@ -633,7 +635,7 @@ private fun RegularNowPlayingContent(
                 .padding(top = DragGripPaddingTopDp.dp, bottom = DragGripPaddingBottomDp.dp)
                 .size(width = 40.dp, height = DragGripHeightDp.dp)
                 .clip(RadiusPill)
-                .background(Color.White.copy(alpha = 0.4f))
+                .background(PureWhite.copy(alpha = 0.4f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -676,8 +678,8 @@ private fun RegularNowPlayingContent(
                                     drawRect(
                                         brush = Brush.horizontalGradient(
                                             0f to Color.Transparent,
-                                            (fadePx / size.width) to Color.Black,
-                                            (1f - fadePx / size.width) to Color.Black,
+                                            (fadePx / size.width) to PureBlack,
+                                            (1f - fadePx / size.width) to PureBlack,
                                             1f to Color.Transparent
                                         ),
                                         blendMode = BlendMode.DstIn
@@ -713,8 +715,8 @@ private fun RegularNowPlayingContent(
                                     drawRect(
                                         brush = Brush.horizontalGradient(
                                             0f to Color.Transparent,
-                                            (fadePx / size.width) to Color.Black,
-                                            (1f - fadePx / size.width) to Color.Black,
+                                            (fadePx / size.width) to PureBlack,
+                                            (1f - fadePx / size.width) to PureBlack,
                                             1f to Color.Transparent
                                         ),
                                         blendMode = BlendMode.DstIn
@@ -729,7 +731,7 @@ private fun RegularNowPlayingContent(
                     Box(modifier = subtitleModifier) {
                         Text(
                             text = track.artist,
-                            color = Color.White.copy(alpha = 0.60f),
+                            color = PureWhite.copy(alpha = 0.60f),
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Normal,
                             maxLines = 1,
@@ -747,7 +749,7 @@ private fun RegularNowPlayingContent(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.18f))
+                                .background(PureWhite.copy(alpha = 0.18f))
                                 .clickable(
                                     enabled = isOpen,
                                     interactionSource = remember { MutableInteractionSource() },
@@ -765,7 +767,7 @@ private fun RegularNowPlayingContent(
                             Icon(
                                 imageVector = Icons.Rounded.Download,
                                 contentDescription = stringResource(R.string.player_download),
-                                tint = Color.White,
+                                tint = PureWhite,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -794,7 +796,7 @@ private fun RegularNowPlayingContent(
                                                 Text(
                                                     text = link.host,
                                                     fontSize = 15.sp,
-                                                    color = Color.White
+                                                    color = PureWhite
                                                 )
                                             }
                                         },
@@ -870,7 +872,7 @@ private fun RegularNowPlayingContent(
                     Icon(
                         imageVector = Icons.Rounded.Shuffle,
                         contentDescription = if (isShuffleEnabled) stringResource(R.string.player_shuffle_on) else stringResource(R.string.player_shuffle_off),
-                        tint = if (isShuffleEnabled) MusicRed else Color.White.copy(alpha = 0.55f),
+                        tint = if (isShuffleEnabled) MusicRed else PureWhite.copy(alpha = 0.55f),
                         modifier = Modifier.size(24.dp)
                     )
                     if (isShuffleEnabled) {
@@ -902,7 +904,7 @@ private fun RegularNowPlayingContent(
                 Icon(
                     imageVector = Icons.Rounded.FastRewind,
                     contentDescription = stringResource(R.string.player_previous),
-                    tint = Color.White,
+                    tint = PureWhite,
                     modifier = Modifier.size(36.dp)
                 )
             }
@@ -917,7 +919,7 @@ private fun RegularNowPlayingContent(
                 ) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(36.dp),
-                        color = Color.White,
+                        color = PureWhite,
                         strokeWidth = 3.dp
                     )
                 }
@@ -936,7 +938,7 @@ private fun RegularNowPlayingContent(
                     Icon(
                         imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         contentDescription = if (isPlaying) stringResource(R.string.player_pause) else stringResource(R.string.player_play),
-                        tint = Color.White,
+                        tint = PureWhite,
                         modifier = Modifier.size(56.dp)
                     )
                 }
@@ -959,7 +961,7 @@ private fun RegularNowPlayingContent(
                 Icon(
                     imageVector = Icons.Rounded.FastForward,
                     contentDescription = stringResource(R.string.player_next),
-                    tint = Color.White,
+                    tint = PureWhite,
                     modifier = Modifier.size(36.dp)
                 )
             }

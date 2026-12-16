@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.R
 import com.djlibandro.ui.theme.PlayerTranslucent
+import com.djlibandro.ui.theme.PureWhite
 import com.djlibandro.ui.theme.RadiusPill
 import com.djlibandro.ui.theme.TextSecondary
 import java.util.Locale
@@ -134,7 +135,7 @@ fun ElasticPlaybackSlider(
                     .fillMaxWidth(currentFraction)
                     .height(trackHeight)
                     .clip(RadiusPill)
-                    .background(Color.White)
+                    .background(PureWhite)
             )
         }
 
@@ -259,7 +260,7 @@ fun ElasticVolumeSlider(
                     .fillMaxWidth(currentFraction)
                     .height(trackHeight)
                     .clip(RadiusPill)
-                    .background(Color.White)
+                    .background(PureWhite)
             )
         }
 

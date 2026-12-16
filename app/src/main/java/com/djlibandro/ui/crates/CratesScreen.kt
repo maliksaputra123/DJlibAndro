@@ -98,7 +98,7 @@ fun CratesScreen(
                 actions = {
                     IconButton(
                         onClick = { showCreateDialog = true },
-                        modifier = Modifier.size(44.dp)
+                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Add,

@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.djlibandro.ui.theme.PureWhite
 import kotlin.math.sin
 
 /**
@@ -84,7 +85,7 @@ fun AudioActivityIndicator(
                 val top = (totalHeight - targetHeight) / 2f
 
                 drawRoundRect(
-                    color = Color.White,
+                    color = PureWhite,
                     topLeft = Offset(left, top),
                     size = Size(barWidth, targetHeight),
                     cornerRadius = cornerRadius

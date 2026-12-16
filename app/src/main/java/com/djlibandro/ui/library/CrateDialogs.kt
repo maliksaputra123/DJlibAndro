@@ -49,6 +49,7 @@ import com.djlibandro.R
 import com.djlibandro.data.db.entity.CrateEntity
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.MusicRed
+import com.djlibandro.ui.theme.RadiusItem
 import com.djlibandro.ui.theme.RadiusMd
 import com.djlibandro.ui.theme.RadiusPill
 import com.djlibandro.ui.theme.SurfaceDark
@@ -431,7 +432,7 @@ fun AddToCrateDialog(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(RadiusItem)
                                     .clickable(role = Role.Button) { onToggleCrate(crate.id, isAssigned) }
                                     .padding(horizontal = 4.dp, vertical = 4.dp)
                                     .sizeIn(minHeight = 48.dp),

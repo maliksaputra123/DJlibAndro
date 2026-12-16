@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.djlibandro.R
 import com.djlibandro.ui.theme.ArtworkBorder
 import com.djlibandro.ui.theme.MusicRed
+import com.djlibandro.ui.theme.OnAccent
 import com.djlibandro.ui.theme.RadiusMiniPlayer
 import com.djlibandro.ui.theme.RadiusPill
 import com.djlibandro.ui.theme.SurfaceRaised
@@ -124,7 +125,7 @@ fun SelectionBar(
                 ) {
                     Text(
                         text = stringResource(R.string.action_move_to_queue),
-                        color = Color.White,
+                        color = OnAccent,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
                     )

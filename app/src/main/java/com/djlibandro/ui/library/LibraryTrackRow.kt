@@ -55,8 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.soundcloud.toThumbnailUrl
-import com.djlibandro.ui.components.ArtworkView
-import com.djlibandro.ui.components.AudioActivityIndicator
+import com.djlibandro.ui.components.TrackRowArtwork
 import com.djlibandro.ui.theme.ActiveRowTint
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.Hairline
@@ -113,23 +112,12 @@ fun LibraryTrackRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Artwork thumbnail 48x48 radius 6 with AudioActivityIndicator when active
-            ArtworkView(
-                artworkUrl = track.artworkUrl?.toThumbnailUrl(),
-                size = RowArtworkSize,
-                cornerRadius = RowArtworkRadius,
-                contentDescription = track.title
-            ) {
-                if (isActive) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.4f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AudioActivityIndicator(isPlaying = isPlaying)
-                    }
-                }
-            }
+            TrackRowArtwork(
+                artworkUrl = track.artworkUrl,
+                title = track.title,
+                isActive = isActive,
+                isPlaying = isPlaying
+            )
 
             Spacer(modifier = Modifier.width(RowArtworkGap))
 

@@ -64,6 +64,7 @@ import com.djlibandro.R
 import com.djlibandro.crash.CrashLogger
 import com.djlibandro.data.db.entity.SourceEntity
 import com.djlibandro.ui.components.EmptyState
+import com.djlibandro.ui.components.NavBar
 import com.djlibandro.ui.components.SegmentedControl
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.MusicRed
@@ -106,15 +107,9 @@ fun SourcesScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        // Top Header
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        NavBar(
+            title = stringResource(R.string.sources_title),
+            navigationIcon = {
                 IconButton(
                     onClick = onNavigateBack,
                     modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
@@ -125,19 +120,8 @@ fun SourcesScreen(
                         tint = TextPrimary
                     )
                 }
-
-                Text(
-                    text = stringResource(R.string.sources_title),
-                    color = TextPrimary,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
+            },
+            actions = {
                 IconButton(
                     onClick = onNavigateToSettings,
                     modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
@@ -145,44 +129,25 @@ fun SourcesScreen(
                     Icon(
                         imageVector = Icons.Outlined.Settings,
                         contentDescription = stringResource(R.string.action_settings),
-                        tint = TextPrimary
+                        tint = MusicRed
                     )
                 }
 
-                // Add source pill button
-                Box(
-                    modifier = Modifier
-                        .padding(end = 8.dp)
-                        .clip(RadiusPill)
-                        .background(MusicRed)
-                        .clickable(role = Role.Button) {
-                            viewModel.clearDialogState()
-                            showAddDialog = true
-                        }
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                        .sizeIn(minHeight = 36.dp),
-                    contentAlignment = Alignment.Center
+                IconButton(
+                    onClick = {
+                        viewModel.clearDialogState()
+                        showAddDialog = true
+                    },
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Add,
-                            contentDescription = null,
-                            tint = TextPrimary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.action_add),
-                            color = TextPrimary,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Outlined.Add,
+                        contentDescription = stringResource(R.string.action_add),
+                        tint = MusicRed
+                    )
                 }
             }
-        }
+        )
 
         Spacer(modifier = Modifier.height(8.dp))
 

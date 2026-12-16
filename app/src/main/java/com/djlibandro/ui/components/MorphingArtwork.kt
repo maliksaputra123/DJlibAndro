@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.djlibandro.ui.theme.ArtworkBackground
+import com.djlibandro.ui.theme.ArtworkBorder
+import com.djlibandro.ui.theme.PureBlack
 import kotlin.math.roundToInt
 
 const val ArtworkLargeRequestPx = 500
@@ -80,8 +82,8 @@ fun MorphingArtwork(
                 this.shadowElevation = s
                 shape = RoundedCornerShape(r)
                 clip = false
-                spotShadowColor = Color.Black.copy(alpha = 0.33f)
-                ambientShadowColor = Color.Black.copy(alpha = 0.33f)
+                spotShadowColor = PureBlack.copy(alpha = 0.33f)
+                ambientShadowColor = PureBlack.copy(alpha = 0.33f)
             }
             .graphicsLayer {
                 val r = radius().coerceAtLeast(0f)
@@ -95,7 +97,7 @@ fun MorphingArtwork(
                 val halfStroke = strokeWidth / 2f
                 if (size.width > strokeWidth && size.height > strokeWidth) {
                     drawRoundRect(
-                        color = Color.White.copy(alpha = 0.2f),
+                        color = ArtworkBorder,
                         topLeft = Offset(halfStroke, halfStroke),
                         size = Size(size.width - strokeWidth, size.height - strokeWidth),
                         cornerRadius = CornerRadius((r - halfStroke).coerceAtLeast(0f), (r - halfStroke).coerceAtLeast(0f)),

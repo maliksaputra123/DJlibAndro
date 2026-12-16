@@ -39,6 +39,12 @@ val LinkUnverified = Color(0xFF8E8E93)     // Question grey
 val LinkChecking = Color(0xFF0A84FF)       // Subtle blue
 val LinkCheckingMuted = Color(0xFF86868B)  // Muted grey checking label in track lists
 
-// Component surface tokens
+// Component surface & semantic tokens
 val SegmentedTrack = Color(0xFF1C1C1E)
+val SegmentedThumb = Color(0xFF636366)
 val EnergyCardSelectedBg = Color(0xFF2C1619)
+val ChevronMuted = Color(0xFF6E6E73)       // >= 4.1:1 contrast on BgBlack
+val PureWhite = Color(0xFFFFFFFF)
+val PureBlack = Color(0xFF000000)
+val OnAccent = Color(0xFFFFFFFF)
+val ArtworkOverlay = Color(0x66000000)     // 40% dark scrim over artwork for active/selected states

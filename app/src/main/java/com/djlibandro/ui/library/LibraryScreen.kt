@@ -28,9 +28,9 @@ import androidx.paging.compose.itemKey
 import com.djlibandro.ui.components.LocalListBottomInset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Sort
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -137,27 +137,27 @@ fun LibraryScreen(
                 title = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.tab_library),
                 titleAlpha = { if (isTracksEmpty) 0f else libraryTitleAlpha.value },
                 actions = {
-                    // Search Button (24dp MusicRed)
+                    // Search Button (24dp MusicRed, 48dp touch target)
                     IconButton(
                         onClick = {
                             isSearchExpanded = !isSearchExpanded
                             if (!isSearchExpanded) viewModel.setSearchQuery("")
                         },
-                        modifier = Modifier.size(44.dp)
+                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
                         Icon(
-                            imageVector = if (isSearchExpanded) Icons.Default.Close else Icons.Default.Search,
+                            imageVector = if (isSearchExpanded) Icons.Outlined.Close else Icons.Outlined.Search,
                             contentDescription = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.library_search_desc),
                             tint = MusicRed,
                             modifier = Modifier.size(24.dp)
                         )
                     }
 
-                    // Sort Order Button (24dp MusicRed)
+                    // Sort Order Button (24dp MusicRed, 48dp touch target)
                     Box {
                         IconButton(
                             onClick = { isSortMenuExpanded = true },
-                            modifier = Modifier.size(44.dp)
+                            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.Sort,
@@ -205,12 +205,12 @@ fun LibraryScreen(
                         placeholder = { Text(stringResource(R.string.library_search_tracks_placeholder), color = TextSecondary) },
                         singleLine = true,
                         leadingIcon = {
-                            Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary)
+                            Icon(Icons.Outlined.Search, contentDescription = null, tint = TextSecondary)
                         },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { viewModel.setSearchQuery("") }) {
-                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_clear), tint = TextSecondary)
+                                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_clear), tint = TextSecondary)
                                 }
                             }
                         },

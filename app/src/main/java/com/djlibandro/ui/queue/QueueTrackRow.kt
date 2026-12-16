@@ -62,10 +62,10 @@ import androidx.compose.ui.unit.sp
 import com.djlibandro.data.db.entity.LinkEntity
 import com.djlibandro.data.db.entity.TrackWithLinks
 import com.djlibandro.data.soundcloud.toThumbnailUrl
-import com.djlibandro.ui.components.ArtworkView
-import com.djlibandro.ui.components.AudioActivityIndicator
+import com.djlibandro.ui.components.ExpandableLinksCard
 import com.djlibandro.ui.components.LinkDisplayState
 import com.djlibandro.ui.components.LinkStatusInline
+import com.djlibandro.ui.components.TrackRowArtwork
 import com.djlibandro.ui.components.linkDisplayState
 import com.djlibandro.ui.theme.ActionPillGap
 import com.djlibandro.ui.theme.ActionPillWidth
@@ -152,23 +152,12 @@ fun QueueTrackRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Artwork thumbnail 48x48 radius 6 with AudioActivityIndicator when active
-            ArtworkView(
-                artworkUrl = track.artworkUrl?.toThumbnailUrl(),
-                size = RowArtworkSize,
-                cornerRadius = RowArtworkRadius,
-                contentDescription = track.title
-            ) {
-                if (isActive) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.4f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AudioActivityIndicator(isPlaying = isPlaying)
-                    }
-                }
-            }
+            TrackRowArtwork(
+                artworkUrl = track.artworkUrl,
+                title = track.title,
+                isActive = isActive,
+                isPlaying = isPlaying
+            )
 
             Spacer(modifier = Modifier.width(RowArtworkGap))
 
@@ -353,74 +342,15 @@ fun QueueTrackRow(
             }
         }
 
-        // Expandable mirror links dropdown
-        AnimatedVisibility(
-            visible = isExpanded,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(SurfaceDark)
-                    .padding(12.dp)
-            ) {
-                if (downloadLinks.isEmpty() && socialLinks.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.track_no_links),
-                        color = TextSecondary,
-                        fontSize = 13.sp,
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    )
-                }
-
-                // Download Links section
-                if (downloadLinks.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.track_download_mirrors_header),
-                        color = TextSecondary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
-                        modifier = Modifier.padding(bottom = 6.dp)
-                    )
-
-                    downloadLinks.forEach { link ->
-                        QueueLinkItem(
-                            link = link,
-                            onClick = { onDownloadLinkClick(link) }
-                        )
-                    }
-                }
-
-                // Social Links section (Other Links)
-                if (socialLinks.isNotEmpty()) {
-                    if (downloadLinks.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        HorizontalDivider(color = SurfaceRaised, thickness = 1.dp)
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-
-                    Text(
-                        text = stringResource(R.string.track_other_links_header),
-                        color = TextSecondary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
-                        modifier = Modifier.padding(bottom = 6.dp)
-                    )
-
-                    socialLinks.forEach { link ->
-                        QueueSocialItem(
-                            link = link,
-                            onClick = { onSocialLinkClick(link) }
-                        )
-                    }
-                }
-            }
-        }
+        // Expandable mirror links dropdown (shared with TrackRow)
+        ExpandableLinksCard(
+            expanded = isExpanded,
+            downloadLinks = downloadLinks,
+            socialLinks = socialLinks,
+            onDownloadLinkClick = onDownloadLinkClick,
+            onSocialLinkClick = onSocialLinkClick,
+            downloadLinksHeaderRes = R.string.track_download_mirrors_header
+        )
 
         HorizontalDivider(
             color = Hairline,
@@ -449,118 +379,6 @@ fun QueueTrackRow(
                     }
                 }
             }
-        )
-    }
-}
-
-@Composable
-private fun QueueLinkItem(
-    link: LinkEntity,
-    onClick: () -> Unit
-) {
-    val isDead = link.status == "dead"
-    val kindLabel = when (link.kind) {
-        "download_button" -> stringResource(R.string.links_kind_download_button)
-        "buy_link" -> stringResource(R.string.links_kind_buy_link)
-        else -> stringResource(R.string.links_kind_description)
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 6.dp)
-            .sizeIn(minHeight = 48.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = link.host,
-                color = if (isDead) StatusDeadColor else TextPrimary,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                textDecoration = if (isDead) TextDecoration.LineThrough else TextDecoration.None,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = kindLabel,
-                color = TextSecondary,
-                fontSize = 11.sp
-            )
-        }
-
-        Spacer(modifier = Modifier.width(8.dp))
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val nowMs = remember(link.id, link.checkedAt) { System.currentTimeMillis() }
-            val displayState = linkDisplayState(link.status, link.checkedAt, nowMs)
-            val (statusTextRes, statusColor) = when (displayState) {
-                LinkDisplayState.ALIVE -> Pair(R.string.links_alive, StatusAliveColor)
-                LinkDisplayState.DEAD -> Pair(R.string.links_dead, StatusDeadColor)
-                LinkDisplayState.CHECKING -> Pair(R.string.links_checking, StatusCheckingColor)
-                LinkDisplayState.UNVERIFIED -> {
-                    val resId = if (link.status == "blocked" || link.status == "error") {
-                        R.string.links_cant_verify
-                    } else {
-                        R.string.links_unverified
-                    }
-                    Pair(resId, StatusBlockedColor)
-                }
-            }
-
-            Text(
-                text = stringResource(statusTextRes),
-                color = statusColor,
-                fontSize = 12.sp,
-                fontWeight = if (displayState == LinkDisplayState.ALIVE) FontWeight.SemiBold else FontWeight.Normal,
-                textDecoration = if (isDead) TextDecoration.LineThrough else TextDecoration.None
-            )
-
-            Spacer(modifier = Modifier.width(6.dp))
-
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                contentDescription = stringResource(R.string.links_open_in_browser),
-                tint = if (isDead) StatusDeadColor else MusicRed,
-                modifier = Modifier.size(14.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun QueueSocialItem(
-    link: LinkEntity,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 6.dp)
-            .sizeIn(minHeight = 48.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = link.host,
-            color = TextPrimary,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-
-        Icon(
-            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-            contentDescription = stringResource(R.string.links_open_social),
-            tint = TextSecondary,
-            modifier = Modifier.size(13.dp)
         )
     }
 }

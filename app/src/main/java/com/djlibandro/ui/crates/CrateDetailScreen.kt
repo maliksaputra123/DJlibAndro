@@ -70,9 +70,9 @@ import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.HairlineThickness
 import com.djlibandro.ui.theme.HeaderPillHeight
 import com.djlibandro.ui.theme.MusicRed
-import com.djlibandro.ui.theme.RadiusArtworkMini
 import com.djlibandro.ui.theme.RadiusPill
 import com.djlibandro.ui.theme.RowArtworkGap
+import com.djlibandro.ui.theme.RowArtworkRadius
 import com.djlibandro.ui.theme.RowArtworkSize
 import com.djlibandro.ui.theme.RowHorizontalPadding
 import com.djlibandro.ui.theme.RowSubtitle
@@ -287,7 +287,8 @@ fun CrateDetailScreen(
                         ) {
                             ArtworkView(
                                 artworkUrl = track.artworkUrl,
-                                size = RowArtworkSize
+                                size = RowArtworkSize,
+                                cornerRadius = RowArtworkRadius
                             )
 
                             Spacer(modifier = Modifier.width(RowArtworkGap))

@@ -156,45 +156,13 @@ fun TrackRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Artwork thumbnail 48x48 radius 6 with check badge when selected, or AudioActivityIndicator when active
-            ArtworkView(
-                artworkUrl = track.artworkUrl?.toThumbnailUrl(),
-                size = RowArtworkSize,
-                cornerRadius = RowArtworkRadius,
-                contentDescription = track.title
-            ) {
-                if (isSelected) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.35f)),
-                        contentAlignment = Alignment.BottomEnd
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .padding(2.dp)
-                                .size(16.dp)
-                                .background(MusicRed, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Check,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(11.dp)
-                            )
-                        }
-                    }
-                } else if (isActive) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.4f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AudioActivityIndicator(isPlaying = isPlaying)
-                    }
-                }
-            }
+            TrackRowArtwork(
+                artworkUrl = track.artworkUrl,
+                title = track.title,
+                isActive = isActive,
+                isPlaying = isPlaying,
+                isSelected = isSelected
+            )
 
             Spacer(modifier = Modifier.width(RowArtworkGap))
 
@@ -259,204 +227,19 @@ fun TrackRow(
             }
         }
 
-        // Dropdown containing download links and social links
-        AnimatedVisibility(
-            visible = isExpanded,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(SurfaceDark)
-                    .padding(12.dp)
-            ) {
-                if (downloadLinks.isEmpty() && socialLinks.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.track_no_links),
-                        color = TextSecondary,
-                        fontSize = 13.sp,
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    )
-                }
-
-                // Download Links section
-                if (downloadLinks.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.track_download_links_header),
-                        color = TextSecondary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
-                        modifier = Modifier.padding(bottom = 6.dp)
-                    )
-
-                    downloadLinks.forEach { link ->
-                        DownloadLinkRow(link = link, onClick = { onDownloadLinkClick(link) })
-                    }
-                }
-
-                // Social Links section (Other Links)
-                if (socialLinks.isNotEmpty()) {
-                    if (downloadLinks.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        HorizontalDivider(color = SurfaceRaised, thickness = 1.dp)
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-
-                    Text(
-                        text = stringResource(R.string.track_other_links_header),
-                        color = TextSecondary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
-                        modifier = Modifier.padding(bottom = 6.dp)
-                    )
-
-                    socialLinks.forEach { link ->
-                        SocialLinkRow(link = link, onClick = { onSocialLinkClick(link) })
-                    }
-                }
-            }
-        }
+        // Dropdown containing download links and social links (shared with QueueTrackRow)
+        ExpandableLinksCard(
+            expanded = isExpanded,
+            downloadLinks = downloadLinks,
+            socialLinks = socialLinks,
+            onDownloadLinkClick = onDownloadLinkClick,
+            onSocialLinkClick = onSocialLinkClick
+        )
 
         HorizontalDivider(
             color = Hairline,
             thickness = HairlineThickness,
             modifier = Modifier.padding(start = 76.dp)
-        )
-    }
-}
-
-@Composable
-private fun DownloadLinkRow(
-    link: LinkEntity,
-    onClick: () -> Unit
-) {
-    val isDead = link.status == "dead"
-    val kindLabel = when (link.kind) {
-        "download_button" -> androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_kind_download_button)
-        "buy_link" -> androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_kind_buy_link)
-        else -> androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_kind_description)
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp)
-            .sizeIn(minHeight = 44.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = link.host,
-                color = if (isDead) StatusDeadColor else TextPrimary,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                textDecoration = if (isDead) TextDecoration.LineThrough else TextDecoration.None,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = kindLabel,
-                color = TextSecondary,
-                fontSize = 11.sp
-            )
-        }
-
-        Spacer(modifier = Modifier.width(8.dp))
-
-        // Status badge
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val nowMs = remember(link.id, link.checkedAt) { System.currentTimeMillis() }
-            val displayState = linkDisplayState(link.status, link.checkedAt, nowMs)
-            when (displayState) {
-                LinkDisplayState.ALIVE -> {
-                    Text(
-                        text = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_alive),
-                        color = StatusAliveColor,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-                LinkDisplayState.DEAD -> {
-                    Text(
-                        text = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_dead),
-                        color = StatusDeadColor,
-                        fontSize = 12.sp,
-                        textDecoration = TextDecoration.LineThrough
-                    )
-                }
-                LinkDisplayState.CHECKING -> {
-                    Text(
-                        text = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_checking),
-                        color = StatusCheckingColor,
-                        fontSize = 12.sp
-                    )
-                }
-                LinkDisplayState.UNVERIFIED -> {
-                    val label = androidx.compose.ui.res.stringResource(
-                        if (link.status == "blocked" || link.status == "error") {
-                            com.djlibandro.R.string.links_cant_verify
-                        } else {
-                            com.djlibandro.R.string.links_unverified
-                        }
-                    )
-                    Text(
-                        text = label,
-                        color = StatusBlockedColor,
-                        fontSize = 12.sp
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(6.dp))
-
-        Icon(
-            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-            contentDescription = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_open_in_browser),
-                tint = if (isDead) StatusDeadColor else MusicRed,
-                modifier = Modifier.size(14.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun SocialLinkRow(
-    link: LinkEntity,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 6.dp)
-            .sizeIn(minHeight = 40.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = link.host,
-            color = TextPrimary,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-
-        Icon(
-            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-            contentDescription = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.links_open_social),
-            tint = TextSecondary,
-            modifier = Modifier.size(13.dp)
         )
     }
 }

@@ -19,8 +19,8 @@ import com.djlibandro.ui.components.LocalListBottomInset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.AllInclusive
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -33,9 +33,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.ui.theme.ChevronMuted
 import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.MusicRed
-import com.djlibandro.ui.theme.StrokeGray
 import com.djlibandro.ui.theme.TextPrimary
 import com.djlibandro.ui.theme.TextSecondary
 import com.djlibandro.ui.theme.TextTertiary
@@ -193,12 +193,12 @@ private fun AccountRow(
             )
         }
 
-        // Chevron 14dp StrokeGray
+        // Chevron 16dp ChevronMuted (>= 4.1:1 contrast on BgBlack)
         Icon(
-            imageVector = Icons.Rounded.ChevronRight,
+            imageVector = Icons.Outlined.ChevronRight,
             contentDescription = null,
-            tint = StrokeGray,
-            modifier = Modifier.size(14.dp)
+            tint = ChevronMuted,
+            modifier = Modifier.size(16.dp)
         )
     }
 }
