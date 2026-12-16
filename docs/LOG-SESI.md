@@ -1480,3 +1480,23 @@ Dokumen ini merupakan arsip lengkap catatan sesi pengembangan aplikasi `djliband
 
 
 
+
+---
+
+### Sesi Penyempurnaan & Verifikasi Animasi Poco X8 Pro: 2026-12-16 (v1.6.4 Build 29, 120Hz, Desktop DJ Crate)
+
+- **Target Perangkat:** Poco X8 Pro (`2511FPC34G` / `klee`, serial `9XOJCIHAQGNBT8VW`, Android 16, `390x848 dp`, 120Hz). Samsung Galaxy J7 Prime resmi pensiun.
+- **Tahap 0-3 (Backup, Luruskan ke Poco, Audit & Perbaikan Bug):**
+  - Branch cadangan `backup/anim-v164-pra-verifikasi` (`27769c0`) dibuat sebelum pembersihan.
+  - Seluruh referensi target aktif di `ACUAN.md`, `PRD.md`, `CHANGELOG.md`, `docs/RISET-ANIMASI-UI.md`, dan `TrackListSkeleton.kt` diluruskan ke target Poco 120Hz (janky `< 1%`, missed vsync `0`, p95 `<= 11 ms`). Guardrail `animateContentSize()` di `LazyColumn` dan `LocalReducedMotion` tetap dipertahankan.
+  - Perbaikan bug hasil audit (`bb43803`): hapus rekomposisi per-frame di `TrackListSkeleton.kt`, `LinkStatusInline.kt`, dan `AudioActivityIndicator.kt` (baca `State.value` di dalam `graphicsLayer`/`Canvas`); lengkapi `LocalReducedMotion` di `ElasticSliders.kt`, `GradientField.kt`, `ExpandablePlayer.kt` (artwork/shadow), dan `SwipeSelectRow.kt`; refresh `reducedMotion` live saat `ON_RESUME` di `Navigation.kt`; tambah `maxLines = 1` + `Ellipsis` di counter `SelectionBar.kt` untuk font `2.0x`; scale centang `CrateDialogs.kt` `0.6f -> 1f`.
+  - Tahap 2C (pelonggaran Poco 120Hz): Malik memilih tidak mengubah opsi pelonggaran tambahan dan langsung menguji `v1.6.4` saat ini.
+- **Hasil Verifikasi di Poco X8 Pro (`com.djlibandro` v1.6.4 build 29):**
+  - **Unit Test:** Android `425/425` lulus (`61` suite, `0` gagal, termasuk `DjMotionTest.kt`); Desktop `63` tes lulus (`OK, skipped=1`, termasuk CSP & WebView2 hostile fixture).
+  - **120Hz `gfxinfo` Scroll Inbox All (`1.770` lagu) Sebelum vs Sesudah `animateItem`:**
+    - v1.6.3 (sebelum): `1.212` frame, `1` janky (`0.08%`), `0` missed vsync, p50 `7 ms`, p95 `11 ms`, p99 `12 ms`.
+    - v1.6.4 (sesudah): `1.200` frame, `1` janky (`0.08%`), `0` missed vsync, p50 `7 ms`, p95 `11 ms`, p99 `12 ms` (**0 regresi**).
+  - **Cold Start & Memori:** Cold start 3 run `[295, 263, 236]` ms -> median `263 ms` (jujur lebih lambat dari baseline v1.6.3 `212 ms` / `180 ms`); `meminfo` Total PSS `167.4 MB` pasca scroll 1.770 lagu; logcat `0` FATAL / `0` ANR / `0` StrictMode.
+  - **Aksesibilitas, Data & Setting:** Full Player A11y leak `0` (`[]`), Shuffle di `(117, 2059, 202, 2144)`, data utuh `1.770` lagu (`pukimakssss's Likes` `1.164`, `Zaveino's Likes` `697`) sebelum & sesudah `adb install -r`, setting Poco dikembalikan utuh (`font_scale=1.1`, `ui_night_mode=2`, `navigation_mode=0`, `force_fsg_nav_bar=0`, `animator_duration_scale=1.0`).
+  - **Build & Keamanan:** `assembleRelease` lulus (`djlibandro-v1.6.4-build29-release.apk`, `3.736.229` byte), `apksigner verify` Scheme v2 valid (SHA-256 `d355d295787a3b93f41e11bb5c62cc6442ae7db2daa81f42879b58b94c37d25a`), audit rahasia APK `0` temuan, `desktop/build.ps1` lulus (`DJCrate.exe`, `40.24 MB`).
+  - **Tertunda:** Instalasi `com.djlibandro.debug` untuk `connectedDebugAndroidTest` dan Monkey 15k terblokir `INSTALL_FAILED_USER_RESTRICTED` oleh HyperOS "Install via USB". GitHub Release `v1.6.4` belum dibuat menunggu persetujuan Malik.

@@ -441,5 +441,15 @@ File APK rilis **v1.5.0 (Build 21)** telah selesai dikompilasi, dioptimasi denga
   - Seluruh animasi berjalan di fase draw/layer/layout (`graphicsLayer`, `drawBehind`, `layout`), bebas `animateContentSize()` di dalam `LazyColumn` (guardrail dipertahankan karena mencegah loncatan scroll), dan bebas rekomposisi per frame.
   - `LocalReducedMotion` (diperbarui live saat `ON_RESUME`) dan `LocalHapticsEnabled` disediakan dari root `NavDisplay` di `Navigation.kt` agar layar sekunder dan `ExpandablePlayer` otomatis mematuhi preferensi sistem dan pengguna.
   - Desktop `DJ Crate` (`desktop/web/style.css`, `desktop/web/app.js`) memakai kelas CSS dan keyframes murni tanpa inline script/style sehingga tetap mematuhi CSP ketat di `desktop/web/index.html`, serta mendukung `@media (prefers-reduced-motion: reduce)`.
+- **Hasil Verifikasi Sesi (Poco X8 Pro `9XOJCIHAQGNBT8VW`, `com.djlibandro` v1.6.4 build 29):**
+  - **Unit Test Android:** `425/425` lulus (`61` suite, `0` gagal, `0` skip), termasuk 6 tes baru di `DjMotionTest.kt`.
+  - **Unit Test Desktop:** `63` tes lulus (`OK, skipped=1`), termasuk uji CSP & WebView2 hostile fixture.
+  - **120Hz `gfxinfo` Scroll Inbox All (`1.770` lagu) sebelum vs sesudah `animateItem`:**
+    - v1.6.3 (sebelum): `1.212` frame, `1` janky (`0,08%`), `0` missed vsync, p50 `7 ms`, p95 `11 ms`, p99 `12 ms`.
+    - v1.6.4 (sesudah): `1.200` frame, `1` janky (`0,08%`), `0` missed vsync, p50 `7 ms`, p95 `11 ms`, p99 `12 ms` (0 regresi).
+  - **Cold Start & Memori:** Cold start 3 run `[295, 263, 236]` ms -> median `263 ms` (vs baseline v1.6.3 `212 ms` / `180 ms`); `meminfo` Total PSS `167,4 MB` pasca scroll 1.770 lagu + cache artwork; logcat `0` FATAL / `0` ANR / `0` StrictMode.
+  - **Aksesibilitas & Data:** Full Player A11y leak `0` (`[]`), Shuffle terlihat di `(117, 2059, 202, 2144)`, data utuh `1.770` lagu (`All`) sebelum & sesudah `adb install -r`.
+  - **Build & Keamanan:** `assembleRelease` lulus (`3.736.229` byte), `apksigner verify` Scheme v2 valid (SHA-256 `d355d295...d25a`), audit rahasia APK `0` temuan, `desktop/build.ps1` lulus (`DJCrate.exe`, `40,24 MB`).
+  - **Tertunda (Butuh Izin USB HyperOS):** Instalasi `com.djlibandro.debug` untuk `connectedDebugAndroidTest` dan Monkey 15k terblokir `INSTALL_FAILED_USER_RESTRICTED` oleh prompt keamanan HyperOS "Install via USB". Setting Poco sudah dikembalikan ke nilai awal (`font_scale=1.1`, `ui_night_mode=2`, `navigation_mode=0`, `force_fsg_nav_bar=0`, `animator_duration_scale=1.0`).
 
 
