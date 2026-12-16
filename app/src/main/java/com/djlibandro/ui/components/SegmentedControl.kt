@@ -1,7 +1,6 @@
 package com.djlibandro.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.clickable
@@ -24,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.OnAccent
 import com.djlibandro.ui.theme.RadiusSm
 import com.djlibandro.ui.theme.RadiusXs
@@ -67,15 +67,14 @@ fun SegmentedControl(
             val reducedMotion = LocalReducedMotion.current
             items.forEachIndexed { index, title ->
                 val isSelected = index == selectedIndex
-                val animDur = motionDurationMs(140, reducedMotion)
                 val backgroundColor by animateColorAsState(
                     targetValue = if (isSelected) SegmentedThumbColor else Color.Transparent,
-                    animationSpec = tween(animDur),
+                    animationSpec = DjMotion.quickTween(DjMotion.ControlColorMs, reducedMotion),
                     label = "seg_bg_$index"
                 )
                 val textColor by animateColorAsState(
                     targetValue = if (isSelected) OnAccent else TextSecondary,
-                    animationSpec = tween(animDur),
+                    animationSpec = DjMotion.quickTween(DjMotion.ControlColorMs, reducedMotion),
                     label = "seg_txt_$index"
                 )
                 val fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium

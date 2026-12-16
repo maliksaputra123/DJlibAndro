@@ -42,7 +42,7 @@ fun AudioActivityIndicator(
     val reducedMotion = LocalReducedMotion.current
     val shouldAnimate = isPlaying && isResumed && !reducedMotion
 
-    val phase by if (shouldAnimate) {
+    val phaseState = if (shouldAnimate) {
         val infiniteTransition = rememberInfiniteTransition(label = "spectrum")
         infiniteTransition.animateFloat(
             initialValue = 0f,
@@ -62,6 +62,7 @@ fun AudioActivityIndicator(
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.size(width = 16.dp, height = 22.dp)) {
+            val phase = phaseState.value
             val totalWidth = size.width
             val totalHeight = size.height
             val barCount = 5

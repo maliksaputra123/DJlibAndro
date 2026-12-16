@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.R
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.HeaderPillHeight
 import com.djlibandro.ui.theme.RadiusPill
 import com.djlibandro.ui.theme.SurfaceRaised
@@ -38,10 +39,19 @@ fun BackToTopButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val reducedMotion = LocalReducedMotion.current
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn() + slideInVertically { it / 2 },
-        exit = fadeOut() + slideOutVertically { it / 2 },
+        enter = fadeIn(animationSpec = DjMotion.quickTween(DjMotion.TabSwitchMs, reducedMotion)) +
+            slideInVertically(
+                animationSpec = DjMotion.quickTween(DjMotion.ExpandCollapseMs, reducedMotion),
+                initialOffsetY = { it / 2 }
+            ),
+        exit = fadeOut(animationSpec = DjMotion.quickTween(DjMotion.RowStateMs, reducedMotion)) +
+            slideOutVertically(
+                animationSpec = DjMotion.quickTween(DjMotion.TabSwitchMs, reducedMotion),
+                targetOffsetY = { it / 2 }
+            ),
         modifier = modifier
     ) {
         Box(

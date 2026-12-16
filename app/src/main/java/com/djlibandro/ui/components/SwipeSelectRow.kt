@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.djlibandro.R
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.MusicRed
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -55,6 +56,8 @@ fun SwipeSelectRow(
     val currentOnSwipeSelect by rememberUpdatedState(onSwipeSelect)
     val haptic = LocalHapticFeedback.current
     val hapticsEnabled = LocalHapticsEnabled.current
+    val reducedMotion = LocalReducedMotion.current
+    val currentReducedMotion by rememberUpdatedState(reducedMotion)
     val actionLabel = stringResource(if (isSelected) R.string.action_deselect else R.string.action_select)
     val offsetX = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -83,16 +86,13 @@ fun SwipeSelectRow(
                         scope.launch {
                             offsetX.animateTo(
                                 targetValue = 0f,
-                                animationSpec = spring(
-                                    dampingRatio = Spring.DampingRatioNoBouncy,
-                                    stiffness = Spring.StiffnessMedium
-                                )
+                                animationSpec = DjMotion.pressSpring(currentReducedMotion)
                             )
                         }
                     },
                     onDragCancel = {
                         scope.launch {
-                            offsetX.animateTo(0f)
+                            offsetX.animateTo(0f, DjMotion.pressSpring(currentReducedMotion))
                         }
                     },
                     onHorizontalDrag = { change, dragAmount ->

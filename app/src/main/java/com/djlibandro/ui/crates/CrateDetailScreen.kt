@@ -47,7 +47,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -62,6 +64,7 @@ import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.data.db.entity.TrackWithLinks
 import com.djlibandro.ui.components.ArtworkView
 import com.djlibandro.ui.components.EmptyState
+import com.djlibandro.ui.components.LocalHapticsEnabled
 import com.djlibandro.ui.components.NavBar
 import com.djlibandro.ui.mytag.MyTagSheet
 import com.djlibandro.ui.mytag.TagSummaryRow
@@ -93,6 +96,8 @@ fun CrateDetailScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
     val coroutineScope = rememberCoroutineScope()
+    val hapticsEnabled = LocalHapticsEnabled.current
+    val haptic = LocalHapticFeedback.current
 
     var crateEntity by remember { mutableStateOf<DownloadCrateEntity?>(null) }
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
@@ -111,6 +116,9 @@ fun CrateDetailScreen(
             coroutineScope.launch {
                 val result = viewModel.exportCrate(context, uri, crateId)
                 if (result.isSuccess) {
+                    if (hapticsEnabled) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
                     val count = result.getOrDefault(0)
                     Toast.makeText(context, resources.getString(R.string.toast_exported_tracks, count), Toast.LENGTH_SHORT).show()
                 } else {

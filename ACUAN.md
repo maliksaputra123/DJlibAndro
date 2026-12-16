@@ -3,8 +3,8 @@
 ## 1. Ringkasan
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
-- **Target Perangkat:** Samsung Galaxy J7 Prime (Android 8.1.0 Oreo, API 27, Exynos 7870, RAM 3 GB).
-- **Status Saat Ini:** FIX 17 SELESAI (Rilis 1.5.0 build 21: Crate download sementara, tombol "Add to crate" di Queue, dialog pemilihan dan pembuatan crate baru, layar daftar dan detail Crate, ekspor berkas `.djcrate` JSON v1 via Storage Access Framework [SAF CreateDocument] tanpa izin baru, persistensi Room v5 MIGRATION_4_5 tabel `download_crates` dan `download_crate_tracks`, DjCrateExporter murni Kotlin, K2, K7, K9, I5-I9). VersionCode = 21, VersionName = "1.5.0" (Build 21). Database Room v5 non-destruktif (0 data loss, skema v5). APK rilis: `app/build/outputs/apk/release/djlibandro-v1.5.0-build21-release.apk` (Signed Scheme v2). Unit tests passing (333/333 tes lolos, 100%).
+- **Target Perangkat:** Poco X8 Pro (`2511FPC34G` / `klee`, serial `9XOJCIHAQGNBT8VW`, Android 16 / API 36, layar `390x848 dp`, `120 Hz`, RAM 12 GB). Samsung Galaxy J7 Prime sudah pensiun.
+- **Status Saat Ini:** Penyempurnaan & Verifikasi Animasi UI & Micro-Interaction (Rilis 1.6.4 build 29) khusus Poco X8 Pro 120Hz: target janky < 1%, missed vsync 0, p95 <= 11 ms. Sentralisasi token motion `DjMotion` di `Motion.kt`, penerapan `PlayerIconButton` di MiniPlayer & ExpandablePlayer, swipe horizontal Next/Previous pada MiniPlayer, Shuffle tint & dot animation, crossfade metadata player, transisi directional tab/drill-in Inbox/NavDisplay, animasi baris Queue/SelectionBar/LinkStatusInline/MyTagSheet/Crates, `Modifier.animateItem` + skeleton alpha-pulse 5 baris, haptik konsisten, serta micro-interaction Desktop `DJ Crate`. VersionCode = 29, VersionName = "1.6.4" (Build 29). Database Room v5 non-destruktif (tidak diubah).
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
@@ -16,7 +16,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 - **Parsing:** kotlinx.serialization (ringan, tanpa refleksi).
 - **Gambar:** Coil (thumbnail ukuran kecil 48-64dp via `-large` 100x100, full-screen player tajam via `-t500x500`, disk cache dibatasi 25 MB RGB_565).
 - **Audio Streaming:** Media3 (ExoPlayer + `media3-exoplayer-hls`) + MediaSession (mendukung progressive MP3 & HLS signed streams, kontrol layar kunci & notifikasi latar belakang).
-- **BPM & Key Analisis:** Ditiadakan sesuai permintaan Malik pada FIX 3 untuk performa ringan maksimal di Samsung J7 Prime. Fitur MyTag (GENRE, ENERGY, VOCAL, STATUS) diatur manual/wizard pertanyaan di HP tanpa membaca/menulis BPM atau key. Folder `native/essentia-lite/` telah dihapus bersih. Tampilan UI Library super bersih.
+- **BPM & Key Analisis:** Ditiadakan sesuai keputusan Malik pada FIX 3 (keputusan permanen). Fitur MyTag (GENRE, ENERGY, VOCAL, STATUS) diatur manual/wizard pertanyaan di HP tanpa membaca/menulis BPM atau key. Folder `native/essentia-lite/` telah dihapus bersih. Tampilan UI Library super bersih.
 - **Tipografi:** Default Platform Typography / `FontFamily.SansSerif`.
 - **Keystore & Keamanan:** Kredensial penandatanganan APK dimuat privat dari `keystore.properties` (gitignored).
 - **Backend:** Tanpa server (serverless, direct client-to-SoundCloud).
@@ -57,7 +57,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 ### 3.1 Aturan Mutlak Zero-Assumption & Workflow 5-Tahap (Minim Bug)
 1. **Prinsip Dilarang Keras Berasumsi & Bahasa Non-Teknis:** Dilarang keras menebak detail apa pun yang tidak tertulis di PRD/ACUAN.
 2. **Workflow 5-Tahap Wajib Per Fitur:** Pre-Flight Analysis, Clarification Gate, TDD & Clean Code, Self-Review Anti-Slop, Verification Before Completion.
-3. **Protokol Debugging Sistematis Perangkat:** Investigasi bug pada Samsung J7 Prime harus berbasis bukti logcat dan unit test reproduksi bug tanpa tebak-tebakan.
+3. **Protokol Debugging Sistematis Perangkat:** Investigasi bug pada Poco X8 Pro harus berbasis bukti logcat, `gfxinfo`, dan unit test reproduksi bug tanpa tebak-tebakan.
 4. **Aturan Distribusi & Penamaan APK Pengujian (Alur Kerja):** Setiap APK yang diberikan ke Malik untuk dites WAJIB punya versionCode lebih tinggi dari APK sebelumnya (dan versionName ikut naik), karena Android menolak memasang APK dengan versionCode sama atau lebih rendah di atas yang sudah terpasang. Nama file APK harus memuat versionName dan versionCode.
 
 ## 4. Peta kode
@@ -88,9 +88,11 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Header Pill Button | `app/src/main/java/com/djlibandro/ui/components/HeaderPill.kt` | Selesai & Teruji (FIX 5 P2) |
 | Back To Top Button | `app/src/main/java/com/djlibandro/ui/components/BackToTopButton.kt` | Selesai & Teruji (FIX 5 P4) |
 | Crate Chip Row Container | `app/src/main/java/com/djlibandro/ui/library/CrateChipRow.kt` | Selesai & Teruji (FIX 5 P5) |
-| Layout Dimens Tokens | `app/src/main/java/com/djlibandro/ui/theme/Dimens.kt` | Selesai & Teruji (FIX 5 P1-P6) |
-| Apple Music Design Tokens | `app/src/main/java/com/djlibandro/ui/theme/` | Selesai & Teruji (Color, Shape, Type, Dimens, Theme) |
-| Token & Component Tests | `app/src/test/java/com/djlibandro/ui/` | Selesai & Teruji (146 tests pass) |
+| Layout Dimens Tokens | `app/src/main/java/com/djlibandro/ui/theme/Dimens.kt` | Selesai & Teruji (FIX 5 P1-P6, alias token motion ke `DjMotion`) |
+| Motion Tokens | `app/src/main/java/com/djlibandro/ui/theme/Motion.kt` | Selesai & Teruji (`DjMotion` + dukungan `LocalReducedMotion`) |
+| Loading Skeleton | `app/src/main/java/com/djlibandro/ui/components/TrackListSkeleton.kt` | Selesai & Teruji (5 baris alpha-pulse di layer phase, tanpa per-frame recomposition) |
+| Apple Music Design Tokens | `app/src/main/java/com/djlibandro/ui/theme/` | Selesai & Teruji (Color, Shape, Type, Dimens, Motion, Theme) |
+| Token & Component Tests | `app/src/test/java/com/djlibandro/ui/` | Selesai & Teruji (termasuk `DjMotionTest.kt`, total 425 unit tests lulus) |
 | Floating Selection Bar | `app/src/main/java/com/djlibandro/ui/components/SelectionBar.kt` | Selesai & Teruji (FIX 15 P3) |
 | Swipe-to-Select Row Wrapper | `app/src/main/java/com/djlibandro/ui/components/SwipeSelectRow.kt` | Selesai & Teruji (FIX 15 P3) |
 | MyTag Rule Engine (Pure Kotlin) | `app/src/main/java/com/djlibandro/mytag/` | Selesai & Teruji (FIX 16 P2: GenreWizard, VocalWizard, TrackTags) |
@@ -107,7 +109,7 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Crate Name Length Limit | `app/src/main/java/com/djlibandro/ui/library/CrateName.kt` | Selesai & Teruji (FIX 10 P12c) |
 | ListStateStore (Hoisted State) | `app/src/main/java/com/djlibandro/ui/components/ListStateStore.kt` | Selesai & Teruji (FIX 7 P4) |
 | List Insets (Extended Lists) | `app/src/main/java/com/djlibandro/ui/components/ListInsets.kt` | Selesai & Teruji (FIX 8 P2) |
-| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.5.0-build21-release.apk` | Siap Sideload (Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.6.4-build29-release.apk` | Siap Sideload (Signed Scheme v2) |
 
 ## 5. Database
 Skema SQLite aktual (Room v5 — Migrasi non-destruktif `MIGRATION_4_5`):
@@ -431,4 +433,13 @@ File APK rilis **v1.5.0 (Build 21)** telah selesai dikompilasi, dioptimasi denga
     - Ketuk tombol **Export**: pemilih berkas SAF muncul dengan nama default `<nama-crate>_<timestamp>.djcrate`. Pilih lokasi (misal folder Download) dan simpan.
     - Setelah diekspor, crate dan lagu tetap ada di aplikasi.
     - Coba hapus 1 lagu dari crate via tombol tempat sampah; atau hapus seluruh crate melalui tombol Delete crate (lagu di Queue tidak terhapus).
+
+## 15. Peningkatan Animasi UI & Micro-Interaction (v1.6.4 build 29, Target Poco X8 Pro 120Hz)
+- **Target Performa Poco X8 Pro (`9XOJCIHAQGNBT8VW`, `390x848 dp`, 120Hz):** janky < 1%, missed vsync 0, p95 <= 11 ms.
+- **Keputusan Desain Motion:**
+  - Seluruh durasi, easing, dan spring dipusatkan di `app/src/main/java/com/djlibandro/ui/theme/Motion.kt` (`DjMotion`). Konstanta lama di `Dimens.kt` (`PlayerAnimMillis`, `PlayerSpringStiffness`, `PlayerSpringDampingRatio`) diarahkan ke `DjMotion` demi kompatibilitas mundur.
+  - Seluruh animasi berjalan di fase draw/layer/layout (`graphicsLayer`, `drawBehind`, `layout`), bebas `animateContentSize()` di dalam `LazyColumn` (guardrail dipertahankan karena mencegah loncatan scroll), dan bebas rekomposisi per frame.
+  - `LocalReducedMotion` (diperbarui live saat `ON_RESUME`) dan `LocalHapticsEnabled` disediakan dari root `NavDisplay` di `Navigation.kt` agar layar sekunder dan `ExpandablePlayer` otomatis mematuhi preferensi sistem dan pengguna.
+  - Desktop `DJ Crate` (`desktop/web/style.css`, `desktop/web/app.js`) memakai kelas CSS dan keyframes murni tanpa inline script/style sehingga tetap mematuhi CSP ketat di `desktop/web/index.html`, serta mendukung `@media (prefers-reduced-motion: reduce)`.
+
 

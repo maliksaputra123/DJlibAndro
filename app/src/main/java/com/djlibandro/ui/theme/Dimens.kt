@@ -14,7 +14,7 @@ val TabBarFadeHeight = 30.dp
 val TabBarRowHeight = 56.dp
 val MiniPlayerHeight = 48.dp
 val MiniPlayerGap = 6.dp
-const val PlayerAnimMillis = 300
+const val PlayerAnimMillis = DjMotion.GradientCrossfadeMs
 
 // FIX-6 Section 2 Tokens
 val NavBarHeight = 44.dp
@@ -30,6 +30,6 @@ val SegmentedRadius = 9.dp
 val TextButtonMinHeight = 44.dp
 val MiniArtworkSize = 36.dp
 val MiniArtworkRadius = 7.dp
-const val PlayerSpringStiffness = 438.65f
-const val PlayerSpringDampingRatio = 1f
+const val PlayerSpringStiffness = DjMotion.PlayerSpringStiffness
+const val PlayerSpringDampingRatio = DjMotion.PlayerSpringDampingRatio
 val PlayerDragCornerDp = 24.dp

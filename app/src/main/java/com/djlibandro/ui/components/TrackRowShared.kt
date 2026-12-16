@@ -4,6 +4,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,6 +43,7 @@ import com.djlibandro.R
 import com.djlibandro.data.db.entity.LinkEntity
 import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.ui.theme.ArtworkOverlay
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.LinkAlive
 import com.djlibandro.ui.theme.LinkCheckingMuted
 import com.djlibandro.ui.theme.LinkDead
@@ -68,13 +71,30 @@ fun TrackRowArtwork(
     isPlaying: Boolean,
     isSelected: Boolean = false
 ) {
+    val reducedMotion = LocalReducedMotion.current
     ArtworkView(
         artworkUrl = artworkUrl?.toThumbnailUrl(),
         size = RowArtworkSize,
         cornerRadius = RowArtworkRadius,
         contentDescription = title
     ) {
-        if (isSelected) {
+        if (isActive && !isSelected) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(ArtworkOverlay),
+                contentAlignment = Alignment.Center
+            ) {
+                AudioActivityIndicator(isPlaying = isPlaying)
+            }
+        }
+
+        AnimatedVisibility(
+            visible = isSelected,
+            enter = fadeIn(animationSpec = DjMotion.quickTween(DjMotion.RowStateMs, reducedMotion)),
+            exit = fadeOut(animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion)),
+            modifier = Modifier.fillMaxSize()
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -83,6 +103,16 @@ fun TrackRowArtwork(
             ) {
                 Box(
                     modifier = Modifier
+                        .animateEnterExit(
+                            enter = scaleIn(
+                                initialScale = 0.7f,
+                                animationSpec = DjMotion.bounceCheckSpring(reducedMotion)
+                            ),
+                            exit = scaleOut(
+                                targetScale = 0.7f,
+                                animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion)
+                            )
+                        )
                         .padding(3.dp)
                         .size(18.dp)
                         .background(MusicRed, CircleShape),
@@ -95,15 +125,6 @@ fun TrackRowArtwork(
                         modifier = Modifier.size(12.dp)
                     )
                 }
-            }
-        } else if (isActive) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(ArtworkOverlay),
-                contentAlignment = Alignment.Center
-            ) {
-                AudioActivityIndicator(isPlaying = isPlaying)
             }
         }
     }
@@ -123,10 +144,13 @@ fun ExpandableLinksCard(
     modifier: Modifier = Modifier,
     @androidx.annotation.StringRes downloadLinksHeaderRes: Int = R.string.track_download_links_header
 ) {
+    val reducedMotion = LocalReducedMotion.current
     AnimatedVisibility(
         visible = expanded,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
+        enter = fadeIn(animationSpec = DjMotion.quickTween(DjMotion.TabSwitchMs, reducedMotion)) +
+            expandVertically(animationSpec = DjMotion.quickTween(DjMotion.ExpandCollapseMs, reducedMotion)),
+        exit = fadeOut(animationSpec = DjMotion.quickTween(DjMotion.RowStateMs, reducedMotion)) +
+            shrinkVertically(animationSpec = DjMotion.quickTween(DjMotion.TabSwitchMs, reducedMotion)),
         modifier = modifier
     ) {
         Column(

@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.R
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.PlayerTranslucent
 import com.djlibandro.ui.theme.PureWhite
 import com.djlibandro.ui.theme.RadiusPill
@@ -66,9 +67,10 @@ fun ElasticPlaybackSlider(
     var isDragging by remember { mutableStateOf(false) }
     var dragFraction by remember { mutableFloatStateOf(0f) }
 
+    val reducedMotion = LocalReducedMotion.current
     val trackHeight by animateDpAsState(
         targetValue = if (isDragging) 17.dp else 7.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = DjMotion.listPlacementSpring(reducedMotion),
         label = "playbackTrackHeight"
     )
 
@@ -185,9 +187,10 @@ fun ElasticVolumeSlider(
     var isDragging by remember { mutableStateOf(false) }
     var dragFraction by remember { mutableFloatStateOf(0f) }
 
+    val reducedMotion = LocalReducedMotion.current
     val trackHeight by animateDpAsState(
         targetValue = if (isDragging) 17.dp else 7.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = DjMotion.listPlacementSpring(reducedMotion),
         label = "volumeTrackHeight"
     )
 

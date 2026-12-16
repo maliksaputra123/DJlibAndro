@@ -2,7 +2,7 @@
 
 > Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ.
 > Pemilik: Malik. Penggunaan pribadi, sideload APK, tidak dipublikasi.
-> Folder project: `D:\08_VIBECODE_PROJECT\djlibandro`
+> Folder project: `C:\08_VIBECODE_PROJECT\djlibandro`
 > Status dokumen: v1.2 (16 Okt 2026, ditambahkan aturan Zero-Assumption & Workflow 5-Tahap). Bahasa dokumen: Indonesia. Bahasa UI aplikasi: Inggris.
 
 ---
@@ -24,7 +24,7 @@ Kalau ada konflik antara PRD dan permintaan baru dari Malik di chat, permintaan 
 
 **Masalah.** Malik adalah DJ yang mencari track di SoundCloud. Likes-nya sudah ribuan dan terus bertambah. Untuk melihat likes, dia harus buka laptop, lalu SoundCloud sering lambat dan loading lagu setengah-setengah. Dia juga lupa mana yang sudah dia ambil dan mana yang belum.
 
-**Tujuan.** Satu aplikasi di HP (Samsung J7 Prime, Android 8.1.0) yang:
+**Tujuan.** Satu aplikasi di HP (Poco X8 Pro, Android 16, 120Hz) yang:
 
 - mengumpulkan likes dari beberapa profil SoundCloud ke satu daftar,
 - menunjukkan track mana yang punya link download yang benar-benar hidup,
@@ -37,7 +37,7 @@ Kalau ada konflik antara PRD dan permintaan baru dari Malik di chat, permintaan 
 - Malik bisa membuka Inbox di HP dan tahu dalam 1 menit track mana yang punya link download hidup.
 - Scan ulang hanya menambah track baru, tidak menggandakan.
 - Tidak ada link yang tampil kalau link itu tidak benar-benar ada di data SoundCloud.
-- UI terasa halus di J7 Prime (tidak patah-patah saat scroll daftar ribuan track).
+- UI terasa halus di Poco X8 Pro 120Hz (janky < 1%, missed vsync 0, p95 <= 11 ms saat scroll daftar ribuan track).
 
 ---
 
@@ -52,7 +52,7 @@ Kalau ada konflik antara PRD dan permintaan baru dari Malik di chat, permintaan 
 | Library | Crate/playlist (satu track boleh banyak crate, nama crate maks 40 karakter), search, sort, filter crate, hapus track (kembali ke Inbox dengan Undo). ~~BPM/Key~~ **[DIHAPUS di FIX 3/10]** |
 | Mini player | Di bawah layar (di atas tab bar), streaming dari SoundCloud untuk track Library dan preview track Inbox. Mengetuk membuka ExpandablePlayer layar penuh **[DIGANTI di FIX 4/5]** |
 | Add source | Tempel link profil, playlist, atau repost untuk ditambahkan sebagai sumber scan |
-| ~~BPM/key~~ | **[DIHAPUS di FIX 3 & FIX 10]**: Fitur analisis BPM/Key dihapus demi performa ringan di Samsung J7 Prime. Kolom database tetap ada tanpa migrasi (A4) |
+| ~~BPM/key~~ | **[DIHAPUS di FIX 3 & FIX 10]**: Fitur analisis BPM/Key dihapus secara permanen sesuai keputusan Malik. Kolom database tetap ada tanpa migrasi (A4) |
 
 ### 2.2 TIDAK termasuk (jangan dikerjakan, jangan ditawarkan)
 

@@ -1,5 +1,11 @@
 package com.djlibandro.ui.components
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -15,6 +21,8 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.R
 import com.djlibandro.data.db.entity.LinkEntity
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.LinkAlive
 import com.djlibandro.ui.theme.LinkChecking
 import com.djlibandro.ui.theme.LinkDead
@@ -90,9 +99,32 @@ fun LinkStatusInline(
     text: String? = null
 ) {
     val resources = LocalResources.current
+    val reducedMotion = LocalReducedMotion.current
     val statusColor = resolveLinkStatusColor(state)
     val label = text ?: resolveLinkStatusText(resources, state, count)
     val canOpen = count > 0 && onClick != null
+    val isChecking = state.equals("checking", ignoreCase = true) || state.equals("unchecked", ignoreCase = true)
+
+    val dotAlphaState: State<Float>? = if (isChecking && !reducedMotion) {
+        val infiniteTransition = rememberInfiniteTransition(label = "link_checking_pulse")
+        infiniteTransition.animateFloat(
+            initialValue = 0.35f,
+            targetValue = 1.0f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = DjMotion.CheckingPulseMs, easing = DjMotion.StandardEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "link_checking_alpha"
+        )
+    } else {
+        null
+    }
+
+    val chevronRotationState = animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        animationSpec = DjMotion.quickTween(DjMotion.ExpandCollapseMs, reducedMotion),
+        label = "link_chevron_rot"
+    )
 
     Box(
         modifier = modifier
@@ -107,10 +139,11 @@ fun LinkStatusInline(
         contentAlignment = Alignment.CenterStart
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // 6dp status dot
+            // 6dp status dot (pulses softly in draw/layer phase while checking, zero recomposition)
             Box(
                 modifier = Modifier
                     .size(6.dp)
+                    .graphicsLayer { alpha = dotAlphaState?.value ?: 1f }
                     .clip(CircleShape)
                     .background(statusColor)
             )
@@ -137,7 +170,7 @@ fun LinkStatusInline(
                     modifier = Modifier
                         .size(12.dp)
                         .graphicsLayer {
-                            rotationZ = if (isExpanded) 180f else 0f
+                            rotationZ = chevronRotationState.value
                         }
                 )
             }

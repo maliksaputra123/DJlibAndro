@@ -1,9 +1,23 @@
 package com.djlibandro.ui.mytag
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,7 +71,9 @@ import com.djlibandro.mytag.TrackTags
 import com.djlibandro.mytag.VocalWizard
 import com.djlibandro.mytag.rememberGenreWizard
 import com.djlibandro.mytag.rememberVocalWizard
+import com.djlibandro.ui.components.LocalReducedMotion
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.EnergyCardSelectedBg
 import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.HairlineThickness
@@ -109,6 +126,9 @@ enum class MyTagStep(@param:androidx.annotation.StringRes val titleRes: Int) {
     STATUS(R.string.mytag_step_status),
     SUMMARY(R.string.mytag_step_summary)
 }
+
+internal fun myTagStepProgress(step: MyTagStep): Float =
+    (step.ordinal + 1f) / MyTagStep.entries.size.toFloat()
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -191,6 +211,32 @@ fun MyTagSheet(
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
         ) {
+            val reducedMotion = LocalReducedMotion.current
+            val targetProgress = myTagStepProgress(currentStep)
+            val animatedProgress by animateFloatAsState(
+                targetValue = targetProgress,
+                animationSpec = DjMotion.decelTween(DjMotion.WizardStepMs, reducedMotion),
+                label = "mytag_progress"
+            )
+            // Thin 3dp wizard progress bar
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .clip(RadiusPill)
+                    .background(SurfaceRaised)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(animatedProgress.coerceIn(0f, 1f))
+                        .height(3.dp)
+                        .clip(RadiusPill)
+                        .background(MusicRed)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
             // Track Info Header
             Text(
                 text = title,
@@ -246,8 +292,26 @@ fun MyTagSheet(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Step Content
-            when (currentStep) {
+            // Step Content with directional slide transition (180 ms)
+            AnimatedContent(
+                targetState = currentStep,
+                transitionSpec = {
+                    if (reducedMotion) {
+                        fadeIn(snap()) togetherWith fadeOut(snap())
+                    } else {
+                        val forward = targetState.ordinal >= initialState.ordinal
+                        val enterOffset: (Int) -> Int = { if (forward) it / 4 else -it / 4 }
+                        val exitOffset: (Int) -> Int = { if (forward) -it / 6 else it / 6 }
+                        (slideInHorizontally(DjMotion.decelTween(DjMotion.WizardStepMs, false), enterOffset) +
+                            fadeIn(DjMotion.quickTween(DjMotion.WizardStepMs, false))) togetherWith
+                            (slideOutHorizontally(DjMotion.decelTween(DjMotion.WizardStepMs, false), exitOffset) +
+                                fadeOut(DjMotion.quickTween(DjMotion.RowStateMs, false)))
+                    }
+                },
+                label = "mytag_step_content"
+            ) { step ->
+            Column(modifier = Modifier.fillMaxWidth()) {
+            when (step) {
                 MyTagStep.GENRE -> {
                     val genreDone = selectedGenre != null || genreWizard.result != null
                     if (!genreDone && !genreOverrideMode) {
@@ -812,6 +876,8 @@ fun MyTagSheet(
                     }
                 }
             }
+            }
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
         }
@@ -873,19 +939,49 @@ private fun EnergyCard(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val borderColor = if (isSelected) MusicRed else StrokeGray
-    val bgColor = if (isSelected) EnergyCardSelectedBg else SurfaceRaised
+    val reducedMotion = LocalReducedMotion.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val borderColor by animateColorAsState(
+        targetValue = if (isSelected) MusicRed else StrokeGray,
+        animationSpec = DjMotion.quickTween(DjMotion.ControlColorMs, reducedMotion),
+        label = "energy_border"
+    )
+    val bgColor by animateColorAsState(
+        targetValue = if (isSelected) EnergyCardSelectedBg else SurfaceRaised,
+        animationSpec = DjMotion.quickTween(DjMotion.ControlColorMs, reducedMotion),
+        label = "energy_bg"
+    )
+    val titleColor by animateColorAsState(
+        targetValue = if (isSelected) MusicRed else TextPrimary,
+        animationSpec = DjMotion.quickTween(DjMotion.ControlColorMs, reducedMotion),
+        label = "energy_title"
+    )
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed && !reducedMotion) 0.98f else 1f,
+        animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion),
+        label = "energy_scale"
+    )
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
             .clip(RadiusSm)
             .background(bgColor)
             .border(
                 border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, borderColor),
                 shape = RadiusSm
             )
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(
+                role = Role.Button,
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick
+            )
             .padding(14.dp)
     ) {
         Row(
@@ -898,7 +994,7 @@ private fun EnergyCard(
                     text = option.level,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (isSelected) MusicRed else TextPrimary
+                    color = titleColor
                 )
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
@@ -908,7 +1004,13 @@ private fun EnergyCard(
                 )
             }
 
-            if (isSelected) {
+            AnimatedVisibility(
+                visible = isSelected,
+                enter = scaleIn(initialScale = 0.6f, animationSpec = DjMotion.bounceCheckSpring(reducedMotion)) +
+                    fadeIn(animationSpec = DjMotion.quickTween(DjMotion.RowStateMs, reducedMotion)),
+                exit = scaleOut(targetScale = 0.6f, animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion)) +
+                    fadeOut(animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion))
+            ) {
                 Icon(
                     imageVector = Icons.Outlined.Check,
                     contentDescription = stringResource(R.string.action_selected),
@@ -926,17 +1028,46 @@ private fun TagFilterChip(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val bg = if (isSelected) MusicRed else SurfaceRaised
-    val border = if (isSelected) MusicRed else StrokeGray
-    val textColor = if (isSelected) TextPrimary else TextSecondary
+    val reducedMotion = LocalReducedMotion.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val bg by animateColorAsState(
+        targetValue = if (isSelected) MusicRed else SurfaceRaised,
+        animationSpec = DjMotion.quickTween(DjMotion.ControlColorMs, reducedMotion),
+        label = "chip_bg"
+    )
+    val border by animateColorAsState(
+        targetValue = if (isSelected) MusicRed else StrokeGray,
+        animationSpec = DjMotion.quickTween(DjMotion.ControlColorMs, reducedMotion),
+        label = "chip_border"
+    )
+    val textColor by animateColorAsState(
+        targetValue = if (isSelected) TextPrimary else TextSecondary,
+        animationSpec = DjMotion.quickTween(DjMotion.ControlColorMs, reducedMotion),
+        label = "chip_text"
+    )
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed && !reducedMotion) 0.95f else 1f,
+        animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion),
+        label = "chip_scale"
+    )
 
     Box(
         modifier = Modifier
             .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
             .clip(RadiusPill)
             .background(bg)
             .border(BorderStroke(1.dp, border), RadiusPill)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(
+                role = Role.Button,
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick
+            )
             .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {

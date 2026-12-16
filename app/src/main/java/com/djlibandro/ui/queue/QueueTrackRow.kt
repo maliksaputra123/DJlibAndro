@@ -2,6 +2,8 @@
 package com.djlibandro.ui.queue
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -55,6 +57,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -67,12 +72,15 @@ import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.ui.components.ExpandableLinksCard
 import com.djlibandro.ui.components.LinkDisplayState
 import com.djlibandro.ui.components.LinkStatusInline
+import com.djlibandro.ui.components.LocalHapticsEnabled
+import com.djlibandro.ui.components.LocalReducedMotion
 import com.djlibandro.ui.components.TrackRowArtwork
 import com.djlibandro.ui.components.linkDisplayState
 import com.djlibandro.ui.theme.ActionPillGap
 import com.djlibandro.ui.theme.ActionPillWidth
 import com.djlibandro.ui.theme.ActiveRowTint
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.HairlineThickness
 import com.djlibandro.ui.theme.HeaderPillHeight
@@ -132,7 +140,15 @@ fun QueueTrackRow(
 
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val rowBg = if (isPressed) RowPressed else if (isActive) ActiveRowTint else Color.Transparent
+    val reducedMotion = LocalReducedMotion.current
+    val hapticsEnabled = LocalHapticsEnabled.current
+    val haptic = LocalHapticFeedback.current
+    val targetRowBg = if (isPressed) RowPressed else if (isActive) ActiveRowTint else Color.Transparent
+    val rowBg by animateColorAsState(
+        targetValue = targetRowBg,
+        animationSpec = DjMotion.quickTween(DjMotion.RowStateMs, reducedMotion),
+        label = "queue_row_bg"
+    )
 
     Column(
         modifier = modifier
@@ -243,13 +259,32 @@ fun QueueTrackRow(
             verticalArrangement = Arrangement.spacedBy(ActionPillGap)
         ) {
             // Done Button (moves to Library, SurfaceRaised, MusicRed, >= 48dp touch target)
+            val doneInteraction = remember { MutableInteractionSource() }
+            val isDonePressed by doneInteraction.collectIsPressedAsState()
+            val doneScale by animateFloatAsState(
+                targetValue = if (isDonePressed && !reducedMotion) 0.95f else 1f,
+                animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion),
+                label = "done_pill_scale"
+            )
             Box(
                 modifier = Modifier
                     .sizeIn(minWidth = ActionPillWidth, minHeight = 48.dp)
+                    .graphicsLayer {
+                        scaleX = doneScale
+                        scaleY = doneScale
+                    }
                     .clip(RadiusPill)
                     .background(SurfaceRaised)
-                    .clickable(role = Role.Button, enabled = !actionTriggered) {
+                    .clickable(
+                        role = Role.Button,
+                        enabled = !actionTriggered,
+                        interactionSource = doneInteraction,
+                        indication = null
+                    ) {
                         actionTriggered = true
+                        if (hapticsEnabled) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
                         onDoneClick()
                     }
                     .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -276,13 +311,32 @@ fun QueueTrackRow(
             }
 
             // Not Done Button (moves back to Inbox, SurfaceRaised, TextSecondary, >= 48dp touch target)
+            val notDoneInteraction = remember { MutableInteractionSource() }
+            val isNotDonePressed by notDoneInteraction.collectIsPressedAsState()
+            val notDoneScale by animateFloatAsState(
+                targetValue = if (isNotDonePressed && !reducedMotion) 0.95f else 1f,
+                animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion),
+                label = "not_done_pill_scale"
+            )
             Box(
                 modifier = Modifier
                     .sizeIn(minWidth = ActionPillWidth, minHeight = 48.dp)
+                    .graphicsLayer {
+                        scaleX = notDoneScale
+                        scaleY = notDoneScale
+                    }
                     .clip(RadiusPill)
                     .background(SurfaceRaised)
-                    .clickable(role = Role.Button, enabled = !actionTriggered) {
+                    .clickable(
+                        role = Role.Button,
+                        enabled = !actionTriggered,
+                        interactionSource = notDoneInteraction,
+                        indication = null
+                    ) {
                         actionTriggered = true
+                        if (hapticsEnabled) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
                         onNotDoneClick()
                     }
                     .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -310,12 +364,27 @@ fun QueueTrackRow(
 
             // Add to crate Button (>= 48dp touch target)
             if (onAddToCrateClick != null) {
+                val crateInteraction = remember { MutableInteractionSource() }
+                val isCratePressed by crateInteraction.collectIsPressedAsState()
+                val crateScale by animateFloatAsState(
+                    targetValue = if (isCratePressed && !reducedMotion) 0.95f else 1f,
+                    animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion),
+                    label = "crate_pill_scale"
+                )
                 Box(
                     modifier = Modifier
                         .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                        .graphicsLayer {
+                            scaleX = crateScale
+                            scaleY = crateScale
+                        }
                         .clip(RadiusPill)
                         .background(SurfaceRaised)
-                        .clickable(role = Role.Button) {
+                        .clickable(
+                            role = Role.Button,
+                            interactionSource = crateInteraction,
+                            indication = null
+                        ) {
                             onAddToCrateClick()
                         }
                         .padding(horizontal = 10.dp),

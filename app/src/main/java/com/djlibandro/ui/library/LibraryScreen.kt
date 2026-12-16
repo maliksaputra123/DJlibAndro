@@ -65,9 +65,12 @@ import com.djlibandro.data.db.entity.TrackEntity
 import com.djlibandro.ui.components.BackToTopButton
 import com.djlibandro.ui.components.EmptyState
 import com.djlibandro.ui.components.LargeTitle
+import com.djlibandro.ui.components.LocalReducedMotion
 import com.djlibandro.ui.components.NavBar
+import com.djlibandro.ui.components.TrackListSkeleton
 import com.djlibandro.ui.components.largeTitleCollapse
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.LargeTitleRowHeight
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.SurfaceDark
@@ -88,7 +91,9 @@ fun LibraryScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     val items = viewModel.pagedTracks.collectAsLazyPagingItems()
+    val isTracksInitialLoading = items.loadState.refresh is LoadState.Loading && items.itemCount == 0
     val isTracksEmpty = items.loadState.refresh is LoadState.NotLoading && items.itemCount == 0
+    val reducedMotion = LocalReducedMotion.current
     val crates by viewModel.crates.collectAsState()
     val crateTrackMap by viewModel.crateTrackMap.collectAsState()
     val crateTrackCounts by viewModel.crateTrackCounts.collectAsState()
@@ -228,7 +233,25 @@ fun LibraryScreen(
                 }
             }
 
-            if (isTracksEmpty) {
+            if (isTracksInitialLoading) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .weight(1f)
+                ) {
+                    LargeTitle(title = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.tab_library))
+                    searchBox()
+                    CrateChipRow(
+                        crates = crates,
+                        selectedCrateId = selectedCrateId,
+                        onSelectCrate = { viewModel.selectCrate(it) },
+                        onCreateCrateClick = { showCreateCrateDialog = true },
+                        onManageCratesClick = { showManageCratesDialog = true }
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    TrackListSkeleton(rowCount = 5)
+                }
+            } else if (isTracksEmpty) {
                 val hasFilter = searchQuery.isNotBlank() || selectedCrateId != null
                 Column(
                     modifier = Modifier
@@ -302,6 +325,11 @@ fun LibraryScreen(
                                 track = track,
                                 isPlaying = isPlaying,
                                 isActive = isCurrent,
+                                modifier = Modifier.animateItem(
+                                    fadeInSpec = DjMotion.quickTween(DjMotion.ListFadeInMs, reducedMotion),
+                                    fadeOutSpec = DjMotion.quickTween(DjMotion.ListFadeOutMs, reducedMotion),
+                                    placementSpec = DjMotion.listPlacementSpring(reducedMotion)
+                                ),
                                 onPlayClick = { viewModel.playPreview(track) },
                                 onAddToCrateClick = { trackForCrates = track },
                                 onDeleteFromLibraryClick = {

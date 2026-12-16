@@ -4,6 +4,27 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
+## [1.6.4] (versionCode 29) - 2026-12-16 (Peningkatan Animasi UI & Micro-Interaction)
+
+### Ditambahkan
+- **Sentralisasi Token Motion (`Motion.kt`):** Objek `DjMotion` sebagai pusat durasi, easing (`StandardEasing`, `AppleDecelEasing`), dan spring preset (`pressSpring`, `bounceCheckSpring`, `listPlacementSpring`) yang otomatis kolaps ke `snap()` saat `LocalReducedMotion` aktif.
+- **Interaksi Player & Navigasi:**
+  - Penerapan `PlayerIconButton` (dengan dukungan `LocalReducedMotion` dan `graphicsLayer`) pada Play/Pause dan Next di `MiniPlayer.kt` serta Shuffle, Previous, Play/Pause, Next, dan Download di `ExpandablePlayer.kt`.
+  - Gestur geser horizontal pada kapsul `MiniPlayer` (kiri = Next, kanan = Previous, max `72.dp`, ambang commit `44.dp`, haptik `TextHandleMove`, spring balik `NoBouncy`).
+  - Animasi tint `animateColorAsState` dan dot `4.dp` scale+fade pada tombol Shuffle, serta crossfade metadata judul/artis (`150 ms`) saat track berganti di `ExpandablePlayer.kt`.
+  - Animasi tint warna (`140 ms`) dan press scale bounce (`0.88f -> 1.0f`) pada `AppBottomBar.kt`.
+  - Transisi directional `AnimatedContent` (`200 ms`) saat drill-in/keluar akun di `InboxScreen.kt`, serta `transitionSpec` dan `popTransitionSpec` slide+fade (`220 ms`) pada `NavDisplay` di `Navigation.kt`.
+- **Daftar, Triage, Seleksi, Link Dropdown, MyTag & Skeleton:**
+  - `QueueTrackRow.kt`: animasi background baris (`120 ms`), press scale (`0.95f`) pada pil `Done`, `Not done`, dan `Add to crate`, plus haptik ringan pada `Done` dan `Not done`.
+  - `LinkStatusInline.kt` & `TrackRowShared.kt`: rotasi chevron `0 <-> 180` (`180 ms`), pulse alpha ringan (`0.35 <-> 1.0`) pada dot `6.dp` status `Checking`, dan `ExpandableLinksCard` memakai token `DjMotion.ExpandCollapseMs`.
+  - `SelectionBar.kt` & `TrackRowShared.kt`: counter `"N selected"` directional vertical slide, animasi alpha+scale (`0.96f`) pada `Clear`/`Move to Queue`, serta pop centang seleksi (`scale 0.7f -> 1f`).
+  - `MyTagSheet.kt`: transisi langkah directional (`180 ms`), progress bar tipis `3.dp` di bagian atas sheet, serta animasi warna dan micro-scale pada `EnergyCard` dan `TagFilterChip`.
+  - `CrateChipRow.kt`, `CrateDialogs.kt`, dan `CrateDetailScreen.kt`: animasi warna chip aktif, scale centang crate (`bounceCheckSpring`), dan haptik konsisten (`LocalHapticsEnabled`) pada aksi kurasi, `Export .djcrate`, dan ambang drag-dismiss `ExpandablePlayer`.
+  - `TrackListSkeleton.kt` & `Modifier.animateItem`: skeleton awal 5 baris dengan alpha-pulse sederhana (`0.25 <-> 0.55`, draw/layer phase tanpa rekomposisi per frame) serta `Modifier.animateItem` ringan pada `InboxScreen`, `QueueScreen`, dan `LibraryScreen`.
+- **Micro-Interaction Desktop `DJ Crate` (`desktop/web/style.css`, `desktop/web/app.js`):** Feedback `✓ Copied` (`#30D158`, pulse `180 ms`), transisi `#progress-fill` (`240 ms`), highlight baris aktif saat `Open All`, animasi `@keyframes checkPop` pada `✓`, efek `:active` (`scale(0.97)`), transisi masuk `.crate-content`, dan dukungan `@media (prefers-reduced-motion: reduce)` tanpa melanggar CSP.
+
+---
+
 ## [1.6.0-rc] (versionCode 24) - 2026-11-11 (Pengerasan Siklus 4)
 
 ### Diperbaiki & Diperkeras

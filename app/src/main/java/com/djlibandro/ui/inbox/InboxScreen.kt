@@ -3,13 +3,18 @@ package com.djlibandro.ui.inbox
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -83,14 +88,17 @@ import com.djlibandro.ui.components.AppTextButton
 import com.djlibandro.ui.components.BackToTopButton
 import com.djlibandro.ui.components.EmptyState
 import com.djlibandro.ui.components.LocalRecompositionObserver
+import com.djlibandro.ui.components.LocalReducedMotion
 import com.djlibandro.ui.components.NavBar
 import com.djlibandro.ui.components.SegmentedControl
 import com.djlibandro.ui.components.SelectionBar
 import com.djlibandro.ui.components.SwipeSelectRow
+import com.djlibandro.ui.components.TrackListSkeleton
 import com.djlibandro.ui.components.TrackRow
 import com.djlibandro.ui.components.largeTitleCollapse
 import com.djlibandro.ui.components.scrollDeltaToReveal
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.LargeTitleRowHeight
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.NavButton
@@ -132,7 +140,9 @@ fun InboxScreen(
             .distinctUntilChanged()
     }.collectAsState(initial = null to false)
     val items = viewModel.pagedTracks.collectAsLazyPagingItems()
+    val isTracksInitialLoading = items.loadState.refresh is LoadState.Loading && items.itemCount == 0
     val isTracksEmpty = items.loadState.refresh is LoadState.NotLoading && items.itemCount == 0
+    val reducedMotion = LocalReducedMotion.current
     val accounts by viewModel.accounts.collectAsState()
     val totalInboxCount by viewModel.totalInboxCount.collectAsState()
     val selectedIdsState = viewModel.selectedIds.collectAsState()
@@ -233,7 +243,13 @@ fun InboxScreen(
             }
 
             // Scan progress banner if scanning
-            AnimatedVisibility(visible = scanProgress.isScanning) {
+            AnimatedVisibility(
+                visible = scanProgress.isScanning,
+                enter = fadeIn(DjMotion.quickTween(DjMotion.TabSwitchMs, reducedMotion)) +
+                    expandVertically(DjMotion.quickTween(DjMotion.ExpandCollapseMs, reducedMotion)),
+                exit = fadeOut(DjMotion.quickTween(DjMotion.RowStateMs, reducedMotion)) +
+                    shrinkVertically(DjMotion.quickTween(DjMotion.TabSwitchMs, reducedMotion))
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -261,7 +277,30 @@ fun InboxScreen(
                 }
             }
 
-            if (currentAccount == null) {
+            AnimatedContent(
+                targetState = currentAccount,
+                contentKey = { it?.scId ?: -1L },
+                transitionSpec = {
+                    if (reducedMotion) {
+                        fadeIn(snap()) togetherWith fadeOut(snap())
+                    } else if (targetState != null && initialState == null) {
+                        // Drilling into an account: enter from right, exit slightly left
+                        (slideInHorizontally(DjMotion.decelTween(DjMotion.DrillInMs, false)) { it / 4 } +
+                            fadeIn(DjMotion.quickTween(DjMotion.DrillInMs, false))) togetherWith
+                            (slideOutHorizontally(DjMotion.decelTween(DjMotion.DrillInMs, false)) { -it / 6 } +
+                                fadeOut(DjMotion.quickTween(DjMotion.TabSwitchMs, false)))
+                    } else {
+                        // Returning to accounts list: enter from left, exit to right
+                        (slideInHorizontally(DjMotion.decelTween(DjMotion.DrillInMs, false)) { -it / 6 } +
+                            fadeIn(DjMotion.quickTween(DjMotion.DrillInMs, false))) togetherWith
+                            (slideOutHorizontally(DjMotion.decelTween(DjMotion.DrillInMs, false)) { it / 4 } +
+                                fadeOut(DjMotion.quickTween(DjMotion.TabSwitchMs, false)))
+                    }
+                },
+                label = "inbox_drill_in",
+                modifier = Modifier.weight(1f)
+            ) { activeAccount ->
+            if (activeAccount == null) {
                 // View 1: Accounts list
                 InboxAccountsView(
                     totalInboxCount = totalInboxCount,
@@ -275,17 +314,18 @@ fun InboxScreen(
                         viewModel.selectAccount(account)
                     },
                     listState = accountsListState,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxSize()
                 )
             } else {
                 // View 2: Drilled-in Account / All tracks list
+                Column(modifier = Modifier.fillMaxSize()) {
 
                 // Source kind segmented control if account has multiple kinds (e.g. Likes, Reposts, Uploads)
-                if (currentAccount.kinds.size > 1) {
+                if (activeAccount.kinds.size > 1) {
                     val allKindLabel = stringResource(R.string.chip_all)
-                    val kindLabels = listOf(allKindLabel) + currentAccount.kinds.map { it.replaceFirstChar { c -> c.uppercase() } }
+                    val kindLabels = listOf(allKindLabel) + activeAccount.kinds.map { it.replaceFirstChar { c -> c.uppercase() } }
                     val currentKindIndex = if (selectedKind == null) 0 else {
-                        val idx = currentAccount.kinds.indexOf(selectedKind)
+                        val idx = activeAccount.kinds.indexOf(selectedKind)
                         if (idx >= 0) idx + 1 else 0
                     }
 
@@ -296,7 +336,7 @@ fun InboxScreen(
                             if (index == 0) {
                                 viewModel.setSelectedKind(null)
                             } else {
-                                viewModel.setSelectedKind(currentAccount.kinds[index - 1])
+                                viewModel.setSelectedKind(activeAccount.kinds[index - 1])
                             }
                         },
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
@@ -318,7 +358,7 @@ fun InboxScreen(
                     )
 
                     // Date button (only shown for non-playlist sources per PRD/spec)
-                    if (!currentAccount.isPlaylist) {
+                    if (!activeAccount.isPlaylist) {
                         Spacer(modifier = Modifier.width(8.dp))
                         val isDateFiltered = dateFilter !is DateFilter.All
                         AppTextButton(
@@ -394,8 +434,13 @@ fun InboxScreen(
                     }
                 }
 
-                // Tracks list or empty state
-                if (isTracksEmpty) {
+                // Tracks list, initial skeleton, or empty state
+                if (isTracksInitialLoading) {
+                    TrackListSkeleton(
+                        rowCount = 5,
+                        modifier = Modifier.weight(1f)
+                    )
+                } else if (isTracksEmpty) {
                     val isDateActive = dateFilter !is DateFilter.All
                     EmptyState(
                         title = stringResource(
@@ -470,7 +515,12 @@ fun InboxScreen(
                                             if (!viewModel.toggleSelection(trackId, hasDownloadLink)) {
                                                 android.widget.Toast.makeText(context, resources.getString(R.string.toast_no_download_link), android.widget.Toast.LENGTH_SHORT).show()
                                             }
-                                        }
+                                        },
+                                        modifier = Modifier.animateItem(
+                                            fadeInSpec = DjMotion.quickTween(DjMotion.ListFadeInMs, reducedMotion),
+                                            fadeOutSpec = DjMotion.quickTween(DjMotion.ListFadeOutMs, reducedMotion),
+                                            placementSpec = DjMotion.listPlacementSpring(reducedMotion)
+                                        )
                                     ) {
                                         TrackRow(
                                             trackWithLinks = trackWithLinks,
@@ -548,6 +598,8 @@ fun InboxScreen(
                         )
                     }
                 }
+                }
+            }
             }
         }
     }
@@ -592,6 +644,7 @@ private fun InboxBottomOverlays(
     modifier: Modifier = Modifier
 ) {
     val resources = LocalResources.current
+    val reducedMotion = LocalReducedMotion.current
     val selectedCount by remember(selectedIdsState) {
         derivedStateOf { selectedIdsState.value.size }
     }
@@ -614,17 +667,17 @@ private fun InboxBottomOverlays(
             }
         )
 
-        androidx.compose.animation.AnimatedVisibility(
+        AnimatedVisibility(
             visible = hasSelection,
-            enter = fadeIn(animationSpec = tween(150, easing = FastOutSlowInEasing)) +
+            enter = fadeIn(animationSpec = DjMotion.quickTween(DjMotion.TabSwitchMs, reducedMotion)) +
                     slideInVertically(
                         initialOffsetY = { it },
-                        animationSpec = tween(200, easing = FastOutSlowInEasing)
+                        animationSpec = DjMotion.quickTween(DjMotion.DrillInMs, reducedMotion)
                     ),
-            exit = fadeOut(animationSpec = tween(150, easing = FastOutSlowInEasing)) +
+            exit = fadeOut(animationSpec = DjMotion.quickTween(DjMotion.TabSwitchMs, reducedMotion)) +
                     slideOutVertically(
                         targetOffsetY = { it },
-                        animationSpec = tween(200, easing = FastOutSlowInEasing)
+                        animationSpec = DjMotion.quickTween(DjMotion.DrillInMs, reducedMotion)
                     )
         ) {
             SelectionBar(

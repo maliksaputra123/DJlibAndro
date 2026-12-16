@@ -70,10 +70,13 @@ import com.djlibandro.ui.crates.CreateCrateAndAddDialog
 import com.djlibandro.ui.components.BackToTopButton
 import com.djlibandro.ui.components.EmptyState
 import com.djlibandro.ui.components.LargeTitle
+import com.djlibandro.ui.components.LocalReducedMotion
 import com.djlibandro.ui.components.NavBar
+import com.djlibandro.ui.components.TrackListSkeleton
 import com.djlibandro.ui.components.largeTitleCollapse
 import com.djlibandro.ui.components.scrollDeltaToReveal
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.LargeTitleRowHeight
 import com.djlibandro.ui.theme.TextPrimary
 import kotlinx.coroutines.Job
@@ -95,7 +98,9 @@ fun QueueScreen(
     var revealJob by remember { mutableStateOf<Job?>(null) }
 
     val items = viewModel.pagedTracks.collectAsLazyPagingItems()
+    val isTracksInitialLoading = items.loadState.refresh is LoadState.Loading && items.itemCount == 0
     val isTracksEmpty = items.loadState.refresh is LoadState.NotLoading && items.itemCount == 0
+    val reducedMotion = LocalReducedMotion.current
     val playbackStatus by remember(viewModel) {
         viewModel.playerState
             .map { it.currentTrack?.id to it.isPlaying }
@@ -139,7 +144,16 @@ fun QueueScreen(
                 }
             )
 
-            if (isTracksEmpty) {
+            if (isTracksInitialLoading) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .weight(1f)
+                ) {
+                    LargeTitle(title = stringResource(R.string.tab_queue))
+                    TrackListSkeleton(rowCount = 5)
+                }
+            } else if (isTracksEmpty) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -224,6 +238,11 @@ fun QueueScreen(
                                 trackWithLinks = trackWithLinks,
                                 isPlaying = isPlaying,
                                 isActive = isCurrent,
+                                modifier = Modifier.animateItem(
+                                    fadeInSpec = DjMotion.quickTween(DjMotion.ListFadeInMs, reducedMotion),
+                                    fadeOutSpec = DjMotion.quickTween(DjMotion.ListFadeOutMs, reducedMotion),
+                                    placementSpec = DjMotion.listPlacementSpring(reducedMotion)
+                                ),
                                 onPlayPreviewClick = { viewModel.playPreview(track) },
                                 onDoneClick = {
                                     val trackId = track.id

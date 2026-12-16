@@ -1,5 +1,6 @@
 package com.djlibandro.ui.library
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -47,7 +49,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.R
 import com.djlibandro.data.db.entity.CrateEntity
+import com.djlibandro.ui.components.LocalReducedMotion
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.RadiusItem
 import com.djlibandro.ui.theme.RadiusMd
@@ -429,6 +433,12 @@ fun AddToCrateDialog(
                     ) {
                         items(items = crates, key = { it.id }) { crate ->
                             val isAssigned = assignedCrateIds.contains(crate.id)
+                            val reducedMotion = LocalReducedMotion.current
+                            val checkScale by animateFloatAsState(
+                                targetValue = if (isAssigned) 1f else 0.6f,
+                                animationSpec = DjMotion.bounceCheckSpring(reducedMotion),
+                                label = "crate_check_${crate.id}"
+                            )
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -445,7 +455,11 @@ fun AddToCrateDialog(
                                         checkedColor = MusicRed,
                                         checkmarkColor = BgBlack,
                                         uncheckedColor = TextSecondary
-                                    )
+                                    ),
+                                    modifier = Modifier.graphicsLayer {
+                                        scaleX = checkScale
+                                        scaleY = checkScale
+                                    }
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(

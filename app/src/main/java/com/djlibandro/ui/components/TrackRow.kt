@@ -1,7 +1,6 @@
 package com.djlibandro.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -66,6 +65,7 @@ import com.djlibandro.data.db.entity.LinkEntity
 import com.djlibandro.data.db.entity.TrackWithLinks
 import com.djlibandro.ui.theme.ActiveRowTint
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.HairlineThickness
 import com.djlibandro.ui.theme.LinkAlive
@@ -127,7 +127,7 @@ fun TrackRow(
     val targetRowBg = if (isPressed) RowPressed else if (isSelected) SurfaceRaised else if (isActive) ActiveRowTint else Color.Transparent
     val rowBg by animateColorAsState(
         targetValue = targetRowBg,
-        animationSpec = tween(motionDurationMs(120, reducedMotion)),
+        animationSpec = DjMotion.quickTween(DjMotion.RowStateMs, reducedMotion),
         label = "track_row_bg"
     )
 

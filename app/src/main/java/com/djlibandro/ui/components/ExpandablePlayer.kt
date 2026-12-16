@@ -7,13 +7,21 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -80,12 +88,14 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp as colorLerp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.djlibandro.R
@@ -101,6 +111,7 @@ import androidx.core.content.ContextCompat
 import com.djlibandro.data.soundcloud.toLargeArtworkUrl
 import com.djlibandro.data.soundcloud.toThumbnailUrl
 import com.djlibandro.player.PlayerState
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.LinkAlive
 import com.djlibandro.ui.theme.LinkUnverified
 import com.djlibandro.ui.theme.MusicRed
@@ -196,16 +207,20 @@ fun ExpandablePlayer(
         }
     }
 
+    val reducedMotion = LocalReducedMotion.current
+    val hapticsEnabled = LocalHapticsEnabled.current
+    val haptic = LocalHapticFeedback.current
+
     // Artwork inset & shadow elevation: depends only on isPlaying (without isOpen)
     val isPlaying = playerState.isPlaying
     val artworkInset by animateDpAsState(
         targetValue = if (!isPlaying) 48.dp else 0.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        animationSpec = if (reducedMotion) snap() else spring(stiffness = Spring.StiffnessLow),
         label = "artworkInset"
     )
     val shadowElevation by animateDpAsState(
         targetValue = if (!isPlaying) 3.dp else 10.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        animationSpec = if (reducedMotion) snap() else spring(stiffness = Spring.StiffnessLow),
         label = "shadowElevation"
     )
 
@@ -248,18 +263,23 @@ fun ExpandablePlayer(
     BackHandler(enabled = isOpen) {
         coroutineScope.launch {
             isOpen = false
-            if (dragY.floatValue != 0f) {
-                launch {
-                    animate(
-                        initialValue = dragY.floatValue,
-                        targetValue = 0f,
-                        animationSpec = playerSpring()
-                    ) { v, _ ->
-                        dragY.floatValue = v
+            if (reducedMotion) {
+                dragY.floatValue = 0f
+                progress.snapTo(0f)
+            } else {
+                if (dragY.floatValue != 0f) {
+                    launch {
+                        animate(
+                            initialValue = dragY.floatValue,
+                            targetValue = 0f,
+                            animationSpec = playerSpring()
+                        ) { v, _ ->
+                            dragY.floatValue = v
+                        }
                     }
                 }
+                progress.animateTo(0f, playerSpring())
             }
-            progress.animateTo(0f, playerSpring())
         }
     }
 
@@ -278,7 +298,6 @@ fun ExpandablePlayer(
     val isGradientExpanded by remember {
         derivedStateOf { isSettled }
     }
-    val reducedMotion = LocalReducedMotion.current
     val isDragEnabled by remember {
         derivedStateOf { isOpen && progress.value >= 0.99f }
     }
@@ -300,11 +319,13 @@ fun ExpandablePlayer(
             .fillMaxSize()
             .then(
                 if (isDragEnabled) {
-                    Modifier.pointerInput(Unit) {
+                    Modifier.pointerInput(hapticsEnabled) {
                         val velocityTracker = VelocityTracker()
                         val hPx = size.height.toFloat()
+                        var crossedDismissThreshold = false
                         detectVerticalDragGestures(
                             onDragStart = {
+                                crossedDismissThreshold = false
                                 dragAnimJob?.cancel()
                                 coroutineScope.launch {
                                     progress.stop()
@@ -315,6 +336,15 @@ fun ExpandablePlayer(
                                 change.consume()
                                 dragY.floatValue = (dragY.floatValue + dragAmount).coerceAtLeast(0f)
                                 velocityTracker.addPosition(change.uptimeMillis, change.position)
+                                val pastThreshold = shouldDismissPlayer(dragY.floatValue, 0f, hPx)
+                                if (pastThreshold && !crossedDismissThreshold) {
+                                    crossedDismissThreshold = true
+                                    if (hapticsEnabled) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                } else if (!pastThreshold && crossedDismissThreshold) {
+                                    crossedDismissThreshold = false
+                                }
                             },
                             onDragEnd = {
                                 val vY = velocityTracker.calculateVelocity().y
@@ -507,18 +537,23 @@ fun ExpandablePlayer(
                         onCollapse = {
                             coroutineScope.launch {
                                 isOpen = false
-                                if (dragY.floatValue != 0f) {
-                                    launch {
-                                        animate(
-                                            initialValue = dragY.floatValue,
-                                            targetValue = 0f,
-                                            animationSpec = playerSpring()
-                                        ) { v, _ ->
-                                            dragY.floatValue = v
+                                if (reducedMotion) {
+                                    dragY.floatValue = 0f
+                                    progress.snapTo(0f)
+                                } else {
+                                    if (dragY.floatValue != 0f) {
+                                        launch {
+                                            animate(
+                                                initialValue = dragY.floatValue,
+                                                targetValue = 0f,
+                                                animationSpec = playerSpring()
+                                            ) { v, _ ->
+                                                dragY.floatValue = v
+                                            }
                                         }
                                     }
+                                    progress.animateTo(0f, playerSpring())
                                 }
-                                progress.animateTo(0f, playerSpring())
                             }
                         }
                     )
@@ -573,6 +608,8 @@ fun ExpandablePlayer(
                     playerState = playerState,
                     onTogglePlayPause = onTogglePlayPause,
                     onNextClick = onNextClick,
+                    onPreviousClick = onPreviousClick,
+                    isSwipeEnabled = !isOpen && progress.value <= 0.01f,
                     onExpandClick = if (!isOpen) {
                         {
                             isOpen = true
@@ -635,6 +672,7 @@ private fun RegularNowPlayingContent(
     val track = playerState.currentTrack ?: return
     val isPlaying = playerState.isPlaying
     val isSmallScreen = screenHeightDp < 700.dp
+    val reducedMotion = LocalReducedMotion.current
 
     val duration = (if (playerState.durationMs > 0) playerState.durationMs else track.durationMs).coerceAtLeast(0L)
     val position = playerState.currentPositionMs.coerceIn(0L, duration)
@@ -684,83 +722,90 @@ private fun RegularNowPlayingContent(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    val supportsOffscreenBlend = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q
-                    var titleOverflows by remember(track.id) { mutableStateOf(false) }
-                    var artistOverflows by remember(track.id) { mutableStateOf(false) }
+                Crossfade(
+                    targetState = Triple(track.id, track.title, track.artist),
+                    animationSpec = DjMotion.quickTween(DjMotion.TabSwitchMs, reducedMotion),
+                    label = "player_metadata_crossfade",
+                    modifier = Modifier.weight(1f)
+                ) { (trackId, titleText, artistText) ->
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        val supportsOffscreenBlend = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q
+                        var titleOverflows by remember(trackId) { mutableStateOf(false) }
+                        var artistOverflows by remember(trackId) { mutableStateOf(false) }
 
-                    val titleModifier = if (supportsOffscreenBlend && titleOverflows) {
-                        Modifier
-                            .fillMaxWidth()
-                            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                            .drawWithContent {
-                                drawContent()
-                                val fadePx = 28.dp.toPx()
-                                if (size.width > fadePx * 2) {
-                                    drawRect(
-                                        brush = Brush.horizontalGradient(
-                                            0f to Color.Transparent,
-                                            (fadePx / size.width) to PureBlack,
-                                            (1f - fadePx / size.width) to PureBlack,
-                                            1f to Color.Transparent
-                                        ),
-                                        blendMode = BlendMode.DstIn
-                                    )
+                        val titleModifier = if (supportsOffscreenBlend && titleOverflows) {
+                            Modifier
+                                .fillMaxWidth()
+                                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                                .drawWithContent {
+                                    drawContent()
+                                    val fadePx = 28.dp.toPx()
+                                    if (size.width > fadePx * 2) {
+                                        drawRect(
+                                            brush = Brush.horizontalGradient(
+                                                0f to Color.Transparent,
+                                                (fadePx / size.width) to PureBlack,
+                                                (1f - fadePx / size.width) to PureBlack,
+                                                1f to Color.Transparent
+                                            ),
+                                            blendMode = BlendMode.DstIn
+                                        )
+                                    }
                                 }
-                            }
-                    } else {
-                        Modifier.fillMaxWidth()
-                    }
+                        } else {
+                            Modifier.fillMaxWidth()
+                        }
 
-                    // Marquee Title: fade edge ONLY when text actually overflows
-                    Box(modifier = titleModifier) {
-                        Text(
-                            text = track.title,
-                            color = TextPrimary,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            onTextLayout = { titleOverflows = it.hasVisualOverflow || it.didOverflowWidth },
-                            modifier = if (isOpen && titleOverflows) Modifier.basicMarquee() else Modifier
-                        )
-                    }
+                        // Marquee Title: fade edge ONLY when text actually overflows
+                        Box(modifier = titleModifier) {
+                            Text(
+                                text = titleText,
+                                color = TextPrimary,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                onTextLayout = { titleOverflows = it.hasVisualOverflow || it.didOverflowWidth },
+                                modifier = if (isOpen && titleOverflows) Modifier.basicMarquee() else Modifier
+                            )
+                        }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
 
-                    val subtitleModifier = if (supportsOffscreenBlend && artistOverflows) {
-                        Modifier
-                            .fillMaxWidth()
-                            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                            .drawWithContent {
-                                drawContent()
-                                val fadePx = 28.dp.toPx()
-                                if (size.width > fadePx * 2) {
-                                    drawRect(
-                                        brush = Brush.horizontalGradient(
-                                            0f to Color.Transparent,
-                                            (fadePx / size.width) to PureBlack,
-                                            (1f - fadePx / size.width) to PureBlack,
-                                            1f to Color.Transparent
-                                        ),
-                                        blendMode = BlendMode.DstIn
-                                    )
+                        val subtitleModifier = if (supportsOffscreenBlend && artistOverflows) {
+                            Modifier
+                                .fillMaxWidth()
+                                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                                .drawWithContent {
+                                    drawContent()
+                                    val fadePx = 28.dp.toPx()
+                                    if (size.width > fadePx * 2) {
+                                        drawRect(
+                                            brush = Brush.horizontalGradient(
+                                                0f to Color.Transparent,
+                                                (fadePx / size.width) to PureBlack,
+                                                (1f - fadePx / size.width) to PureBlack,
+                                                1f to Color.Transparent
+                                            ),
+                                            blendMode = BlendMode.DstIn
+                                        )
+                                    }
                                 }
-                            }
-                    } else {
-                        Modifier.fillMaxWidth()
-                    }
+                        } else {
+                            Modifier.fillMaxWidth()
+                        }
 
-                    // Marquee Subtitle: fade edge ONLY when artist actually overflows
-                    Box(modifier = subtitleModifier) {
-                        Text(
-                            text = track.artist,
-                            color = PureWhite.copy(alpha = 0.78f),
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Normal,
-                            maxLines = 1,
-                            onTextLayout = { artistOverflows = it.hasVisualOverflow || it.didOverflowWidth },
-                            modifier = if (isOpen && artistOverflows) Modifier.basicMarquee() else Modifier
-                        )
+                        // Marquee Subtitle: fade edge ONLY when artist actually overflows
+                        Box(modifier = subtitleModifier) {
+                            Text(
+                                text = artistText,
+                                color = PureWhite.copy(alpha = 0.78f),
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Normal,
+                                maxLines = 1,
+                                onTextLayout = { artistOverflows = it.hasVisualOverflow || it.didOverflowWidth },
+                                modifier = if (isOpen && artistOverflows) Modifier.basicMarquee() else Modifier
+                            )
+                        }
                     }
                 }
 
@@ -768,36 +813,32 @@ private fun RegularNowPlayingContent(
                     Spacer(modifier = Modifier.width(8.dp))
                     var menuExpanded by remember(track.id) { mutableStateOf(false) }
 
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clickable(
-                                enabled = isOpen,
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClick = {
-                                    if (filteredLinks.size == 1) {
-                                        onDownloadLinkClick(filteredLinks.first())
-                                    } else {
-                                        menuExpanded = true
-                                    }
+                    Box(contentAlignment = Alignment.Center) {
+                        PlayerIconButton(
+                            onClick = {
+                                if (filteredLinks.size == 1) {
+                                    onDownloadLinkClick(filteredLinks.first())
+                                } else {
+                                    menuExpanded = true
                                 }
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(PureWhite.copy(alpha = 0.18f)),
-                            contentAlignment = Alignment.Center
+                            },
+                            enabled = isOpen,
+                            size = 48.dp
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Download,
-                                contentDescription = stringResource(R.string.player_download),
-                                tint = PureWhite,
-                                modifier = Modifier.size(22.dp)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(PureWhite.copy(alpha = 0.18f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Download,
+                                    contentDescription = stringResource(R.string.player_download),
+                                    tint = PureWhite,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
                         }
 
                         if (filteredLinks.size >= 2) {
@@ -881,17 +922,16 @@ private fun RegularNowPlayingContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Shuffle Toggle (S1: >= 48dp, token accent MusicRed when ON + dot indicator, Role.Switch semantics)
-            Box(
-                modifier = Modifier
-                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                    .clickable(
-                        role = Role.Switch,
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        enabled = isOpen,
-                        onClick = onToggleShuffle
-                    ),
-                contentAlignment = Alignment.Center
+            val shuffleTint by animateColorAsState(
+                targetValue = if (isShuffleEnabled) MusicRed else PureWhite.copy(alpha = 0.65f),
+                animationSpec = DjMotion.quickTween(DjMotion.ControlColorMs, reducedMotion),
+                label = "shuffle_tint"
+            )
+            PlayerIconButton(
+                onClick = onToggleShuffle,
+                enabled = isOpen,
+                size = 48.dp,
+                role = Role.Switch
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -900,17 +940,25 @@ private fun RegularNowPlayingContent(
                     Icon(
                         imageVector = Icons.Rounded.Shuffle,
                         contentDescription = if (isShuffleEnabled) stringResource(R.string.player_shuffle_on) else stringResource(R.string.player_shuffle_off),
-                        tint = if (isShuffleEnabled) MusicRed else PureWhite.copy(alpha = 0.65f),
+                        tint = shuffleTint,
                         modifier = Modifier.size(26.dp)
                     )
-                    if (isShuffleEnabled) {
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Box(
-                            modifier = Modifier
-                                .size(4.dp)
-                                .clip(CircleShape)
-                                .background(MusicRed)
-                        )
+                    AnimatedVisibility(
+                        visible = isShuffleEnabled,
+                        enter = scaleIn(animationSpec = DjMotion.bounceCheckSpring(reducedMotion)) +
+                            fadeIn(animationSpec = DjMotion.quickTween(DjMotion.ControlColorMs, reducedMotion)),
+                        exit = scaleOut(animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion)) +
+                            fadeOut(animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion))
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(4.dp)
+                                    .clip(CircleShape)
+                                    .background(MusicRed)
+                            )
+                        }
                     }
                 }
             }
@@ -918,16 +966,10 @@ private fun RegularNowPlayingContent(
             Spacer(modifier = Modifier.width(buttonSpacing))
 
             // Previous
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        enabled = isOpen,
-                        onClick = onPreviousClick
-                    ),
-                contentAlignment = Alignment.Center
+            PlayerIconButton(
+                onClick = onPreviousClick,
+                enabled = isOpen,
+                size = 56.dp
             ) {
                 Icon(
                     imageVector = Icons.Rounded.FastRewind,
@@ -952,16 +994,10 @@ private fun RegularNowPlayingContent(
                     )
                 }
             } else {
-                Box(
-                    modifier = Modifier
-                        .size(68.dp)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            enabled = isOpen,
-                            onClick = onTogglePlayPause
-                        ),
-                    contentAlignment = Alignment.Center
+                PlayerIconButton(
+                    onClick = onTogglePlayPause,
+                    enabled = isOpen,
+                    size = 68.dp
                 ) {
                     Icon(
                         imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
@@ -975,16 +1011,10 @@ private fun RegularNowPlayingContent(
             Spacer(modifier = Modifier.width(buttonSpacing))
 
             // Next
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        enabled = isOpen,
-                        onClick = onNextClick
-                    ),
-                contentAlignment = Alignment.Center
+            PlayerIconButton(
+                onClick = onNextClick,
+                enabled = isOpen,
+                size = 56.dp
             ) {
                 Icon(
                     imageVector = Icons.Rounded.FastForward,

@@ -252,6 +252,9 @@
   function renderCrateDetail(crate) {
     crateEmptyEl.classList.add('hidden');
     crateContentEl.classList.remove('hidden');
+    crateContentEl.classList.remove('entering');
+    void crateContentEl.offsetWidth;
+    crateContentEl.classList.add('entering');
 
     const crateInfo = crate.crate || {};
     crateTitleEl.textContent = crateInfo.name || 'Untitled Crate';
@@ -550,17 +553,22 @@
         clearTimeout(buttonEl._copyTimer);
       }
       if (copied) {
-        buttonEl.textContent = 'Copied!';
+        buttonEl.textContent = '✓ Copied';
+        buttonEl.classList.remove('btn-copied');
+        void buttonEl.offsetWidth;
+        buttonEl.classList.add('btn-copied');
       } else {
+        buttonEl.classList.remove('btn-copied');
         buttonEl.textContent = 'Copy failed';
       }
       buttonEl._copyTimer = setTimeout(function() {
+        buttonEl.classList.remove('btn-copied');
         if (buttonEl.dataset.origText) {
           buttonEl.textContent = buttonEl.dataset.origText;
           delete buttonEl.dataset.origText;
         }
         buttonEl._copyTimer = null;
-      }, 1500);
+      }, 1200);
     }
   }
 
@@ -645,12 +653,30 @@
     }
   }
 
+  function clearOpeningRowHighlights() {
+    const activeRows = document.querySelectorAll('.track-row.opening');
+    for (let i = 0; i < activeRows.length; i++) {
+      activeRows[i].classList.remove('opening');
+    }
+  }
+
+  function highlightOpeningRow(scTrackId) {
+    clearOpeningRowHighlights();
+    const row = document.getElementById('track-row-' + scTrackId);
+    if (row) {
+      row.classList.add('opening');
+    }
+  }
+
   function markTrackAsOpened(scTrackId) {
     const targetId = String(scTrackId);
     const checks = document.querySelectorAll('.track-opened-check');
     for (let i = 0; i < checks.length; i++) {
       if (checks[i].dataset.trackId === targetId) {
         checks[i].textContent = '✓';
+        checks[i].classList.remove('pop');
+        void checks[i].offsetWidth;
+        checks[i].classList.add('pop');
         break;
       }
     }
@@ -687,6 +713,7 @@
   // Window callbacks called from Python
   window.onLinkOpened = function(crateId, scTrackId, openedCount, totalCount) {
     if (crateId === currentCrateId) {
+      highlightOpeningRow(scTrackId);
       markTrackAsOpened(scTrackId);
       progressTextEl.textContent = 'Opened ' + openedCount + '/' + totalCount;
       const pct = Math.round((openedCount / totalCount) * 100);
@@ -697,6 +724,7 @@
   window.onOpenAllFinished = function(crateId, stopped, remainingCount, failedCount) {
     isOpeningBatch = false;
     btnStopOpen.disabled = true;
+    clearOpeningRowHighlights();
 
     if (crateId === currentCrateId) {
       const openedCount = currentCrateData ? currentCrateData.tracks.filter(t => t.isOpened).length : 0;

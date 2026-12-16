@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.PlayerAnimMillis
 import com.djlibandro.ui.theme.PlayerVeil
 import com.djlibandro.ui.theme.SurfaceRaised
@@ -184,6 +185,7 @@ fun GradientField(
         true
     }
 
+    val reducedMotion = LocalReducedMotion.current
     // Crossfade between track colors on change: skip first execution (F7-P1)
     LaunchedEffect(activeColors) {
         if (!hasInitialized) {
@@ -193,7 +195,7 @@ fun GradientField(
         // Swap active buffer
         isFrontActive = !isFrontActive
         crossfadeAnim.snapTo(0f)
-        crossfadeAnim.animateTo(1f, tween(PlayerAnimMillis))
+        crossfadeAnim.animateTo(1f, DjMotion.quickTween(DjMotion.GradientCrossfadeMs, reducedMotion))
     }
 
     // Animation loop: runs ONLY when fully expanded and playing (B7)

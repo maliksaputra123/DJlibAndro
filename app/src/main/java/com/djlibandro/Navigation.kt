@@ -4,7 +4,12 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -24,6 +30,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -69,6 +78,7 @@ import com.djlibandro.ui.settings.SettingsScreen
 import com.djlibandro.ui.sources.SourcesScreen
 import com.djlibandro.ui.sources.SourcesViewModel
 import com.djlibandro.ui.theme.BgBlack
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.MiniPlayerGap
 import com.djlibandro.ui.theme.MiniPlayerHeight
 import com.djlibandro.ui.theme.TabBarFadeHeight
@@ -192,9 +202,45 @@ fun MainNavigation(
             .map { it == "true" }
     }.collectAsState(initial = false)
 
+    var reducedMotion by remember(context) { mutableStateOf(isReducedMotionEnabled(context)) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                reducedMotion = isReducedMotionEnabled(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    CompositionLocalProvider(
+        LocalHapticsEnabled provides hapticsEnabled,
+        LocalReducedMotion provides reducedMotion
+    ) {
     NavDisplay(
         backStack = backStack,
         onBack = { popBackStackSafely(backStack) },
+        transitionSpec = {
+            if (reducedMotion) {
+                fadeIn(snap()) togetherWith fadeOut(snap())
+            } else {
+                (slideInHorizontally(DjMotion.decelTween(DjMotion.ScreenPushMs, false)) { it / 3 } +
+                    fadeIn(DjMotion.quickTween(DjMotion.ScreenPushMs, false))) togetherWith
+                    (slideOutHorizontally(DjMotion.decelTween(DjMotion.ScreenPushMs, false)) { -it / 5 } +
+                        fadeOut(DjMotion.quickTween(DjMotion.ScreenPushMs, false)))
+            }
+        },
+        popTransitionSpec = {
+            if (reducedMotion) {
+                fadeIn(snap()) togetherWith fadeOut(snap())
+            } else {
+                (slideInHorizontally(DjMotion.decelTween(DjMotion.ScreenPushMs, false)) { -it / 5 } +
+                    fadeIn(DjMotion.quickTween(DjMotion.ScreenPushMs, false))) togetherWith
+                    (slideOutHorizontally(DjMotion.decelTween(DjMotion.ScreenPushMs, false)) { it / 3 } +
+                        fadeOut(DjMotion.quickTween(DjMotion.ScreenPushMs, false)))
+            }
+        },
         entryProvider = entryProvider {
             entry<HomeNavKey> {
                 val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -227,11 +273,8 @@ fun MainNavigation(
                             hasTrack = hasTrack,
                             miniPlayerHeight = miniHeightDp
                         )
-                        val reducedMotion = remember(context) { isReducedMotionEnabled(context) }
                         CompositionLocalProvider(
-                            LocalListBottomInset provides bottomPadding,
-                            LocalHapticsEnabled provides hapticsEnabled,
-                            LocalReducedMotion provides reducedMotion
+                            LocalListBottomInset provides bottomPadding
                         ) {
                             Box(
                                 modifier = Modifier
@@ -240,7 +283,7 @@ fun MainNavigation(
                             ) {
                                 Crossfade(
                                     targetState = selectedTab,
-                                    animationSpec = tween(motionDurationMs(150, reducedMotion)),
+                                    animationSpec = DjMotion.quickTween(DjMotion.TabSwitchMs, reducedMotion),
                                     label = "tab_crossfade"
                                 ) { tab ->
                                     when (tab) {
@@ -368,6 +411,7 @@ fun MainNavigation(
             }
         }
     )
+    }
 }
 
 /**

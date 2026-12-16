@@ -1,5 +1,14 @@
 package com.djlibandro.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,17 +29,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.djlibandro.R
 import com.djlibandro.ui.theme.ArtworkBorder
+import com.djlibandro.ui.theme.DjMotion
 import com.djlibandro.ui.theme.MusicRed
 import com.djlibandro.ui.theme.OnAccent
 import com.djlibandro.ui.theme.RadiusMiniPlayer
@@ -53,11 +66,35 @@ fun SelectionBar(
     modifier: Modifier = Modifier
 ) {
     val shape = RadiusMiniPlayer
+    val reducedMotion = LocalReducedMotion.current
+    val hapticsEnabled = LocalHapticsEnabled.current
+    val haptic = LocalHapticFeedback.current
+
     val clearInteraction = remember { MutableInteractionSource() }
     val isClearPressed by clearInteraction.collectIsPressedAsState()
+    val clearAlpha by animateFloatAsState(
+        targetValue = if (isClearPressed) 0.6f else 1f,
+        animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion),
+        label = "clear_alpha"
+    )
+    val clearScale by animateFloatAsState(
+        targetValue = if (isClearPressed && !reducedMotion) 0.96f else 1f,
+        animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion),
+        label = "clear_scale"
+    )
 
     val moveInteraction = remember { MutableInteractionSource() }
     val isMovePressed by moveInteraction.collectIsPressedAsState()
+    val moveAlpha by animateFloatAsState(
+        targetValue = if (isMovePressed) 0.75f else 1f,
+        animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion),
+        label = "move_alpha"
+    )
+    val moveScale by animateFloatAsState(
+        targetValue = if (isMovePressed && !reducedMotion) 0.96f else 1f,
+        animationSpec = DjMotion.quickTween(DjMotion.InstantPressMs, reducedMotion),
+        label = "move_scale"
+    )
 
     Box(
         modifier = modifier
@@ -76,17 +113,41 @@ fun SelectionBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = androidx.compose.ui.res.pluralStringResource(R.plurals.selection_count, selectedCount, selectedCount),
-                color = TextPrimary,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold
-            )
+            AnimatedContent(
+                targetState = selectedCount,
+                transitionSpec = {
+                    if (reducedMotion) {
+                        fadeIn(snap()) togetherWith fadeOut(snap())
+                    } else {
+                        val direction = if (targetState >= initialState) 1 else -1
+                        (slideInVertically(DjMotion.quickTween(DjMotion.TabSwitchMs, false)) { direction * it } +
+                            fadeIn(DjMotion.quickTween(DjMotion.TabSwitchMs, false))) togetherWith
+                            (slideOutVertically(DjMotion.quickTween(DjMotion.TabSwitchMs, false)) { -direction * it } +
+                                fadeOut(DjMotion.quickTween(DjMotion.TabSwitchMs, false)))
+                    }.using(SizeTransform(clip = false))
+                },
+                label = "selection_count_anim",
+                modifier = Modifier.weight(1f, fill = false)
+            ) { count ->
+                Text(
+                    text = androidx.compose.ui.res.pluralStringResource(R.plurals.selection_count, count, count),
+                    color = TextPrimary,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
                         .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                        .graphicsLayer {
+                            alpha = clearAlpha
+                            scaleX = clearScale
+                            scaleY = clearScale
+                        }
                         .clip(RadiusPill)
                         .clickable(
                             role = Role.Button,
@@ -94,7 +155,6 @@ fun SelectionBar(
                             indication = null,
                             onClick = onClearClick
                         )
-                        .alpha(if (isClearPressed) 0.6f else 1f)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -111,15 +171,24 @@ fun SelectionBar(
                 Box(
                     modifier = Modifier
                         .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                        .graphicsLayer {
+                            alpha = moveAlpha
+                            scaleX = moveScale
+                            scaleY = moveScale
+                        }
                         .clip(RadiusPill)
                         .background(MusicRed)
                         .clickable(
                             role = Role.Button,
                             interactionSource = moveInteraction,
                             indication = null,
-                            onClick = onMoveToQueueClick
+                            onClick = {
+                                if (hapticsEnabled) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
+                                onMoveToQueueClick()
+                            }
                         )
-                        .alpha(if (isMovePressed) 0.75f else 1f)
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
