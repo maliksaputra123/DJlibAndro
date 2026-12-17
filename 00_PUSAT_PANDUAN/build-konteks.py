@@ -204,12 +204,12 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `00_PUSAT_PANDUAN\\build-kon
 - **18C (Aturan Lama Tetap):** Dark mode only (Apple Music), UI Inggris / dokumen Indonesia, tanpa BPM/Key di `djlibandro`/Hub, tanpa UI backup manual baru di `djlibandro`, Room migrasi non-destruktif + tes, `PlaybackService` `exported=false` (DR-001), Poco X8 Pro (janky < 1%, p95 <= 11 ms), `vdj-profile` & `.djcrate` v1 tidak dirusak, `C:\\djlibandro` arsip dilarang dipakai, dilarang force-push, backup terverifikasi sebelum P2 (lulus H0), GitHub Release `v1.6.4` tunggu izin Malik.
 
 ## 9. Pekerjaan Berjalan & Fase Aktif
-- **Status fase (diselaraskan sampai AMD-021):** **P0-P5** selesai/lulus (`P4`: Y0/Y1 `belum diuji` per AMD-015/016; `P5`: Soulseek E2E 2/2 MATCH, `djlibandro` v1.8.0 b31) · **P6 (VirtualDJ, PC utama; laptop kedua `BELUM TERBUKTI`)**: **V0 LULUS** untuk crate & kolom (AMD-021, 5/5 crate Opsi A terbukti via UI otomatis + screenshot `C:\\dj-test\\v0\\bukti\\`, `hub` `18/18` OK, `validate_spec` `67/67` PASS termasuk fixture S8 Comment idempoten; `_CRATES\\` satu arah tidak disinkron/backup; impor VDJ->Hub = backlog **B2**); **V1 (stem), uji FLX4, dan laptop kedua tetap `BELUM TERBUKTI`** · **P7-P8** belum mulai.
-- **Langkah berikutnya:** Sisa tes fisik Malik: V1 (stem + pindah lagu) & DDJ-FLX4, lalu siap masuk **Fase P7** atas aba-aba Malik.
+- **Status fase (diselaraskan sampai AMD-023):** **P0-P5** selesai/lulus (`P4`: Y0/Y1 `belum diuji` per AMD-015/016; `P5`: Soulseek E2E 2/2 MATCH, `djlibandro` v1.8.0 b31) · **P6 (VirtualDJ, PC utama; laptop kedua `BELUM TERBUKTI`)**: **V0 LULUS** untuk crate & kolom (AMD-021, 5/5 crate Opsi A terbukti via UI otomatis + screenshot `C:\\dj-test\\v0\\bukti\\`, `hub` `18/18` OK, `validate_spec` `67/67` PASS termasuk fixture S8 Comment idempoten; `_CRATES\\` satu arah tidak disinkron/backup; impor VDJ->Hub = backlog **B2**); **V1 stem LULUS (AMD-022)**; uji FLX4 & laptop kedua `BELUM TERBUKTI` · **P7 (SoundCloud + dasbor) lulus uji nonfisik** (AMD-023: `link-sources`, `dashboard`, tab Library Hub DJ Crate 0.2.0, impor Download HP) · **P8** belum mulai.
+- **Langkah berikutnya:** Semua tes fisik (chkdsk `E:`, folder unduhan browser, DDJ-FLX4, Y0, laptop kedua) digabung di akhir proyek: checklist `laporan\\P7-soundcloud-dasbor.md` §5. Bangun ulang `_TOOLS\\dj-hub-lite`, lalu Fase P8.
 
 ## 10. Pertanyaan Terbuka untuk Malik
 1. Hasil checklist tes fisik P6 (V0 visual, V1 stem setelah pindah lagu, pengaturan `stemsSavedFolder` ke `_STEMS`, dan tombol DDJ-FLX4).
-2. Kapan `E:\\MAIN\\LIBRARY DJ\\FILE LAGU` siap untuk adopsi nyata (AMD-008) & kapan mulai Fase P7?
+2. Kapan `E:\\MAIN\\LIBRARY DJ\\FILE LAGU` siap untuk adopsi nyata (AMD-008) & kapan tes fisik gabungan dijadwalkan?
 3. Opsional P5: jalankan 1 baris Firewall Admin PowerShell untuk LAN port `5030` bila ingin cari langsung dari HP saat satu Wi-Fi.
 
 ## 11. Riwayat 10 Sesi Terakhir (dari `CATATAN-SESI.md`)

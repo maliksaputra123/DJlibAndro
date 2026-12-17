@@ -11,6 +11,6 @@
 | Path | `C:\08_VIBECODE_PROJECT\djlibandro\hub` (jalur lama `dj-hub` diarsipkan di `_ARSIP\konsolidasi_20261217\`) |
 | Repo GitHub | Satu monorepo `djlibandro` (`maliksaputra123/DJlibAndro`, `main`, AMD-011) |
 | Versi | `0.1.0` |
-| Status | Aktif (Fase P6: V0 crate+kolom **LULUS** per AMD-021, `exporters/vdj.py` Opsi A + S8 Comment idempoten `18/18` OK; V1 stem **LULUS** (AMD-022); FLX4 & laptop kedua **`BELUM TERBUKTI`**; P5 `slskd 0.26.2` + autostart utuh; Pengamanan langkah 1 (2026-12-17): `/_CRATES` di `.stignore`, watcher `_MASUK` menunggu salin selesai, `backup-audio` mengecualikan `_STEMS`/`_CRATES`/`_MASUK`, suite `21/21` OK) |
+| Status | Aktif (Fase P7 lulus uji nonfisik, AMD-023: `link-sources` tautkan link SoundCloud ke katalog di watcher, `dashboard` hanya-baca untuk tab Library Hub, suite `26/26` OK; Fase P6: V0 crate+kolom **LULUS** per AMD-021, `exporters/vdj.py` Opsi A + S8 Comment idempoten `18/18` OK; V1 stem **LULUS** (AMD-022); FLX4 & laptop kedua **`BELUM TERBUKTI`**; P5 `slskd 0.26.2` + autostart utuh; Pengamanan langkah 1 (2026-12-17): `/_CRATES` di `.stignore`, watcher `_MASUK` menunggu salin selesai, `backup-audio` mengecualikan `_STEMS`/`_CRATES`/`_MASUK`, suite `21/21` OK) |
 | Perintah build/test | `python -m unittest discover -s tests -v` (dari `hub\`) |
-| Panduan detail | [laporan/P2-dj-hub.md](../laporan/P2-dj-hub.md) |
+| Panduan detail | [laporan/P2-dj-hub.md](../laporan/P2-dj-hub.md), [laporan/P7-soundcloud-dasbor.md](../laporan/P7-soundcloud-dasbor.md) |

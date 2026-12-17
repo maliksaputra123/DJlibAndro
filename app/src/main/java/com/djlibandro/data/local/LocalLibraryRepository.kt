@@ -31,6 +31,36 @@ sealed interface AddLocalTrackResult {
     data class Error(val message: String) : AddLocalTrackResult
 }
 
+/** Audio file found in the phone's Download folder that is not imported yet (P7). */
+data class DownloadCandidate(
+    val file: File,
+    val sizeBytes: Long,
+    val modifiedAt: Long
+) {
+    val seenKey: String get() = "${file.absolutePath}|$sizeBytes|$modifiedAt"
+}
+
+data class DownloadImportSummary(
+    val added: Int,
+    val alreadyInLibrary: Int,
+    val failed: Int,
+    val firstError: String? = null
+)
+
+/** Remembers which Download files were already handled, so they are offered only once. */
+interface DownloadSeenStore {
+    fun isSeen(key: String): Boolean
+    fun markSeen(key: String)
+}
+
+class InMemoryDownloadSeenStore : DownloadSeenStore {
+    private val keys = mutableSetOf<String>()
+    override fun isSeen(key: String) = key in keys
+    override fun markSeen(key: String) {
+        keys += key
+    }
+}
+
 data class SaveLocalMyTagResult(
     val writeResult: TagWriteResult,
     val eventsWritten: Int
@@ -40,7 +70,9 @@ class LocalLibraryRepository(
     private val localTrackDao: LocalTrackDao,
     private val tagWriter: AudioTagWriter = TagLibAudioTagWriter(),
     private val libraryRootProvider: () -> File = { defaultLibraryRoot() },
-    private val deviceIdProvider: () -> String = { DEFAULT_DEVICE_ID }
+    private val deviceIdProvider: () -> String = { DEFAULT_DEVICE_ID },
+    private val downloadsDirProvider: () -> File = { defaultDownloadsDir() },
+    private val downloadSeenStore: DownloadSeenStore = InMemoryDownloadSeenStore()
 ) {
     fun observeAvailableTracks(): Flow<List<LocalTrackEntity>> = localTrackDao.observeAvailableTracks()
 
@@ -231,8 +263,16 @@ class LocalLibraryRepository(
             }
 
             val fileTags = tagWriter.readBasicTags(tmpFile)
-            val resolvedArtist = artistInput.trim().ifEmpty { fileTags.artist }
-            val resolvedTitle = titleInput.trim().ifEmpty { fileTags.title }
+            // readBasicTags falls back to the temp file's own name (".import_123") when the
+            // file has no tags; ignore that and use the original file name instead.
+            val tmpFallback = TagLibAudioTagWriter.parseFilenameFallback(tmpFile.nameWithoutExtension)
+            val tagArtist = fileTags.artist.takeIf { it != tmpFallback.artist }.orEmpty()
+            val tagTitle = fileTags.title.takeIf { it != tmpFallback.title }.orEmpty()
+            val (nameArtist, nameTitle) = artistTitleFromFileName(originalFileName)
+            val resolvedArtist = artistInput.trim().ifEmpty { tagArtist }.ifBlank { nameArtist }
+                .ifBlank { "Unknown Artist" }
+            val resolvedTitle = titleInput.trim().ifEmpty { tagTitle }.ifBlank { nameTitle }
+                .ifBlank { "Untitled" }
 
             val existingNames = placeDir.listFiles()?.map { it.name }.orEmpty()
             val finalName = FilenameFormatter.formatFilenameS4(
@@ -309,15 +349,77 @@ class LocalLibraryRepository(
                 type = "source.linked",
                 payload = buildJsonObject {
                     put("soundcloud_url", cleanUrl)
-                    put("link_status", "unchecked")
+                    // Spec S5 enum: alive | dead | blocked | unknown
+                    put("link_status", "unknown")
                 }
             )
             Unit
         }
     }
 
+    /** Audio files in the phone's Download folder (2 levels deep) that were not handled yet. */
+    suspend fun findNewDownloads(): List<DownloadCandidate> = withContext(Dispatchers.IO) {
+        val dir = downloadsDirProvider()
+        val out = mutableListOf<DownloadCandidate>()
+        fun walk(d: File, depth: Int) {
+            val children = d.listFiles() ?: return
+            for (child in children) {
+                if (child.name.startsWith(".")) continue
+                if (child.isDirectory) {
+                    if (depth < 2) walk(child, depth + 1)
+                    continue
+                }
+                val ext = child.extension.lowercase()
+                if (ext !in AudioPayloadHash.SUPPORTED_EXTENSIONS) continue
+                val c = DownloadCandidate(child, child.length(), child.lastModified())
+                // Skip files still being written by the browser (empty) and ones already handled.
+                if (c.sizeBytes > 0 && !downloadSeenStore.isSeen(c.seenKey)) out += c
+            }
+        }
+        walk(dir, 0)
+        out.sortedByDescending { it.modifiedAt }
+    }
+
+    /** Copies Download files into FILE LAGU/_BARU (originals in Download are left untouched). */
+    suspend fun importDownloads(
+        contentResolver: ContentResolver,
+        candidates: List<DownloadCandidate>
+    ): DownloadImportSummary {
+        var added = 0
+        var dup = 0
+        var failed = 0
+        var firstError: String? = null
+        for (c in candidates) {
+            when (val res = addTrackFromUri(contentResolver, Uri.fromFile(c.file), c.file.name, "", "", "", sourceType = "browser")) {
+                is AddLocalTrackResult.Added -> {
+                    added++
+                    downloadSeenStore.markSeen(c.seenKey)
+                }
+                is AddLocalTrackResult.Duplicate -> {
+                    dup++
+                    downloadSeenStore.markSeen(c.seenKey)
+                }
+                is AddLocalTrackResult.Error -> {
+                    failed++
+                    if (firstError == null) firstError = res.message
+                }
+            }
+        }
+        return DownloadImportSummary(added, dup, failed, firstError)
+    }
+
     companion object {
         const val DEFAULT_DEVICE_ID = "poco_x8_pro"
+
+        fun defaultDownloadsDir(): File =
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+
+        /** "Artist - Title.mp3" -> ("Artist", "Title"); otherwise ("", stem). */
+        internal fun artistTitleFromFileName(fileName: String): Pair<String, String> {
+            val stem = fileName.substringBeforeLast('.').trim()
+            val parts = stem.split(" - ", limit = 2)
+            return if (parts.size == 2) parts[0].trim() to parts[1].trim() else "" to stem
+        }
 
         private val EXCLUDED_TOP_DIRS = setOf(
             "_hub", "_karantina", "_masuk", "_stems", "_tools", ".djlib",

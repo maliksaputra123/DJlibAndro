@@ -229,6 +229,11 @@
     <string name="local_add_copy_to_library">Copy to FILE LAGU/_BARU</string>
     <string name="local_add_sc_section">Save SoundCloud Link</string>
     <string name="local_add_save_sc_link">Save Link Event</string>
+    <plurals name="local_downloads_found">
+        <item quantity="one">%d new song in Downloads · Tap to add to library</item>
+        <item quantity="other">%d new songs in Downloads · Tap to add to library</item>
+    </plurals>
+    <string name="local_downloads_importing">Adding songs from Downloads…</string>
     <string name="local_library_manage_storage_cta">Tap to allow file writes for GENRE tags &amp; events</string>
     <string name="soulseek_title">Soulseek</string>
     <string name="soulseek_host_settings">Soulseek Host Settings</string>

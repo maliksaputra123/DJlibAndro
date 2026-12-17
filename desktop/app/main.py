@@ -14,6 +14,7 @@ from app import VERSION
 from app.core.crate_file import parse_crate_file, CrateFileError, is_safe_http_url
 from app.core.store import CrateStore
 from app.core.opener import open_links
+from app.core.hub_bridge import HubBridge
 
 logger = logging.getLogger(__name__)
 
@@ -24,9 +25,11 @@ class Api:
         self,
         store: Optional[CrateStore] = None,
         open_fn: Optional[Any] = None,
-        sleep_fn: Optional[Any] = None
+        sleep_fn: Optional[Any] = None,
+        hub: Optional[HubBridge] = None
     ):
         self.store = store or CrateStore()
+        self.hub = hub or HubBridge()
         self._open_fn = open_fn
         self._sleep_fn = sleep_fn
         self._window = None
@@ -38,6 +41,10 @@ class Api:
     def get_version(self) -> str:
         """Returns the application version."""
         return VERSION
+
+    def get_hub_dashboard(self) -> Dict[str, Any]:
+        """Read-only DJ Hub status for the Hub tab (P7)."""
+        return self.hub.dashboard()
 
     def set_window(self, window):
         self._window = window

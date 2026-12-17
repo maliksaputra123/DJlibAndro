@@ -150,6 +150,8 @@ Adaptasi desain antarmuka dan interaksi mini player, expandable player, medan gr
 - **Performa Android 8.1 Oreo:** Tanpa `RenderEffect`, tanpa `Modifier.blur`, dan tanpa AGSL `RuntimeShader`. Medan gradien dijalankan pada CPU dengan alokasi bitmap kecil (32x56) dan diskalakan via bilinear filter kanvas secara hemat daya (~25fps hanya saat musik diputar dan player terbuka).
 
 ## 7. Sedang dikerjakan
+**Fase P7 (2026-12-17):** Local Library menawarkan lagu baru di folder Download (`LocalLibraryRepository.findNewDownloads/importDownloads`, `PrefsDownloadSeenStore`), link SoundCloud ditulis `link_status: unknown`, impor tanpa tag memakai nama file asli. Tes fisik HP (unduh lewat browser HP lalu ketuk baris Download) ada di checklist akhir `00_PUSAT_PANDUAN\laporan\P7-soundcloud-dasbor.md` §5.
+
 Menunggu pengujian manual oleh Malik untuk Versi 1.2.2 (Build 17):
 - [ ] Pasang APK 1.2.2 build 17 di atas versi lama; cek Inbox 1699, Queue 0, Library 10 (total 1709).
 - [ ] **Library:** putar lagu dari tab Library, `Next` 5–10×, urutan harus sama dengan daftar (Uji 17L manual).

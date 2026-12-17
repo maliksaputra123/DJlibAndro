@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.djlibandro.data.db.entity.LocalTrackEntity
 import com.djlibandro.data.local.AddLocalTrackResult
+import com.djlibandro.data.local.DownloadCandidate
 import com.djlibandro.data.local.LocalLibraryRepository
 import com.djlibandro.data.local.LocalScanSummary
 import com.djlibandro.data.local.TagWriteResult
@@ -26,7 +27,9 @@ data class LocalLibraryUiState(
     val lastScan: LocalScanSummary? = null,
     val statusMessage: String? = null,
     val errorMessage: String? = null,
-    val libraryPathLabel: String = "Music/DJLIB"
+    val libraryPathLabel: String = "Music/DJLIB",
+    val newDownloads: List<DownloadCandidate> = emptyList(),
+    val isImportingDownloads: Boolean = false
 )
 
 class LocalLibraryViewModel(
@@ -142,6 +145,35 @@ class LocalLibraryViewModel(
                     _uiState.value = _uiState.value.copy(errorMessage = res.message)
                 }
             }
+        }
+    }
+
+    /** Looks for audio files in the phone's Download folder that are not in the library yet. */
+    fun refreshDownloads() {
+        viewModelScope.launch {
+            val found = runCatching { localRepository.findNewDownloads() }.getOrDefault(emptyList())
+            _uiState.value = _uiState.value.copy(newDownloads = found)
+        }
+    }
+
+    fun importNewDownloads(contentResolver: ContentResolver) {
+        val pending = _uiState.value.newDownloads
+        if (pending.isEmpty() || _uiState.value.isImportingDownloads) return
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isImportingDownloads = true)
+            val res = localRepository.importDownloads(contentResolver, pending)
+            val msg = buildString {
+                append("Added ${res.added} from Downloads to FILE LAGU/_BARU")
+                if (res.alreadyInLibrary > 0) append(", ${res.alreadyInLibrary} already in library")
+                if (res.failed > 0) append(", ${res.failed} failed")
+            }
+            val remaining = runCatching { localRepository.findNewDownloads() }.getOrDefault(emptyList())
+            _uiState.value = _uiState.value.copy(
+                isImportingDownloads = false,
+                newDownloads = remaining,
+                statusMessage = msg,
+                errorMessage = if (res.failed > 0) res.firstError else null
+            )
         }
     }
 

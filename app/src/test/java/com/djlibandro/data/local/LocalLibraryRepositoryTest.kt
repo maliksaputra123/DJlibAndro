@@ -97,4 +97,53 @@ class LocalLibraryRepositoryTest {
         assertEquals(4, events.size)
         assertTrue(events.all { it.type == "track.tagged" && it.dev == "poco_x8_pro" })
     }
+
+    @Test
+    fun downloadsAreImportedOnceAndOriginalsKept() = runBlocking {
+        val downloads = tempFolder.newFolder("Download")
+        val song = File(downloads, "Bicep - Glue.mp3")
+        writeSyntheticMp3(song, 0x33)
+        writeSyntheticMp3(File(File(downloads, "sub"), "Fisher - Stop It.mp3"), 0x44)
+        File(downloads, "notes.pdf").writeBytes(byteArrayOf(1))
+        File(downloads, "partial.mp3").writeBytes(ByteArray(0))
+        val seen = InMemoryDownloadSeenStore()
+        val repo = LocalLibraryRepository(
+            localTrackDao = db.localTrackDao(),
+            tagWriter = fakeTagWriter(mutableListOf()),
+            libraryRootProvider = { libRoot },
+            deviceIdProvider = { "poco_x8_pro" },
+            downloadsDirProvider = { downloads },
+            downloadSeenStore = seen
+        )
+        val resolver = ApplicationProvider.getApplicationContext<android.content.Context>().contentResolver
+
+        val found = repo.findNewDownloads()
+        assertEquals(2, found.size)
+
+        val res = repo.importDownloads(resolver, found)
+        assertEquals(2, res.added)
+        assertEquals(0, res.failed)
+        assertTrue("original stays in Download", song.isFile)
+        val placed = File(libRoot, "FILE LAGU/_BARU").list().orEmpty().filter { !it.startsWith(".") }
+        assertTrue("placed: $placed", placed.any { it.startsWith("Bicep - Glue") })
+        val log = File(libRoot, "_HUB/events/poco_x8_pro.jsonl").readText()
+        assertEquals(2, Regex("\"track.added\"").findAll(log).count())
+        assertTrue(log.contains("\"type\":\"browser\""))
+
+        // Second pass offers nothing (already handled).
+        assertEquals(0, repo.findNewDownloads().size)
+    }
+
+    @Test
+    fun soundCloudLinkUsesSpecLinkStatus() = runBlocking {
+        val repo = LocalLibraryRepository(
+            localTrackDao = db.localTrackDao(),
+            tagWriter = fakeTagWriter(mutableListOf()),
+            libraryRootProvider = { libRoot },
+            deviceIdProvider = { "poco_x8_pro" }
+        )
+        assertTrue(repo.addSoundCloudLink("https://soundcloud.com/fisher/losing-it").isSuccess)
+        val log = File(libRoot, "_HUB/events/poco_x8_pro.jsonl").readText()
+        assertTrue(log.contains("\"link_status\":\"unknown\""))
+    }
 }

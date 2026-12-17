@@ -1,5 +1,13 @@
 # CHANGELOG - `dj-hub`
 
+## [0.3.0] - 2026-12-17 (Fase P7: Tautan SoundCloud & Dasbor, AMD-023)
+### Ditambahkan
+- `libcore_py/sources.py` + CLI `link-sources` (default dry-run): tautkan `source.linked` tanpa `id` ke lagu katalog lewat slug judul URL SoundCloud; hanya bila tepat satu lagu aktif cocok. Ikut berjalan di `watch` (mode nyata bila `--apply`).
+- `libcore_py/dashboard.py` + CLI `dashboard` (hanya baca): antrean `_MASUK` & Soulseek tertunda, karantina/duplikat, status Syncthing (API key tidak pernah dikembalikan), kesehatan HDD (ruang, penanda, status volume Windows), 20 event terakhir, perangkat, stems siap X/Y, jumlah link SoundCloud tertaut.
+- `tests/test_p7_sources_dashboard.py`: 5 tes baru (suite **26/26 OK**).
+### Diperbaiki
+- `link_status` di luar enum spec (mis. `unchecked` lama dari HP) dinormalkan ke `unknown` saat Hub menulis tautan.
+
 ## [0.2.3] - 2026-12-17 (Pengamanan Langkah 1: Watcher Tunggu Salin Selesai, Backup Sesuai S2)
 ### Diperbaiki
 - `libcore_py/ingest.py`: `process_masuk` kini hanya memindah file `_MASUK` yang sudah selesai disalin (ukuran > 0, ukuran & mtime stabil selama `settle_seconds` = 2 dtk, dan di Windows tidak sedang dibuka program lain). File yang belum siap dicatat `skip_incomplete` dan dicoba lagi di siklus watcher berikutnya; hasil punya kolom baru `skipped_incomplete`.

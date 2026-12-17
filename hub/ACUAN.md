@@ -15,10 +15,12 @@ Terakhir dicek: 2026-12-17
 - **Watcher `_MASUK`:** file hanya dipindah bila sudah selesai disalin (ukuran stabil 2 dtk + tidak dikunci program lain); yang belum siap = `skip_incomplete`, dicoba siklus berikutnya.
 
 ## 3. Cara Menjalankan & Tes
-- Tes unit & kesesuaian spec: `python -m unittest discover -s tests -v` (saat ini: **18/18 OK**, termasuk `exporters/vdj.py` & fixture S8 Comment idempoten).
+- Tes unit & kesesuaian spec: `python -m unittest discover -s tests -v` (saat ini: **26/26 OK**, termasuk `exporters/vdj.py`, fixture S8 Comment idempoten, dan P7 `sources`/`dashboard`).
 - Jalankan CLI:
   - Status library: `python -m libcore_py.cli status --root "E:\MAIN\LIBRARY DJ"`
   - Status stems (AMD-010): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" stems-status`
   - Ekspor crate & `Siapkan Stems.m3u8` (default dry-run; tambah `--apply` untuk tulis nyata): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" export-vdj`
+  - Dasbor Hub (hanya baca, P7): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" dashboard` (`--no-sync` untuk lewati Syncthing)
+  - Tautkan link SoundCloud ke lagu (default dry-run; `--apply` nyata; otomatis di `watch --apply`): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" link-sources`
   - Terapkan MyTag dari event ke file audio (default dry-run; AMD-017): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" apply-tags`
 - Build portabel: `py -3.14 -m PyInstaller --onedir --console --name dj-hub-lite libcore_py\cli.py`

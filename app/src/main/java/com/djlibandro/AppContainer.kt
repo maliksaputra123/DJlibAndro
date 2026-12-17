@@ -46,7 +46,10 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     }
 
     override val localLibraryRepository: LocalLibraryRepository by lazy {
-        LocalLibraryRepository(localTrackDao = database.localTrackDao())
+        LocalLibraryRepository(
+            localTrackDao = database.localTrackDao(),
+            downloadSeenStore = com.djlibandro.data.local.PrefsDownloadSeenStore(appContext)
+        )
     }
 
     override val slskdClient: SlskdClient by lazy {

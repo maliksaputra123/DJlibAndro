@@ -3,10 +3,10 @@
 
 a = Analysis(
     ['app/main.py'],
-    pathex=[],
+    pathex=['../hub'],
     binaries=[],
     datas=[('web', 'web')],
-    hiddenimports=[],
+    hiddenimports=['libcore_py.dashboard', 'libcore_py.marker'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

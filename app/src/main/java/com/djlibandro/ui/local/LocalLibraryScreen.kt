@@ -68,6 +68,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -132,6 +133,10 @@ fun LocalLibraryScreen(
         if (granted) {
             viewModel.scanLocalLibrary()
         }
+    }
+
+    LaunchedEffect(hasAudioPermission) {
+        if (hasAudioPermission) viewModel.refreshDownloads()
     }
 
     LaunchedEffect(uiState.statusMessage, uiState.errorMessage) {
@@ -283,6 +288,26 @@ fun LocalLibraryScreen(
                                 )
                                 context.startActivity(intent)
                             }
+                        }
+                        .padding(horizontal = 20.dp, vertical = 6.dp)
+                )
+            }
+
+            if (uiState.newDownloads.isNotEmpty()) {
+                val count = uiState.newDownloads.size
+                Text(
+                    text = if (uiState.isImportingDownloads) {
+                        stringResource(R.string.local_downloads_importing)
+                    } else {
+                        pluralStringResource(R.plurals.local_downloads_found, count, count)
+                    },
+                    color = MusicRed,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = !uiState.isImportingDownloads) {
+                            viewModel.importNewDownloads(context.contentResolver)
                         }
                         .padding(horizontal = 20.dp, vertical = 6.dp)
                 )

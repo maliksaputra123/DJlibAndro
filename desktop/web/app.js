@@ -22,7 +22,23 @@
   const btnStopOpen = document.getElementById('btn-stop-open');
   const tracksContainerEl = document.getElementById('tracks-container');
 
+  const hubNavEl = document.getElementById('hub-nav');
+  const hubNavMetaEl = document.getElementById('hub-nav-meta');
+  const hubContentEl = document.getElementById('hub-content');
+  const hubSummaryEl = document.getElementById('hub-summary');
+  const hubGridEl = document.getElementById('hub-grid');
+  const btnHubRefresh = document.getElementById('btn-hub-refresh');
+  let hubLoading = false;
+
   function init() {
+    hubNavEl.addEventListener('click', showHub);
+    hubNavEl.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        showHub();
+      }
+    });
+    btnHubRefresh.addEventListener('click', loadHub);
     btnImport.addEventListener('click', handleImport);
     btnOpenAll.addEventListener('click', handleOpenAll);
     btnStopOpen.addEventListener('click', handleStopOpen);
@@ -227,6 +243,7 @@
   }
 
   function showEmptyState() {
+    hideHub();
     currentCrateId = null;
     currentCrateData = null;
     crateEmptyEl.classList.remove('hidden');
@@ -250,6 +267,7 @@
   }
 
   function renderCrateDetail(crate) {
+    hideHub();
     crateEmptyEl.classList.add('hidden');
     crateContentEl.classList.remove('hidden');
     crateContentEl.classList.remove('entering');
@@ -746,6 +764,146 @@
       }
     }
   };
+
+  // ---- Library Hub tab (P7, read-only) ----
+  function hideHub() {
+    hubContentEl.classList.add('hidden');
+    hubNavEl.classList.remove('active');
+  }
+
+  function showHub() {
+    currentCrateId = null;
+    currentCrateData = null;
+    renderSidebar();
+    crateEmptyEl.classList.add('hidden');
+    crateContentEl.classList.add('hidden');
+    hubContentEl.classList.remove('hidden');
+    hubNavEl.classList.add('active');
+    loadHub();
+  }
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function card(title, value, tone) {
+    const c = el('div', 'hub-card');
+    const head = el('div', 'hub-card-head');
+    head.appendChild(el('span', 'status-dot hub-dot hub-dot-' + (tone || 'ok')));
+    head.appendChild(el('span', 'hub-card-title', title));
+    c.appendChild(head);
+    c.appendChild(el('div', 'hub-card-value', value));
+    hubGridEl.appendChild(c);
+    return c;
+  }
+
+  function line(parent, text) {
+    parent.appendChild(el('div', 'hub-card-line', text));
+  }
+
+  function shortTime(iso) {
+    if (!iso) return 'never';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    const mins = Math.round((Date.now() - d.getTime()) / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return mins + ' min ago';
+    if (mins < 1440) return Math.round(mins / 60) + ' h ago';
+    return formatDate(iso);
+  }
+
+  async function loadHub() {
+    const api = getApi();
+    if (!api || !api.get_hub_dashboard || hubLoading) return;
+    hubLoading = true;
+    hubSummaryEl.textContent = 'Loading…';
+    try {
+      const res = await api.get_hub_dashboard();
+      renderHub(res);
+    } catch (err) {
+      renderHub({ success: false, error: 'Could not read the library status.' });
+    } finally {
+      hubLoading = false;
+    }
+  }
+
+  function renderHub(res) {
+    while (hubGridEl.firstChild) hubGridEl.removeChild(hubGridEl.firstChild);
+    if (!res || !res.success) {
+      hubSummaryEl.textContent = (res && res.error) || 'Library not available';
+      hubNavMetaEl.textContent = 'Library not found';
+      return;
+    }
+    const d = res.data;
+    const lib = d.library || {};
+    hubSummaryEl.textContent = lib.tracks_active + ' tracks · updated ' + (d.generated_at || '').replace('T', ' ');
+
+    const q = d.queue || {};
+    const qBusy = (q.masuk_files || 0) + (q.soulseek_pending || 0);
+    const qc = card('Incoming', qBusy ? qBusy + ' waiting' : 'Empty', qBusy ? 'warn' : 'ok');
+    const bs = q.by_source || {};
+    line(qc, 'Browser ' + (bs.browser || 0) + ' · Soulseek ' + (bs.soulseek || 0) + ' · Manual ' + (bs.manual || 0));
+    line(qc, 'Soulseek requests pending: ' + (q.soulseek_pending || 0));
+    (q.soulseek_pending_queries || []).slice(0, 3).forEach(function(t) { line(qc, '· ' + t); });
+
+    const k = d.quarantine || {};
+    const dups = k.duplicates || [];
+    const kc = card('Quarantine & duplicates', (k.karantina_total || 0) + ' quarantined · ' + dups.length + ' duplicates',
+      (k.karantina_total || dups.length) ? 'warn' : 'ok');
+    dups.slice(0, 3).forEach(function(x) { line(kc, (x.paths || []).join('  ↔  ')); });
+
+    const s = d.sync || {};
+    let sc;
+    if (!s.ok) {
+      sc = card('Sync', s.message || 'Unavailable', 'bad');
+    } else {
+      sc = card('Sync', s.in_sync ? 'Up to date' : (s.state + ' · ' + s.need_files + ' files left'), s.in_sync ? 'ok' : 'warn');
+      line(sc, 'Last scan ' + shortTime(s.last_scan));
+      (s.peers || []).forEach(function(p) {
+        line(sc, p.name + ': ' + (p.connected ? 'connected' : 'offline, last seen ' + shortTime(p.last_seen)));
+      });
+    }
+
+    const dk = d.disk || {};
+    let dc;
+    if (!dk.ok) {
+      dc = card('Library drive', dk.message || 'Not reachable', 'bad');
+    } else {
+      dc = card('Library drive', dk.drive + ' · ' + dk.free_gb + ' GB free (' + dk.free_pct + '%)', dk.warning ? 'warn' : 'ok');
+      line(dc, (dk.filesystem || '') + ' · Windows health: ' + (dk.health || 'unknown') + (dk.operational ? ' (' + dk.operational + ')' : ''));
+      if (dk.advice) dc.appendChild(el('div', 'hub-card-note', dk.advice));
+    }
+
+    const st = d.stems || {};
+    card('Stems ready', st.ready + ' / ' + st.total, st.total && st.ready < st.total ? 'warn' : 'ok');
+
+    const dv = card('Devices', (d.devices || []).length + ' devices', 'ok');
+    (d.devices || []).forEach(function(x) {
+      line(dv, x.name + ' · ' + x.events + ' events · last ' + (x.last_event ? x.last_event.replace('T', ' ') : 'never'));
+    });
+
+    const lc = card('SoundCloud links', (lib.soundcloud_linked_to_track || 0) + ' of ' + (lib.soundcloud_links || 0) + ' matched to a song', 'ok');
+    line(lc, 'Links saved on the phone are matched when the song arrives.');
+
+    const ev = el('div', 'hub-card hub-card-wide');
+    const evHead = el('div', 'hub-card-head');
+    evHead.appendChild(el('span', 'hub-card-title', 'Last 20 events'));
+    ev.appendChild(evHead);
+    (d.recent_events || []).forEach(function(x) {
+      const row = el('div', 'hub-event');
+      row.appendChild(el('span', 'hub-event-time', x.time.replace('T', ' ')));
+      row.appendChild(el('span', 'hub-event-type', x.type));
+      row.appendChild(el('span', 'hub-event-dev', x.dev));
+      row.appendChild(el('span', 'hub-event-summary', x.summary));
+      ev.appendChild(row);
+    });
+    hubGridEl.appendChild(ev);
+
+    hubNavMetaEl.textContent = s.ok && s.in_sync && !dk.warning ? 'In sync · ' + lib.tracks_active + ' tracks' : 'Needs attention';
+  }
 
   document.addEventListener('DOMContentLoaded', init);
 })();

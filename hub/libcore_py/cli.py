@@ -14,10 +14,12 @@ from .exporters.vdj import (
     export_prepare_stems_m3u,
     scan_stems_status,
 )
+from .dashboard import build_dashboard
 from .ingest import adopt_library, process_masuk
 from .marker import find_library_root, load_library_marker, scan_drives_for_library
 from .reconciler import reconcile_to_db
 from .soulseek_worker import process_download_requests
+from .sources import link_sources
 
 
 def _resolve_root(arg_root: str | None) -> Path:
@@ -76,6 +78,12 @@ def main(argv: list[str] | None = None) -> int:
     p_tags = sub.add_parser("apply-tags", help="Terapkan MyTag dari event log ke tag file audio (default: dry-run)")
     p_tags.add_argument("--apply", action="store_true", help="Tulis tag nyata ke file audio (tanpa flag = dry-run)")
 
+    p_dash = sub.add_parser("dashboard", help="Tampilkan data dasbor Hub (hanya baca, P7)")
+    p_dash.add_argument("--no-sync", action="store_true", help="Lewati cek Syncthing")
+
+    p_link = sub.add_parser("link-sources", help="Tautkan link SoundCloud ke lagu katalog (default: dry-run)")
+    p_link.add_argument("--apply", action="store_true", help="Tulis event source.linked nyata")
+
     args = parser.parse_args(argv)
 
     if args.cmd == "version":
@@ -123,6 +131,14 @@ def main(argv: list[str] | None = None) -> int:
         res = apply_mytags_from_events(root, args.device_id, dry_run=not args.apply)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res["ok"] else 1
+    if args.cmd == "dashboard":
+        res = build_dashboard(root, args.device_id, use_syncthing=not args.no_sync)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
+    if args.cmd == "link-sources":
+        res = link_sources(root, args.device_id, dry_run=not args.apply)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
     if args.cmd == "watch":
         i = 0
         while args.cycles == 0 or i < args.cycles:
@@ -138,7 +154,11 @@ def main(argv: list[str] | None = None) -> int:
                 dry_run=not args.apply,
                 ingested_paths=ingested_paths,
             )
-            print(json.dumps({"cycle": i + 1, **res, "soulseek_requests": req_res}, ensure_ascii=False))
+            link_res = link_sources(root, args.device_id, dry_run=not args.apply)
+            print(json.dumps(
+                {"cycle": i + 1, **res, "soulseek_requests": req_res, "soundcloud_links": link_res["linked"]},
+                ensure_ascii=False,
+            ))
             i += 1
             if args.cycles == 0 or i < args.cycles:
                 time.sleep(args.interval)

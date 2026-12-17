@@ -4,6 +4,16 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
+## [Belum dirilis] - 2026-12-17 (Fase P7: Lagu dari folder Download, debug b31)
+
+### Ditambahkan
+- **Lagu baru di folder Download:** Local Library menampilkan "N new songs in Downloads · Tap to add to library". Sekali ketuk menyalin semua lagu baru (MP3/WAV/FLAC/AIFF/M4A, sampai 2 tingkat subfolder) ke `FILE LAGU/_BARU` dengan `track.added` sumber `browser`; file asli di Download tidak dihapus dan tidak ditawarkan lagi (`PrefsDownloadSeenStore`). File 0 byte (masih diunduh) dilewati.
+
+### Diperbaiki
+- Link SoundCloud dari Add Track ditulis `link_status: "unknown"` (sebelumnya `"unchecked"`, di luar enum spec S5).
+- Impor file audio tanpa tag tidak lagi bernama `Unknown Artist - import_<angka>`: artis/judul diambil dari nama file asli bila tag kosong.
+- Uji: `:app:testDebugUnitTest` + `:libcore:test` **433/433 PASS**; E2E di Poco lewat adb (Download -> `_BARU` -> PC, SHA-256 cocok).
+
 ## [Belum dirilis] - 2026-12-17 (Perbaikan Soulseek dari HP, debug b31)
 
 ### Diperbaiki

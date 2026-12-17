@@ -22,6 +22,8 @@
 8. Tombol **Open all links** membuka semua tautan yang belum dibuka secara berurutan dengan jeda 300 ms di peramban bawaan Windows (dengan konfirmasi jika > 25 tautan).
 9. Tombol **Copy tags** per baris menyalin satu baris string tag terformat ke clipboard untuk ditempelkan ke rekordbox My Tag oleh pengguna.
 
+10. **Tab Library Hub (0.2.0, P7):** item "Library Hub" di sidebar menampilkan dasbor Hub hanya-baca (antrean masuk, karantina/duplikat, sinkron, kesehatan HDD, perangkat, stems siap X/Y, link SoundCloud tertaut, 20 event terakhir). Data dari `hub\libcore_py\dashboard.py` lewat `app/core/hub_bridge.py`; library dicari di `E:\MAIN\LIBRARY DJ`, env `DJLIB_ROOT`, lalu pindai drive. Error ditampilkan ramah tanpa stack trace.
+
 ## 3. Lokasi Fungsi & Struktur Berkas
 ```
 desktop/
