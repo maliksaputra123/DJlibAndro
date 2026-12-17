@@ -21,8 +21,8 @@ Profil konfigurasi portable untuk membuat **VirtualDJ v2026 (build 9644)** di Wi
 1. **Tutup VirtualDJ** jika sedang berjalan.
 2. Clone repo private ini dan jalankan script import (gunakan `-WhatIf` dulu jika ingin dry-run):
    ```powershell
-   git clone <URL_REPO_PRIVATE_ANDA> "D:\vdj-rekordbox-profile"
-   cd "D:\vdj-rekordbox-profile"
+   git clone <URL_REPO_PRIVATE_ANDA> "C:\08_VIBECODE_PROJECT\rekorbox to virtual dj"
+   cd "C:\08_VIBECODE_PROJECT\rekorbox to virtual dj"
    powershell -ExecutionPolicy Bypass -File ".\scripts\Import-VDJProfile.ps1" -WhatIf
    powershell -ExecutionPolicy Bypass -File ".\scripts\Import-VDJProfile.ps1"
    ```
