@@ -228,6 +228,29 @@ def main():
             raised = True
         check(f"PayloadHash unsupported rejected ({ufn})", raised, "did not raise UnsupportedAudioFormatError")
 
+    # 8. Comment MyTag idempotency fixtures (S8 / AMD-021)
+    from libcore_py.exporters.vdj import format_mytag_comment
+    cmt_cases = load_json(os.path.join(FIXTURES_DIR, "comment-mytag-cases.json"))
+    for c in cmt_cases["cases"]:
+        inp = c["input"]
+        got1 = format_mytag_comment(
+            inp["existing_comment"],
+            energy=inp.get("energy"),
+            vocal=inp.get("vocal"),
+            status=inp.get("status"),
+        )
+        got2 = format_mytag_comment(
+            got1,
+            energy=inp.get("energy"),
+            vocal=inp.get("vocal"),
+            status=inp.get("status"),
+        )
+        check(
+            f"Comment MyTag S8 ({c['name']})",
+            got1 == c["expected"] and got2 == c["expected"],
+            f"got1='{got1}', got2='{got2}', expected='{c['expected']}'",
+        )
+
     print(f"\nSUMMARY: {passed}/{passed + failed} PASS, {failed} FAIL")
     if failed > 0:
         raise SystemExit(1)

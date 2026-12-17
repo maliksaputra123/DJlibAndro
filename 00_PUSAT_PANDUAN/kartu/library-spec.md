@@ -11,6 +11,6 @@
 | Path | `C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\spec` (`spec.md`, `schemas\`, `fixtures\`, `validate_spec.py`) |
 | Repo GitHub | Satu monorepo `djlibandro` (`main`, AMD-011) |
 | Versi | `v1.2` (AMD-009 `p1:<hex>` + AMD-014 WAV) |
-| Status | Aktif & tervalidasi (`62/62 PASS` Python + `7/7 PASS` Kotlin `:libcore`, tabel telusur S1-S9 9/9 sesuai) |
+| Status | Aktif & tervalidasi (`67/67 PASS` Python termasuk S8 `comment-mytag-cases.json` + `7/7 PASS` Kotlin `:libcore`, tabel telusur S1-S9 9/9 sesuai) |
 | Perintah build/test | `python 00_PUSAT_PANDUAN\spec\validate_spec.py` |
 | Panduan detail | [spec/spec.md](../spec/spec.md) |

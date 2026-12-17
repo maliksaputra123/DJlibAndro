@@ -33,6 +33,8 @@ Folder buatan Malik di akar library (`FILE LAGU`, `ARTWORK`, `FILE BACKUP LIBRAR
 | `_HUB/config/scope.json` | Konfigurasi cakupan katalog (`include`, `exclude`, `place_dir`, AMD-007/008) | Ya |
 | `_HUB/{devices.json,permintaan/,log/}` | Daftar perangkat, permintaan unduh, log | Ya |
 | `_TOOLS/` | Hub Lite portabel, Syncthing portabel, salinan `KONTEKS-AI.md` | Tidak |
+| `_STEMS/` | File `.vdjstems` (turunan lagu, AMD-010); tidak di-backup | **Tidak** (dikecualikan) |
+| `_CRATES/` (+ `_CRATES/m3u8/`) | Ekspor crate Hub satu arah (`*.vdjfolder`, `m3u8/*.m3u8`, `Siapkan Stems.m3u8`, AMD-020/021); tidak di-backup; Hub boleh menimpa saat regenerasi meski VDJ menulis ulang `.vdjfolder` | **Tidak** (dikecualikan) |
 | `*.serato-stems` (di folder mana pun) | Turunan lagu milik Serato (`AMD-012`); tidak dikatalog, tidak diubah/dihapus | **Tidak** (dikecualikan) |
 | `VirtualDJ/` (bila ada) | Database milik VirtualDJ | **Tidak** (dikecualikan) |
 
@@ -91,8 +93,10 @@ Folder buatan Malik di akar library (`FILE LAGU`, `ARTWORK`, `FILE BACKUP LIBRAR
 
 ## S8. MyTag & Ekspor
 - Field MyTag: `GENRE`, `ENERGY`, `VOCAL`, `STATUS` (tanpa BPM/Key; tag BPM/Key bawaan file dibiarkan).
-- Penulisan tag hanya mengubah field MyTag (AMD-013) dengan tulis atomik + verifikasi payload-hash `p1:<hex>` tetap. Pemetaan kolom VirtualDJ final (AMD-017): `GENRE` -> tag Genre standar (pada `.wav`: `ID3 TCON` + `LIST/INFO IGNR`, AMD-014); `ENERGY`/`VOCAL`/`STATUS` -> blok idempoten `[DJHUB: E=... | V=... | S=...]` di tag Comment standar (pada `.wav`: `ID3 COMM` + `LIST/INFO ICMT`) sambil mempertahankan komentar lama user.
-- Ekspor crate sesuai Opsi A (AMD-019, AMD-020): `_CRATES/<NamaCrate>.vdjfolder` (utama, path relatif backslash `..\FILE LAGU\...` + `size`), `_CRATES/m3u8/<NamaCrate>.m3u8` (subfolder terpisah, path relatif backslash `..\..\FILE LAGU\...`), plus `_CRATES/Siapkan Stems.m3u8` & metrik `"stems siap X/Y"` dari `_STEMS/` (AMD-010).
+- Penulisan tag hanya mengubah field MyTag (AMD-013) dengan tulis atomik + verifikasi payload-hash `p1:<hex>` tetap. Pemetaan kolom VirtualDJ final (AMD-017, AMD-021):
+  - `GENRE` -> tag Genre standar (pada `.wav`: `ID3 TCON` + `LIST/INFO IGNR`, AMD-014).
+  - `ENERGY`, `VOCAL`, `STATUS` -> segmen `[DJHUB: E=<ENERGY> | V=<VOCAL> | S=<STATUS>]` di tag Comment standar (pada `.wav`: `ID3 COMM` + `LIST/INFO ICMT`); **komentar asli dipertahankan di depan**, penulisan **idempoten** (ganti segmen lama, jangan duplikat; diuji lewat `fixtures/comment-mytag-cases.json`).
+- Ekspor crate satu arah (Opsi A, AMD-019/020/021): lokasi `<akar>\_CRATES\` (`*.vdjfolder` utama berpath relatif backslash `..\FILE LAGU\...` + `size`, `m3u8\*.m3u8` cadangan berpath relatif backslash `..\..\FILE LAGU\...`, plus `Siapkan Stems.m3u8` & metrik `"stems siap X/Y"` dari `_STEMS/`). Folder `_CRATES\` **tidak disinkron** dan **tidak di-backup**; VDJ menulis ulang `.vdjfolder` saat dibuka (normal, Hub boleh menimpa). Crate buatan Malik di VirtualDJ tidak disentuh; impor VDJ -> Hub masuk backlog **B2**.
 
 ## S9. Waktu (Hybrid Logical Clock / HLC)
 - Format string kanonik: `<13-digit-epoch-ms>-<4-digit-hex-counter>-<device_id>` (contoh: `1797486000000-0001-pc_utama`).
@@ -122,5 +126,5 @@ Folder buatan Malik di akar library (`FILE LAGU`, `ARTWORK`, `FILE BACKUP LIBRAR
 | **S5** Event log per perangkat (`_HUB/events/<device_id>.jsonl`, 12 tipe, aturan gabung) | S5 + `schemas/event-envelope.schema.json` + `schemas/events.schema.json` + `fixtures/merge-cases.json` | **SESUAI 100%** | Pembaca lama abaikan tipe tidak dikenal (§10) |
 | **S6** Cache katalog lokal (SQLite PC / Room HP, tidak disinkron, bisa dibangun ulang) | S6 | **SESUAI 100%** | Ditambah status `missing` lokal-saja (AMD-008) |
 | **S7** Aturan tulis aman (tanpa overwrite/hapus permanen, atomik `.tmp`->rename, Staggered versioning) | S7 | **SESUAI 100%** | Diterapkan di `libcore_py` |
-| **S8** MyTag & ekspor (`GENRE/ENERGY/VOCAL/STATUS`, tanpa BPM/Key, M3U8/`.vdjfolder` relatif) | S8 + `schemas/events.schema.json` (`track.tagged`) | **SESUAI 100%** | Pemetaan kolom VDJ final di spike V0 (P6) |
+| **S8** MyTag & ekspor (`GENRE/ENERGY/VOCAL/STATUS`, tanpa BPM/Key, M3U8/`.vdjfolder` relatif) | S8 + `schemas/events.schema.json` (`track.tagged`) + `fixtures/comment-mytag-cases.json` | **SESUAI 100%** | Final di V0 (`AMD-017`, `AMD-019`, `AMD-020`, `AMD-021`) |
 | **S9** Waktu (Hybrid Logical Clock anti-drift) | S9 + `fixtures/hlc-cases.json` (3 kasus uji) | **SESUAI 100%** | Format `<13-ms>-<4-hex>-<dev>` |

@@ -1,0 +1,55 @@
+{
+  "description": "Kasus uji idempoten segmen MyTag Comment S8 (AMD-021): komentar kosong, komentar asli di depan, ganti segmen lama tanpa duplikat",
+  "cases": [
+    {
+      "name": "empty_comment_writes_segment",
+      "input": {
+        "existing_comment": "",
+        "energy": "Peak",
+        "vocal": "Vocal",
+        "status": "Ready"
+      },
+      "expected": "[DJHUB: E=Peak | V=Vocal | S=Ready]"
+    },
+    {
+      "name": "preserve_original_comment_in_front",
+      "input": {
+        "existing_comment": "Thanks for downloading all my silly mashups :)",
+        "energy": "Peak",
+        "vocal": "Chop",
+        "status": "Untested"
+      },
+      "expected": "Thanks for downloading all my silly mashups :) [DJHUB: E=Peak | V=Chop | S=Untested]"
+    },
+    {
+      "name": "replace_existing_segment_idempotent_with_original_comment",
+      "input": {
+        "existing_comment": "https://open.spotify.com/track/abc [DJHUB: E=Peak | V=Vocal | S=Ready]",
+        "energy": "High",
+        "vocal": "",
+        "status": "Tested"
+      },
+      "expected": "https://open.spotify.com/track/abc [DJHUB: E=High | S=Tested]"
+    },
+    {
+      "name": "replace_existing_segment_only_comment",
+      "input": {
+        "existing_comment": "[DJHUB: E=Warmup | V=Instrumental | S=Untested]",
+        "energy": "Peak",
+        "vocal": "Vocal",
+        "status": "Ready"
+      },
+      "expected": "[DJHUB: E=Peak | V=Vocal | S=Ready]"
+    },
+    {
+      "name": "no_mytag_fields_preserves_original_comment",
+      "input": {
+        "existing_comment": "Original DJ note",
+        "energy": "",
+        "vocal": "",
+        "status": ""
+      },
+      "expected": "Original DJ note"
+    }
+  ]
+}
