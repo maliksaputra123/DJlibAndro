@@ -44,8 +44,9 @@ class SlskdClient(
         hostUrl: String,
         apiKey: String,
         query: String,
-        // slskd keeps collecting answers for ~15 s; rarer songs only show up after 6+ s.
-        pollRounds: Int = 14,
+        // slskd keeps collecting answers for 15-25 s and may only return them once the
+        // search is complete, so wait up to ~36 s (stops as soon as it is complete).
+        pollRounds: Int = 24,
         pollDelayMs: Long = 1500L
     ): Result<List<SoulseekResult>> = withContext(Dispatchers.IO) {
         val cleanHost = hostUrl.trim().trimEnd('/')

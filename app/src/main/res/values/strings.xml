@@ -247,6 +247,8 @@
     <string name="soulseek_empty_subtitle">Search via your PC host. Downloads queue via event log and sync to Music/DJLIB.</string>
     <string name="soulseek_download">Download</string>
     <string name="soulseek_requested">Requested</string>
+    <string name="soulseek_downloaded">Downloaded</string>
+    <string name="soulseek_retry">Retry</string>
     <plurals name="track_count">
         <item quantity="one">1 track</item>
         <item quantity="other">%1$d tracks</item>

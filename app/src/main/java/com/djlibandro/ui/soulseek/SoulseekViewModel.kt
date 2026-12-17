@@ -6,17 +6,52 @@ import com.djlibandro.data.local.LocalLibraryRepository
 import com.djlibandro.data.soulseek.SlskdClient
 import com.djlibandro.data.soulseek.SoulseekConfigStore
 import com.djlibandro.data.soulseek.SoulseekResult
+import com.djlibandro.libcore.EventEnvelope
 import com.djlibandro.libcore.EventStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
 import java.util.UUID
+
+enum class SoulseekDownloadState { REQUESTED, DONE, FAILED }
+
+/** Download state per "user|file" key, read from the synced event log (Hub writes done/failed). */
+internal fun soulseekDownloadStates(events: List<EventEnvelope>): Map<String, SoulseekDownloadState> {
+    val keyByRequest = mutableMapOf<String, String>()
+    val out = mutableMapOf<String, SoulseekDownloadState>()
+    for (ev in events) {
+        val rid = ev.payload["request_id"]?.jsonPrimitive?.contentOrNull ?: continue
+        when (ev.type) {
+            "download.requested" -> {
+                val user = ev.payload["user"]?.jsonPrimitive?.contentOrNull ?: continue
+                val file = ev.payload["file"]?.jsonPrimitive?.contentOrNull ?: continue
+                val key = "$user|$file"
+                keyByRequest[rid] = key
+                if (out[key] != SoulseekDownloadState.DONE) out[key] = SoulseekDownloadState.REQUESTED
+            }
+        }
+    }
+    for (ev in events) {
+        val rid = ev.payload["request_id"]?.jsonPrimitive?.contentOrNull ?: continue
+        val key = keyByRequest[rid] ?: continue
+        when (ev.type) {
+            "download.done" -> out[key] = SoulseekDownloadState.DONE
+            "download.failed" -> if (out[key] != SoulseekDownloadState.DONE) out[key] = SoulseekDownloadState.FAILED
+        }
+    }
+    return out
+}
 
 data class SoulseekUiState(
     val query: String = "",
@@ -25,6 +60,7 @@ data class SoulseekUiState(
     val isSearching: Boolean = false,
     val results: List<SoulseekResult> = emptyList(),
     val requestedKeys: Set<String> = emptySet(),
+    val downloadStates: Map<String, SoulseekDownloadState> = emptyMap(),
     val statusMessage: String? = null,
     val errorMessage: String? = null
 )
@@ -43,6 +79,29 @@ class SoulseekViewModel(
         )
     )
     val uiState: StateFlow<SoulseekUiState> = _uiState.asStateFlow()
+
+    private var watchJob: Job? = null
+
+    init {
+        refreshDownloadStates()
+    }
+
+    /** Re-reads the event log; while something is still requested, checks again every 5 s. */
+    fun refreshDownloadStates() {
+        if (watchJob?.isActive == true) return
+        watchJob = viewModelScope.launch {
+            while (isActive) {
+                val states = runCatching {
+                    withContext(Dispatchers.IO) {
+                        soulseekDownloadStates(EventStore(libraryRootProvider(), deviceId).readAllEvents())
+                    }
+                }.getOrNull() ?: break
+                _uiState.value = _uiState.value.copy(downloadStates = states)
+                if (states.values.none { it == SoulseekDownloadState.REQUESTED }) break
+                delay(5_000)
+            }
+        }
+    }
 
     fun setInitialQuery(initial: String) {
         if (initial.isNotBlank() && _uiState.value.query.isBlank()) {
@@ -99,7 +158,9 @@ class SoulseekViewModel(
 
     fun requestDownload(result: SoulseekResult) {
         val key = "${result.username}|${result.filename}"
-        if (key in _uiState.value.requestedKeys) return
+        val st = _uiState.value.downloadStates[key]
+        if (st == SoulseekDownloadState.REQUESTED || st == SoulseekDownloadState.DONE) return
+        if (key in _uiState.value.requestedKeys && st == null) return
         viewModelScope.launch {
             runCatching {
                 withContext(Dispatchers.IO) {
@@ -122,6 +183,7 @@ class SoulseekViewModel(
                     statusMessage = "Queued for PC download: ${result.displayName}",
                     errorMessage = null
                 )
+                refreshDownloadStates()
             }.onFailure { e ->
                 _uiState.value = _uiState.value.copy(
                     errorMessage = e.message ?: "Could not write download request event"

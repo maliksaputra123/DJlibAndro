@@ -228,10 +228,11 @@ fun SoulseekScreen(
                     ) {
                         items(uiState.results, key = { "${it.username}|${it.filename}" }) { item ->
                             val reqKey = "${item.username}|${item.filename}"
-                            val requested = reqKey in uiState.requestedKeys
+                            val state = uiState.downloadStates[reqKey]
+                                ?: if (reqKey in uiState.requestedKeys) SoulseekDownloadState.REQUESTED else null
                             SoulseekResultRow(
                                 item = item,
-                                requested = requested,
+                                state = state,
                                 onDownloadClick = { viewModel.requestDownload(item) }
                             )
                             HorizontalDivider(
@@ -261,7 +262,7 @@ fun SoulseekScreen(
 @Composable
 private fun SoulseekResultRow(
     item: SoulseekResult,
-    requested: Boolean,
+    state: SoulseekDownloadState?,
     onDownloadClick: () -> Unit
 ) {
     Row(
@@ -296,8 +297,14 @@ private fun SoulseekResultRow(
         }
         Spacer(modifier = Modifier.width(8.dp))
         AppleMusicButton(
-            text = if (requested) stringResource(R.string.soulseek_requested) else stringResource(R.string.soulseek_download),
-            enabled = !requested,
+            text = when (state) {
+                SoulseekDownloadState.REQUESTED -> stringResource(R.string.soulseek_requested)
+                SoulseekDownloadState.DONE -> stringResource(R.string.soulseek_downloaded)
+                SoulseekDownloadState.FAILED -> stringResource(R.string.soulseek_retry)
+                null -> stringResource(R.string.soulseek_download)
+            },
+            // A failed request may be sent again; requested/done ones may not.
+            enabled = state == null || state == SoulseekDownloadState.FAILED,
             onClick = onDownloadClick,
             // AppleMusicButton mengisi lebar penuh; tanpa lebar tetap, judul & info lagu terdesak jadi 0 lebar
             modifier = Modifier.width(128.dp)
