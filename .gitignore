@@ -51,3 +51,7 @@ __pycache__/
 .impeccable/hook.*
 .impeccable/config.local.json
 .taste-skill/
+
+# Konsolidasi (AMD-011)
+*.pyc
+_ARSIP/
