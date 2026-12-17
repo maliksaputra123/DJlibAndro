@@ -1,0 +1,96 @@
+"""CLI utama DJ Hub Lite (portabel di HDD _TOOLS\\, default dry-run)."""
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+from . import VERSION
+from .backup import backup_audio
+from .ingest import adopt_library, process_masuk
+from .marker import find_library_root, load_library_marker, scan_drives_for_library
+from .reconciler import reconcile_to_db
+
+
+def _resolve_root(arg_root: str | None) -> Path:
+    if arg_root:
+        return Path(arg_root).resolve()
+    cwd_root = find_library_root(Path.cwd())
+    if cwd_root:
+        return cwd_root
+    scanned = scan_drives_for_library()
+    if scanned:
+        return scanned[0]
+    raise SystemExit("Akar library (.djlib/library.json) tidak ditemukan. Gunakan --root <path>.")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="dj-hub", description=f"DJ Hub Lite v{VERSION} (Library Spec v1)")
+    parser.add_argument("--root", help="Path akar library (opsional; otomatis cari .djlib/library.json)")
+    parser.add_argument("--device-id", default="pc_utama", help="ID perangkat penulis event (default: pc_utama)")
+    parser.add_argument("--db", help="Override path SQLite cache lokal (wajib di luar library)")
+
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("version", help="Tampilkan versi DJ Hub Lite")
+    sub.add_parser("status", help="Tampilkan status penanda library & cache")
+
+    p_adopt = sub.add_parser("adopt", help="Adopsi file audio dalam scope (default: dry-run)")
+    p_adopt.add_argument("--apply", action="store_true", help="Tulis event nyata (tanpa flag = dry-run)")
+    p_adopt.add_argument("--fpcalc", help="Path opsional fpcalc.exe untuk deteksi duplikat Chromaprint")
+
+    p_ing = sub.add_parser("ingest", help="Proses file baru di _MASUK ke FILE LAGU/_BARU (default: dry-run)")
+    p_ing.add_argument("--apply", action="store_true", help="Pindahkan file baru secara nyata (tanpa flag = dry-run)")
+
+    p_rec = sub.add_parser("reconcile", help="Bangun/perbarui cache katalog SQLite lokal dari event")
+    p_rec.add_argument("--no-rebuild", action="store_true", help="Jangan reset tabel sebelum reconcile")
+
+    p_bak = sub.add_parser("backup-audio", help="Backup tambah-saja (robocopy /E) + verifikasi SHA-256")
+    p_bak.add_argument("--dest", default=r"C:\backup\audio", help="Folder tujuan backup (default: C:\\backup\\audio)")
+
+    p_watch = sub.add_parser("watch", help="Pantau _MASUK berkala (default: dry-run)")
+    p_watch.add_argument("--apply", action="store_true", help="Aktifkan mode nyata untuk file baru di _MASUK")
+    p_watch.add_argument("--interval", type=int, default=5, help="Jeda cek dalam detik")
+    p_watch.add_argument("--cycles", type=int, default=1, help="Jumlah siklus (0 = terus menerus)")
+
+    args = parser.parse_args(argv)
+
+    if args.cmd == "version":
+        print(f"dj-hub {VERSION}")
+        return 0
+
+    root = _resolve_root(args.root)
+    if args.cmd == "status":
+        marker = load_library_marker(root)
+        print(json.dumps({"root": str(root), "marker": marker}, indent=2))
+        return 0
+    if args.cmd == "adopt":
+        res = adopt_library(root, args.device_id, dry_run=not args.apply, fpcalc_path=args.fpcalc)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "ingest":
+        res = process_masuk(root, args.device_id, dry_run=not args.apply)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "reconcile":
+        res = reconcile_to_db(root, args.device_id, db_path=args.db, rebuild=not args.no_rebuild)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "backup-audio":
+        res = backup_audio(root, args.dest)
+        print(json.dumps(res, indent=2))
+        return 0 if res["ok"] else 1
+    if args.cmd == "watch":
+        i = 0
+        while args.cycles == 0 or i < args.cycles:
+            res = process_masuk(root, args.device_id, dry_run=not args.apply)
+            print(json.dumps({"cycle": i + 1, **res}, ensure_ascii=False))
+            i += 1
+            if args.cycles == 0 or i < args.cycles:
+                time.sleep(args.interval)
+        return 0
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

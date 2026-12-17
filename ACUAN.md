@@ -1,0 +1,19 @@
+# ACUAN - `dj-hub` (`libcore-py` + DJ Hub Lite)
+
+Terakhir dicek: 2026-12-17
+
+## 1. Ringkasan
+- Implementasi Python Library Spec v1 (`libcore_py`) dan CLI portabel **DJ Hub Lite** untuk ekosistem DJ Environment milik Malik.
+- Dikemas portabel di `E:\MAIN\LIBRARY DJ\_TOOLS\dj-hub-lite\` agar dapat dijalankan di PC/laptop Windows mana saja tanpa instalasi.
+
+## 2. Stack & Aturan Inti
+- **Bahasa:** Python 3.13/3.14 (tanpa dependensi eksternal wajib; memakai `ffprobe` & opsional `fpcalc`).
+- **Kontrak:** `C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\spec\spec.md` (S1-S9 + AMD-006/007/008).
+- **Cache SQLite:** Hanya lokal di `%LOCALAPPDATA%\djhub\<library_id>\catalog.db` (dilarang di folder sinkron; selalu bisa dibangun ulang).
+- **Keamanan File:** Default `dry-run=True`, tulis atomik `.tmp` -> rename, tanpa overwrite, tanpa hapus permanen, file milik Malik di `FILE LAGU` tidak pernah diubah/diganti nama.
+- **Backup:** `dj-hub backup-audio` memakai `robocopy /E` (dilarang `/MIR` & `/PURGE`) + verifikasi SHA-256 100%.
+
+## 3. Cara Menjalankan & Tes
+- Tes unit & kesesuaian spec: `python -m unittest discover -s tests -v`
+- Jalankan CLI: `python -m libcore_py.cli status --root "E:\MAIN\LIBRARY DJ"`
+- Build portabel: `py -3.14 -m PyInstaller --onedir --console --name dj-hub-lite libcore_py\cli.py`
