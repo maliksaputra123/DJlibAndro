@@ -1,7 +1,7 @@
 # Library Spec v1 (Kontrak Data & Interop DJ Environment)
 
 Terakhir dicek: 2026-12-17
-Status: v1.0 (Mengikuti PRD v2.0 §07 S1-S9 dan AMD-006; tanpa penyimpangan)
+Status: v1.1 (Mengikuti PRD v2.0 §07 S1-S9, AMD-006, AMD-007, AMD-008; tanpa penyimpangan)
 
 Ringkasan 3 baris:
 1. Dokumen ini adalah kontrak tunggal yang wajib dipatuhi oleh semua aplikasi (`libcore-py` / DJ Hub Lite di PC dan `libcore-kt` / `djlibandro` di HP).
@@ -25,10 +25,12 @@ Folder buatan Malik di akar library (`FILE LAGU`, `ARTWORK`, `FILE BACKUP LIBRAR
 | Folder | Peran | Sinkron ke HP? |
 |---|---|---|
 | `.djlib/library.json` | Penanda identitas library (S1) | Ya |
-| `FILE LAGU/` (dan folder lama Malik) | Audio final | Ya |
+| `FILE LAGU/` & `HIPHOP SERATO/` | Audio final dalam cakupan katalog (`scope.json` include); lagu baru aplikasi mendarat di `FILE LAGU/_BARU/` (AMD-008) | Ya |
+| `Sampler/`, `Recording/`, `ARTWORK/`, `FILE BACKUP LIBRARY/`, `test bajakan terbaik/` | Folder lama Malik dikecualikan dari katalog (`scope.json` exclude, tidak diubah) | Opsional |
 | `_MASUK/{soulseek,browser,manual}` | Pintu masuk file baru dari luar aplikasi (dibuat di P2) | Tidak |
 | `_KARANTINA/{duplikat,rusak,dihapus}` | Tempat aman; tidak pernah dikosongkan otomatis | Ya |
 | `_HUB/events/<device_id>.jsonl` | Log event per perangkat (append-only, S5) | Ya |
+| `_HUB/config/scope.json` | Konfigurasi cakupan katalog (`include`, `exclude`, `place_dir`, AMD-007/008) | Ya |
 | `_HUB/{devices.json,permintaan/,log/}` | Daftar perangkat, permintaan unduh, log | Ya |
 | `_TOOLS/` | Hub Lite portabel, Syncthing portabel, salinan `KONTEKS-AI.md` | Tidak |
 | `VirtualDJ/` (bila ada) | Database milik VirtualDJ | **Tidak** (dikecualikan) |
@@ -44,6 +46,7 @@ Folder buatan Malik di akar library (`FILE LAGU`, `ARTWORK`, `FILE BACKUP LIBRAR
 - Panjang maksimal nama berkas: **150 karakter** (termasuk ekstensi; pemotongan selalu mempertahankan ekstensi dan sufiks bentrok bila ada).
 - **Bentrok nama:** tambahkan ` [<6-char-audio-hash>]` sebelum ekstensi (contoh: `Artis - Judul [a1b2c3].mp3`). **Tidak pernah menimpa file yang sudah ada.**
 - Tanpa folder per-genre (pengelompokan memakai MyTag & Crate).
+- **Aturan AMD-008:** Hub tidak pernah mengganti nama, memindah, atau merapikan file yang ditaruh sendiri oleh Malik. Lagu baru hasil proses aplikasi/ingest mendarat di `FILE LAGU/_BARU/` (`scope.json: place_dir`). Bila file dengan hash sama berpindah path oleh Malik, Reconciler mencatat `track.moved`. Bila file hilang dari scope, Reconciler hanya menandai `missing` di cache SQLite lokal tanpa menulis event atau aksi hapus otomatis.
 
 ## S5. Catatan Peristiwa (Event Log)
 - Setiap perangkat memiliki **satu berkas** `_HUB/events/<device_id>.jsonl` (UTF-8, satu JSON per baris, append-only). Hanya perangkat pemilik `<device_id>` yang boleh menambah baris; baris lama tidak pernah diubah/dihapus.
@@ -95,3 +98,19 @@ Folder buatan Malik di akar library (`FILE LAGU`, `ARTWORK`, `FILE BACKUP LIBRAR
 3. Klik ikon **Safely Remove Hardware and Eject Media** di tray Windows -> pilih **Eject Seagate Expansion**.
 4. Tunggu sampai muncul notifikasi *"Safe to Remove Hardware"* dan lampu aktivitas HDD berhenti berkedip.
 5. Jangan pernah mencabut kabel USB saat transfer atau sinkron berjalan karena exFAT tidak memiliki jurnal pemulihan otomatis.
+
+---
+
+## Tabel Penelusuran PRD §07 (S1-S9) -> `spec.md`
+
+| Butir PRD §07 | Bagian di `spec.md` & Schema/Fixture | Status Kesesuaian | Catatan / Amandemen |
+|---|---|---|---|
+| **S1** Akar & penanda (`.djlib/library.json`, UUID, `spec: 1`, path relatif `/`) | S1 + `schemas/library.schema.json` + `fixtures/valid-events.json` & `invalid-events.json` | **SESUAI 100%** | Akar di PC: `E:\MAIN\LIBRARY DJ` (AMD-006) |
+| **S2** Susunan folder (folder Malik utuh, tambahan `_`, pengecualian VDJ) | S2 (`_MASUK`, `_KARANTINA`, `_HUB`, `_HUB/config/scope.json`, `_TOOLS`, `FILE LAGU/_BARU`) | **SESUAI 100%** | Diperluas `AMD-007` (`_HUB/config/scope.json`) & `AMD-008` (`FILE LAGU/_BARU`) |
+| **S3** Identitas lagu (UUID baru di tag, lagu lama pakai `audio_hash` tanpa diubah) | S3 + `schemas/events.schema.json` (`audio_hash` SHA-256 64-hex) | **SESUAI 100%** | File lama tidak dimodifikasi |
+| **S4** Penamaan (`Artis - Judul (Mix).ext`, maks 150, karakter terlarang, `[6-hash]`, tanpa overwrite) | S4 + `fixtures/naming-cases.json` (5 kasus uji) | **SESUAI 100%** | Hanya untuk file baru dari aplikasi (AMD-008) |
+| **S5** Event log per perangkat (`_HUB/events/<device_id>.jsonl`, 12 tipe, aturan gabung) | S5 + `schemas/event-envelope.schema.json` + `schemas/events.schema.json` + `fixtures/merge-cases.json` | **SESUAI 100%** | Pembaca lama abaikan tipe tidak dikenal (§10) |
+| **S6** Cache katalog lokal (SQLite PC / Room HP, tidak disinkron, bisa dibangun ulang) | S6 | **SESUAI 100%** | Ditambah status `missing` lokal-saja (AMD-008) |
+| **S7** Aturan tulis aman (tanpa overwrite/hapus permanen, atomik `.tmp`->rename, Staggered versioning) | S7 | **SESUAI 100%** | Diterapkan di `libcore_py` |
+| **S8** MyTag & ekspor (`GENRE/ENERGY/VOCAL/STATUS`, tanpa BPM/Key, M3U8/`.vdjfolder` relatif) | S8 + `schemas/events.schema.json` (`track.tagged`) | **SESUAI 100%** | Pemetaan kolom VDJ final di spike V0 (P6) |
+| **S9** Waktu (Hybrid Logical Clock anti-drift) | S9 + `fixtures/hlc-cases.json` (3 kasus uji) | **SESUAI 100%** | Format `<13-ms>-<4-hex>-<dev>` |

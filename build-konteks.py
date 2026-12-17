@@ -25,6 +25,7 @@ WIB = timezone(timedelta(hours=7))
 ACTIVE_REPOS = {
     "djlibandro": r"C:\08_VIBECODE_PROJECT\djlibandro",
     "rekorbox-to-vdj": r"C:\08_VIBECODE_PROJECT\rekorbox to virtual dj",
+    "dj-hub": r"C:\08_VIBECODE_PROJECT\dj-hub",
 }
 
 
@@ -228,13 +229,13 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `build-konteks.py`; jangan e
 - **18C (Aturan Lama Tetap):** Dark mode only (Apple Music), UI Inggris / dokumen Indonesia, tanpa BPM/Key di `djlibandro`/Hub, tanpa UI backup/restore manual baru di `djlibandro`, Room migrasi non-destruktif + tes, `PlaybackService` `exported=false` (DR-001), Poco X8 Pro (janky < 1%, p95 <= 11 ms), `rekorbox to virtual dj` & `.djcrate` v1 tidak dirusak, `C:\\djlibandro` arsip dilarang dipakai, dilarang force-push, backup terverifikasi sebelum P2, GitHub Release `v1.6.4` tunggu izin Malik.
 
 ## 9. Pekerjaan Berjalan & Fase Aktif
-- **Fase aktif:** **P1 (Inventaris, Backup, Kontrak)** selesai pada {today_str} (Bagian A 1-8 diterapkan, item 9 dilewati; inventaris `E:\\MAIN\\LIBRARY DJ` 7,13 GB / 425 file; H0 kesehatan HDD + uji 10 GB + backup `C:\\backup\\audio` SHA-256 100%; Library Spec v1 + 4 schema + 5 fixtures lulus; `.djlib\\library.json` dibuat; laporan `laporan\\P1-inventaris.md`).
-- **Fase berikutnya:** **P2 (`libcore-py` + DJ Hub Lite)** — mulai hanya setelah Malik menyetujui Library Spec v1, peran `FILE LAGU`, dan sisa ruang HP (§17-R5).
+- **Fase aktif:** **P2 (`libcore-py` + DJ Hub Lite)** selesai pada {today_str} (`C:\\08_VIBECODE_PROJECT\\dj-hub` v0.1.0, 11/11 unit+spec test, uji 200 file `C:\\dj-test` lulus 100%, `dj-hub-lite.exe` & `fpcalc` 1.6.2 di `_TOOLS\\`, `KONTEKS-AI.md` disalin ke `_TOOLS\\`, 426/426 file asli `E:\\MAIN\\LIBRARY DJ` utuh; laporan `laporan\\P2-dj-hub.md`).
+- **Fase berikutnya:** **P3 (`libcore-kt` + `djlibandro` Local Library + Add Track)** — mulai hanya setelah Malik menyetujui akhir P2 dan menyambungkan Poco X8 Pro untuk spike storage & T0.
 
 ## 10. Pertanyaan Terbuka untuk Malik
-1. Apakah folder `E:\\MAIN\\LIBRARY DJ\\FILE LAGU` adalah folder library final untuk lagu baru hasil proses DJ Hub (AMD-002)?
-2. Berapa sisa ruang penyimpanan di HP Poco X8 Pro saat ini (untuk konfirmasi §17-R5; ambang salin penuh = 8,56 GB)?
-3. Apakah Library Spec v1 di `00_PUSAT_PANDUAN\\spec\\` sudah disetujui untuk lanjut ke Fase P2?
+1. Kapan Poco X8 Pro siap disambungkan via USB (`adb`) untuk masuk ke **Fase P3** (spike akses penyimpanan Android 16 & spike T0 tulis tag)?
+2. Kapan isi `E:\\MAIN\\LIBRARY DJ\\FILE LAGU` siap untuk adopsi nyata (AMD-008: saat ini adopsi library asli masih ditunda menunggu aba-aba Malik)?
+3. Apakah repo lokal `00_PUSAT_PANDUAN` dan `dj-hub` nanti mau dibuatkan remote GitHub privat atau tetap lokal dulu?
 
 ## 11. Riwayat 10 Sesi Terakhir (dari `CATATAN-SESI.md`)
 | Tanggal | AI / Alat | Aplikasi | Yang Diubah | Hasil Tes / Verifikasi | Sisa Kerja |

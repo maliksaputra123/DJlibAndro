@@ -69,3 +69,4 @@ Ringkasan 3 baris:
 | [kartu/](kartu/djlibandro.md) | Folder kartu fakta per aplikasi sumber `build-konteks.py` |
 | [spec/README.md](spec/README.md) | Library Spec v1 (`spec.md`, 4 JSON Schema, 5 fixtures, `validate_spec.py` 34/34 PASS) |
 | [laporan/P1-inventaris.md](laporan/P1-inventaris.md) | Laporan lengkap Fase P1 (inventaris `E:\MAIN\LIBRARY DJ`, H0 10 GB, backup SHA-256 425/425) |
+| [laporan/P2-dj-hub.md](laporan/P2-dj-hub.md) | Laporan lengkap Fase P2 (`dj-hub` v0.1.0, 11/11 unit+spec, 200-file test `C:\dj-test`, `_TOOLS\dj-hub-lite`) |

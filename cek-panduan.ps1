@@ -63,7 +63,8 @@ if ($KonteksText -match "(?m)^generated:\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[
 # 3. Cek generated >= commit terakhir tiap repo aktif & cek git status
 $GitRepos = @(
     @{ Name = "djlibandro"; Path = "C:\08_VIBECODE_PROJECT\djlibandro" },
-    @{ Name = "rekorbox-to-vdj"; Path = "C:\08_VIBECODE_PROJECT\rekorbox to virtual dj" }
+    @{ Name = "rekorbox-to-vdj"; Path = "C:\08_VIBECODE_PROJECT\rekorbox to virtual dj" },
+    @{ Name = "dj-hub"; Path = "C:\08_VIBECODE_PROJECT\dj-hub" }
 )
 
 foreach ($gr in $GitRepos) {
@@ -99,8 +100,10 @@ $ExpectedPaths = @(
     @{ Name = "Path rekorbox to virtual dj"; Path = "C:\08_VIBECODE_PROJECT\rekorbox to virtual dj" },
     @{ Name = "Path arm"; Path = "C:\08_VIBECODE_PROJECT\arm" },
     @{ Name = "Path Skill semua"; Path = "C:\Users\BAJAK-LAUT\.gemini\config\skills\semua" },
+    @{ Name = "Path dj-hub"; Path = "C:\08_VIBECODE_PROJECT\dj-hub" },
     @{ Name = "Path Library HDD (E:)"; Path = "E:\MAIN\LIBRARY DJ" },
     @{ Name = "Path Library Marker (.djlib)"; Path = "E:\MAIN\LIBRARY DJ\.djlib\library.json" },
+    @{ Name = "Path _TOOLS\KONTEKS-AI.md"; Path = "E:\MAIN\LIBRARY DJ\_TOOLS\KONTEKS-AI.md" },
     @{ Name = "Path Backup Audio (T3)"; Path = "C:\backup\audio" },
     @{ Name = "Path Backup Keystore"; Path = "C:\backup\keystore\release.jks" }
 )

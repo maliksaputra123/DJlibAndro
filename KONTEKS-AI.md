@@ -1,9 +1,10 @@
 ---
 schema: 2
-generated: 2026-12-17T13:07:24+07:00
+generated: 2026-12-17T14:07:23+07:00
 repo_heads:
   djlibandro: 4420e8e
   rekorbox-to-vdj: eff90ad
+  dj-hub: daa5e5c
 ---
 
 # KONTEKS-AI v2 (File Konteks Tunggal Proyek Malik)
@@ -41,7 +42,7 @@ Terakhir dicek: 2026-12-17 (dibangun otomatis oleh `build-konteks.py`; jangan ed
 | `djlibandro` | `C:\08_VIBECODE_PROJECT\djlibandro` | `https://github.com/maliksaputra123/DJlibAndro` (`main`) (`4420e8e`) | `1.6.4` (build 29) | Aktif (v1.6.4 terverifikasi di Poco X8 Pro 120 Hz; 425/425 unit test lulus) | `.\gradlew.bat testDebugUnitTest` / `.\gradlew.bat assembleRelease` |
 | `DJ Crate` (`desktop/`) | `C:\08_VIBECODE_PROJECT\djlibandro\desktop` | Satu repo dengan `djlibandro` (`maliksaputra123/DJlibAndro`, `main`) (`4420e8e`) | `0.1.0` | Aktif / stabil (`py -3.14` 63 tes lulus, `DJCrate.exe` 40.24 MB) | `py -3.14 -m unittest discover -s tests -v` / `powershell -ExecutionPolicy Bypass -File build.ps1` |
 | `rekorbox to virtual dj` (+ `djay/`) | `C:\08_VIBECODE_PROJECT\rekorbox to virtual dj` (nama folder tidak diubah) | `https://github.com/maliksaputra123/vdj-rekordbox7-flx4` (`main`, PRIVATE) (`eff90ad`) | Profil `2026-12-12` (2026 b9644) | Selesai fase P0-P10 & Q0-Q10 (3x regresi 0 FAIL; menunggu 1x tes fisik FLX4) | `python tests\run_all.py` / `powershell -ExecutionPolicy Bypass -File .\scripts\Check-Secrets.ps1` |
-| `dj-hub` (`libcore-py` + DJ Hub Lite) | `C:\08_VIBECODE_PROJECT\dj-hub` (belum dibuat; mulai Fase P2) | BELUM DIKETAHUI (dibuat di Fase P2) | Rencana (P2) | Rencana (menunggu P0 & P1 + gerbang H0 lulus) | BELUM ADA (ditetapkan di P2: `pytest` + uji kesesuaian Library Spec v1) |
+| `dj-hub` (`libcore-py` + DJ Hub Lite) | `C:\08_VIBECODE_PROJECT\dj-hub` | Repo lokal `main` (belum di-push ke GitHub) (`daa5e5c`) | `0.1.0` | Aktif (Fase P2 LULUS: 11/11 unit+spec test, 200-file test `C:\dj-test` lulus, `dj-hub-lite.exe` & `fpcalc` 1.6.2 di `_TOOLS\`) | `python -m unittest discover -s tests -v` / `py -3.14 -m PyInstaller --onedir --console --name dj-hub-lite dj_hub_entry.py` |
 | `Library Spec v1` | `C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\spec` (`spec.md`, `schemas\`, `fixtures\`, `validate_spec.py`) | Bagian dari repo lokal `00_PUSAT_PANDUAN` (`dj-environment-docs`) | `v1.0` (P1) | Selesai ditulis & divalidasi di P1 (menunggu persetujuan Malik sebelum P2) | `python C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\spec\validate_spec.py` |
 | `DJLib` | Kode asli di `D:` hilang (SSD dijual) | Tidak ada di GitHub | BELUM DIKETAHUI | **Diarsipkan (kode hilang)**; hanya dokumen PRD/prompt di riwayat Antigravity | Tidak tersedia |
 | `SCDL Exporter` | Kode asli di `D:` hilang (sejarah: `D:\08_VIBECODE_PROJECT\scdl-app\main.py`) | Tidak ada di GitHub | BELUM DIKETAHUI | **Diarsipkan (kode hilang)**; hanya shortcut mati & folder kosong | Tidak tersedia |
@@ -77,13 +78,13 @@ Terakhir dicek: 2026-12-17 (dibangun otomatis oleh `build-konteks.py`; jangan ed
 - **18C (Aturan Lama Tetap):** Dark mode only (Apple Music), UI Inggris / dokumen Indonesia, tanpa BPM/Key di `djlibandro`/Hub, tanpa UI backup/restore manual baru di `djlibandro`, Room migrasi non-destruktif + tes, `PlaybackService` `exported=false` (DR-001), Poco X8 Pro (janky < 1%, p95 <= 11 ms), `rekorbox to virtual dj` & `.djcrate` v1 tidak dirusak, `C:\djlibandro` arsip dilarang dipakai, dilarang force-push, backup terverifikasi sebelum P2, GitHub Release `v1.6.4` tunggu izin Malik.
 
 ## 9. Pekerjaan Berjalan & Fase Aktif
-- **Fase aktif:** **P1 (Inventaris, Backup, Kontrak)** selesai pada 2026-12-17 (Bagian A 1-8 diterapkan, item 9 dilewati; inventaris `E:\MAIN\LIBRARY DJ` 7,13 GB / 425 file; H0 kesehatan HDD + uji 10 GB + backup `C:\backup\audio` SHA-256 100%; Library Spec v1 + 4 schema + 5 fixtures lulus; `.djlib\library.json` dibuat; laporan `laporan\P1-inventaris.md`).
-- **Fase berikutnya:** **P2 (`libcore-py` + DJ Hub Lite)** - mulai hanya setelah Malik menyetujui Library Spec v1, peran `FILE LAGU`, dan sisa ruang HP (§17-R5).
+- **Fase aktif:** **P2 (`libcore-py` + DJ Hub Lite)** selesai pada 2026-12-17 (`C:\08_VIBECODE_PROJECT\dj-hub` v0.1.0, 11/11 unit+spec test, uji 200 file `C:\dj-test` lulus 100%, `dj-hub-lite.exe` & `fpcalc` 1.6.2 di `_TOOLS\`, `KONTEKS-AI.md` disalin ke `_TOOLS\`, 426/426 file asli `E:\MAIN\LIBRARY DJ` utuh; laporan `laporan\P2-dj-hub.md`).
+- **Fase berikutnya:** **P3 (`libcore-kt` + `djlibandro` Local Library + Add Track)** - mulai hanya setelah Malik menyetujui akhir P2 dan menyambungkan Poco X8 Pro untuk spike storage & T0.
 
 ## 10. Pertanyaan Terbuka untuk Malik
-1. Apakah folder `E:\MAIN\LIBRARY DJ\FILE LAGU` adalah folder library final untuk lagu baru hasil proses DJ Hub (AMD-002)?
-2. Berapa sisa ruang penyimpanan di HP Poco X8 Pro saat ini (untuk konfirmasi §17-R5; ambang salin penuh = 8,56 GB)?
-3. Apakah Library Spec v1 di `00_PUSAT_PANDUAN\spec\` sudah disetujui untuk lanjut ke Fase P2?
+1. Kapan Poco X8 Pro siap disambungkan via USB (`adb`) untuk masuk ke **Fase P3** (spike akses penyimpanan Android 16 & spike T0 tulis tag)?
+2. Kapan isi `E:\MAIN\LIBRARY DJ\FILE LAGU` siap untuk adopsi nyata (AMD-008: saat ini adopsi library asli masih ditunda menunggu aba-aba Malik)?
+3. Apakah repo lokal `00_PUSAT_PANDUAN` dan `dj-hub` nanti mau dibuatkan remote GitHub privat atau tetap lokal dulu?
 
 ## 11. Riwayat 10 Sesi Terakhir (dari `CATATAN-SESI.md`)
 | Tanggal | AI / Alat | Aplikasi | Yang Diubah | Hasil Tes / Verifikasi | Sisa Kerja |
@@ -92,3 +93,4 @@ Terakhir dicek: 2026-12-17 (dibangun otomatis oleh `build-konteks.py`; jangan ed
 | 2026-12-17 | Antigravity (Gemini + `/semua`) | Pencarian salinan `DJLib`, `SCDL Exporter`, `PadDeck` | Cek 8 repo GitHub `maliksaputra123` (temukan repo privat `PadDeck` v2.0.0), inspeksi isi 3 arsip `.zip` tanpa ekstrak, pindai manifest/git/cloud/brain Antigravity; perbarui `02-APP-djlib.md`, `02-APP-scdl-exporter.md`, `02-APP-paddeck.md`, `05-DOKUMEN-USANG.md`, `KONTEKS-AI.md`, `00-MULAI-DI-SINI.md`, `CATATAN-SESI.md`. | `cek-panduan.ps1` lulus `14/14 OK` (0 basi/hilang), 0 rahasia, 0 file/folder dipindah atau dihapus. | Menunggu keputusan Malik: pulihkan `PadDeck` dari GitHub, arsipkan/bangun ulang `DJLib` & `SCDL Exporter`, serta persetujuan perapian 1-6 dan skill `semua`. |
 | 2026-12-17 | Antigravity (Gemini + `/semua`) | Fase P0 DJ Environment (`00_PUSAT_PANDUAN`, `djlibandro`, `rekorbox to virtual dj`) | Pindah aman `00_PUSAT_PANDUAN` & `PRD\dj-environment-prd.md` (izin Malik, 20/20 SHA-256 cocok); `git init` `00_PUSAT_PANDUAN` + `.gitignore`; buat `kartu\*.md`, `spec\README.md`, `build-konteks.py` -> `KONTEKS-AI.md` v2 (§16), perluas `cek-panduan.ps1` (§16), buat `AGENTS.md` (<= 40 baris) di `djlibandro` & `rekorbox to virtual dj`; tandai `DJLib`/`SCDL` diarsipkan & `C:\djlibandro` arsip; susun daftar usulan 9 perbaikan dokumen usang. | `build-konteks.py` sukses (<= 25 KB), `cek-panduan.ps1` 0 basi/0 hilang/0 rahasia, uji 10 soal `KONTEKS-AI.md` 10/10, 0 file terhapus di repo aplikasi. | Menunggu persetujuan Malik atas 9 usulan perbaikan dokumen usang, lalu mulai Fase P1 (Inventaris `E:\LIBRARY DJ`, Backup, Library Spec v1). |
 | 2026-12-17 | Antigravity (Gemini + `/semua`) | Bagian A (perbaikan 1-8) + Fase P1 DJ Environment | Terapkan perbaikan dokumen 1-8 (item 9 dilewati), pindah arsip Desktop ke `_ARSIP\`, commit lokal `AGENTS.md` & docs di `djlibandro` & `rekorbox to virtual dj`; tambah `AMD-006` (`E:\MAIN\LIBRARY DJ`); inventaris baca-saja `E:\MAIN\LIBRARY DJ` (425 file, 7,13 GB); H0 uji 10 GiB & backup `C:\backup\audio` SHA-256 425/425; tulis Library Spec v1 (`spec/`) + `.djlib\library.json` + `laporan\P1-inventaris.md`. | `validate_spec.py` 34/34 PASS, backup SHA-256 425/425 MATCH, diff `E:\MAIN\LIBRARY DJ` hanya +`.djlib\library.json`, `cek-panduan.ps1` 22/22 OK (EXIT 0). | Menunggu konfirmasi Malik: peran `FILE LAGU`, sisa ruang Poco X8 Pro (§17-R5), dan persetujuan Library Spec v1 sebelum mulai Fase P2. |
+| 2026-12-17 | Antigravity (Gemini + `/semua`) | Fase P2 DJ Environment (`dj-hub`, `00_PUSAT_PANDUAN`, `E:\MAIN\LIBRARY DJ\_TOOLS`) | Tambah `AMD-007` (`scope.json`) & `AMD-008` (`FILE LAGU\_BARU`, `missing` lokal, `backup-audio`) + tabel telusur S1-S9 di `spec.md`; buat repo `dj-hub` (`libcore_py` v0.1.0 + CLI + `AGENTS.md`); buat 13 folder resmi P2 + `scope.json`/`devices.json` di `E:\MAIN\LIBRARY DJ`; kemas `dj-hub-lite.exe` & unduh `fpcalc.exe` 1.6.2 ke `_TOOLS\`; salin `KONTEKS-AI.md` ke `_TOOLS\`; tulis `laporan\P2-dj-hub.md`. | `dj-hub` 11/11 unit+spec PASS; uji 200 file `C:\dj-test` PASS (0 hilang/tertimpa, duplikat 20/20 = 100%, idempoten, rebuild identik); 426/426 file asli `E:\MAIN\LIBRARY DJ` SHA-256 utuh; `cek-panduan.ps1` EXIT 0. | Menunggu persetujuan Malik & sambungan USB Poco X8 Pro untuk mulai Fase P3. |
