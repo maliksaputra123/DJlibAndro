@@ -13,7 +13,7 @@ Ringkasan 3 baris:
 
 | Nama | Jenis | Path Lengkap | Versi | Status | Terakhir Diubah | Kondisi Git | Panduan |
 |---|---|---|---|---|---|---|---|
-| `djlibandro` | Android (Kotlin/Compose + `:libcore`) | `C:\08_VIBECODE_PROJECT\djlibandro` | `1.7.0` (build 30) | Aktif (P3 selesai) | 2026-12-17 | `main` lokal (belum push), 13 item untracked (bukti uji Poco) | [02-APP-djlibandro.md](02-APP-djlibandro.md) |
+| `djlibandro` | Android (Kotlin/Compose + `:libcore`) | `C:\08_VIBECODE_PROJECT\djlibandro` | `1.8.0` (build 31) | Aktif (P5 selesai) | 2026-12-17 | `main` lokal (belum push), 13 item untracked (bukti uji Poco) | [02-APP-djlibandro.md](02-APP-djlibandro.md) |
 | `DJ Crate` | Desktop Windows (Python/pywebview) | `C:\08_VIBECODE_PROJECT\djlibandro\desktop` | `0.1.0` | Aktif / stabil | 2026-12-16 | Satu repo dengan `djlibandro` | [02-APP-dj-crate.md](02-APP-dj-crate.md) |
 | `rekorbox to virtual dj` | Profil & skrip VDJ 2026 + djay Pro (FLX4) | `C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile` | Profil `2026-12-12` | Selesai fase P0-P10 & Q0-Q10 (tunggu tes fisik) | 2026-12-12 | `main` sinkron `origin/main`, 1 file untracked (`tests/results/run_20261212_195944.json`) | [02-APP-rekorbox-to-vdj.md](02-APP-rekorbox-to-vdj.md) |
 | `arm` | Firmware FreeRTOS ESP32-S3 + 3D print (kuliah) | `C:\08_VIBECODE_PROJECT\arm` | Paket A (Core 3.3.12) | Selesai simulasi Wokwi (belum hardware) | BELUM DIKETAHUI (bukan repo git) | Bukan repo git | [02-APP-arm.md](02-APP-arm.md) |
@@ -35,6 +35,8 @@ Ringkasan 3 baris:
 | `C:\Users\BAJAK-LAUT\Desktop\djlib_kirim_20261031-2031` (dan `.zip`) | Paket arsip audit `djlibandro` v1.6.0 (2026-10-31) | Nama foldernya `djlib_kirim`, tapi isinya sebenarnya snapshot `djlibandro` (bukan web app DJLib). |
 | `C:\Users\BAJAK-LAUT\Desktop\paddeck-profiles-backup-20260930-1634` | Backup 12 file JSON profil PadDeck | Cadangan profil Launchpad. |
 | `C:\Users\BAJAK-LAUT\Documents\ChatGPT\launchpad` | Folder git kosong tanpa commit | Sisa percobaan lama. |
+| `C:\Users\BAJAK-LAUT\AppData\Local\djhub\slskd\` | Instalasi resmi `slskd 0.26.2` + `config\slskd.yml` + `incomplete\` (lokal, tidak disinkron) | Autostart tanpa jendela via `Startup\DJHub-Slskd.lnk`; Hub Watcher via `Startup\DJHub-Watcher.lnk`. |
+| `C:\dj-share` | Folder kosong khusus `shares.directories` `slskd` (OPSI 2) | `E:\MAIN\LIBRARY DJ` tidak dibagikan ke Soulseek. |
 
 ---
 
@@ -70,3 +72,4 @@ Ringkasan 3 baris:
 | [spec/README.md](spec/README.md) | Library Spec v1 (`spec.md`, 4 JSON Schema, 5 fixtures, `validate_spec.py` 34/34 PASS) |
 | [laporan/P1-inventaris.md](laporan/P1-inventaris.md) | Laporan lengkap Fase P1 (inventaris `E:\MAIN\LIBRARY DJ`, H0 10 GB, backup SHA-256 425/425) |
 | [laporan/P2-dj-hub.md](laporan/P2-dj-hub.md) | Laporan lengkap Fase P2 (`dj-hub` v0.1.0, 11/11 unit+spec, 200-file test `C:\dj-test`, `_TOOLS\dj-hub-lite`) |
+| [laporan/P5-soulseek.md](laporan/P5-soulseek.md) | Laporan lengkap Fase P5 (`slskd 0.26.2`, S0, `djlibandro` v1.8.0 b31, Hub Watcher, E2E SHA-256 2/2 MATCH) |

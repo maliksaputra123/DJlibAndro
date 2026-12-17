@@ -185,6 +185,7 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `00_PUSAT_PANDUAN\\build-kon
 | Lokasi rahasia keystore `djlibandro` (TANPA nilai) | `C:\\08_VIBECODE_PROJECT\\djlibandro\\keystore.properties` (baris 1-3), `app\\release.jks`, backup `C:\\backup\\keystore\\` | Jangan pernah salin nilainya atau commit ke git |
 | Arsip pemindahan (di luar repo) | `C:\\08_VIBECODE_PROJECT\\_ARSIP` | Berisi arsip lama & `konsolidasi_20261217\\` (sumber lama sebelum konsolidasi) |
 | ADB Android SDK | `C:\\Users\\BAJAK-LAUT\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe` | Belum di PATH global |
+| `slskd 0.26.2` & Share OPSI 2 (lokal) | `%LOCALAPPDATA%\\djhub\\slskd\\` · `C:\\dj-share` (kosong) | Tidak disinkron/git; autostart `Startup\\DJHub-Slskd.lnk` & `Startup\\DJHub-Watcher.lnk` |
 
 ## 7. Perangkat & Jaringan
 | Kategori | Detail Terverifikasi |
@@ -202,12 +203,12 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `00_PUSAT_PANDUAN\\build-kon
 - **18C (Aturan Lama Tetap):** Dark mode only (Apple Music), UI Inggris / dokumen Indonesia, tanpa BPM/Key di `djlibandro`/Hub, tanpa UI backup manual baru di `djlibandro`, Room migrasi non-destruktif + tes, `PlaybackService` `exported=false` (DR-001), Poco X8 Pro (janky < 1%, p95 <= 11 ms), `vdj-profile` & `.djcrate` v1 tidak dirusak, `C:\\djlibandro` arsip dilarang dipakai, dilarang force-push, backup terverifikasi sebelum P2 (lulus H0), GitHub Release `v1.6.4` tunggu izin Malik.
 
 ## 9. Pekerjaan Berjalan & Fase Aktif
-- **Status fase (diselaraskan sampai AMD-016):** **P0** selesai · **P1** selesai (H0 lulus, backup 425/425) · **P2 + AMD-009 + AMD-012** selesai · **Fase K** (monorepo) selesai · **Spike T0 + T0b (AMD-013)** selesai · **P3 + AMD-014** **LULUS 100%** · **P4 (PC + Poco X8 Pro; Y0 & Y1 = `belum diuji` per AMD-015/016)** **SELESAI & RAPI**: Syncthing PC menetap di `%LOCALAPPDATA%\\djhub\\syncthing\\` (salinan portabel di `E:\\MAIN\\LIBRARY DJ\\_TOOLS\\syncthing\\`), autostart login Windows tanpa jendela (`Startup\\DJHub-Syncthing.lnk`, teruji + sinkron `_HUB/log` 10 dtk), tombol Desktop `Stop Syncthing.lnk` + `Start Syncthing.lnk`, `E:\\MAIN\\LIBRARY DJ` <-> `/sdcard/Music/DJLIB` aktif **Send & Receive** + **Staggered** + `.stignore` (`409/409` SHA-256 MATCH, `0` excluded, sisa ruang Poco `378 GB`/`478 GB`) · **P5-P8** belum mulai.
-- **Langkah berikutnya:** Siap mulai **Fase P5** (Soulseek: `slskd` di PC + gerbang `S0` + layar Soulseek di `djlibandro`) atas aba-aba Malik.
+- **Status fase (diselaraskan sampai AMD-016):** **P0** selesai · **P1** selesai (H0 lulus, backup 425/425) · **P2 + AMD-009 + AMD-012** selesai · **Fase K** (monorepo) selesai · **Spike T0 + T0b (AMD-013)** selesai · **P3 + AMD-014** **LULUS 100%** · **P4** (PC + Poco; Y0 & Y1 `belum diuji` per AMD-015/016) **SELESAI & RAPI** · **P5 (Soulseek)** **LULUS**: `slskd 0.26.2` (`%LOCALAPPDATA%\\djhub\\slskd\\`, share `C:\\dj-share` saja, UPnP mati, CIDR privat, autostart tanpa jendela) + Hub Watcher autostart (`13/13` OK) + layar Soulseek `djlibandro` v1.8.0 b31 (`431/431` Android + `7/7` `:libcore` PASS, debug b31 terpasang, release utuh 1.770 lagu) + S0 & E2E `download.requested` -> `FILE LAGU\\_BARU` -> Poco SHA-256 **2/2 MATCH** · **P6-P8** belum mulai.
+- **Langkah berikutnya:** Siap mulai **Fase P6** (VirtualDJ / integrasi lanjutan sesuai PRD §12) atas aba-aba Malik.
 
 ## 10. Pertanyaan Terbuka untuk Malik
-1. Kapan siap mulai Fase P5 (`slskd` + gerbang `S0`)?
-2. Kapan `E:\\MAIN\\LIBRARY DJ\\FILE LAGU` siap untuk adopsi nyata (AMD-008)?
+1. Jalankan 1 baris Firewall Admin PowerShell untuk LAN port `5030` bila ingin cari langsung dari HP saat satu Wi-Fi (antrean `download.requested` via Syncthing sudah jalan tanpa port `5030`).
+2. Kapan `E:\\MAIN\\LIBRARY DJ\\FILE LAGU` siap untuk adopsi nyata (AMD-008) & kapan mulai Fase P6?
 3. Apakah `vdj-profile` perlu diuji fisik 1x di DDJ-FLX4 sebelum masuk P6?
 
 ## 11. Riwayat 10 Sesi Terakhir (dari `CATATAN-SESI.md`)

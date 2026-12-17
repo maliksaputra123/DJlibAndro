@@ -11,6 +11,6 @@
 | Path | `C:\08_VIBECODE_PROJECT\djlibandro\hub` (jalur lama `dj-hub` diarsipkan di `_ARSIP\konsolidasi_20261217\`) |
 | Repo GitHub | Satu monorepo `djlibandro` (`maliksaputra123/DJlibAndro`, `main`, AMD-011) |
 | Versi | `0.1.0` |
-| Status | Aktif (Fase P2 LULUS: 11/11 unit+spec test, 200-file test `C:\dj-test` lulus, `dj-hub-lite.exe` & `fpcalc` 1.6.2 di `_TOOLS\`) |
+| Status | Aktif (Fase P5 **LULUS**: `soulseek_worker.py` + `process-requests` di loop `watch`, 13/13 unit+spec test lulus, autostart Windows `Startup\DJHub-Watcher.lnk` & `Startup\DJHub-Slskd.lnk`, `slskd 0.26.2` share `C:\dj-share` saja) |
 | Perintah build/test | `python -m unittest discover -s tests -v` (dari `hub\`) |
 | Panduan detail | [laporan/P2-dj-hub.md](../laporan/P2-dj-hub.md) |
