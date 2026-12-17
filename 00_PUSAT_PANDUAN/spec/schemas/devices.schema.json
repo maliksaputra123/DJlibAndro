@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dj-environment.local/spec/v1/devices.schema.json",
+  "title": "DJ Environment Devices Registry (_HUB/devices.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "devices"],
+  "properties": {
+    "schema": { "type": "integer", "const": 1 },
+    "devices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["device_id", "name", "platform", "added_at"],
+        "properties": {
+          "device_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,31}$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "platform": { "type": "string", "enum": ["windows", "android"] },
+          "role": { "type": "string", "enum": ["peer", "soulseek_host"] },
+          "added_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$" },
+          "last_seen": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$" }
+        }
+      }
+    }
+  }
+}

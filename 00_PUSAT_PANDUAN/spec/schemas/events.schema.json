@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dj-environment.local/spec/v1/events.schema.json",
+  "title": "DJ Environment Event Payloads by Type (S5)",
+  "$defs": {
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!.*\\.\\./).+$"
+    },
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "track.added": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path", "audio_hash", "source", "tags"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "path": { "$ref": "#/$defs/relativePath" },
+        "audio_hash": { "$ref": "#/$defs/sha256Hex" },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "type": "string", "enum": ["soulseek", "soundcloud", "browser", "phone", "manual"] },
+            "url": { "type": "string", "pattern": "^https?://" }
+          }
+        },
+        "tags": {
+          "type": "object",
+          "properties": {
+            "artist": { "type": "string" },
+            "title": { "type": "string" },
+            "GENRE": { "type": "string" },
+            "ENERGY": { "type": "string" },
+            "VOCAL": { "type": "string" },
+            "STATUS": { "type": "string" }
+          }
+        }
+      }
+    },
+    "track.tagged": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "field", "value"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "field": { "type": "string", "enum": ["GENRE", "ENERGY", "VOCAL", "STATUS", "artist", "title"] },
+        "value": { "type": "string" }
+      }
+    },
+    "track.moved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from", "to"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "from": { "$ref": "#/$defs/relativePath" },
+        "to": { "$ref": "#/$defs/relativePath" }
+      }
+    },
+    "track.removed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "quarantine_path": { "$ref": "#/$defs/relativePath" }
+      }
+    },
+    "source.linked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["soundcloud_url", "link_status"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https?://" },
+        "soundcloud_url": { "type": "string", "pattern": "^https?://" },
+        "link_status": { "type": "string", "enum": ["alive", "dead", "blocked", "unknown"] }
+      }
+    },
+    "crate.set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["crate_id", "name"],
+      "properties": {
+        "crate_id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 }
+      }
+    },
+    "crate.add": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["crate_id", "track_id"],
+      "properties": {
+        "crate_id": { "type": "string", "minLength": 1 },
+        "track_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "crate.remove": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["crate_id", "track_id"],
+      "properties": {
+        "crate_id": { "type": "string", "minLength": 1 },
+        "track_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "dup.suspected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ids", "reason"],
+      "properties": {
+        "ids": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1 } },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "download.requested": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "query", "requested_by"],
+      "properties": {
+        "request_id": { "type": "string", "minLength": 1 },
+        "query": { "type": "string", "minLength": 1 },
+        "user": { "type": "string" },
+        "file": { "type": "string" },
+        "requested_by": { "type": "string", "minLength": 1 }
+      }
+    },
+    "download.done": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "path"],
+      "properties": {
+        "request_id": { "type": "string", "minLength": 1 },
+        "path": { "$ref": "#/$defs/relativePath" }
+      }
+    },
+    "download.failed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "err"],
+      "properties": {
+        "request_id": { "type": "string", "minLength": 1 },
+        "err": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

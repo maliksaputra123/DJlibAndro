@@ -1,0 +1,38 @@
+{
+  "description": "Kasus uji gabung event Reconciler (S5): terbaru menang per-field, seri -> dev, crate add menang atas remove bersamaan",
+  "cases": [
+    {
+      "name": "track_tagged_lww_per_field_independent",
+      "events": [
+        { "ts": "1797486000000-0001-pc_utama", "dev": "pc_utama", "type": "track.tagged", "payload": { "id": "t1", "field": "GENRE", "value": "House" } },
+        { "ts": "1797486005000-0000-poco_x8_pro", "dev": "poco_x8_pro", "type": "track.tagged", "payload": { "id": "t1", "field": "ENERGY", "value": "High" } },
+        { "ts": "1797486002000-0000-poco_x8_pro", "dev": "poco_x8_pro", "type": "track.tagged", "payload": { "id": "t1", "field": "GENRE", "value": "Tech House" } }
+      ],
+      "expected_tags": { "t1": { "GENRE": "Tech House", "ENERGY": "High" } }
+    },
+    {
+      "name": "track_tagged_tie_same_ms_counter_dev_wins",
+      "events": [
+        { "ts": "1797486000000-0001-pc_utama", "dev": "pc_utama", "type": "track.tagged", "payload": { "id": "t2", "field": "STATUS", "value": "Opener" } },
+        { "ts": "1797486000000-0001-poco_x8_pro", "dev": "poco_x8_pro", "type": "track.tagged", "payload": { "id": "t2", "field": "STATUS", "value": "Peak" } }
+      ],
+      "expected_tags": { "t2": { "STATUS": "Peak" } }
+    },
+    {
+      "name": "crate_concurrent_add_beats_remove",
+      "events": [
+        { "ts": "1797486010000-0000-pc_utama", "dev": "pc_utama", "type": "crate.remove", "payload": { "crate_id": "c1", "track_id": "t1" } },
+        { "ts": "1797486010000-0000-poco_x8_pro", "dev": "poco_x8_pro", "type": "crate.add", "payload": { "crate_id": "c1", "track_id": "t1" } }
+      ],
+      "expected_crates": { "c1": ["t1"] }
+    },
+    {
+      "name": "crate_newer_remove_removes_older_add",
+      "events": [
+        { "ts": "1797486010000-0000-poco_x8_pro", "dev": "poco_x8_pro", "type": "crate.add", "payload": { "crate_id": "c1", "track_id": "t1" } },
+        { "ts": "1797486020000-0000-pc_utama", "dev": "pc_utama", "type": "crate.remove", "payload": { "crate_id": "c1", "track_id": "t1" } }
+      ],
+      "expected_crates": { "c1": [] }
+    }
+  ]
+}

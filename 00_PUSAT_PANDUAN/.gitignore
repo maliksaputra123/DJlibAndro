@@ -1,0 +1,28 @@
+# Rahasia & kunci (dilarang masuk git)
+*.key
+*.jks
+*.p12
+*.pem
+.env
+.env.*
+keystore.properties
+*secret*
+*token*
+*credential*
+
+# File biner / arsip besar
+*.zip
+*.rar
+*.7z
+*.apk
+*.exe
+*.wav
+*.flac
+*.mp3
+
+# Cache Python / OS
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
