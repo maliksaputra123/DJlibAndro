@@ -33,6 +33,7 @@ Folder buatan Malik di akar library (`FILE LAGU`, `ARTWORK`, `FILE BACKUP LIBRAR
 | `_HUB/config/scope.json` | Konfigurasi cakupan katalog (`include`, `exclude`, `place_dir`, AMD-007/008) | Ya |
 | `_HUB/{devices.json,permintaan/,log/}` | Daftar perangkat, permintaan unduh, log | Ya |
 | `_TOOLS/` | Hub Lite portabel, Syncthing portabel, salinan `KONTEKS-AI.md` | Tidak |
+| `*.serato-stems` (di folder mana pun) | Turunan lagu milik Serato (`AMD-012`); tidak dikatalog, tidak diubah/dihapus | **Tidak** (dikecualikan) |
 | `VirtualDJ/` (bila ada) | Database milik VirtualDJ | **Tidak** (dikecualikan) |
 
 ## S3. Identitas Lagu (Diperbarui AMD-009: Payload-Hash `p1:<hex>`)

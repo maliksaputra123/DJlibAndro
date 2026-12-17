@@ -355,6 +355,7 @@ Tujuan: satu file ditempel/diunggah ke AI mana pun (Claude, Gemini, Antigravity)
 | AMD-009 | 2026-12-17 | Identitas lagu memakai satu payload-hash bertanda versi (SHA-256 atas byte payload audio), identik di Python dan Kotlin, karena HP tanpa ffmpeg; perbarui spec S3 + fixtures. Urutan: spec, fixtures, dan sisi Python wajib lulus **sebelum adopsi library asli**; sisi Kotlin di awal P3. | Tidak |
 | AMD-010 | 2026-12-17 | Stem: `.vdjstems` = turunan lagu; disimpan di `_STEMS` lewat `stemsSavedFolder` (diatur Malik); tidak disinkron/backup; dasbor "stems siap X/Y" + M3U "Siapkan Stems"; stem massal ditahan sampai susunan `FILE LAGU` final. Spike V1 jadi gerbang P6. | Tidak |
 | AMD-011 | 2026-12-17 | Malik minta semua pengerjaan dirapikan dalam satu folder `C:\08_VIBECODE_PROJECT\djlibandro`, satu repo git (riwayat dibawa via `git subtree`, tanpa squash). Pusat Panduan -> `djlibandro\00_PUSAT_PANDUAN`; `dj-hub` -> `djlibandro\hub`; `rekorbox to virtual dj` -> `djlibandro\vdj-profile` (isi tidak diubah). `_ARSIP` di luar repo. **SUPERSEDED:** keputusan v2 #4 (repo Pusat Panduan terpisah) dan semua jalur lama. | **Ya** |
+| AMD-012 | 2026-12-17 | `*.serato-stems` = turunan lagu; tidak dikatalog, tidak diubah/dihapus, tidak disinkron ke HP. | Tidak |
 
 ---
 
