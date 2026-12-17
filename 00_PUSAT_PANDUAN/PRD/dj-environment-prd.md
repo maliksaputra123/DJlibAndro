@@ -1,7 +1,7 @@
 # DJ Environment — PRD v2.0 (Library-First, Multi-Device)
 
 Pemilik: Malik · Tanggal: 2026-12-17 · Menggantikan v1.0 (lihat AMD-003)
-Status: **FINAL, siap dikirim ke Antigravity mulai Fase P0.** Semua keputusan sudah diputuskan (AMD-004); tidak ada asumsi terbuka. Isi diselaraskan sampai AMD-011; status fase terkini ada di `KONTEKS-AI.md`.
+Status: **FINAL, siap dikirim ke Antigravity mulai Fase P0.** Semua keputusan sudah diputuskan (AMD-004); tidak ada asumsi terbuka. Isi diselaraskan sampai AMD-021 (koreksi versi `_ARSIP\dj-environment-prd-REVISI.md` sudah digabung 2026-12-17); ringkasan status gerbang ada di §12, rincian di `KONTEKS-AI.md`.
 Bahasa: dokumen Indonesia sederhana; UI aplikasi Inggris; label §-bagian Inggris.
 
 ---
@@ -107,6 +107,8 @@ Semua aplikasi **wajib** mengikuti spec ini. Spec hidup di `00_PUSAT_PANDUAN\spe
 | `_HUB\{devices.json,permintaan\,log\}` | Daftar perangkat, permintaan unduh, log | Ya |
 | `_HUB\config\` | `scope.json` cakupan katalog (AMD-007) | Ya |
 | `_STEMS\` | File `.vdjstems` (turunan lagu, bukan lagu; AMD-010); tidak di-backup | Tidak |
+| `_CRATES\` (+ `m3u8\`) | Ekspor crate Hub satu arah (`.vdjfolder`, `.m3u8`, `Siapkan Stems.m3u8`; AMD-020/021); tidak di-backup | **Tidak** (dikecualikan) |
+| `*.serato-stems` (di mana pun) | Turunan lagu milik Serato (AMD-012); tidak dikatalog/diubah | **Tidak** (dikecualikan) |
 | `_TOOLS\` | Hub Lite portabel, Syncthing portabel, `KONTEKS-AI.md` salinan | Tidak |
 | `VirtualDJ\` (jika ada di akar) | Database VDJ milik VirtualDJ | **Tidak** (dikecualikan) |
 
@@ -149,7 +151,7 @@ Semua aplikasi **wajib** mengikuti spec ini. Spec hidup di `00_PUSAT_PANDUAN\spe
 
 **F2 Library Spec + libcore** (P1–P3). Kontrak §07 + dua pustaka (`libcore-py`, `libcore-kt`) + uji kesesuaian bersama. Output: aplikasi mana pun yang memakai libcore otomatis patuh.
 
-**F3 DJ Hub Lite (portabel di HDD)** (P2). Dijalankan dari HDD di Windows mana pun, tanpa instal. Tugas: (a) **adopsi** library lama baca-saja (hash audio, katalog, tanpa mengubah file); (b) pantau `_MASUK` → cek `ffprobe` → baca tag → beri nama sesuai S4 → pindah ke `FILE LAGU` → `track.added`; (c) **Reconciler**: bangun cache dari semua event, deteksi duplikat (`dup.suspected`), tidak menghapus apa pun; (d) terapkan MyTag ke tag file bila perlu; (e) ekspor crate ke VDJ. Mode **dry-run** wajib ada dan jadi default sampai Malik menyalakan mode nyata.
+**F3 DJ Hub Lite (portabel di HDD)** (P2). Dijalankan dari HDD di Windows mana pun, tanpa instal. Tugas: (a) **adopsi** library lama baca-saja (hash audio, katalog, tanpa mengubah file; library asli baru diadopsi setelah Malik bilang "FILE LAGU siap", AMD-008/009); (b) pantau `_MASUK` → cek `ffprobe` → tunggu file selesai disalin → baca tag → beri nama sesuai S4 → pindah ke `FILE LAGU\_BARU` (AMD-007/008) → `track.added`; (c) **Reconciler**: bangun cache dari semua event, deteksi duplikat (`dup.suspected`), tidak menghapus apa pun; (d) terapkan MyTag ke tag file bila perlu; (e) ekspor crate ke VDJ. Mode **dry-run** wajib ada dan jadi default sampai Malik menyalakan mode nyata.
 
 **F4 djlibandro: Local Library + Add Track** (P3). Layar **Local Library** (baca file lewat MediaStore `READ_MEDIA_AUDIO`, putar dengan Media3, tampil tag, beri MyTag/crate). Cara menambah track dari HP, semuanya menulis `track.added` dan menaruh file langsung di `FILE LAGU\_BARU` (nama & ID sesuai spec):
 
@@ -160,7 +162,7 @@ Semua aplikasi **wajib** mengikuti spec ini. Spec hidup di `00_PUSAT_PANDUAN\spe
 | SoundCloud | Simpan tautan + MyTag (`source.linked`), tanpa audio; unduh lewat gerbang gratis di browser → jalur di atas |
 | Lagu sudah ada | Beri MyTag/crate (`track.tagged`, `crate.*`) |
 
-**F5 Sinkron semua perangkat** (P4). Syncthing, **semua perangkat Kirim+Terima** untuk folder library; HP menyalin semua lagu (gerbang ruang, §11/§17). Aturan: pengecualian VirtualDJ DB & `_TOOLS`/`_MASUK` di HP; versioning aktif; DJ Hub menampilkan "terakhir sinkron". Tanpa laptop ber-Syncthing yang online, perubahan HP menunggu (tidak hilang).
+**F5 Sinkron semua perangkat** (P4). Syncthing, **semua perangkat Kirim+Terima** untuk folder library; HP menyalin semua lagu (gerbang ruang, §11/§17). Aturan: pengecualian VirtualDJ DB, `_TOOLS`, `_MASUK`, `_STEMS`, `_CRATES`, `*.serato-stems` di HP; versioning aktif; DJ Hub menampilkan "terakhir sinkron". Tanpa laptop ber-Syncthing yang online, perubahan HP menunggu (tidak hilang).
 
 **F6 Soulseek di djlibandro** (P5). Host = PC rumah menjalankan `slskd`; HP memakai API-nya saat terjangkau (LAN, atau Tailscale nanti) untuk **mencari**; **unduhan** lewat `download.requested` sehingga tetap jalan walau HP tidak terhubung saat file selesai. Hasil mendarat di `_MASUK\soulseek` lalu masuk library oleh Hub. Pintasan "Find on Soulseek" di lagu SoundCloud yang link-nya mati (kueri `artis judul`). Token API disimpan terenkripsi di HP, tidak di git. Tanpa host terjangkau → pesan ramah, sisa aplikasi normal.
 
@@ -208,6 +210,21 @@ Serial per fase; satu fase = satu atau lebih sesi Antigravity; selesai dengan bu
 
 Pekerjaan paralel aman: dokumentasi P0 dengan pengumpulan data baca-saja P1.
 
+**Status gerbang terkini (2026-12-17, jujur; `belum diuji` ≠ lulus):**
+
+| Gerbang / uji | Status | Dasar |
+|---|---|---|
+| P0–P5 | Lulus (P4 hanya untuk PC utama ⇄ Poco X8 Pro, 409/409 SHA-256 cocok) | Laporan `laporan\P1..P5`, `T0-spike-tag.md`, AMD-015/016 |
+| **Y0** (Syncthing 1 GB semalam di HyperOS) | **Tertunda, `belum diuji`** (dijadwalkan ulang oleh Malik nanti) | AMD-016 |
+| **Y1** (HDD dicolok ke laptop kedua) | **Tertunda, `belum diuji`** (belum ada laptop kedua) | AMD-015 |
+| P6 V0 (tag + crate di VirtualDJ, PC utama) | Lulus | AMD-019/020/021 |
+| **P6 V1** (stem + pindah lagu) | **`belum diuji`** | AMD-010, AMD-021 |
+| **P6 DDJ-FLX4** (tes fisik kontroler) | **`belum diuji`** | AMD-018, AMD-021 |
+| **P6 laptop kedua** | **`belum diuji`** | AMD-015, AMD-018 |
+| P7, P8 | Belum dimulai | — |
+
+Fase P6 belum dinyatakan lulus sampai V1 dan FLX4 terbukti di PC utama (AMD-018).
+
 ## §13 Estimate
 
 ±6–8 minggu, 1 orang + agen AI. P0 2–3 hr · P1 3 hr · P2 8–10 hr · P3 7–10 hr · P4 5–7 hr · P5 5–7 hr · P6 5–7 hr · P7 3–4 hr · P8 3 hr. Waktu tes fisik Malik (HP, laptop kedua, FLX4) tidak dihitung.
@@ -247,7 +264,8 @@ C:\08_VIBECODE_PROJECT\_ARSIP\               (di luar repo; tujuan pemindahan am
 
 E:\MAIN\LIBRARY DJ\                          (library, HDD portabel, AMD-006)
   .djlib\library.json
-  FILE LAGU\ (_BARU\) · HIPHOP SERATO\ · ARTWORK\ · FILE BACKUP LIBRARY\ · Recording\ · Sampler\
+  FILE LAGU\ · HIPHOP SERATO\ · ARTWORK\ · FILE BACKUP LIBRARY\ · Recording\ · Sampler\   (milik Malik, tidak diubah)
+  FILE LAGU\_BARU\ (lagu baru dari Hub/aplikasi, AMD-007/008)   _STEMS\ (AMD-010)   _CRATES\ (+ m3u8\, AMD-020/021; tidak disinkron/backup)
   _MASUK\{soulseek,browser,manual}   _KARANTINA\{duplikat,rusak,dihapus}
   _HUB\{events,permintaan,log,config\scope.json}, devices.json   _TOOLS\ (Hub Lite, fpcalc, KONTEKS-AI.md)
 
@@ -343,6 +361,8 @@ Tujuan: satu file ditempel/diunggah ke AI mana pun (Claude, Gemini, Antigravity)
 
 ## §19 Amendment Log
 
+Catatan penomoran (2026-12-17): tiap nomor AMD dipakai **satu kali**. `AMD-012` = `*.serato-stems`; konsolidasi V0 yang sempat ingin dicatat sebagai `AMD-012` sudah dicatat sebagai **`AMD-021`**. Rujukan "AMD-012" untuk V0 di dokumen mana pun berarti `AMD-021`. Nomor baru selalu = nomor terakhir + 1.
+
 | ID | Date | Summary | Breaking? |
 |----|------|---------|-----------|
 | AMD-001 | 2026-12-17 | Wawancara awal: semua di hardisk (`E:`); Soulseek = saran Claude; sinkron semua lagu | Tidak |
@@ -354,7 +374,7 @@ Tujuan: satu file ditempel/diunggah ke AI mana pun (Claude, Gemini, Antigravity)
 | AMD-007 | 2026-12-17 | Menetapkan `_HUB\config\scope.json` (folder `_HUB\config\` ikut sinkron) untuk cakupan katalog: include `["FILE LAGU", "HIPHOP SERATO"]`, exclude `["Sampler", "Recording", "ARTWORK", "FILE BACKUP LIBRARY", "test bajakan terbaik"]`, `place_dir: "FILE LAGU/_BARU"`. Ditambahkan ke `spec.md` S2. | Tidak |
 | AMD-008 | 2026-12-17 | Malik membangun ulang isi `FILE LAGU` sendiri. Hub tidak pernah mengganti nama/memindah/merapikan file milik Malik. Hash sama di path baru = `track.moved`. File hilang dari scope = tandai `missing` di cache lokal saja tanpa event/aksi otomatis. Lagu baru dari aplikasi mendarat di `FILE LAGU\_BARU\` (`scope.json: place_dir`). Adopsi library asli ditunda sampai Malik menyatakan siap; di P2 adopsi hanya diuji di `C:\dj-test`. Ditambahkan perintah `hub backup-audio` (`robocopy /E`, dilarang `/MIR` & `/PURGE`, + verifikasi SHA-256). | Tidak |
 | AMD-009 | 2026-12-17 | Identitas lagu memakai satu payload-hash bertanda versi (SHA-256 atas byte payload audio), identik di Python dan Kotlin, karena HP tanpa ffmpeg; perbarui spec S3 + fixtures. Urutan: spec, fixtures, dan sisi Python wajib lulus **sebelum adopsi library asli**; sisi Kotlin di awal P3. | Tidak |
-| AMD-010 | 2026-12-17 | Stem: `.vdjstems` = turunan lagu; disimpan di `_STEMS` lewat `stemsSavedFolder` (diatur Malik); tidak disinkron/backup; dasbor "stems siap X/Y" + M3U "Siapkan Stems"; stem massal ditahan sampai susunan `FILE LAGU` final. Spike V1 jadi gerbang P6. | Tidak |
+| AMD-010 | 2026-12-17 | Stem: `.vdjstems` = turunan lagu; disimpan di `_STEMS` lewat `stemsSavedFolder` (diatur Malik); tidak disinkron/backup; dasbor "stems siap X/Y" + M3U "Siapkan Stems"; stem massal ditahan sampai susunan `FILE LAGU` final. Spike V1 jadi gerbang P6. Dicatat ulang dari ringkasan `KONTEKS-AI.md`. | Tidak |
 | AMD-011 | 2026-12-17 | Malik minta semua pengerjaan dirapikan dalam satu folder `C:\08_VIBECODE_PROJECT\djlibandro`, satu repo git (riwayat dibawa via `git subtree`, tanpa squash). Pusat Panduan -> `djlibandro\00_PUSAT_PANDUAN`; `dj-hub` -> `djlibandro\hub`; `rekorbox to virtual dj` -> `djlibandro\vdj-profile` (isi tidak diubah). `_ARSIP` di luar repo. **SUPERSEDED:** keputusan v2 #4 (repo Pusat Panduan terpisah) dan semua jalur lama. | **Ya** |
 | AMD-012 | 2026-12-17 | `*.serato-stems` = turunan lagu; tidak dikatalog, tidak diubah/dihapus, tidak disinkron ke HP. | Tidak |
 | AMD-013 | 2026-12-17 | Hasil Spike T0 + T0b di Poco X8 Pro (Android 16, 32 file valid): pustaka tulis tag Android dipilih **`io.github.kyant0:taglib:1.0.5`** dengan **lulus 100% pada kelima format** (`.mp3` 15/15, `.wav` 10/10 termasuk `VA - 01 - Turn Down For What.wav`, `.flac` 2/2, `.aiff` 2/2, `.m4a` valid AAC/ALAC bertag+cover 3/3; `jaudiotagger:3.0.1` gagal pada 2/10 `.wav`). **Aturan wajib tulis tag:** penulisan tag di HP maupun PC **hanya boleh mengubah field MyTag** (pola baca-lalu-gabung + pengawetan chunk `LIST` byte-for-byte pada `.wav` *[diubah sebagian oleh AMD-014]*; terbukti `0` tag/frame/cover/`GEOB`/chunk lain hilang atau berubah, hash `p1` tetap 100%). File berheader/kontainer tidak valid ditolak aman tanpa mengubah byte -> fallback event-only. | Tidak |
@@ -365,11 +385,11 @@ Tujuan: satu file ditempel/diunggah ke AI mana pun (Claude, Gemini, Antigravity)
 | AMD-018 | 2026-12-17 | Keputusan Malik: karena laptop kedua belum ada (Y1 = `belum diuji`, AMD-015), kriteria lulus Fase P6 "VDJ di laptop kedua" diganti menjadi uji di **PC utama**. Status laptop kedua tetap dicatat **`belum diuji`** (tidak diklaim lulus). Tes fisik VirtualDJ (V0 visual, V1 stem+pindah) dan DDJ-FLX4 dikerjakan Malik di akhir lewat checklist `laporan\P6-virtualdj.md`. | Tidak |
 | AMD-019 | 2026-12-17 | Hasil tes fisik Malik pada Gerbang V0 crate (`C:\dj-test\v0\_CRATES\uji\`): **varian 01-05 semuanya LULUS** di VirtualDJ 2026 (eject deck -> muat ulang -> Genre/BPM/Key/Comment terisi, 0 `File Not Found`), termasuk varian 05 (`.vdjfolder` relatif backslash `..\..\FILE LAGU\...` + `size`). Koreksi akar masalah: `.vdjfolder` mendukung path relatif di Windows selama memakai **backslash `\`** (bukan forward slash `/` seperti `../FILE LAGU/...` sebelumnya) dengan kedalaman `..` benar. `exporters/vdj.py` diperbaiki ke relatif backslash murni + `noDuplicates="yes"` + `size` (`17/17` OK, `validate_spec` `62/62` PASS). Status: **V0 crate LULUS uji fisik PC utama**; **V1 (stem + pindah lagu) = `belum diuji`**; **laptop kedua = `belum diuji`**. | Tidak |
 | AMD-020 | 2026-12-17 | Keputusan Malik: pilih **Opsi A** tata letak ekspor crate di `_CRATES\` agar tidak ada nama ganda di VirtualDJ: `_CRATES\<NamaCrate>.vdjfolder` (utama, path relatif backslash `..\FILE LAGU\...`), `_CRATES\m3u8\<NamaCrate>.m3u8` (subfolder terpisah, path relatif backslash `..\..\FILE LAGU\...`), dan `_CRATES\Siapkan Stems.m3u8` tetap di akar `_CRATES\` (`..\FILE LAGU\...`). Diimplementasikan di `hub\libcore_py\exporters\vdj.py` (`17/17` OK, `validate_spec` `62/62` PASS). | Tidak |
-| AMD-021 | 2026-12-17 | *(Catatan nomor: `AMD-012` sudah terpakai untuk `*.serato-stems`, sehingga keputusan konsolidasi V0 ini dicatat sebagai `AMD-021`.)* Hasil V0 (2026-12-17): VirtualDJ 2026 membaca `.vdjfolder` dan `.m3u8` (path relatif) dari salinan uji; lagu termuat; Genre/BPM/Key/Comment terisi; `settings.xml` identik, `database.xml` 0 entri hilang/bertambah (kriteria = isi entri, bukan hash). Keputusan: (1) MyTag ke tag file: `GENRE` -> tag Genre; `ENERGY`/`VOCAL`/`STATUS` -> segmen `[DJHUB: E=<ENERGY> \| V=<VOCAL> \| S=<STATUS>]` di Comment, komentar asli dipertahankan di depan, penulisan idempoten (ganti segmen lama, jangan duplikat). (2) Crate: `.vdjfolder` utama, M3U8 cadangan + `Siapkan Stems.m3u8`. (3) Lokasi `<akar>\_CRATES\` (+ `m3u8\`), dibuat ulang Hub satu arah, **TIDAK disinkron**, **TIDAK di-backup**; VDJ menulis ulang `.vdjfolder` saat dibuka (normal, Hub boleh menimpa). (4) Crate buatan Malik di VDJ tidak disentuh; impor VDJ->Hub = backlog **B2**. (5) **V0 LULUS** untuk crate dan kolom; V1 (stem), uji FLX4, dan laptop kedua tetap **BELUM TERBUKTI**. | Tidak |
+| AMD-021 | 2026-12-17 | Hasil V0 (2026-12-17): VirtualDJ 2026 membaca `.vdjfolder` dan `.m3u8` (path relatif) dari salinan uji; lagu termuat; Genre/BPM/Key/Comment terisi; `settings.xml` identik, `database.xml` 0 entri hilang/bertambah (kriteria = isi entri, bukan hash). Keputusan: (1) MyTag ke tag file: `GENRE` -> tag Genre; `ENERGY`/`VOCAL`/`STATUS` -> segmen `[DJHUB: E=<ENERGY> \| V=<VOCAL> \| S=<STATUS>]` di Comment, komentar asli dipertahankan di depan, penulisan idempoten (ganti segmen lama, jangan duplikat). (2) Crate: `.vdjfolder` utama, M3U8 cadangan + `Siapkan Stems.m3u8`. (3) Lokasi `<akar>\_CRATES\` (+ `m3u8\`), dibuat ulang Hub satu arah, **TIDAK disinkron**, **TIDAK di-backup**; VDJ menulis ulang `.vdjfolder` saat dibuka (normal, Hub boleh menimpa). (4) Crate buatan Malik di VDJ tidak disentuh; impor VDJ->Hub = backlog **B2**. (5) **V0 LULUS** untuk crate dan kolom; V1 (stem), uji FLX4, dan laptop kedua tetap **BELUM TERBUKTI**. | Tidak |
 
 ---
 
-## Lampiran A — Prompt Peluncur Antigravity untuk P0 (salin-tempel)
+## Lampiran A — Prompt Peluncur Antigravity untuk P0 (ARSIP; P0 sudah selesai, path sudah disesuaikan AMD-011)
 
 ```
 Baca C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\KONTEKS-AI.md lalu PRD\dj-environment-prd.md (v2.0).
