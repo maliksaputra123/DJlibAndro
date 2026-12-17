@@ -1,1 +1,1 @@
-Folder kerangka Library Spec v1 (aturan, JSON Schema, dan fixtures bersama Python/Kotlin); diisi pada Fase P1 sesuai PRD §07 dan §12.
+Library Spec v1 (kontrak data & interop Python/Kotlin, PRD §07 S1-S9): lihat `spec.md`, `schemas/*.json`, `fixtures/*.json`, dan jalankan `python validate_spec.py`.

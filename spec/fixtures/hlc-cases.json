@@ -1,0 +1,27 @@
+{
+  "description": "Kasus uji Hybrid Logical Clock (S9) saat jam HP/PC melenceng",
+  "cases": [
+    {
+      "name": "phone_clock_behind_pc_advances_on_receive",
+      "local_ms": 1797486000000,
+      "local_state": { "ms": 1797486000000, "counter": 0, "dev": "poco_x8_pro" },
+      "remote_ts": "1797486120000-0002-pc_utama",
+      "expected_next_ts": "1797486120000-0003-poco_x8_pro",
+      "expected_drift_warning": true
+    },
+    {
+      "name": "same_physical_ms_increments_counter",
+      "local_ms": 1797486000000,
+      "local_state": { "ms": 1797486000000, "counter": 4, "dev": "pc_utama" },
+      "remote_ts": "1797486000000-0004-poco_x8_pro",
+      "expected_next_ts": "1797486000000-0005-pc_utama",
+      "expected_drift_warning": false
+    },
+    {
+      "name": "tie_break_by_device_id_lexicographic",
+      "compare_a": "1797486000000-0001-pc_utama",
+      "compare_b": "1797486000000-0001-poco_x8_pro",
+      "expected_winner": "1797486000000-0001-poco_x8_pro"
+    }
+  ]
+}

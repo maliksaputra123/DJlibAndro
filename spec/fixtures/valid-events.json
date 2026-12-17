@@ -1,0 +1,143 @@
+{
+  "library": {
+    "library_id": "550e8400-e29b-41d4-a716-446655440000",
+    "spec": 1,
+    "created": "2026-12-17T12:45:00+07:00"
+  },
+  "devices": {
+    "schema": 1,
+    "devices": [
+      {
+        "device_id": "pc_utama",
+        "name": "PC Rumah Malik",
+        "platform": "windows",
+        "role": "soulseek_host",
+        "added_at": "2026-12-17T12:45:00+07:00",
+        "last_seen": "2026-12-17T12:45:00+07:00"
+      },
+      {
+        "device_id": "poco_x8_pro",
+        "name": "Poco X8 Pro",
+        "platform": "android",
+        "role": "peer",
+        "added_at": "2026-12-17T12:46:00+07:00"
+      }
+    ]
+  },
+  "events": [
+    {
+      "v": 1,
+      "id": "01JFA100000000000000000001",
+      "ts": "1797486300000-0000-pc_utama",
+      "dev": "pc_utama",
+      "type": "track.added",
+      "payload": {
+        "id": "trk-001",
+        "path": "FILE LAGU/Prospa & Cloonee - Free Your Mind (LÉO DPL Remix).mp3",
+        "audio_hash": "a3f5c8d2e1b40987654321fedcba0123456789abcdef0123456789abcdef0123",
+        "source": { "type": "soundcloud", "url": "https://soundcloud.com/example/free-your-mind" },
+        "tags": { "artist": "Prospa & Cloonee", "title": "Free Your Mind", "GENRE": "Tech House", "ENERGY": "High" }
+      }
+    },
+    {
+      "v": 1,
+      "id": "01JFA100000000000000000002",
+      "ts": "1797486301000-0000-poco_x8_pro",
+      "dev": "poco_x8_pro",
+      "type": "track.tagged",
+      "payload": { "id": "trk-001", "field": "VOCAL", "value": "Vocal" }
+    },
+    {
+      "v": 1,
+      "id": "01JFA100000000000000000003",
+      "ts": "1797486302000-0000-pc_utama",
+      "dev": "pc_utama",
+      "type": "track.moved",
+      "payload": {
+        "id": "trk-001",
+        "from": "FILE LAGU/raw_file.mp3",
+        "to": "FILE LAGU/Prospa & Cloonee - Free Your Mind (LÉO DPL Remix).mp3"
+      }
+    },
+    {
+      "v": 1,
+      "id": "01JFA100000000000000000004",
+      "ts": "1797486303000-0000-pc_utama",
+      "dev": "pc_utama",
+      "type": "track.removed",
+      "payload": { "id": "trk-999", "quarantine_path": "_KARANTINA/dihapus/old_track.mp3" }
+    },
+    {
+      "v": 1,
+      "id": "01JFA100000000000000000005",
+      "ts": "1797486304000-0000-poco_x8_pro",
+      "dev": "poco_x8_pro",
+      "type": "source.linked",
+      "payload": {
+        "id": "trk-001",
+        "soundcloud_url": "https://soundcloud.com/example/free-your-mind",
+        "link_status": "alive"
+      }
+    },
+    {
+      "v": 1,
+      "id": "01JFA100000000000000000006",
+      "ts": "1797486305000-0000-poco_x8_pro",
+      "dev": "poco_x8_pro",
+      "type": "crate.set",
+      "payload": { "crate_id": "crt-01", "name": "Peak Hour" }
+    },
+    {
+      "v": 1,
+      "id": "01JFA100000000000000000007",
+      "ts": "1797486306000-0000-poco_x8_pro",
+      "dev": "poco_x8_pro",
+      "type": "crate.add",
+      "payload": { "crate_id": "crt-01", "track_id": "trk-001" }
+    },
+    {
+      "v": 1,
+      "id": "01JFA100000000000000000008",
+      "ts": "1797486307000-0000-pc_utama",
+      "dev": "pc_utama",
+      "type": "crate.remove",
+      "payload": { "crate_id": "crt-01", "track_id": "trk-002" }
+    },
+    {
+      "v": 1,
+      "id": "01JFA100000000000000000009",
+      "ts": "1797486308000-0000-pc_utama",
+      "dev": "pc_utama",
+      "type": "dup.suspected",
+      "payload": { "ids": ["trk-001", "trk-010"], "reason": "chromaprint_match_99pct" }
+    },
+    {
+      "v": 1,
+      "id": "01JFA100000000000000000010",
+      "ts": "1797486309000-0000-poco_x8_pro",
+      "dev": "poco_x8_pro",
+      "type": "download.requested",
+      "payload": {
+        "request_id": "req-001",
+        "query": "Prospa Cloonee Free Your Mind",
+        "requested_by": "poco_x8_pro"
+      }
+    },
+    {
+      "v": 1,
+      "id": "01JFA100000000000000000011",
+      "ts": "1797486310000-0000-pc_utama",
+      "dev": "pc_utama",
+      "type": "download.done",
+      "payload": { "request_id": "req-001", "path": "FILE LAGU/Prospa & Cloonee - Free Your Mind.flac" }
+    },
+    {
+      "v": 1,
+      "id": "01JFA100000000000000000012",
+      "ts": "1797486311000-0000-pc_utama",
+      "dev": "pc_utama",
+      "type": "download.failed",
+      "payload": { "request_id": "req-002", "err": "Peer offline" }
+    }
+  ]
+}

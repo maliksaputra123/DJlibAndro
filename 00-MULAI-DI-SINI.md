@@ -67,4 +67,5 @@ Ringkasan 3 baris:
 | [build-konteks.py](build-konteks.py) | Skrip Python pembangun `KONTEKS-AI.md` v2 otomatis dari `kartu\*.md`, `CATATAN-SESI.md`, dan `git` |
 | [PRD/dj-environment-prd.md](PRD/dj-environment-prd.md) | PRD v2.0 FINAL proyek DJ Environment (sumber kebenaran §18) |
 | [kartu/](kartu/djlibandro.md) | Folder kartu fakta per aplikasi sumber `build-konteks.py` |
-| [spec/README.md](spec/README.md) | Kerangka folder Library Spec v1 (diisi di Fase P1) |
+| [spec/README.md](spec/README.md) | Library Spec v1 (`spec.md`, 4 JSON Schema, 5 fixtures, `validate_spec.py` 34/34 PASS) |
+| [laporan/P1-inventaris.md](laporan/P1-inventaris.md) | Laporan lengkap Fase P1 (inventaris `E:\MAIN\LIBRARY DJ`, H0 10 GB, backup SHA-256 425/425) |

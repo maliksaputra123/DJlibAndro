@@ -186,15 +186,15 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `build-konteks.py`; jangan e
 | Kejujuran bukti | Dilarang klaim selesai/lulus tanpa output nyata perintah/tes. |
 
 ## 3. Aturan Lintas Proyek & Penutup Sesi (PRD §14)
-1. **Dilarang keras:** hapus/timpa file lagu atau data pengguna; `fallbackToDestructiveMigration`; force-push; menulis rahasia (password, API key, token, isi keystore) ke dokumen/git; mengubah folder buatan Malik di `E:\\LIBRARY DJ`; menaruh database SQLite di folder yang disinkron; memakai salinan lama `C:\\djlibandro`.
+1. **Dilarang keras:** hapus/timpa file lagu atau data pengguna; `fallbackToDestructiveMigration`; force-push; menulis rahasia (password, API key, token, isi keystore) ke dokumen/git; mengubah folder buatan Malik di `E:\\MAIN\\LIBRARY DJ`; menaruh database SQLite di folder yang disinkron; memakai salinan lama `C:\\djlibandro`.
 2. **Pemindahan/pengarsipan folder lama:** wajib izin Malik per item, selalu pindah ke `C:\\08_VIBECODE_PROJECT\\_ARSIP\\`, tidak menghapus.
 3. **Satu fase per sesi:** patuhi gerbang §11/§12 PRD, jangan loncat fase.
-4. **Aturan Penutup Sesi (WAJIB sebelum menyatakan selesai):** (1) perbarui `KONTEKS-AI.md` lewat `build-konteks.py`; (2) tambah 1 baris baru di `CATATAN-SESI.md`; (3) perbarui `02-APP-*.md` + `ACUAN.md`/`CHANGELOG.md` repo; (4) jalankan `cek-panduan.ps1` dan lampirkan hasilnya; (5) catat path baru di `00-MULAI-DI-SINI.md`; (6) salin `KONTEKS-AI.md` ke `E:\\LIBRARY DJ\\_TOOLS\\` setelah folder `_TOOLS` ada (mulai P2).
+4. **Aturan Penutup Sesi (WAJIB sebelum menyatakan selesai):** (1) perbarui `KONTEKS-AI.md` lewat `build-konteks.py`; (2) tambah 1 baris baru di `CATATAN-SESI.md`; (3) perbarui `02-APP-*.md` + `ACUAN.md`/`CHANGELOG.md` repo; (4) jalankan `cek-panduan.ps1` dan lampirkan hasilnya; (5) catat path baru di `00-MULAI-DI-SINI.md`; (6) salin `KONTEKS-AI.md` ke `E:\\MAIN\\LIBRARY DJ\\_TOOLS\\` setelah folder `_TOOLS` ada (mulai P2).
 
 ## 4. Peta Arsitektur & Ringkasan Library Spec v1 (PRD §01, §07)
-**Prinsip:** Satu library, banyak pintu, tanpa otak pusat. Library Malik adalah folder mandiri `E:\\LIBRARY DJ` di HDD portabel yang bisa dicolok ke laptop/PC mana saja.
-- **Alur:** `SoundCloud (link gratis/browser) · Soulseek (slskd di PC) · browser · file manual` -> **`E:\\LIBRARY DJ` (HDD)** <-> **HP Poco X8 Pro** (`Music/DJLIB`, Syncthing dua arah, salinan penuh) & **Laptop/PC mana pun** -> **VirtualDJ 2026 + DDJ-FLX4**.
-- **Library Spec v1** (kontrak tunggal di `00_PUSAT_PANDUAN\\spec\\`, diisi di P1): semua perangkat setara, menulis catatan perubahan ke log event per perangkat (`_HUB\\events\\`) agar tidak bentrok; cache SQLite hanya lokal per perangkat (`%LOCALAPPDATA%\\djhub\\` di PC, Room v6 di HP), tidak disinkron; file lama Malik di `E:\\LIBRARY DJ` tidak diubah; folder sistem baru berawalan `_` (`_MASUK`, `_KARANTINA`, `_HUB`, `_TOOLS`).
+**Prinsip:** Satu library, banyak pintu, tanpa otak pusat. Library Malik adalah folder mandiri `E:\\MAIN\\LIBRARY DJ` (AMD-006) di HDD portabel yang bisa dicolok ke laptop/PC mana saja.
+- **Alur:** `SoundCloud (link gratis/browser) · Soulseek (slskd di PC) · browser · file manual` -> **`E:\\MAIN\\LIBRARY DJ` (HDD)** <-> **HP Poco X8 Pro** (`Music/DJLIB`, Syncthing dua arah, salinan penuh) & **Laptop/PC mana pun** -> **VirtualDJ 2026 + DDJ-FLX4**.
+- **Library Spec v1** (kontrak tunggal di `00_PUSAT_PANDUAN\\spec\\`, selesai di P1): semua perangkat setara, menulis catatan perubahan ke log event per perangkat (`_HUB\\events\\`) agar tidak bentrok; cache SQLite hanya lokal per perangkat (`%LOCALAPPDATA%\\djhub\\` di PC, Room v6 di HP), tidak disinkron; file lama Malik di `E:\\MAIN\\LIBRARY DJ` tidak diubah; folder sistem baru berawalan `_` (`_MASUK`, `_KARANTINA`, `_HUB`, `_TOOLS`).
 
 ## 5. Tabel Aplikasi & Proyek
 | Nama | Path | Repo | Versi | Status | Perintah build/test |
@@ -206,7 +206,8 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `build-konteks.py`; jangan e
 |---|---|---|
 | Pusat Panduan (repo git lokal) | `C:\\08_VIBECODE_PROJECT\\00_PUSAT_PANDUAN` | Repo privat lokal `dj-environment-docs` (berisi `PRD\\`, `kartu\\`, `spec\\`, `build-konteks.py`, `cek-panduan.ps1`) |
 | PRD Final v2.0 | `C:\\08_VIBECODE_PROJECT\\00_PUSAT_PANDUAN\\PRD\\dj-environment-prd.md` | Sumber kebenaran arsitektur & keputusan final §18 |
-| Library Pusat DJ (HDD) | `E:\\LIBRARY DJ` | Folder buatan Malik (`FILE LAGU`, `ARTWORK`, dll.) tidak diubah; zona baru `_MASUK`, `_KARANTINA`, `_HUB`, `_TOOLS` (mulai P1/P2) |
+| Library Pusat DJ (HDD, AMD-006) | `E:\\MAIN\\LIBRARY DJ` | Folder buatan Malik (`FILE LAGU`, `ARTWORK`, dll.) tidak diubah; penanda `E:\\MAIN\\LIBRARY DJ\\.djlib\\library.json` dibuat di P1; `E:\\LIBRARY DJ` lama kosong (tidak dipakai) |
+| Backup Audio H0 (T3) | `C:\\backup\\audio` | Salinan penuh terverifikasi SHA-256 100% dari `E:\\MAIN\\LIBRARY DJ` (`robocopy /E`) |
 | Lokasi rahasia keystore `djlibandro` (TANPA nilai) | `C:\\08_VIBECODE_PROJECT\\djlibandro\\keystore.properties` (baris 1-3), `app\\release.jks`, backup `C:\\backup\\keystore\\` | Jangan pernah salin nilainya atau commit ke git |
 | Arsip pemindahan (rencana) | `C:\\08_VIBECODE_PROJECT\\_ARSIP` | Tujuan pengarsipan aman setelah izin Malik per item |
 | ADB Android SDK | `C:\\Users\\BAJAK-LAUT\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe` | Belum di PATH global |
@@ -222,18 +223,18 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `build-konteks.py`; jangan e
 | Jaringan (rencana P4/P5) | HTTP LAN + bearer token terenkripsi (IP privat saja) untuk `slskd`; Syncthing P2P 2 arah; Tailscale opsional untuk luar rumah. |
 
 ## 8. Keputusan Terkunci (PRD §18 — FINAL, Jangan Diubah Tanpa Amandemen)
-- **18A (Dikunci Malik):** (1) Library = `E:\\LIBRARY DJ` portabel di HDD; (2) isi lama buatan Malik tidak diubah; (3) semua perangkat setara menulis langsung ke library; (4) semua sumber (Soulseek, SoundCloud, browser, manual) tercatat & terlihat 2 arah PC-HP; (5) pengembangan tanpa pindah-pindah file; (6) semua data lagu & zona kerja di HDD `E:`; (7) semua lagu disalin ke HP (bila ruang kurang < ukuran + 20%, hanya crate pilihan, §17-R5); (8) Soulseek dicari & diunduh dari `djlibandro`; (9) terintegrasi VirtualDJ; (10) P0 dokumentasi & perapian dulu.
+- **18A (Dikunci Malik + AMD-006):** (1) Library = `E:\\MAIN\\LIBRARY DJ` portabel di HDD; (2) isi lama buatan Malik tidak diubah; (3) semua perangkat setara menulis langsung ke library; (4) semua sumber (Soulseek, SoundCloud, browser, manual) tercatat & terlihat 2 arah PC-HP; (5) pengembangan tanpa pindah-pindah file; (6) semua data lagu & zona kerja di HDD `E:`; (7) semua lagu disalin ke HP (bila ruang kurang < ukuran + 20%, hanya crate pilihan, §17-R5); (8) Soulseek dicari & diunduh dari `djlibandro`; (9) terintegrasi VirtualDJ; (10) P0 dokumentasi & perapian dulu.
 - **18B (Integrasi FINAL):** `U1` tanpa otak pusat (event log per perangkat + cache SQLite lokal); `U2` Library Spec v1 + `libcore` Python & Kotlin; `U3` DJ Hub Lite portabel di `_TOOLS\\`; `U4` file lama utuh, identitas pakai hash audio; `U5` HP ikut tulis tag (uji spike T0, fallback event); `U6` host Soulseek = `slskd` di PC; `U7` Syncthing 2 arah + versioning + huruf drive `E:`; `U8` tanpa hapus otomatis (hapus = `_KARANTINA`), duplikat hanya ditandai; `U9` nama `Artis - Judul (Mix).ext` tanpa folder per-genre; `U10` tanpa transcode; `U11` database VDJ tidak disentuh & tidak disinkron; `U12` `DJLib` & `SCDL Exporter` diarsipkan; `U13` Rekordbox/Serato/djay di luar MVP; `U14` HTTP LAN + bearer token (IP privat) + Tailscale opsional; `U15` `djlibandro` offline-first, SoundCloud = tautan resmi/gerbang gratis browser.
 - **18C (Aturan Lama Tetap):** Dark mode only (Apple Music), UI Inggris / dokumen Indonesia, tanpa BPM/Key di `djlibandro`/Hub, tanpa UI backup/restore manual baru di `djlibandro`, Room migrasi non-destruktif + tes, `PlaybackService` `exported=false` (DR-001), Poco X8 Pro (janky < 1%, p95 <= 11 ms), `rekorbox to virtual dj` & `.djcrate` v1 tidak dirusak, `C:\\djlibandro` arsip dilarang dipakai, dilarang force-push, backup terverifikasi sebelum P2, GitHub Release `v1.6.4` tunggu izin Malik.
 
 ## 9. Pekerjaan Berjalan & Fase Aktif
-- **Fase aktif:** **P0 (Dokumentasi & Struktur)** selesai pada {today_str} (repo git lokal `00_PUSAT_PANDUAN`, `kartu\\*.md`, `build-konteks.py`, `cek-panduan.ps1` v2, `AGENTS.md` di repo, kerangka `spec\\`, daftar usulan perbaikan 9 dokumen usang).
-- **Fase berikutnya:** **P1 (Inventaris, Backup, Kontrak)** — pindai `E:\\LIBRARY DJ` baca-saja, ukur ruang HP & HDD, spike H0, backup ter-hash, tulis Library Spec v1 di `spec\\` (mulai hanya setelah Malik menyetujui akhir P0).
+- **Fase aktif:** **P1 (Inventaris, Backup, Kontrak)** selesai pada {today_str} (Bagian A 1-8 diterapkan, item 9 dilewati; inventaris `E:\\MAIN\\LIBRARY DJ` 7,13 GB / 425 file; H0 kesehatan HDD + uji 10 GB + backup `C:\\backup\\audio` SHA-256 100%; Library Spec v1 + 4 schema + 5 fixtures lulus; `.djlib\\library.json` dibuat; laporan `laporan\\P1-inventaris.md`).
+- **Fase berikutnya:** **P2 (`libcore-py` + DJ Hub Lite)** — mulai hanya setelah Malik menyetujui Library Spec v1, peran `FILE LAGU`, dan sisa ruang HP (§17-R5).
 
 ## 10. Pertanyaan Terbuka untuk Malik
-1. Persetujuan per nomor atas 9 usulan perbaikan dokumen usang di `05-DOKUMEN-USANG.md` (belum diterapkan).
-2. Persetujuan usulan perapian folder lama (termasuk memindah `C:\\djlibandro` & arsip Desktop ke `_ARSIP\\`) dan penambahan Aturan Penutup Sesi ke skill `semua`.
-3. Kapan siap lanjut ke **Fase P1** (perlu colok Poco X8 Pro untuk ukur sisa ruang HP & HDD `E:` untuk uji H0).
+1. Apakah folder `E:\\MAIN\\LIBRARY DJ\\FILE LAGU` adalah folder library final untuk lagu baru hasil proses DJ Hub (AMD-002)?
+2. Berapa sisa ruang penyimpanan di HP Poco X8 Pro saat ini (untuk konfirmasi §17-R5; ambang salin penuh = 8,56 GB)?
+3. Apakah Library Spec v1 di `00_PUSAT_PANDUAN\\spec\\` sudah disetujui untuk lanjut ke Fase P2?
 
 ## 11. Riwayat 10 Sesi Terakhir (dari `CATATAN-SESI.md`)
 | Tanggal | AI / Alat | Aplikasi | Yang Diubah | Hasil Tes / Verifikasi | Sisa Kerja |

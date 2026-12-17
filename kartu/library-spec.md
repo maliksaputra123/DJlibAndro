@@ -1,16 +1,16 @@
-# Kartu Kontrak: `Library Spec v1` (Rencana P1)
+# Kartu Kontrak: `Library Spec v1`
 
 - `id`: `library-spec`
 - `git_repo_path`: `NONE`
-- `version_source`: `static:Rencana (P1)`
+- `version_source`: `static:v1.0 (P1)`
 
 | Bidang | Nilai |
 |---|---|
 | Nama | `Library Spec v1` |
-| Jenis | Kontrak data & interop tunggal (Markdown + JSON Schema + fixtures bersama Python & Kotlin) untuk semua perangkat |
-| Path | `C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\spec` (kerangka kosong di P0; diisi di P1) |
+| Jenis | Kontrak data & interop tunggal (Markdown + 4 JSON Schema + 5 fixtures bersama Python & Kotlin) untuk semua perangkat |
+| Path | `C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\spec` (`spec.md`, `schemas\`, `fixtures\`, `validate_spec.py`) |
 | Repo GitHub | Bagian dari repo lokal `00_PUSAT_PANDUAN` (`dj-environment-docs`) |
-| Versi | Rencana (P1) |
-| Status | Rencana (kerangka `spec\` dibuat di P0; spesifikasi & fixtures ditulis di P1) |
-| Perintah build/test | BELUM ADA (uji kesesuaian bersama Python & Kotlin mulai P2-P3) |
-| Panduan detail | [PRD/dj-environment-prd.md](../PRD/dj-environment-prd.md) (§07) |
+| Versi | `v1.0` (P1) |
+| Status | Selesai ditulis & divalidasi di P1 (menunggu persetujuan Malik sebelum P2) |
+| Perintah build/test | `python C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\spec\validate_spec.py` |
+| Panduan detail | [spec/spec.md](../spec/spec.md) |

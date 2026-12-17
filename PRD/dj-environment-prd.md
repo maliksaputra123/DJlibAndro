@@ -342,6 +342,7 @@ Tujuan: satu file ditempel/diunggah ke AI mana pun (Claude, Gemini, Antigravity)
 | AMD-003 | 2026-12-17 | Malik menolak desain "PC pemilik tunggal, HP hanya menerima". Diganti arsitektur **library portabel, semua perangkat setara dan menulis langsung, semua sumber tercatat dan terlihat di semua perangkat**. Library Spec v1 menjadi inti. Keputusan v1.0 yang `SUPERSEDED`: #11 (catalog.db tunggal), #12 (Hub satu-satunya penulis), #13 (HP Receive Only), #17 (HP hanya remote, sebagian), #23 (Syncthing kirim-saja/terima-saja), #26 (event hanya dari HP). Pembagian keputusan baru: 18A dikunci Malik, 18B usulan Claude menunggu persetujuan | **Ya** |
 | AMD-004 | 2026-12-17 | Malik mendelegasikan semua keputusan integrasi ke Claude dan melarang asumsi. Usulan U1–U15 menjadi FINAL (18B). Item terbuka T1–T3, R5 dan pilihan huruf drive (Y1) diputuskan sebagai aturan tegas. Fakta yang belum ada diukur di P1/spike, bukan ditebak | Tidak |
 | AMD-005 | 2026-12-17 | Malik menyerahkan pilihan ke Claude: folder tambahan (`_MASUK`, `_KARANTINA`, `_HUB`, `_TOOLS`) ditaruh **di dalam** `E:\LIBRARY DJ` agar library mandiri dan ikut terbawa saat HDD dicolok ke laptop lain. Folder buatan Malik tidak diubah | Tidak |
+| AMD-006 | 2026-12-17 | Malik memindahkan library ke `E:\MAIN\LIBRARY DJ` (fakta teramati 2026-12-17). Akar library = folder itu. Aturan "folder buatan Malik tidak diubah" dan "folder tambahan berawalan `_` ditaruh di dalam akar library" tetap. | Tidak |
 
 ---
 

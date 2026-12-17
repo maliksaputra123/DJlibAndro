@@ -1,0 +1,38 @@
+{
+  "description": "Kasus uji penamaan file S4 (Artis - Judul (Mix).ext, maks 150 char, karakter terlarang, UTF-8 non-Latin, bentrok -> [6-hash])",
+  "cases": [
+    {
+      "name": "basic_with_mix",
+      "input": { "artist": "Prospa & Cloonee", "title": "Free Your Mind", "mix": "LÉO DPL Remix", "ext": ".mp3", "audio_hash": "a1b2c3d4e5f6", "existing": [] },
+      "expected": "Prospa & Cloonee - Free Your Mind (LÉO DPL Remix).mp3"
+    },
+    {
+      "name": "basic_without_mix",
+      "input": { "artist": "Daft Punk", "title": "One More Time", "mix": "", "ext": ".flac", "audio_hash": "112233445566", "existing": [] },
+      "expected": "Daft Punk - One More Time.flac"
+    },
+    {
+      "name": "forbidden_windows_chars_cleaned",
+      "input": { "artist": "AC/DC: Live?", "title": "Back*In<Black>\"Edit\"|1", "mix": "", "ext": ".wav", "audio_hash": "abcdef123456", "existing": [] },
+      "expected": "AC DC Live - Back In Black Edit 1.wav"
+    },
+    {
+      "name": "name_collision_appends_6_hash",
+      "input": { "artist": "Daft Punk", "title": "One More Time", "mix": "", "ext": ".mp3", "audio_hash": "9f8e7d6c5b4a", "existing": ["Daft Punk - One More Time.mp3"] },
+      "expected": "Daft Punk - One More Time [9f8e7d].mp3"
+    },
+    {
+      "name": "over_150_chars_truncated_preserving_ext_and_collision",
+      "input": {
+        "artist": "Very Long Artist Collective Featuring Many Producers Around The World",
+        "title": "Extremely Long Track Title That Definitely Exceeds One Hundred And Fifty Characters In Total Filename Length",
+        "mix": "Extended Club VIP",
+        "ext": ".mp3",
+        "audio_hash": "deadbeefcafe",
+        "existing": []
+      },
+      "expected_max_len": 150,
+      "expected_suffix": ".mp3"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dj-environment.local/spec/v1/event-envelope.schema.json",
+  "title": "DJ Environment Event Envelope (S5)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "id", "ts", "dev", "type", "payload"],
+  "properties": {
+    "v": { "type": "integer", "const": 1 },
+    "id": {
+      "type": "string",
+      "description": "ULID 26-char Crockford Base32",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "ts": {
+      "type": "string",
+      "description": "Hybrid Logical Clock: <13-digit-ms>-<4-hex-counter>-<device_id>",
+      "pattern": "^\\d{13}-[0-9a-f]{4}-[a-z0-9][a-z0-9_-]{1,31}$"
+    },
+    "dev": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,31}$"
+    },
+    "type": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

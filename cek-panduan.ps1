@@ -99,7 +99,9 @@ $ExpectedPaths = @(
     @{ Name = "Path rekorbox to virtual dj"; Path = "C:\08_VIBECODE_PROJECT\rekorbox to virtual dj" },
     @{ Name = "Path arm"; Path = "C:\08_VIBECODE_PROJECT\arm" },
     @{ Name = "Path Skill semua"; Path = "C:\Users\BAJAK-LAUT\.gemini\config\skills\semua" },
-    @{ Name = "Path Library HDD (E:)"; Path = "E:\LIBRARY DJ" },
+    @{ Name = "Path Library HDD (E:)"; Path = "E:\MAIN\LIBRARY DJ" },
+    @{ Name = "Path Library Marker (.djlib)"; Path = "E:\MAIN\LIBRARY DJ\.djlib\library.json" },
+    @{ Name = "Path Backup Audio (T3)"; Path = "C:\backup\audio" },
     @{ Name = "Path Backup Keystore"; Path = "C:\backup\keystore\release.jks" }
 )
 
