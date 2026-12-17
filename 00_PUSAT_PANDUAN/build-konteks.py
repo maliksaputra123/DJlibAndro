@@ -205,7 +205,7 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `00_PUSAT_PANDUAN\\build-kon
 
 ## 9. Pekerjaan Berjalan & Fase Aktif
 - **Status fase (diselaraskan sampai AMD-020):** **P0-P5** selesai/lulus (`P4`: Y0/Y1 `belum diuji` per AMD-015/016; `P5`: Soulseek E2E 2/2 MATCH, `djlibandro` v1.8.0 b31) · **P6 (VirtualDJ, PC utama; laptop kedua `belum diuji` per AMD-018)**: backup DB VDJ OK, **V0 tag + crate LULUS uji fisik Malik** (AMD-019), tata letak **Opsi A** diterapkan (`_CRATES\*.vdjfolder`, `_CRATES\m3u8\*.m3u8`, `_CRATES\Siapkan Stems.m3u8`, AMD-020; `17/17` OK, `validate_spec` `62/62` PASS), **V1 (stem + pindah lagu) = `belum diuji`**, tes DDJ-FLX4 menunggu Malik · **P7-P8** belum mulai.
-- **Langkah berikutnya:** Malik cek 1x struktur Opsi A di `C:\\dj-test\\v0\\_CRATES\\` di VirtualDJ, lalu lanjut tes fisik V1 (stem+pindah) & DDJ-FLX4.
+- **Langkah berikutnya:** Opsi A crate sudah **TERBUKTI 5/5** lewat tes UI otomatis + screenshot (`C:\\dj-test\\v0\\bukti\\`); sisa tes fisik Malik: V1 (stem + pindah lagu) & DDJ-FLX4, lalu siap masuk **Fase P7** atas aba-aba Malik.
 
 ## 10. Pertanyaan Terbuka untuk Malik
 1. Hasil checklist tes fisik P6 (V0 visual, V1 stem setelah pindah lagu, pengaturan `stemsSavedFolder` ke `_STEMS`, dan tombol DDJ-FLX4).
