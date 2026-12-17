@@ -37,6 +37,7 @@ Ringkasan 3 baris:
 | `C:\Users\BAJAK-LAUT\Documents\ChatGPT\launchpad` | Folder git kosong tanpa commit | Sisa percobaan lama. |
 | `C:\Users\BAJAK-LAUT\AppData\Local\djhub\slskd\` | Instalasi resmi `slskd 0.26.2` + `config\slskd.yml` + `incomplete\` (lokal, tidak disinkron) | Autostart tanpa jendela via `Startup\DJHub-Slskd.lnk`; Hub Watcher via `Startup\DJHub-Watcher.lnk`. |
 | `C:\dj-share` | Folder kosong khusus `shares.directories` `slskd` (OPSI 2) | `E:\MAIN\LIBRARY DJ` tidak dibagikan ke Soulseek. |
+| `C:\backup\vdj\20261217_p6_pre_v0` | Cadangan tambah-saja (`robocopy /E`) DB & konfigurasi VirtualDJ pra-V0 (`51` file, SHA-256 cocok) | Tanpa `license.dat` & `Drivers`/`Cache`; DB asli `%LOCALAPPDATA%\VirtualDJ\database.xml` utuh. |
 
 ---
 
@@ -73,3 +74,5 @@ Ringkasan 3 baris:
 | [laporan/P1-inventaris.md](laporan/P1-inventaris.md) | Laporan lengkap Fase P1 (inventaris `E:\MAIN\LIBRARY DJ`, H0 10 GB, backup SHA-256 425/425) |
 | [laporan/P2-dj-hub.md](laporan/P2-dj-hub.md) | Laporan lengkap Fase P2 (`dj-hub` v0.1.0, 11/11 unit+spec, 200-file test `C:\dj-test`, `_TOOLS\dj-hub-lite`) |
 | [laporan/P5-soulseek.md](laporan/P5-soulseek.md) | Laporan lengkap Fase P5 (`slskd 0.26.2`, S0, `djlibandro` v1.8.0 b31, Hub Watcher, E2E SHA-256 2/2 MATCH) |
+| [laporan/P6-virtualdj.md](laporan/P6-virtualdj.md) | Laporan lengkap Fase P6 (backup DB VDJ, V0 22 lagu, V1 salinan, `exporters/vdj`, AMD-017/018, checklist tes fisik Malik) |
+| [PANDUAN-VIRTUALDJ.md](PANDUAN-VIRTUALDJ.md) | Panduan pengguna VirtualDJ 2026 (buka library, atur `stemsSavedFolder` ke `_STEMS`, pakai crate & MyTag, eject aman) |
