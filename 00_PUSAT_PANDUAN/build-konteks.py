@@ -179,7 +179,7 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `00_PUSAT_PANDUAN\\build-kon
 | Peran | Path | Catatan |
 |---|---|---|
 | Monorepo Induk (AMD-011) | `C:\\08_VIBECODE_PROJECT\\djlibandro` | Satu repo git lokal `main` berisi `app\\`, `desktop\\`, `hub\\`, `vdj-profile\\`, `00_PUSAT_PANDUAN\\` |
-| Pusat Panduan & PRD v2.0 | `C:\\08_VIBECODE_PROJECT\\djlibandro\\00_PUSAT_PANDUAN\\PRD\\dj-environment-prd.md` | Sumber kebenaran §18 + AMD-006..019 |
+| Pusat Panduan & PRD v2.0 | `C:\\08_VIBECODE_PROJECT\\djlibandro\\00_PUSAT_PANDUAN\\PRD\\dj-environment-prd.md` | Sumber kebenaran §18 + AMD-006..020 |
 | Library Pusat DJ (HDD, AMD-006) | `E:\\MAIN\\LIBRARY DJ` | Penanda `E:\\MAIN\\LIBRARY DJ\\.djlib\\library.json`; `_TOOLS\\dj-hub-lite\\`, `_TOOLS\\bin\\fpcalc.exe`, `_TOOLS\\KONTEKS-AI.md` |
 | Backup Audio H0 (T3) | `C:\\backup\\audio` | Salinan penuh terverifikasi SHA-256 `425/425 MATCH` dari `E:\\MAIN\\LIBRARY DJ` |
 | Lokasi rahasia keystore `djlibandro` (TANPA nilai) | `C:\\08_VIBECODE_PROJECT\\djlibandro\\keystore.properties` (baris 1-3), `app\\release.jks`, backup `C:\\backup\\keystore\\` | Jangan pernah salin nilainya atau commit ke git |
@@ -198,14 +198,14 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `00_PUSAT_PANDUAN\\build-kon
 | Alat Dev | Antigravity, Git 2.55, Python 3.13.18 & `py -3.14` (PyInstaller 6.22.3, pytest 9.1.1), Node 24, OpenJDK 17, Rust 1.98, PowerShell 5.1, `ffprobe`, `fpcalc` 1.6.2. `slskd` & `Syncthing` dipasang di P4/P5. |
 | Jaringan (rencana P4/P5) | HTTP LAN + bearer token terenkripsi (IP privat saja) untuk `slskd`; Syncthing P2P 2 arah; Tailscale opsional untuk luar rumah. |
 
-## 8. Keputusan Terkunci (PRD §18 + AMD-006..019 - FINAL)
+## 8. Keputusan Terkunci (PRD §18 + AMD-006..020 - FINAL)
 - **18A (Dikunci Malik + AMD-006..011):** (1) Library = `E:\\MAIN\\LIBRARY DJ` portabel di HDD; (2) isi lama buatan Malik tidak diubah; (3) semua perangkat setara menulis langsung ke library; (4) semua sumber tercatat & terlihat 2 arah PC-HP; (5) pengembangan tanpa pindah-pindah file; (6) semua data lagu & zona kerja di HDD `E:`; (7) semua lagu disalin ke HP (§17-R5); (8) Soulseek dicari & diunduh dari `djlibandro`; (9) terintegrasi VirtualDJ; (10) P0-P2 + Fase K konsolidasi monorepo `djlibandro` (AMD-011).
 - **18B (Integrasi FINAL):** `U1` tanpa otak pusat (event log per perangkat + cache SQLite lokal); `U2` Library Spec v1 + `libcore` Python & Kotlin; `U3` DJ Hub Lite portabel di `_TOOLS\\`; `U4` file lama utuh, identitas pakai hash audio; `U5` HP ikut tulis tag (uji T0, fallback event); `U6` host Soulseek = `slskd` di PC; `U7` Syncthing 2 arah + versioning + huruf drive `E:`; `U8` tanpa hapus otomatis (hapus = `_KARANTINA`), duplikat hanya ditandai; `U9` nama `Artis - Judul (Mix).ext` (untuk file baru aplikasi di `FILE LAGU\\_BARU\\`, AMD-008); `U10` tanpa transcode; `U11` database VDJ tidak disentuh & tidak disinkron; `U12` `DJLib` & `SCDL Exporter` diarsipkan; `U13` Rekordbox/Serato/djay di luar MVP; `U14` HTTP LAN + bearer token (IP privat) + Tailscale opsional; `U15` `djlibandro` offline-first, SoundCloud = tautan resmi/gerbang gratis browser.
 - **18C (Aturan Lama Tetap):** Dark mode only (Apple Music), UI Inggris / dokumen Indonesia, tanpa BPM/Key di `djlibandro`/Hub, tanpa UI backup manual baru di `djlibandro`, Room migrasi non-destruktif + tes, `PlaybackService` `exported=false` (DR-001), Poco X8 Pro (janky < 1%, p95 <= 11 ms), `vdj-profile` & `.djcrate` v1 tidak dirusak, `C:\\djlibandro` arsip dilarang dipakai, dilarang force-push, backup terverifikasi sebelum P2 (lulus H0), GitHub Release `v1.6.4` tunggu izin Malik.
 
 ## 9. Pekerjaan Berjalan & Fase Aktif
-- **Status fase (diselaraskan sampai AMD-019):** **P0-P5** selesai/lulus (`P4`: Y0/Y1 `belum diuji` per AMD-015/016; `P5`: Soulseek E2E 2/2 MATCH, `djlibandro` v1.8.0 b31) · **P6 (VirtualDJ, PC utama; laptop kedua `belum diuji` per AMD-018)**: backup DB VDJ OK, **V0 tag + crate LULUS uji fisik Malik** (5/5 varian termasuk `.vdjfolder` relatif backslash; `exporters/vdj.py` diperbaiki ke backslash murni + `size`, `17/17` OK, `validate_spec` `62/62` PASS), **V1 (stem + pindah lagu) = `belum diuji`**, tes DDJ-FLX4 menunggu Malik · **P7-P8** belum mulai.
-- **Langkah berikutnya:** Malik pilih usulan penamaan `.m3u8` vs `.vdjfolder` agar tidak membingungkan di satu folder, lalu selesaikan tes fisik V1 (stem+pindah) & DDJ-FLX4.
+- **Status fase (diselaraskan sampai AMD-020):** **P0-P5** selesai/lulus (`P4`: Y0/Y1 `belum diuji` per AMD-015/016; `P5`: Soulseek E2E 2/2 MATCH, `djlibandro` v1.8.0 b31) · **P6 (VirtualDJ, PC utama; laptop kedua `belum diuji` per AMD-018)**: backup DB VDJ OK, **V0 tag + crate LULUS uji fisik Malik** (AMD-019), tata letak **Opsi A** diterapkan (`_CRATES\*.vdjfolder`, `_CRATES\m3u8\*.m3u8`, `_CRATES\Siapkan Stems.m3u8`, AMD-020; `17/17` OK, `validate_spec` `62/62` PASS), **V1 (stem + pindah lagu) = `belum diuji`**, tes DDJ-FLX4 menunggu Malik · **P7-P8** belum mulai.
+- **Langkah berikutnya:** Malik cek 1x struktur Opsi A di `C:\\dj-test\\v0\\_CRATES\\` di VirtualDJ, lalu lanjut tes fisik V1 (stem+pindah) & DDJ-FLX4.
 
 ## 10. Pertanyaan Terbuka untuk Malik
 1. Hasil checklist tes fisik P6 (V0 visual, V1 stem setelah pindah lagu, pengaturan `stemsSavedFolder` ke `_STEMS`, dan tombol DDJ-FLX4).

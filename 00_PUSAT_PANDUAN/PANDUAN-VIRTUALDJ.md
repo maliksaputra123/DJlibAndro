@@ -53,8 +53,9 @@ Hub menulis MyTag ke dua kolom standar yang langsung dibaca VirtualDJ (tanpa men
 2. Cek progres stem (dasbor `stems siap X/Y`):
    `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" stems-status`
 3. Di VirtualDJ, buka `E:\MAIN\LIBRARY DJ\_CRATES\`:
-   - Setiap crate muncul sebagai file **`.m3u8`** (VirtualDJ sudah menyalakan `showM3UAsFolders = yes`, jadi `.m3u8` langsung terbuka seperti folder biasa) dan salinan **`.vdjfolder`**.
-   - File **`Siapkan Stems.m3u8`** berisi daftar lagu yang belum punya file `.vdjstems` di `_STEMS`. Bila susunan `FILE LAGU` sudah final, Malik bisa membuka playlist ini, pilih lagu yang diinginkan, klik kanan -> **Audio Stems** -> **Prepare Stems**.
+   - Setiap crate muncul satu kali sebagai file **`.vdjfolder`** utama di `_CRATES\`.
+   - Salinan **`.m3u8`** tiap crate disimpan terpisah di subfolder `_CRATES\m3u8\` (Opsi A, AMD-020) agar tidak membingungkan di daftar folder VirtualDJ.
+   - File **`Siapkan Stems.m3u8`** tetap berada di akar `_CRATES\` dan berisi daftar lagu yang belum punya file `.vdjstems` di `_STEMS`. Bila susunan `FILE LAGU` sudah final, Malik bisa membuka playlist ini, pilih lagu yang diinginkan, klik kanan -> **Audio Stems** -> **Prepare Stems**.
 
 ---
 

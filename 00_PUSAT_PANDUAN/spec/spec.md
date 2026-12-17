@@ -92,7 +92,7 @@ Folder buatan Malik di akar library (`FILE LAGU`, `ARTWORK`, `FILE BACKUP LIBRAR
 ## S8. MyTag & Ekspor
 - Field MyTag: `GENRE`, `ENERGY`, `VOCAL`, `STATUS` (tanpa BPM/Key; tag BPM/Key bawaan file dibiarkan).
 - Penulisan tag hanya mengubah field MyTag (AMD-013) dengan tulis atomik + verifikasi payload-hash `p1:<hex>` tetap. Pemetaan kolom VirtualDJ final (AMD-017): `GENRE` -> tag Genre standar (pada `.wav`: `ID3 TCON` + `LIST/INFO IGNR`, AMD-014); `ENERGY`/`VOCAL`/`STATUS` -> blok idempoten `[DJHUB: E=... | V=... | S=...]` di tag Comment standar (pada `.wav`: `ID3 COMM` + `LIST/INFO ICMT`) sambil mempertahankan komentar lama user.
-- Ekspor crate ke `_CRATES/*.m3u8` dan `_CRATES/*.vdjfolder` berpath relatif (`../FILE LAGU/...`), plus `_CRATES/Siapkan Stems.m3u8` & metrik `"stems siap X/Y"` dari `_STEMS/` (AMD-010, AMD-017).
+- Ekspor crate sesuai Opsi A (AMD-019, AMD-020): `_CRATES/<NamaCrate>.vdjfolder` (utama, path relatif backslash `..\FILE LAGU\...` + `size`), `_CRATES/m3u8/<NamaCrate>.m3u8` (subfolder terpisah, path relatif backslash `..\..\FILE LAGU\...`), plus `_CRATES/Siapkan Stems.m3u8` & metrik `"stems siap X/Y"` dari `_STEMS/` (AMD-010).
 
 ## S9. Waktu (Hybrid Logical Clock / HLC)
 - Format string kanonik: `<13-digit-epoch-ms>-<4-digit-hex-counter>-<device_id>` (contoh: `1797486000000-0001-pc_utama`).
