@@ -4,7 +4,14 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
-## [Belum dirilis] - 2026-12-17 (Fase P8 sebagian, debug b31)
+## [1.8.0] build 31 - 2026-12-18 (Rilis P8: terpasang di Poco di atas 1.7.0, 1.770 lagu utuh)
+
+### Diperbaiki
+- Layar Soulseek: tombol berubah dari **Requested** ke **Downloaded** (atau **Retry** bila gagal) berdasarkan `download.done`/`download.failed` dari Hub; dicek ulang tiap 5 dtk selama ada permintaan menunggu.
+- Pencarian Soulseek menunggu sampai slskd selesai (maks ±36 dtk); slskd baru mengembalikan jawaban setelah pencarian selesai.
+- Uji: `:app:testDebugUnitTest` **437 PASS** + `:libcore:test` 7 PASS.
+
+## [Belum dirilis -> masuk 1.8.0] - 2026-12-17 (Fase P8 sebagian, debug b31)
 
 ### Diperbaiki
 - Lagu yang pernah dikarantina (baris `missing`) tidak lagi ditolak sebagai duplikat saat ditambah lagi dari Download / Add Track; dicatat sebagai lagu baru, sama seperti Hub.

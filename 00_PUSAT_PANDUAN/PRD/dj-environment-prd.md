@@ -222,7 +222,7 @@ Pekerjaan paralel aman: dokumentasi P0 dengan pengumpulan data baca-saja P1.
 | **P6 DDJ-FLX4** (tes fisik kontroler) | **Ditunda oleh Malik, `belum diuji`** (digabung dengan semua tes fisik di akhir proyek) | AMD-018, AMD-021 |
 | **P6 laptop kedua** | **`belum diuji`** | AMD-015, AMD-018 |
 | P7 (SoundCloud + dasbor) | **Lulus uji nonfisik** (PC utama ⇄ Poco: browser PC, Download HP, link SoundCloud tercatat & terlihat di semua perangkat); langkah tangan Malik di checklist akhir | AMD-023, `laporan\P7-soundcloud-dasbor.md` |
-| P8 | Belum dimulai | — |
+| P8 | **LULUS nonfisik** (2026-12-18): E2E 5 sumber PC⇄Poco, audit 194 file 0 rusak/hilang, cek mingguan jalan (backup 513/513), rilis `djlibandro` 1.8.0 b31 terpasang (1.770 lagu utuh); tes fisik & laptop kedua dilewati atas keputusan Malik | `laporan\P8-uji-penuh-rutinitas.md` |
 
 Fase P6 belum dinyatakan lulus sampai tes fisik FLX4 terbukti di PC utama (AMD-018); V0 dan V1 sudah lulus.
 

@@ -15,7 +15,7 @@ Terakhir dicek: 2026-12-17
 - **Watcher `_MASUK`:** file hanya dipindah bila sudah selesai disalin (ukuran stabil 2 dtk + tidak dikunci program lain); yang belum siap = `skip_incomplete`, dicoba siklus berikutnya.
 
 ## 3. Cara Menjalankan & Tes
-- Tes unit & kesesuaian spec: `python -m unittest discover -s tests -v` (saat ini: **26/26 OK**, termasuk `exporters/vdj.py`, fixture S8 Comment idempoten, dan P7 `sources`/`dashboard`).
+- Tes unit & kesesuaian spec: `python -m unittest discover -s tests -v` (saat ini: **29/29 OK**, termasuk P8 `audit` & penanda salinan backup, termasuk `exporters/vdj.py`, fixture S8 Comment idempoten, dan P7 `sources`/`dashboard`).
 - Jalankan CLI:
   - Status library: `python -m libcore_py.cli status --root "E:\MAIN\LIBRARY DJ"`
   - Status stems (AMD-010): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" stems-status`

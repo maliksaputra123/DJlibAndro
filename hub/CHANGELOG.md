@@ -1,6 +1,6 @@
 # CHANGELOG - `dj-hub`
 
-## [0.3.1] - 2026-12-17 (Fase P8 sebagian: audit & cek mingguan)
+## [0.3.1] - 2026-12-17 (Fase P8: audit & cek mingguan)
 ### Ditambahkan
 - `libcore_py/audit.py` + CLI `audit [--backup DIR]` (hanya baca): lagu katalog aktif ada & payload-hash sama, semua file audio dalam cakupan terbaca, file hilang/beda ukuran di backup.
 - `scripts/cek-mingguan.ps1`: audit -> `backup-audio` -> ringkasan dasbor, laporan JSON ke `C:\backup\laporan-mingguan\`.

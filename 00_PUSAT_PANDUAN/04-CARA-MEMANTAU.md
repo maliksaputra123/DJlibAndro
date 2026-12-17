@@ -16,6 +16,7 @@ Ringkasan 3 baris:
 | 1 | Cek kecocokan Pusat Panduan dengan kondisi PC | `powershell -ExecutionPolicy Bypass -File "C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\cek-panduan.ps1"` | Semua baris idealnya `OK`. Kalau ada `BASI` (lebih dari 14 hari) atau `HILANG`, perlu diperbarui. |
 | 2 | Cek kondisi git `djlibandro` | `git -C "C:\08_VIBECODE_PROJECT\djlibandro" status -sb` | Baris pertama harus `## main...origin/main` tanpa `[ahead ...]` atau `[behind ...]` bila sudah rapi. |
 | 3 | Cek kondisi git `rekorbox to virtual dj` | `git -C "C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile" status -sb` | Sama: `## main...origin/main`. File untracked di `tests/results/` wajar tapi perlu dibersihkan bila tidak perlu. |
+| 3b | Cek keutuhan library DJ + backup + sinkron (HDD tercolok) | `powershell -ExecutionPolicy Bypass -File "C:\08_VIBECODE_PROJECT\djlibandro\hub\scripts\cek-mingguan.ps1"` | Akhir: `SEMUA OK`. Bila ada `PERHATIAN`, lihat [PANDUAN-HARIAN.md](PANDUAN-HARIAN.md) bagian 4. |
 | 4 | Cek apakah backup keystore masih aman | `Test-Path "C:\backup\keystore\release.jks"` | Harus keluar `True`. |
 
 ---
