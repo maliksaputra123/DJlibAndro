@@ -11,6 +11,6 @@
 | Path | `C:\08_VIBECODE_PROJECT\djlibandro\hub` (jalur lama `dj-hub` diarsipkan di `_ARSIP\konsolidasi_20261217\`) |
 | Repo GitHub | Satu monorepo `djlibandro` (`maliksaputra123/DJlibAndro`, `main`, AMD-011) |
 | Versi | `0.1.0` |
-| Status | Aktif (Fase P6 **dalam perbaikan: V0 crate belum lulus**; `exporters/vdj.py` `17/17` OK, 5 varian uji crate di `C:\dj-test\v0\_CRATES\uji\` menunggu tes Malik; P5 `slskd 0.26.2` + autostart tetap utuh) |
+| Status | Aktif (Fase P6: V0 tag+crate **LULUS** uji fisik PC utama per AMD-019, `exporters/vdj.py` relatif backslash `17/17` OK; V1 stem+pindah & laptop kedua **`belum diuji`**; P5 `slskd 0.26.2` + autostart utuh) |
 | Perintah build/test | `python -m unittest discover -s tests -v` (dari `hub\`) |
 | Panduan detail | [laporan/P2-dj-hub.md](../laporan/P2-dj-hub.md) |
