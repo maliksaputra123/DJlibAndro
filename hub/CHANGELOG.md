@@ -1,5 +1,11 @@
 # CHANGELOG - `dj-hub`
 
+## [0.2.0] - 2026-12-17 (Fase P6: Plugin `exporters/vdj`, MyTag AMD-017, Stems AMD-010)
+### Ditambahkan
+- `libcore_py/exporters/vdj.py`: penulisan MyTag atomik (`GENRE` -> Genre, `ENERGY`/`VOCAL`/`STATUS` -> Comment `[DJHUB: E=... | V=... | S=...]`, WAV `ID3` + `LIST/INFO` `IGNR`/`ICMT`, verifikasi `p1:<hex>` tetap, BPM/Key tidak disentuh), ekspor crate `.m3u8` + `.vdjfolder` berpath relatif ke `_CRATES/`, ekspor `Siapkan Stems.m3u8`, dan pemindai dasbor `"stems siap X/Y"` di `_STEMS/`.
+- `libcore_py/cli.py`: subperintah `export-vdj`, `stems-status`, dan `apply-tags` (default `dry-run=True`).
+- `tests/test_vdj_exporter.py`: 4 tes unit baru (`17/17 OK` total suite `hub`).
+
 ## [0.1.1] - 2026-12-17 (AMD-009: Payload-Hash Bertanda Versi `p1:<hex>`)
 ### Diubah
 - `libcore_py/audio_hash.py`: format payload-hash bertanda versi `p1:<64-hex>` untuk MP3, WAV, FLAC, AIFF, M4A tanpa ffmpeg; format tanpa definisi kini memicu `UnsupportedAudioFormatError` (tanpa fallback ke hash seluruh file).

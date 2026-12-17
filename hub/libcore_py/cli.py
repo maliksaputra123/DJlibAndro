@@ -8,6 +8,12 @@ from pathlib import Path
 
 from . import VERSION
 from .backup import backup_audio
+from .exporters.vdj import (
+    apply_mytags_from_events,
+    export_crates_vdj,
+    export_prepare_stems_m3u,
+    scan_stems_status,
+)
 from .ingest import adopt_library, process_masuk
 from .marker import find_library_root, load_library_marker, scan_drives_for_library
 from .reconciler import reconcile_to_db
@@ -59,6 +65,17 @@ def main(argv: list[str] | None = None) -> int:
     p_req.add_argument("--apply", action="store_true", help="Kirim permintaan nyata ke slskd (tanpa flag = dry-run)")
     p_req.add_argument("--slskd-url", default="http://127.0.0.1:5030", help="URL API slskd lokal")
 
+    p_vdj = sub.add_parser("export-vdj", help="Ekspor crate ke M3U8/.vdjfolder relatif & Siapkan Stems.m3u8 (default: dry-run)")
+    p_vdj.add_argument("--apply", action="store_true", help="Tulis file ekspor nyata (tanpa flag = dry-run)")
+    p_vdj.add_argument("--out-dir", help="Override folder tujuan ekspor (default: <root>/_CRATES)")
+    p_vdj.add_argument("--stems-dir", help="Override folder _STEMS (default: <root>/_STEMS)")
+
+    p_stems = sub.add_parser("stems-status", help="Tampilkan status dasbor 'stems siap X/Y' (AMD-010)")
+    p_stems.add_argument("--stems-dir", help="Override folder _STEMS (default: <root>/_STEMS)")
+
+    p_tags = sub.add_parser("apply-tags", help="Terapkan MyTag dari event log ke tag file audio (default: dry-run)")
+    p_tags.add_argument("--apply", action="store_true", help="Tulis tag nyata ke file audio (tanpa flag = dry-run)")
+
     args = parser.parse_args(argv)
 
     if args.cmd == "version":
@@ -90,6 +107,22 @@ def main(argv: list[str] | None = None) -> int:
         res = process_download_requests(root, args.device_id, slskd_url=args.slskd_url, dry_run=not args.apply)
         print(json.dumps(res, indent=2))
         return 0
+    if args.cmd == "export-vdj":
+        dry = not args.apply
+        crates_res = export_crates_vdj(root, args.device_id, out_dir=args.out_dir, dry_run=dry)
+        stems_res = export_prepare_stems_m3u(
+            root, args.device_id, out_dir=args.out_dir, stems_dir=args.stems_dir, dry_run=dry
+        )
+        print(json.dumps({"crates_export": crates_res, "prepare_stems": stems_res}, indent=2, ensure_ascii=False))
+        return 0
+    if args.cmd == "stems-status":
+        res = scan_stems_status(root, args.device_id, stems_dir=args.stems_dir)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
+    if args.cmd == "apply-tags":
+        res = apply_mytags_from_events(root, args.device_id, dry_run=not args.apply)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res["ok"] else 1
     if args.cmd == "watch":
         i = 0
         while args.cycles == 0 or i < args.cycles:

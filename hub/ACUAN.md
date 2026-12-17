@@ -14,6 +14,10 @@ Terakhir dicek: 2026-12-17
 - **Backup:** `dj-hub backup-audio` memakai `robocopy /E` (dilarang `/MIR` & `/PURGE`) + verifikasi SHA-256 100%.
 
 ## 3. Cara Menjalankan & Tes
-- Tes unit & kesesuaian spec: `python -m unittest discover -s tests -v`
-- Jalankan CLI: `python -m libcore_py.cli status --root "E:\MAIN\LIBRARY DJ"`
+- Tes unit & kesesuaian spec: `python -m unittest discover -s tests -v` (saat ini: **17/17 OK**, termasuk `exporters/vdj.py`).
+- Jalankan CLI:
+  - Status library: `python -m libcore_py.cli status --root "E:\MAIN\LIBRARY DJ"`
+  - Status stems (AMD-010): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" stems-status`
+  - Ekspor crate & `Siapkan Stems.m3u8` (default dry-run; tambah `--apply` untuk tulis nyata): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" export-vdj`
+  - Terapkan MyTag dari event ke file audio (default dry-run; AMD-017): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" apply-tags`
 - Build portabel: `py -3.14 -m PyInstaller --onedir --console --name dj-hub-lite libcore_py\cli.py`
