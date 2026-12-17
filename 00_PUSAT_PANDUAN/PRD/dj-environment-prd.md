@@ -1,7 +1,7 @@
 # DJ Environment — PRD v2.0 (Library-First, Multi-Device)
 
 Pemilik: Malik · Tanggal: 2026-12-17 · Menggantikan v1.0 (lihat AMD-003)
-Status: **FINAL, siap dikirim ke Antigravity mulai Fase P0.** Semua keputusan sudah diputuskan (AMD-004); tidak ada asumsi terbuka.
+Status: **FINAL, siap dikirim ke Antigravity mulai Fase P0.** Semua keputusan sudah diputuskan (AMD-004); tidak ada asumsi terbuka. Isi diselaraskan sampai AMD-011; status fase terkini ada di `KONTEKS-AI.md`.
 Bahasa: dokumen Indonesia sederhana; UI aplikasi Inggris; label §-bagian Inggris.
 
 ---
@@ -21,7 +21,7 @@ PRD ini dokumen hidup, bukan spek beku.
 
 **Satu library, banyak pintu, tanpa otak pusat.**
 
-Library Malik adalah **folder yang mengenal dirinya sendiri** (`E:\LIBRARY DJ` di HDD yang bisa dicolok ke laptop/PC mana saja). Semua aplikasi (`djlibandro` di HP, DJ Crate/Hub di PC, VirtualDJ) membaca dan menulis ke library yang **sama** lewat satu aturan bersama bernama **Library Spec v1** (§07). Lagu yang ditambah dari mana pun, lewat sumber apa pun (Soulseek, SoundCloud, browser, file manual), langsung tercatat dan terlihat di semua perangkat; begitu pula sebaliknya.
+Library Malik adalah **folder yang mengenal dirinya sendiri** (`E:\MAIN\LIBRARY DJ` di HDD yang bisa dicolok ke laptop/PC mana saja). Semua aplikasi (`djlibandro` di HP, DJ Crate/Hub di PC, VirtualDJ) membaca dan menulis ke library yang **sama** lewat satu aturan bersama bernama **Library Spec v1** (§07). Lagu yang ditambah dari mana pun, lewat sumber apa pun (Soulseek, SoundCloud, browser, file manual), langsung tercatat dan terlihat di semua perangkat; begitu pula sebaliknya.
 
 Analogi: **perpustakaan dengan buku catatan per petugas.** Tiap petugas (perangkat) menaruh buku langsung di rak yang sama dan menulis catatannya di buku catatannya sendiri. Semua petugas bisa membaca semua catatan, jadi tidak ada yang rebutan menulis di satu buku.
 
@@ -101,14 +101,16 @@ Semua aplikasi **wajib** mengikuti spec ini. Spec hidup di `00_PUSAT_PANDUAN\spe
 | Folder | Peran | Sinkron ke HP? |
 |---|---|---|
 | `FILE LAGU\` (dan folder lama lain) | Audio final | Ya |
-| `_MASUK\{soulseek,browser,manual}` | Pintu untuk file dari luar aplikasi (browser, slskd, manual); diproses Hub lalu masuk `FILE LAGU` | Tidak |
+| `_MASUK\{soulseek,browser,manual}` | Pintu untuk file dari luar aplikasi (browser, slskd, manual); diproses Hub lalu masuk `FILE LAGU\_BARU` (AMD-007) | Tidak |
 | `_KARANTINA\{duplikat,rusak,dihapus}` | Tempat aman; tidak pernah dikosongkan otomatis | Ya |
 | `_HUB\events\<device_id>.jsonl` | Catatan per perangkat (S5) | Ya |
 | `_HUB\{devices.json,permintaan\,log\}` | Daftar perangkat, permintaan unduh, log | Ya |
+| `_HUB\config\` | `scope.json` cakupan katalog (AMD-007) | Ya |
+| `_STEMS\` | File `.vdjstems` (turunan lagu, bukan lagu; AMD-010); tidak di-backup | Tidak |
 | `_TOOLS\` | Hub Lite portabel, Syncthing portabel, `KONTEKS-AI.md` salinan | Tidak |
 | `VirtualDJ\` (jika ada di akar) | Database VDJ milik VirtualDJ | **Tidak** (dikecualikan) |
 
-**S3 Identitas lagu.** Lagu baru: ID (UUID) ditulis ke tag file (`TXXX:DJHUB_ID` / Vorbis `DJHUB_ID`) oleh penulisnya. **Lagu lama tidak diubah**: identitasnya = hash isi audio (SHA-256 aliran audio) yang dicatat di event; stempel tag pada file lama hanya bila Malik menyetujui (setelah backup).
+**S3 Identitas lagu.** Lagu baru: ID (UUID) ditulis ke tag file (`TXXX:DJHUB_ID` / Vorbis `DJHUB_ID`) oleh penulisnya. **Lagu lama tidak diubah**: identitasnya = payload-hash bertanda versi (SHA-256 atas byte payload audio, identik di Python dan Kotlin; AMD-009) yang dicatat di event; stempel tag pada file lama hanya bila Malik menyetujui (setelah backup).
 
 **S4 Penamaan.** `Artis - Judul (Mix).ext`; karakter terlarang diganti; maks 150 karakter; bentrok nama → tambah ` [6-hash]`; **tidak pernah menimpa file.** Tanpa folder per-genre (pengelompokan lewat MyTag/crate).
 
@@ -149,7 +151,7 @@ Semua aplikasi **wajib** mengikuti spec ini. Spec hidup di `00_PUSAT_PANDUAN\spe
 
 **F3 DJ Hub Lite (portabel di HDD)** (P2). Dijalankan dari HDD di Windows mana pun, tanpa instal. Tugas: (a) **adopsi** library lama baca-saja (hash audio, katalog, tanpa mengubah file); (b) pantau `_MASUK` → cek `ffprobe` → baca tag → beri nama sesuai S4 → pindah ke `FILE LAGU` → `track.added`; (c) **Reconciler**: bangun cache dari semua event, deteksi duplikat (`dup.suspected`), tidak menghapus apa pun; (d) terapkan MyTag ke tag file bila perlu; (e) ekspor crate ke VDJ. Mode **dry-run** wajib ada dan jadi default sampai Malik menyalakan mode nyata.
 
-**F4 djlibandro: Local Library + Add Track** (P3). Layar **Local Library** (baca file lewat MediaStore `READ_MEDIA_AUDIO`, putar dengan Media3, tampil tag, beri MyTag/crate). Cara menambah track dari HP, semuanya menulis `track.added` dan menaruh file langsung di `FILE LAGU` (nama & ID sesuai spec):
+**F4 djlibandro: Local Library + Add Track** (P3). Layar **Local Library** (baca file lewat MediaStore `READ_MEDIA_AUDIO`, putar dengan Media3, tampil tag, beri MyTag/crate). Cara menambah track dari HP, semuanya menulis `track.added` dan menaruh file langsung di `FILE LAGU\_BARU` (nama & ID sesuai spec):
 
 | Sumber | Cara |
 |---|---|
@@ -162,9 +164,9 @@ Semua aplikasi **wajib** mengikuti spec ini. Spec hidup di `00_PUSAT_PANDUAN\spe
 
 **F6 Soulseek di djlibandro** (P5). Host = PC rumah menjalankan `slskd`; HP memakai API-nya saat terjangkau (LAN, atau Tailscale nanti) untuk **mencari**; **unduhan** lewat `download.requested` sehingga tetap jalan walau HP tidak terhubung saat file selesai. Hasil mendarat di `_MASUK\soulseek` lalu masuk library oleh Hub. Pintasan "Find on Soulseek" di lagu SoundCloud yang link-nya mati (kueri `artis judul`). Token API disimpan terenkripsi di HP, tidak di git. Tanpa host terjangkau → pesan ramah, sisa aplikasi normal.
 
-**F7 VirtualDJ** (P6). VDJ membuka `FILE LAGU` apa adanya dari drive mana pun; MyTag terbaca dari tag file; crate dari ekspor; database VDJ dibiarkan hidup di HDD (ikut terbawa, tidak disinkron). Profil `rekorbox to virtual dj` tidak diubah. Tes fisik FLX4 tugas Malik.
+**F7 VirtualDJ** (P6). VDJ membuka `FILE LAGU` apa adanya dari drive mana pun; MyTag terbaca dari tag file; crate dari ekspor; database VDJ dibiarkan hidup di HDD (ikut terbawa, tidak disinkron). Isi profil `vdj-profile` tidak diubah. Stem: Malik mengatur `stemsSavedFolder` ke `_STEMS`; Hub membuat M3U "Siapkan Stems"; penyiapan massal ditahan sampai susunan `FILE LAGU` final (AMD-010). Tes fisik FLX4 tugas Malik.
 
-**F8 Jalur SoundCloud & Dasbor** (P7). Browser PC diatur mengunduh ke `_MASUK\browser`; DJ Crate "Open all links" tetap; tab Hub menampilkan: antrean masuk, karantina/duplikat, status sinkron, kesehatan HDD, 20 event terakhir, daftar perangkat.
+**F8 Jalur SoundCloud & Dasbor** (P7). Browser PC diatur mengunduh ke `_MASUK\browser`; DJ Crate "Open all links" tetap; tab Hub menampilkan: antrean masuk, karantina/duplikat, status sinkron, kesehatan HDD, 20 event terakhir, daftar perangkat, "stems siap X/Y".
 
 ## §10 Feature Request / Extensibility Hooks
 
@@ -184,8 +186,9 @@ Semua aplikasi **wajib** mengikuti spec ini. Spec hidup di `00_PUSAT_PANDUAN\spe
 | **Y1** | Alur "HDD pindah ke laptop lain" mulus | Uji di laptop kedua: huruf drive berbeda, Syncthing/Hub Lite portabel, library terbaca, event sinkron ke HP. Aturan final: huruf drive HDD dipatok `E:` di setiap mesin Windows lewat Disk Management; spike hanya memverifikasi. Gagal → AMD |
 | **S0** | HP bisa mencari lewat `slskd` di PC & 1 lagu mendarat di `_MASUK\soulseek` | Skrip PC memanggil API `slskd`, lalu uji dari HP lewat Wi-Fi rumah |
 | **V0** | VDJ membaca tag/crate Hub tanpa merusak data VDJ; lokasi database VDJ di drive | Pada **salinan** (≥ 20 lagu): tulis tag + M3U8, buka di VDJ; cadangkan folder VDJ dulu |
+| **V1** | Penamaan file stem VDJ dan ketahanannya setelah lagu dipindah | Pada salinan: buat stem, pindahkan lagu, cek VDJ masih memakainya |
 
-Urutan gerbang: **H0 → P2**, **T0 → P3 (penulisan tag)**, **Y0 + Y1 → P4**, **S0 → P5**, **V0 → P6**.
+Urutan gerbang: **H0 → P2**, **T0 → P3 (penulisan tag)**, **Y0 + Y1 → P4**, **S0 → P5**, **V0 + V1 → P6**.
 
 ## §12 Build Order
 
@@ -194,12 +197,12 @@ Serial per fase; satu fase = satu atau lebih sesi Antigravity; selesai dengan bu
 | Fase | Isi | Gerbang masuk | Kriteria lulus | Tahap lama |
 |---|---|---|---|---|
 | **P0 Dokumentasi & Struktur** | Pusat Panduan jadi repo git; `KONTEKS-AI.md` v2 + skrip; `AGENTS.md` per repo; usulan perbaikan 9 dokumen usang (izin per item); arsipkan `DJLib`/`SCDL` di dokumen | PRD ini | `cek-panduan.ps1` 0 basi/0 hilang, 0 rahasia, 0 file terhapus; AI baru menjawab ≥ 9/10 soal uji konteks | 0 |
-| **P1 Inventaris, Backup, Kontrak** | Pindai `E:\LIBRARY DJ` baca-saja; ukur; H0; backup; tulis **Library Spec v1** + schema + fixtures; buat penanda `.djlib/library.json` | P0 | Laporan inventaris; H0 lulus; backup ter-hash; spec disetujui Malik | 1 |
-| **P2 libcore-py + DJ Hub Lite** | Adopsi library lama (baca-saja), event log, watcher `_MASUK`, Reconciler, dry-run→nyata, paket portabel di `_TOOLS` | P1 | 200 file uji di salinan: 0 hilang/0 tertimpa, duplikat benar ≥ 98 %, 100 % tercatat; tes unit & kesesuaian hijau | 4 |
+| **P1 Inventaris, Backup, Kontrak** | Pindai `E:\MAIN\LIBRARY DJ` baca-saja; ukur; H0; backup; tulis **Library Spec v1** + schema + fixtures; buat penanda `.djlib/library.json` | P0 | Laporan inventaris; H0 lulus; backup ter-hash; spec disetujui Malik | 1 |
+| **P2 libcore-py + DJ Hub Lite** | Adopsi (diuji hanya di `C:\dj-test`, AMD-008), payload-hash (AMD-009), event log, watcher `_MASUK`, Reconciler, dry-run→nyata, paket portabel di `_TOOLS` | P1 | 200 file uji di salinan: 0 hilang/0 tertimpa, duplikat benar ≥ 98 %, 100 % tercatat; tes unit & kesesuaian hijau | 4 |
 | **P3 libcore-kt + djlibandro Local Library** | Modul `:libcore`, Room v6 (migrasi non-destruktif + tes), Local Library, alur Add Track, event writer | P2 + T0 | Uji kesesuaian Kotlin = Python; tes unit hijau; tes fisik Poco | — |
 | **P4 Sinkron semua perangkat** | Syncthing 2 arah, versioning, pengecualian; Y0, Y1; laptop kedua | P3 + Y0 + Y1 + ruang HP cukup | Tambah di HP → muncul di PC (≤ 10 mnt) dan sebaliknya; HDD dicolok di laptop kedua: library & event utuh | 5 |
 | **P5 Soulseek** | `slskd`; S0; layar Soulseek; `download.requested` | P4 + S0 | 1 lagu: cari di HP → unduh → masuk library → muncul di semua perangkat | 2 |
-| **P6 VirtualDJ** | V0; ekspor tag/crate; panduan | P4 + V0 | VDJ di laptop kedua menampilkan lagu + MyTag + crate dari library, 0 kerusakan | 6 |
+| **P6 VirtualDJ** | V0; ekspor tag/crate; panduan | P4 + V0 + V1 | VDJ di laptop kedua menampilkan lagu + MyTag + crate dari library, 0 kerusakan | 6 |
 | **P7 Sumber SoundCloud & Dasbor** | Browser→`_MASUK\browser` (PC) & Downloads (HP); tautan SoundCloud↔katalog; tab Hub | P4 | Lagu uji dari tiap sumber tercatat & terlihat di semua perangkat | 3 |
 | **P8 Uji Penuh & Rutinitas** | E2E 4 sumber × 3 perangkat; panduan harian; rilis `djlibandro` | P5–P7 | 0 file rusak/hilang; checklist mingguan jalan | 7–8 |
 
@@ -215,7 +218,7 @@ Pekerjaan paralel aman: dokumentasi P0 dengan pengumpulan data baca-saja P1.
 
 1. Baca dulu `KONTEKS-AI.md`, lalu PRD ini, lalu `ACUAN.md` repo yang disentuh.
 2. Satu fase per sesi; patuhi gerbang §11/§12; jangan loncat fase.
-3. **Dilarang**: hapus/timpa file lagu atau data pengguna, `fallbackToDestructiveMigration`, force-push, menulis rahasia (password/API key/keystore/token) ke dokumen atau git, mengubah folder buatan Malik di `E:\LIBRARY DJ`, menaruh SQLite di folder yang disinkron.
+3. **Dilarang**: hapus/timpa file lagu atau data pengguna, `fallbackToDestructiveMigration`, force-push, menulis rahasia (password/API key/keystore/token) ke dokumen atau git, mengubah folder buatan Malik di `E:\MAIN\LIBRARY DJ`, menaruh SQLite di folder yang disinkron.
 4. Memindah/mengganti nama/mengarsip folder lama: **izin Malik per item**, selalu ke `_ARSIP`, tidak menghapus.
 5. Ambigu atau fakta belum ada → ukur/uji sesuai fase, atau STOP dan tanya Malik (non-teknis). Jangan menebak. Semua keputusan §18 final.
 6. Bukti sebelum klaim selesai: tampilkan hasil tes/perintah nyata; tulis `BELUM DIKETAHUI` bila tak ada sumber.
@@ -264,7 +267,7 @@ Tujuan: satu file ditempel/diunggah ke AI mana pun (Claude, Gemini, Antigravity)
 - **Dibangun** oleh `build-konteks.py` dari `kartu/*.md` + `CATATAN-SESI.md`; versi/commit diambil dari `git`.
 - `cek-panduan.ps1` diperluas: gagal bila (a) `generated` lebih lama dari commit terakhir repo mana pun, (b) ada kata kunci rahasia, (c) path di file tak ada di disk, (d) ukuran > batas.
 - Tiap repo mendapat `AGENTS.md` pendek (≤ 40 baris) yang menunjuk ke file ini (+ `GEMINI.md`/`CLAUDE.md` bila alat memerlukan; diverifikasi di P0).
-- Salinan otomatis di `E:\LIBRARY DJ\_TOOLS\KONTEKS-AI.md`.
+- Salinan otomatis di `E:\MAIN\LIBRARY DJ\_TOOLS\KONTEKS-AI.md`.
 - Bahasa Indonesia santai; istilah teknis diberi arti; tabel pendek.
 
 ## §17 Risiko & Hal Terbuka
@@ -293,8 +296,8 @@ Tujuan: satu file ditempel/diunggah ke AI mana pun (Claude, Gemini, Antigravity)
 ## §18 Decisions
 
 ### 18A — DIKUNCI MALIK (agen tidak boleh mengubah)
-1. Library = **isi HDD** `E:\LIBRARY DJ`; HDD bisa dicolok ke laptop/PC mana pun dan library tetap sama.
-2. `E:\LIBRARY DJ` adalah struktur buatan Malik; isi lama tidak diubah/dipindah agen.
+1. Library = **isi HDD** `E:\MAIN\LIBRARY DJ`; HDD bisa dicolok ke laptop/PC mana pun dan library tetap sama.
+2. `E:\MAIN\LIBRARY DJ` adalah struktur buatan Malik; isi lama tidak diubah/dipindah agen.
 3. **Semua perangkat setara** dan menaruh lagu **langsung** ke library.
 4. Dari sumber apa pun (Soulseek, SoundCloud, browser, manual, dari HP atau laptop) semuanya **tercatat** dan **bisa diakses** di HP dan laptop, dua arah.
 5. Mengembangkan isi library tidak boleh mengharuskan pindah-pindah file.
@@ -311,7 +314,7 @@ Tujuan: satu file ditempel/diunggah ke AI mana pun (Claude, Gemini, Antigravity)
 | U1 | Tanpa otak pusat: log event per perangkat + cache lokal (tanpa SQLite bersama) | Menghindari konflik & kerusakan saat sinkron | FINAL |
 | U2 | Library Spec v1 + `libcore` Python & Kotlin + uji kesesuaian bersama | Kontrak tunggal agar mudah dikembangkan | FINAL |
 | U3 | DJ Hub Lite portabel di `_TOOLS\` HDD (jalan di laptop mana pun tanpa instal) | Library terbawa lengkap dengan alatnya | FINAL |
-| U4 | Lagu lama tidak diubah; identitas pakai hash audio; stempel ID opsional setelah izin & backup | Melindungi 126 GB+ file lama | FINAL |
+| U4 | Lagu lama tidak diubah; identitas pakai hash audio; stempel ID opsional setelah izin & backup | Melindungi ±7 GiB file lama (terukur di P1) | FINAL |
 | U5 | HP ikut menulis tag file (spike T0); gagal → event saja | Semua perangkat benar-benar setara | FINAL |
 | U6 | Host Soulseek = PC rumah (`slskd`); HP mencari live, unduh lewat permintaan | Tetap jalan walau HP tak terhubung | FINAL |
 | U7 | Syncthing semua perangkat dua arah, versioning aktif, huruf drive HDD dipatok `E:` di semua mesin Windows (Y1 memverifikasi) | Sederhana; teruji di laptop kedua | FINAL |
@@ -331,7 +334,7 @@ Tujuan: satu file ditempel/diunggah ke AI mana pun (Claude, Gemini, Antigravity)
 4. Room v5→v6 eksplisit, non-destruktif, ada tes migrasi; dilarang `fallbackToDestructiveMigration`.
 5. `PlaybackService` `exported=false` (DR-001) tetap.
 6. Target HP aktif Poco X8 Pro (janky < 1 %, p95 ≤ 11 ms); J7 Prime pensiun.
-7. Profil `rekorbox to virtual dj` dan mapper pabrik FLX4 tidak diubah; `.djcrate` v1 & DJ Crate 0.1.0 tidak dirusak.
+7. Profil `vdj-profile` (dulu `rekorbox to virtual dj`) dan mapper pabrik FLX4 tidak diubah; `.djcrate` v1 & DJ Crate 0.1.0 tidak dirusak.
 8. Salinan lama `C:\djlibandro` = arsip, dilarang dipakai.
 9. Dilarang force-push; dilarang rahasia di dokumen/git; bukti sebelum klaim selesai.
 10. Backup penuh terverifikasi sebelum P2 dan sebelum tiap migrasi data.
@@ -349,6 +352,8 @@ Tujuan: satu file ditempel/diunggah ke AI mana pun (Claude, Gemini, Antigravity)
 | AMD-006 | 2026-12-17 | Malik memindahkan library ke `E:\MAIN\LIBRARY DJ` (fakta teramati 2026-12-17). Akar library = folder itu. Aturan "folder buatan Malik tidak diubah" dan "folder tambahan berawalan `_` ditaruh di dalam akar library" tetap. | Tidak |
 | AMD-007 | 2026-12-17 | Menetapkan `_HUB\config\scope.json` (folder `_HUB\config\` ikut sinkron) untuk cakupan katalog: include `["FILE LAGU", "HIPHOP SERATO"]`, exclude `["Sampler", "Recording", "ARTWORK", "FILE BACKUP LIBRARY", "test bajakan terbaik"]`, `place_dir: "FILE LAGU/_BARU"`. Ditambahkan ke `spec.md` S2. | Tidak |
 | AMD-008 | 2026-12-17 | Malik membangun ulang isi `FILE LAGU` sendiri. Hub tidak pernah mengganti nama/memindah/merapikan file milik Malik. Hash sama di path baru = `track.moved`. File hilang dari scope = tandai `missing` di cache lokal saja tanpa event/aksi otomatis. Lagu baru dari aplikasi mendarat di `FILE LAGU\_BARU\` (`scope.json: place_dir`). Adopsi library asli ditunda sampai Malik menyatakan siap; di P2 adopsi hanya diuji di `C:\dj-test`. Ditambahkan perintah `hub backup-audio` (`robocopy /E`, dilarang `/MIR` & `/PURGE`, + verifikasi SHA-256). | Tidak |
+| AMD-009 | 2026-12-17 | Identitas lagu memakai satu payload-hash bertanda versi (SHA-256 atas byte payload audio), identik di Python dan Kotlin, karena HP tanpa ffmpeg; perbarui spec S3 + fixtures. Urutan: spec, fixtures, dan sisi Python wajib lulus **sebelum adopsi library asli**; sisi Kotlin di awal P3. | Tidak |
+| AMD-010 | 2026-12-17 | Stem: `.vdjstems` = turunan lagu; disimpan di `_STEMS` lewat `stemsSavedFolder` (diatur Malik); tidak disinkron/backup; dasbor "stems siap X/Y" + M3U "Siapkan Stems"; stem massal ditahan sampai susunan `FILE LAGU` final. Spike V1 jadi gerbang P6. | Tidak |
 | AMD-011 | 2026-12-17 | Malik minta semua pengerjaan dirapikan dalam satu folder `C:\08_VIBECODE_PROJECT\djlibandro`, satu repo git (riwayat dibawa via `git subtree`, tanpa squash). Pusat Panduan -> `djlibandro\00_PUSAT_PANDUAN`; `dj-hub` -> `djlibandro\hub`; `rekorbox to virtual dj` -> `djlibandro\vdj-profile` (isi tidak diubah). `_ARSIP` di luar repo. **SUPERSEDED:** keputusan v2 #4 (repo Pusat Panduan terpisah) dan semua jalur lama. | **Ya** |
 
 ---

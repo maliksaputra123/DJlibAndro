@@ -202,8 +202,8 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `00_PUSAT_PANDUAN\\build-kon
 - **18C (Aturan Lama Tetap):** Dark mode only (Apple Music), UI Inggris / dokumen Indonesia, tanpa BPM/Key di `djlibandro`/Hub, tanpa UI backup manual baru di `djlibandro`, Room migrasi non-destruktif + tes, `PlaybackService` `exported=false` (DR-001), Poco X8 Pro (janky < 1%, p95 <= 11 ms), `vdj-profile` & `.djcrate` v1 tidak dirusak, `C:\\djlibandro` arsip dilarang dipakai, dilarang force-push, backup terverifikasi sebelum P2 (lulus H0), GitHub Release `v1.6.4` tunggu izin Malik.
 
 ## 9. Pekerjaan Berjalan & Fase Aktif
-- **Fase aktif:** **Fase K (Konsolidasi Monorepo, AMD-011)** selesai pada {today_str} (`00_PUSAT_PANDUAN`, `hub`, `vdj-profile` digabung ke `C:\\08_VIBECODE_PROJECT\\djlibandro` via `git subtree add` tanpa squash; semua path & skrip cek diperbarui untuk 1 repo; sumber lama dipindah ke `_ARSIP\\konsolidasi_20261217\\`).
-- **Fase berikutnya:** **P3 (`libcore-kt` + `djlibandro` Local Library + Add Track)** — mulai hanya setelah Malik memberi aba-aba dan menyambungkan Poco X8 Pro via USB (`adb`).
+- **Status fase (diselaraskan sampai AMD-011):** **P0** selesai · **P1** selesai (H0 lulus, backup 425/425) · **P2** selesai untuk inti `hub` (`11/11` unit+spec, uji 200 file `C:\\dj-test` 100%, `dj-hub-lite.exe` & `fpcalc` 1.6.2 di `_TOOLS\\`) **KECUALI AMD-009** (format payload-hash bertanda versi `p1:<hex>` + fixtures per format di spec & Python **wajib lulus sebelum adopsi library asli**, lalu sisi Kotlin di awal P3) · **Fase K** (konsolidasi monorepo `djlibandro`) selesai · **P3-P8** belum mulai (termasuk `AMD-010` `_STEMS` & spike `V1` gerbang P6).
+- **Langkah berikutnya:** Selesaikan `AMD-009` (spec S3 + fixtures + Python) sebelum adopsi library asli, lalu lanjut **P3** (`libcore-kt` + `djlibandro` Local Library + Add Track) saat Poco X8 Pro tersambung USB (`adb`).
 
 ## 10. Pertanyaan Terbuka untuk Malik
 1. Kapan Poco X8 Pro siap disambungkan via USB (`adb`) untuk memulai **Fase P3** (spike penyimpanan Android 16 & spike T0)?
