@@ -29,6 +29,7 @@ import com.djlibandro.ui.components.LocalListBottomInset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
@@ -85,6 +86,7 @@ import kotlinx.coroutines.launch
 fun LibraryScreen(
     viewModel: LibraryViewModel,
     listState: LazyListState = rememberLazyListState(),
+    onNavigateToLocalLibrary: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -142,6 +144,19 @@ fun LibraryScreen(
                 title = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.tab_library),
                 titleAlpha = { if (isTracksEmpty) 0f else libraryTitleAlpha.value },
                 actions = {
+                    // Local Library Button (Music/DJLIB, 24dp MusicRed, 48dp touch target)
+                    IconButton(
+                        onClick = onNavigateToLocalLibrary,
+                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.FolderOpen,
+                            contentDescription = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.local_library_title),
+                            tint = MusicRed,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+
                     // Search Button (24dp MusicRed, 48dp touch target)
                     IconButton(
                         onClick = {

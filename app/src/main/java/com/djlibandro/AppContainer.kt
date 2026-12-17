@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import com.djlibandro.data.db.AppDatabase
 import com.djlibandro.data.links.LinkExtractor
 import com.djlibandro.data.links.LinkValidator
+import com.djlibandro.data.local.LocalLibraryRepository
 import com.djlibandro.data.repo.DjRepository
 import com.djlibandro.data.soundcloud.SoundCloudClient
 import com.djlibandro.data.soundcloud.SoundCloudScanner
@@ -18,6 +19,7 @@ interface AppContainer {
     val appContext: Context
     val database: AppDatabase
     val repository: DjRepository
+    val localLibraryRepository: LocalLibraryRepository
     val soundCloudClient: SoundCloudClient
     val linkExtractor: LinkExtractor
     val linkValidator: LinkValidator
@@ -36,6 +38,10 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val repository: DjRepository by lazy {
         DjRepository(database)
+    }
+
+    override val localLibraryRepository: LocalLibraryRepository by lazy {
+        LocalLibraryRepository(localTrackDao = database.localTrackDao())
     }
 
     override val soundCloudClient: SoundCloudClient by lazy {

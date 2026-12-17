@@ -303,7 +303,10 @@ fun MainNavigation(
                                         )
                                         AppTab.LIBRARY -> LibraryScreen(
                                             viewModel = libraryViewModel,
-                                            listState = libraryListState
+                                            listState = libraryListState,
+                                            onNavigateToLocalLibrary = {
+                                                backStack.add(LocalLibraryNavKey)
+                                            }
                                         )
                                     }
                                 }
@@ -404,6 +407,16 @@ fun MainNavigation(
                 CrateDetailScreen(
                     crateId = key.crateId,
                     viewModel = cratesViewModel,
+                    onNavigateBack = {
+                        popBackStackSafely(backStack)
+                    }
+                )
+            }
+
+            entry<LocalLibraryNavKey> {
+                val localViewModel: com.djlibandro.ui.local.LocalLibraryViewModel = viewModel(factory = factory)
+                com.djlibandro.ui.local.LocalLibraryScreen(
+                    viewModel = localViewModel,
                     onNavigateBack = {
                         popBackStackSafely(backStack)
                     }

@@ -23,3 +23,6 @@ data object SettingsNavKey : AppNavKey
 @Serializable
 data object DiagnosticsNavKey : AppNavKey
 
+@Serializable
+data object LocalLibraryNavKey : AppNavKey
+

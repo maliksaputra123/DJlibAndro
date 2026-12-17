@@ -42,3 +42,7 @@
 -keep class androidx.media3.exoplayer.source.** { *; }
 -keep class androidx.media3.session.** { *; }
 -keep class androidx.media3.common.** { *; }
+
+# TagLib 1.0.5 JNI bindings & libcore serialization models
+-keep class com.kyant.taglib.** { *; }
+-keep class com.djlibandro.libcore.** { *; }

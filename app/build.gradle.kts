@@ -25,8 +25,8 @@ android {
         applicationId = "com.djlibandro"
         minSdk = 27
         targetSdk = 36
-        versionCode = 29
-        versionName = "1.6.4"
+        versionCode = 30
+        versionName = "1.7.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -225,6 +225,10 @@ dependencies {
   implementation(libs.androidx.room.paging)
   implementation(libs.androidx.paging.compose)
   testImplementation(libs.androidx.paging.testing)
+
+  // Shared Library Spec v1 core + TagLib 1.0.5 (AMD-013, AMD-014)
+  implementation(project(":libcore"))
+  implementation(libs.taglib)
 }
 
 ksp {

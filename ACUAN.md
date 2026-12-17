@@ -4,14 +4,14 @@
 Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan MyTag dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Poco X8 Pro (`2511FPC34G` / `klee`, serial `9XOJCIHAQGNBT8VW`, Android 16 / API 36, layar `390x848 dp`, `120 Hz`, RAM 12 GB). Samsung Galaxy J7 Prime sudah pensiun.
-- **Status Saat Ini:** Penyempurnaan & Verifikasi Animasi UI & Micro-Interaction (Rilis 1.6.4 build 29) khusus Poco X8 Pro 120Hz: target janky < 1%, missed vsync 0, p95 <= 11 ms. Sentralisasi token motion `DjMotion` di `Motion.kt`, penerapan `PlayerIconButton` di MiniPlayer & ExpandablePlayer, swipe horizontal Next/Previous pada MiniPlayer, Shuffle tint & dot animation, crossfade metadata player, transisi directional tab/drill-in Inbox/NavDisplay, animasi baris Queue/SelectionBar/LinkStatusInline/MyTagSheet/Crates, `Modifier.animateItem` + skeleton alpha-pulse 5 baris, haptik konsisten, serta micro-interaction Desktop `DJ Crate`. VersionCode = 29, VersionName = "1.6.4" (Build 29). Database Room v5 non-destruktif (tidak diubah).
+- **Status Saat Ini:** Fase P3 (v1.7.0 build 30): modul `:libcore` Kotlin (payload-hash `p1:<hex>`, HLC, ULID, S4 naming, EventStore JSONL, AMD-014 WAV `LIST/INFO` merger; 7/7 uji kesesuaian identik Python), tulis tag `TagLib 1.0.5` + gabung `ID3 ` & `LIST/INFO` WAV (sebelum V0 hanya `GENRE` ditulis ke file; `ENERGY`/`VOCAL`/`STATUS` event-only), Room v5->v6 non-destruktif (`MIGRATION_5_6` + tabel `local_tracks` + tes migrasi), layar **Local Library** (`Music/DJLIB`, lazy-loaded) + **Add Track** (`FILE LAGU/_BARU` + tautan SoundCloud). Terpasang in-place di Poco X8 Pro (1.770 lagu utuh, cold start 247 ms, 0 crash); 429/429 unit test Android + 7/7 `:libcore` lulus.
 
 ## 2. Stack
 - **Bahasa:** Kotlin (native Android, performa optimal di perangkat lawas).
 - **UI:** Jetpack Compose (BOM 2026.03.01, minSdk 27), dioptimalkan dengan release build, Baseline Profile, dan R8.
 - **Navigasi:** Navigation Compose (3 tab: Inbox, Queue, Library; layar sekunder: Sources, Crates, CrateDetail).
 - **Arsitektur:** MVVM sederhana (ViewModel + StateFlow) dengan `AppContainer` manual (tanpa framework Hilt/Dagger untuk menghemat overhead build dan memori).
-- **Database:** SQLite via Room (Room v5 non-destruktif; `MIGRATION_4_5`, tabel `download_crates` dan `download_crate_tracks` terpisah dari crate Library, struktur kolom kompatibel mundur, 0 data loss).
+- **Database:** SQLite via Room (Room v6 non-destruktif; `MIGRATION_5_6`, tabel baru `local_tracks` untuk cache lokal `Music/DJLIB`, semua tabel v5 utuh, 0 data loss).
 - **Jaringan:** OkHttp (concurrency rendah, timeout ketat untuk scraping api-v2 SoundCloud & validasi link HEAD/GET dengan deteksi soft-404).
 - **Parsing:** kotlinx.serialization (ringan, tanpa refleksi).
 - **Gambar:** Coil (thumbnail ukuran kecil 48-64dp via `-large` 100x100, full-screen player tajam via `-t500x500`, disk cache dibatasi 25 MB RGB_565).
@@ -109,7 +109,9 @@ Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library D
 | Crate Name Length Limit | `app/src/main/java/com/djlibandro/ui/library/CrateName.kt` | Selesai & Teruji (FIX 10 P12c) |
 | ListStateStore (Hoisted State) | `app/src/main/java/com/djlibandro/ui/components/ListStateStore.kt` | Selesai & Teruji (FIX 7 P4) |
 | List Insets (Extended Lists) | `app/src/main/java/com/djlibandro/ui/components/ListInsets.kt` | Selesai & Teruji (FIX 8 P2) |
-| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.6.4-build29-release.apk` | Siap Sideload (Signed Scheme v2) |
+| Output APK Rilis | `app/build/outputs/apk/release/djlibandro-v1.7.0-build30-release.apk` | Siap Sideload (Signed Scheme v2, terpasang in-place di Poco X8 Pro) |
+| Modul `:libcore` (Kotlin JVM) | `libcore/src/main/kotlin/com/djlibandro/libcore/` | Selesai & Teruji (7/7 conformance = Python `expected.json`) |
+| Local Library & TagLib Writer | `app/src/main/java/com/djlibandro/data/local/`, `ui/local/` | Selesai & Teruji (Room v6, TagLib 1.0.5 + AMD-014 WAV merge) |
 
 ## 5. Database
 Skema SQLite aktual (Room v5 — Migrasi non-destruktif `MIGRATION_4_5`):

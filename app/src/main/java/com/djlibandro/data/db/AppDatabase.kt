@@ -7,16 +7,18 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.djlibandro.data.db.dao.CrateDao
+import com.djlibandro.data.db.dao.DownloadCrateDao
 import com.djlibandro.data.db.dao.LinkDao
+import com.djlibandro.data.db.dao.LocalTrackDao
 import com.djlibandro.data.db.dao.SettingsDao
 import com.djlibandro.data.db.dao.SourceDao
 import com.djlibandro.data.db.dao.TrackDao
 import com.djlibandro.data.db.entity.CrateEntity
-import com.djlibandro.data.db.dao.DownloadCrateDao
 import com.djlibandro.data.db.entity.CrateTrackCrossRef
 import com.djlibandro.data.db.entity.DownloadCrateEntity
 import com.djlibandro.data.db.entity.DownloadCrateTrackCrossRef
 import com.djlibandro.data.db.entity.LinkEntity
+import com.djlibandro.data.db.entity.LocalTrackEntity
 import com.djlibandro.data.db.entity.SettingEntity
 import com.djlibandro.data.db.entity.SourceEntity
 import com.djlibandro.data.db.entity.TrackEntity
@@ -32,9 +34,10 @@ import com.djlibandro.data.db.entity.TrackSourceCrossRef
         CrateTrackCrossRef::class,
         SettingEntity::class,
         DownloadCrateEntity::class,
-        DownloadCrateTrackCrossRef::class
+        DownloadCrateTrackCrossRef::class,
+        LocalTrackEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -45,6 +48,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun crateDao(): CrateDao
     abstract fun settingsDao(): SettingsDao
     abstract fun downloadCrateDao(): DownloadCrateDao
+    abstract fun localTrackDao(): LocalTrackDao
 
     companion object {
         const val DATABASE_NAME = "djlibandro.db"
@@ -116,6 +120,37 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `local_tracks` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `track_uuid` TEXT NOT NULL,
+                        `audio_hash` TEXT NOT NULL,
+                        `relative_path` TEXT NOT NULL,
+                        `absolute_path` TEXT NOT NULL,
+                        `content_uri` TEXT,
+                        `title` TEXT NOT NULL,
+                        `artist` TEXT NOT NULL,
+                        `duration_ms` INTEGER NOT NULL DEFAULT 0,
+                        `source_type` TEXT NOT NULL DEFAULT 'phone',
+                        `source_url` TEXT,
+                        `tag_genre` TEXT,
+                        `tag_energy` TEXT,
+                        `tag_vocal` TEXT,
+                        `tag_status` TEXT NOT NULL DEFAULT 'Untested',
+                        `missing` INTEGER NOT NULL DEFAULT 0,
+                        `added_at` INTEGER NOT NULL,
+                        `updated_at` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_local_tracks_audio_hash` ON `local_tracks` (`audio_hash`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_local_tracks_relative_path` ON `local_tracks` (`relative_path`)")
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -126,7 +161,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     DATABASE_NAME
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                     .build()
                     .also { instance = it }
             }

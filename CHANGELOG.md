@@ -4,6 +4,16 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
+## [1.7.0] (versionCode 30) - 2026-12-17 (Fase P3: `:libcore`, Local Library & Add Track)
+
+### Ditambahkan
+- **Modul `:libcore` (Kotlin JVM, Library Spec v1):** `AudioPayloadHash` (`p1:<hex>` MP3/WAV/FLAC/AIFF/M4A tanpa fallback), `Hlc`, `Ulid`, `FilenameFormatter` (S4), `EventStore` (append-only `_HUB/events/<device_id>.jsonl` + `reconcileMerge` forward-compat), dan `WavListInfoMerger` (AMD-014). Lulus 7/7 uji kesesuaian identik Python terhadap `00_PUSAT_PANDUAN/spec/fixtures/` termasuk `sample_valid_aac.m4a`.
+- **Tulis Tag Lokal (`TagLib 1.0.5` + AMD-014):** `TagLibAudioTagWriter` menerapkan pola baca-lalu-gabung; sebelum V0 hanya `GENRE` ditulis ke file (`ENERGY`/`VOCAL`/`STATUS` event-only). Pada `.wav`, `GENRE` ditulis ke chunk `ID3 ` dan digabung ke `LIST/INFO` (`IGNR`) sambil mempertahankan seluruh subchunk lain (`ISFT`, dll.) utuh.
+- **Database Room v5 -> v6 Non-Destruktif (`MIGRATION_5_6`):** Tabel baru `local_tracks` dengan indeks unik `audio_hash` dan flag `missing` lokal (AMD-008); seluruh tabel v5 dan 1.770 lagu pengguna tetap utuh (`Migration5To6Test` + `Migration1To2..4To5Test` lulus).
+- **Layar Local Library & Add Track (`LocalLibraryScreen`, lazy-loaded):** Pindai `Music/DJLIB` (melewati `*.serato-stems` dan folder non-scope), putar langsung via Media3 `AudioPreviewPlayer`, ubah MyTag via `MyTagSheet`, impor file audio ke `FILE LAGU/_BARU` (penamaan S4 atomik, anti-timpa), dan simpan tautan SoundCloud (`source.linked`).
+
+---
+
 ## [1.6.4] (versionCode 29) - 2026-12-16 (Peningkatan Animasi UI & Micro-Interaction)
 
 ### Ditambahkan

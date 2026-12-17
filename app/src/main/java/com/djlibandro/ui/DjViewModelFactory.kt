@@ -63,6 +63,12 @@ class DjViewModelFactory(
                     playbackController = container.playbackController
                 ) as T
             }
+            modelClass.isAssignableFrom(com.djlibandro.ui.local.LocalLibraryViewModel::class.java) -> {
+                com.djlibandro.ui.local.LocalLibraryViewModel(
+                    localRepository = container.localLibraryRepository,
+                    player = container.audioPreviewPlayer
+                ) as T
+            }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
     }

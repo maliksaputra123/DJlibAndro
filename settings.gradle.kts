@@ -31,3 +31,4 @@ plugins {
 
 rootProject.name = "djlibandro"
 include(":app")
+include(":libcore")
