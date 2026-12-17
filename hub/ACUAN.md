@@ -8,7 +8,7 @@ Terakhir dicek: 2026-12-17
 
 ## 2. Stack & Aturan Inti
 - **Bahasa:** Python 3.13/3.14 (tanpa dependensi eksternal wajib; memakai `ffprobe` & opsional `fpcalc`).
-- **Kontrak:** `C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\spec\spec.md` (S1-S9 + AMD-006/007/008).
+- **Kontrak:** `C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\spec\spec.md` (S1-S9 + AMD-006/007/008).
 - **Cache SQLite:** Hanya lokal di `%LOCALAPPDATA%\djhub\<library_id>\catalog.db` (dilarang di folder sinkron; selalu bisa dibangun ulang).
 - **Keamanan File:** Default `dry-run=True`, tulis atomik `.tmp` -> rename, tanpa overwrite, tanpa hapus permanen, file milik Malik di `FILE LAGU` tidak pernah diubah/diganti nama.
 - **Backup:** `dj-hub backup-audio` memakai `robocopy /E` (dilarang `/MIR` & `/PURGE`) + verifikasi SHA-256 100%.

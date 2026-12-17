@@ -8,7 +8,7 @@ from libcore_py.hlc import HLC, parse_hlc
 from libcore_py.naming import format_filename_s4
 from libcore_py.reconciler import reconcile_events
 
-FIXTURES_DIR = Path(r"C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\spec\fixtures")
+FIXTURES_DIR = Path(__file__).resolve().parents[2] / "00_PUSAT_PANDUAN" / "spec" / "fixtures"
 
 
 class TestSpecConformance(unittest.TestCase):

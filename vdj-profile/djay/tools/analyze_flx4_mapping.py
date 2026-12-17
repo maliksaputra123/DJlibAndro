@@ -2,7 +2,7 @@
 import json
 import os
 
-REPO = r"C:\08_VIBECODE_PROJECT\rekorbox to virtual dj"
+REPO = r"C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile"
 PARSED = os.path.join(REPO, "djay", "snapshots", "builtin_flx4_parsed.json")
 
 with open(PARSED, encoding="utf-8") as f:

@@ -14,7 +14,7 @@ Ringkasan 3 baris:
 | Bidang | Fakta Terverifikasi | Sumber |
 |---|---|---|
 | Tujuan | Menyamakan shortcut keyboard (93 tombol), 8 halaman pad FLX4 (termasuk Stems S & Stems R), skin `RB7 Performance`, dan 54 pengaturan VirtualDJ 2026 (serta 19 pengaturan + mapping djay Pro) agar sesuai kebiasaan Rekordbox 7. | `profile.json:2-5`, `README.md:9-15`, `docs/STATUS.md:13-15` |
-| Path lengkap | `C:\08_VIBECODE_PROJECT\rekorbox to virtual dj` (subfolder djay Pro: `...\djay\`; folder terpisah `C:\08_VIBECODE_PROJECT\rekordbox to djaypro` hanya berisi 1 file prompt). | Scan disk 2026-12-17 |
+| Path lengkap | `C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile` (subfolder djay Pro: `...\djay\`; folder terpisah `C:\08_VIBECODE_PROJECT\rekordbox to djaypro` hanya berisi 1 file prompt). | Scan disk 2026-12-17 |
 | Bahasa / teknologi | PowerShell 5.1, Python (`.venv`), XML (mapper, pad, skin VirtualDJ), JSON (`profile.json`, `settings.keep.json`), plist/MIDI mapping (`djay/`). | `README.md:3-15`, `docs/djay/TEST_REPORT_DJAY.md:27` |
 | Versi sekarang | Profil diperbarui `2026-12-12` untuk target VirtualDJ `2026 b9644` (referensi Rekordbox `7.3.0`). | `profile.json:4,6`, `docs/STATUS.md:4-5` |
 | Repo GitHub + branch | `https://github.com/maliksaputra123/vdj-rekordbox7-flx4.git` (repo PRIVATE, branch utama `main`). | `git remote -v`, `docs/STATUS.md:21` |

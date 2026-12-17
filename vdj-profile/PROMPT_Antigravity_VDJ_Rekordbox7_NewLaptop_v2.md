@@ -28,7 +28,7 @@ ulang alur kerja. Kerjanya dua tahap:
   - Fungsi asli Beat Jump dan Beat Loop di FLX4 boleh digantikan oleh dua layout ini.
   - Stems memakai stems bawaan VirtualDJ (yang bisa disimpan).
 - Skin: **RB7 Performance** (sudah ada di repo).
-- **Folder proyek di laptop ini:** `C:\08_VIBECODE_PROJECT\rekorbox to virtual dj`
+- **Folder proyek di laptop ini:** `C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile`
   (nama folder memang ditulis "rekorbox"; jangan diubah). Semua isi repo dan dokumen
   disimpan di folder ini. Path mengandung spasi, jadi **selalu beri tanda kutip** pada path
   di setiap perintah PowerShell dan argumen script.
@@ -69,9 +69,9 @@ Pastikan VirtualDJ terinstal, lisensi login, dan sudah dibuka **sekali** sampai 
 terbentuk. Tutup sepenuhnya. Jalankan `scripts/Detect-VDJHome.ps1`, laporkan path yang terdeteksi.
 
 ## Fase A2: Clone dan cek keamanan
-Isi repo harus berada langsung di `C:\08_VIBECODE_PROJECT\rekorbox to virtual dj`
+Isi repo harus berada langsung di `C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile`
 (bukan di subfolder lagi di dalamnya).
-- Kalau folder itu masih kosong: `git clone <url-repo> "C:\08_VIBECODE_PROJECT\rekorbox to virtual dj"`.
+- Kalau folder itu masih kosong: `git clone <url-repo> "C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile"`.
 - Kalau folder sudah berisi file (mis. file prompt ini): `git clone` akan gagal. Jangan hapus
   apa pun. Pakai `git init`, `git remote add origin <url-repo>`, `git fetch`, lalu
   `git checkout -b main --track origin/main`. Kalau ada konflik nama file, hentikan dan

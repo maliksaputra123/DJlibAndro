@@ -34,10 +34,10 @@ Sebelum menyatakan tugas apa pun selesai di proyek Malik, setiap agen AI **WAJIB
 
 | Langkah | Kewajiban | Lokasi Target |
 |---|---|---|
-| 1 | Perbarui bagian `KONTEKS-AI.md` yang terpengaruh (versi, status, perangkat, keputusan, pekerjaan berjalan) dan ubah tanggal `Terakhir dicek`. | `C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\KONTEKS-AI.md` |
-| 2 | Tambahkan 1 baris baru di tabel log sesi (tanggal, AI/alat, aplikasi, yang diubah, hasil tes, sisa kerja). | `C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\CATATAN-SESI.md` |
+| 1 | Perbarui bagian `KONTEKS-AI.md` yang terpengaruh (versi, status, perangkat, keputusan, pekerjaan berjalan) dan ubah tanggal `Terakhir dicek`. | `C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\KONTEKS-AI.md` |
+| 2 | Tambahkan 1 baris baru di tabel log sesi (tanggal, AI/alat, aplikasi, yang diubah, hasil tes, sisa kerja). | `C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\CATATAN-SESI.md` |
 | 3 | Perbarui panduan aplikasi terkait (`02-APP-<nama>.md`) serta `ACUAN.md` dan `CHANGELOG.md` di dalam repo aplikasi yang disentuh. | `00_PUSAT_PANDUAN\02-APP-*.md` + repo terkait |
-| 4 | Jalankan skrip cek hanya-baca `cek-panduan.ps1` dan lampirkan ringkasan hasilnya di laporan akhir ke Malik. | `C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\cek-panduan.ps1` |
+| 4 | Jalankan skrip cek hanya-baca `cek-panduan.ps1` dan lampirkan ringkasan hasilnya di laporan akhir ke Malik. | `C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\cek-panduan.ps1` |
 | 5 | Catat path lengkapnya di `00-MULAI-DI-SINI.md` dan `KONTEKS-AI.md` apabila ada folder atau file penting baru yang dibuat. | `00_PUSAT_PANDUAN\` |
 
 ---
@@ -49,9 +49,9 @@ Sebelum menyatakan tugas apa pun selesai di proyek Malik, setiap agen AI **WAJIB
 ```markdown
 ## Session Closeout Gate (Malik's Pusat Panduan)
 Before declaring any project task done (for code, config, release, or new folder/app):
-1. Update affected sections and "Terakhir dicek" date in `C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\KONTEKS-AI.md`.
-2. Append one row to `C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\CATATAN-SESI.md`.
+1. Update affected sections and "Terakhir dicek" date in `C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\KONTEKS-AI.md`.
+2. Append one row to `C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\CATATAN-SESI.md`.
 3. Update the matching `02-APP-<nama>.md` plus the repo's own `ACUAN.md` / `CHANGELOG.md`.
-4. Run `powershell -ExecutionPolicy Bypass -File "C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\cek-panduan.ps1"` and include its summary in the final reply.
+4. Run `powershell -ExecutionPolicy Bypass -File "C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\cek-panduan.ps1"` and include its summary in the final reply.
 5. Record any newly created important folder/file path in `00-MULAI-DI-SINI.md` and `KONTEKS-AI.md`.
 ```

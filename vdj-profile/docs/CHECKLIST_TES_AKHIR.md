@@ -9,7 +9,7 @@ Dokumen ini adalah **SATU checklist tes manual gabungan** (Fase P10) yang hanya 
 > 1. Tutup VirtualDJ sepenuhnya.
 > 2. Jalankan perintah rollback ke backup penuh pra-P1 (`Documents\VDJ-Backups\2026-12-12_175825`) atau backup pad terakhir (`Documents\VDJ-Backups\pageindex_2026-12-12_200124`):
 > ```powershell
-> & "C:\08_VIBECODE_PROJECT\rekorbox to virtual dj\scripts\Rollback-VDJProfile.ps1" -BackupPath "$env:USERPROFILE\Documents\VDJ-Backups\2026-12-12_175825"
+> & "C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile\scripts\Rollback-VDJProfile.ps1" -BackupPath "$env:USERPROFILE\Documents\VDJ-Backups\2026-12-12_175825"
 > ```
 
 ---

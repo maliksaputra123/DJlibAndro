@@ -60,6 +60,6 @@ File: [Stems R.xml](file:///C:/08_VIBECODE_PROJECT/rekorbox%20to%20virtual%20dj/
 
 Jika pada tes fisik akhir ada satu slot tombol yang berbeda (mis. `SHIFT + SAMPLER` ternyata memakai `page0` bukan `page8`), tutup VirtualDJ lalu jalankan:
 ```powershell
-& "C:\08_VIBECODE_PROJECT\rekorbox to virtual dj\scripts\Set-FLX4PageIndex.ps1" -HotCuesPage 1 -PadFx1Page 2 -StemsSPage 3 -SamplerPage 4 -KeyboardPage 5 -PadFx2Page 6 -StemsRPage 7 -KeyShiftPage 0 -WhatIf
+& "C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile\scripts\Set-FLX4PageIndex.ps1" -HotCuesPage 1 -PadFx1Page 2 -StemsSPage 3 -SamplerPage 4 -KeyboardPage 5 -PadFx2Page 6 -StemsRPage 7 -KeyShiftPage 0 -WhatIf
 ```
 Hapus `-WhatIf` setelah verifikasi untuk menerapkan dengan backup otomatis.

@@ -8,7 +8,7 @@
 
 ## 1. Mandat
 
-Folder proyek: `C:\08_VIBECODE_PROJECT\rekorbox to virtual dj` (path berspasi, selalu beri kutip).
+Folder proyek: `C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile` (path berspasi, selalu beri kutip).
 VirtualDJ 2026 b9644 sudah terpasang dan berlisensi. Repo profil (private) sudah ada dan sudah
 berisi dokumen paritas dari fase sebelumnya (`docs/SETTINGS_PARITY.md`, `docs/FLX4_PARITY.md`,
 `docs/FLX4_RB_CONTROLS.md`, `docs/FLX4_VDJ_CONTROLS.md`, `docs/RB7_PREFERENCES_INVENTORY.md`,

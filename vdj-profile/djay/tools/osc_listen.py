@@ -11,7 +11,7 @@ import time
 from pythonosc.dispatcher import Dispatcher
 from pythonosc.osc_server import ThreadingOSCUDPServer
 
-REPO = r"C:\08_VIBECODE_PROJECT\rekorbox to virtual dj"
+REPO = r"C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile"
 OSC_DIR = os.path.join(REPO, "artifacts", "osc")
 
 

@@ -1,6 +1,6 @@
-﻿# cek-panduan.ps1 - Pemeriksa Kesehatan Pusat Panduan Malik (HANYA-BACA, PRD §16)
+﻿# cek-panduan.ps1 - Pemeriksa Kesehatan Pusat Panduan Malik (HANYA-BACA, PRD §16 + AMD-011 Monorepo)
 # Gagal (exit 1) bila:
-#   (a) header `generated` di KONTEKS-AI.md lebih lama dari commit terakhir repo mana pun, atau dokumen > 14 hari
+#   (a) header `generated` di KONTEKS-AI.md lebih lama dari commit terakhir yang menyentuh folder SELAIN 00_PUSAT_PANDUAN, atau umur > 14 hari
 #   (b) ditemukan pola rahasia (password/token/API key/private key) di file mana pun di 00_PUSAT_PANDUAN
 #   (c) path aktif yang tercatat di KONTEKS-AI.md tidak ada di disk
 #   (d) ukuran KONTEKS-AI.md > 25 KB (25.600 byte)
@@ -9,8 +9,8 @@
 
 $ErrorActionPreference = "Stop"
 $PanduanDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$RepoRoot = Split-Path -Parent $PanduanDir
 $KonteksPath = Join-Path $PanduanDir "KONTEKS-AI.md"
-$MulaiPath = Join-Path $PanduanDir "00-MULAI-DI-SINI.md"
 $MaxAgeDays = 14
 $MaxBytes = 25600
 $Today = (Get-Date).Date
@@ -35,14 +35,10 @@ if (-not (Test-Path $KonteksPath)) {
 $KonteksText = Get-Content -Path $KonteksPath -Raw -Encoding UTF8
 $KonteksBytes = (Get-Item $KonteksPath).Length
 
-# 1. Ukuran KONTEKS-AI.md <= 25 KB (PRD §16)
-if ($KonteksBytes -gt $MaxBytes) {
-    Add-Check "Ukuran KONTEKS-AI.md" "<= $MaxBytes byte (25 KB)" "$KonteksBytes byte" "GAGAL"
-} else {
-    Add-Check "Ukuran KONTEKS-AI.md" "<= $MaxBytes byte (25 KB)" "$KonteksBytes byte" "OK"
-}
+# 1. Ukuran KONTEKS-AI.md <= 25 KB
+Add-Check "Ukuran KONTEKS-AI.md" "<= $MaxBytes byte (25 KB)" "$KonteksBytes byte" $(if ($KonteksBytes -le $MaxBytes) { "OK" } else { "GAGAL" })
 
-# 2. Header mesin-baca: schema: 2 dan generated timestamp
+# 2. Header mesin-baca: schema: 2, repo_heads satu entri, generated timestamp
 $SchemaOk = ($KonteksText -match "(?m)^schema:\s*2\s*$")
 Add-Check "Header schema KONTEKS-AI.md" "schema: 2" $(if ($SchemaOk) { "schema: 2" } else { "Tidak sesuai" }) $(if ($SchemaOk) { "OK" } else { "BASI" })
 
@@ -51,59 +47,43 @@ if ($KonteksText -match "(?m)^generated:\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[
     $GenStr = $Matches[1]
     $GeneratedDt = [DateTimeOffset]::Parse($GenStr)
     $AgeDays = ($Today - $GeneratedDt.Date).Days
-    if ($AgeDays -gt $MaxAgeDays) {
-        Add-Check "Umur generated KONTEKS-AI.md" $GenStr "Umur $AgeDays hari (> $MaxAgeDays)" "BASI"
-    } else {
-        Add-Check "Umur generated KONTEKS-AI.md" $GenStr "Umur $AgeDays hari (<= $MaxAgeDays)" "OK"
-    }
+    Add-Check "Umur generated KONTEKS-AI.md" $GenStr "Umur $AgeDays hari (<= $MaxAgeDays)" $(if ($AgeDays -le $MaxAgeDays) { "OK" } else { "BASI" })
 } else {
     Add-Check "Header generated KONTEKS-AI.md" "ISO-8601" "Tidak ditemukan" "BASI"
 }
 
-# 3. Cek generated >= commit terakhir tiap repo aktif & cek git status
-$GitRepos = @(
-    @{ Name = "djlibandro"; Path = "C:\08_VIBECODE_PROJECT\djlibandro" },
-    @{ Name = "rekorbox-to-vdj"; Path = "C:\08_VIBECODE_PROJECT\rekorbox to virtual dj" },
-    @{ Name = "dj-hub"; Path = "C:\08_VIBECODE_PROJECT\dj-hub" }
-)
-
-foreach ($gr in $GitRepos) {
-    if (-not (Test-Path (Join-Path $gr.Path ".git"))) {
-        Add-Check "Repo $($gr.Name)" "Repo git aktif" "Folder .git tidak ada" "HILANG"
-        continue
-    }
-    $lastCommitIso = (git -C $gr.Path log -1 --format=%cI 2>$null).Trim()
-    $headShort = (git -C $gr.Path rev-parse --short HEAD 2>$null).Trim()
-    $statusLines = @(git -C $gr.Path status --porcelain=v1 -b 2>$null)
-    $branchLine = if ($statusLines.Count -gt 0) { $statusLines[0] } else { "" }
-    $dirtyCount = [Math]::Max(0, $statusLines.Count - 1)
-
-    if ($GeneratedDt -ne $null -and $lastCommitIso) {
-        $commitDt = [DateTimeOffset]::Parse($lastCommitIso)
-        if ($GeneratedDt -lt $commitDt) {
-            Add-Check "Freshness $($gr.Name)" $GeneratedDt.ToString("yyyy-MM-dd HH:mm") "Commit lebih baru: $lastCommitIso ($headShort)" "BASI"
+# 3. Freshness satu repo: bandingkan generated vs commit terakhir yang menyentuh folder SELAIN 00_PUSAT_PANDUAN
+if (Test-Path (Join-Path $RepoRoot ".git")) {
+    $lastCodeIso = (git -C $RepoRoot log -1 --format=%cI -- . ":(exclude)00_PUSAT_PANDUAN" 2>$null).Trim()
+    $lastCodeSha = (git -C $RepoRoot log -1 --format=%h -- . ":(exclude)00_PUSAT_PANDUAN" 2>$null).Trim()
+    $headShort = (git -C $RepoRoot rev-parse --short HEAD 2>$null).Trim()
+    if ($GeneratedDt -ne $null -and $lastCodeIso) {
+        $codeDt = [DateTimeOffset]::Parse($lastCodeIso)
+        if ($GeneratedDt -lt $codeDt) {
+            Add-Check "Freshness monorepo (non-panduan)" $GeneratedDt.ToString("yyyy-MM-dd HH:mm") "Commit kode lebih baru: $lastCodeIso ($lastCodeSha)" "BASI"
         } else {
-            Add-Check "Freshness $($gr.Name)" "generated >= commit" "Commit $headShort ($($commitDt.ToString('yyyy-MM-dd HH:mm'))), $branchLine (dirty: $dirtyCount)" "OK"
+            Add-Check "Freshness monorepo (non-panduan)" "generated >= commit kode" "Kode $lastCodeSha ($($codeDt.ToString('yyyy-MM-dd HH:mm'))), HEAD $headShort" "OK"
         }
     } else {
-        Add-Check "Freshness $($gr.Name)" "Terverifikasi" "Tidak bisa bandingkan timestamp" "BASI"
+        Add-Check "Freshness monorepo (non-panduan)" "Terverifikasi" "Tidak bisa baca commit" "BASI"
     }
+} else {
+    Add-Check "Monorepo djlibandro" "Repo git aktif" "Folder .git tidak ada" "HILANG"
 }
 
 # 4. Cek keberadaan setiap path aktif yang tercatat di KONTEKS-AI.md
 $ExpectedPaths = @(
-    @{ Name = "Path 00_PUSAT_PANDUAN"; Path = "C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN" },
-    @{ Name = "Path PRD v2.0"; Path = "C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\PRD\dj-environment-prd.md" },
-    @{ Name = "Path spec/"; Path = "C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\spec" },
-    @{ Name = "Path djlibandro"; Path = "C:\08_VIBECODE_PROJECT\djlibandro" },
-    @{ Name = "Path DJ Crate"; Path = "C:\08_VIBECODE_PROJECT\djlibandro\desktop" },
-    @{ Name = "Path rekorbox to virtual dj"; Path = "C:\08_VIBECODE_PROJECT\rekorbox to virtual dj" },
+    @{ Name = "Path Monorepo djlibandro"; Path = "C:\08_VIBECODE_PROJECT\djlibandro" },
+    @{ Name = "Path 00_PUSAT_PANDUAN"; Path = "C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN" },
+    @{ Name = "Path PRD v2.0"; Path = "C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\PRD\dj-environment-prd.md" },
+    @{ Name = "Path spec/"; Path = "C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\spec" },
+    @{ Name = "Path DJ Crate (desktop/)"; Path = "C:\08_VIBECODE_PROJECT\djlibandro\desktop" },
+    @{ Name = "Path hub/"; Path = "C:\08_VIBECODE_PROJECT\djlibandro\hub" },
+    @{ Name = "Path vdj-profile/"; Path = "C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile" },
     @{ Name = "Path arm"; Path = "C:\08_VIBECODE_PROJECT\arm" },
     @{ Name = "Path Skill semua"; Path = "C:\Users\BAJAK-LAUT\.gemini\config\skills\semua" },
-    @{ Name = "Path dj-hub"; Path = "C:\08_VIBECODE_PROJECT\dj-hub" },
     @{ Name = "Path Library HDD (E:)"; Path = "E:\MAIN\LIBRARY DJ" },
     @{ Name = "Path Library Marker (.djlib)"; Path = "E:\MAIN\LIBRARY DJ\.djlib\library.json" },
-    @{ Name = "Path _TOOLS\KONTEKS-AI.md"; Path = "E:\MAIN\LIBRARY DJ\_TOOLS\KONTEKS-AI.md" },
     @{ Name = "Path Backup Audio (T3)"; Path = "C:\backup\audio" },
     @{ Name = "Path Backup Keystore"; Path = "C:\backup\keystore\release.jks" }
 )
@@ -121,7 +101,7 @@ foreach ($ep in $ExpectedPaths) {
 }
 
 # 5. Cek kecocokan versi sumber asli vs KONTEKS-AI.md
-$gradlePath = "C:\08_VIBECODE_PROJECT\djlibandro\app\build.gradle.kts"
+$gradlePath = Join-Path $RepoRoot "app\build.gradle.kts"
 if (Test-Path $gradlePath) {
     $gText = Get-Content -Path $gradlePath -Raw -Encoding UTF8
     $vName = if ($gText -match 'versionName\s*=\s*"([^"]+)"') { $Matches[1] } else { "?" }
@@ -131,7 +111,7 @@ if (Test-Path $gradlePath) {
     Add-Check "Versi djlibandro" $(if ($okVer) { $realVer } else { "Beda di KONTEKS-AI.md" }) $realVer $(if ($okVer) { "OK" } else { "BASI" })
 }
 
-$crateInit = "C:\08_VIBECODE_PROJECT\djlibandro\desktop\app\__init__.py"
+$crateInit = Join-Path $RepoRoot "desktop\app\__init__.py"
 if (Test-Path $crateInit) {
     $cText = Get-Content -Path $crateInit -Raw -Encoding UTF8
     $realVer = if ($cText -match 'VERSION\s*=\s*"([^"]+)"') { $Matches[1] } else { "?" }
@@ -139,15 +119,23 @@ if (Test-Path $crateInit) {
     Add-Check "Versi DJ Crate" $(if ($okVer) { $realVer } else { "Beda di KONTEKS-AI.md" }) $realVer $(if ($okVer) { "OK" } else { "BASI" })
 }
 
-$vdjProf = "C:\08_VIBECODE_PROJECT\rekorbox to virtual dj\profile.json"
+$hubInit = Join-Path $RepoRoot "hub\libcore_py\__init__.py"
+if (Test-Path $hubInit) {
+    $hText = Get-Content -Path $hubInit -Raw -Encoding UTF8
+    $realVer = if ($hText -match 'VERSION\s*=\s*"([^"]+)"') { $Matches[1] } else { "?" }
+    $okVer = $KonteksText.Contains("``$realVer``")
+    Add-Check "Versi hub (libcore_py)" $(if ($okVer) { $realVer } else { "Beda di KONTEKS-AI.md" }) $realVer $(if ($okVer) { "OK" } else { "BASI" })
+}
+
+$vdjProf = Join-Path $RepoRoot "vdj-profile\profile.json"
 if (Test-Path $vdjProf) {
     $pObj = Get-Content -Path $vdjProf -Raw -Encoding UTF8 | ConvertFrom-Json
     $realDate = if ($pObj.updatedAt -match "^(\d{4}-\d{2}-\d{2})") { $Matches[1] } else { $pObj.updatedAt }
     $okVer = $KonteksText.Contains("Profil ``$realDate``")
-    Add-Check "Versi rekorbox to virtual dj" $(if ($okVer) { "Profil $realDate" } else { "Beda di KONTEKS-AI.md" }) "Profil $realDate" $(if ($okVer) { "OK" } else { "BASI" })
+    Add-Check "Versi vdj-profile" $(if ($okVer) { "Profil $realDate" } else { "Beda di KONTEKS-AI.md" }) "Profil $realDate" $(if ($okVer) { "OK" } else { "BASI" })
 }
 
-# 6. Pemindaian rahasia di seluruh file teks 00_PUSAT_PANDUAN (PRD §16)
+# 6. Pemindaian rahasia di seluruh file teks 00_PUSAT_PANDUAN
 $SecretPatterns = @(
     "BEGIN [A-Z ]*PRIVATE KEY",
     "ghp_[A-Za-z0-9]{20,}",
@@ -163,9 +151,7 @@ Get-ChildItem -Path $PanduanDir -Recurse -File | Where-Object {
     $txt = Get-Content -Path $_.FullName -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
     if ($txt) {
         foreach ($pat in $SecretPatterns) {
-            if ($txt -match $pat) {
-                $SecretHits.Add("$($_.Name) ($pat)")
-            }
+            if ($txt -match $pat) { $SecretHits.Add("$($_.Name) ($pat)") }
         }
     }
 }
@@ -187,7 +173,7 @@ Add-Check "Dokumen root .md ($($RootMds.Count) file)" "<= $MaxAgeDays hari" "$St
 
 # Cetak tabel hasil
 Write-Output ""
-Write-Output "=== HASIL CEK PUSAT PANDUAN v2 (HANYA-BACA, PRD §16) ==="
+Write-Output "=== HASIL CEK PUSAT PANDUAN v3 (HANYA-BACA, MONOREPO AMD-011) ==="
 Write-Output "Tanggal cek: $($Today.ToString('yyyy-MM-dd'))"
 $Results | Format-Table -Property Item, DiPanduan, Kenyataan, Status -AutoSize
 

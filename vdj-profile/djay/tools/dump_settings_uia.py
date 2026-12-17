@@ -8,7 +8,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import djay_ui
 
-REPO = r"C:\08_VIBECODE_PROJECT\rekorbox to virtual dj"
+REPO = r"C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile"
 SNAP_PATH = os.path.join(REPO, "djay", "snapshots", "q1_settings_before.json")
 SCREEN_DIR = os.path.join(REPO, "artifacts", "screens")
 

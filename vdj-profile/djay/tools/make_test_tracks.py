@@ -3,7 +3,7 @@ import os
 import numpy as np
 import soundfile as sf
 
-REPO = r"C:\08_VIBECODE_PROJECT\rekorbox to virtual dj"
+REPO = r"C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile"
 OUT_DIR = os.path.join(REPO, "artifacts", "testtracks")
 
 

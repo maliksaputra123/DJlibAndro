@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import djay_ui
 from dump_settings_uia import ensure_drawer_open, get_drawer, extract_drawer_tree, click_back_in_drawer, redact
 
-REPO = r"C:\08_VIBECODE_PROJECT\rekorbox to virtual dj"
+REPO = r"C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile"
 SNAP_IN = os.path.join(REPO, "djay", "snapshots", "q1_settings_before.json")
 SNAP_OUT = os.path.join(REPO, "djay", "snapshots", "q1_appearance_and_account.json")
 SCREEN_DIR = os.path.join(REPO, "artifacts", "screens")

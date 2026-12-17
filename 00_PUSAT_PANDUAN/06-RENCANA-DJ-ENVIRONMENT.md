@@ -37,7 +37,7 @@ Ringkasan 3 baris:
 |---|---|---|
 | Library DJ lama | `E:\LIBRARY DJ` (berisi `FILE LAGU`, `ARTWORK`, `FILE BACKUP LIBRARY`, `HIPHOP SERATO`, `Recording`, `Sampler`) | Sudah ada di HDD Seagate `E:` (sisa ruang ~374 GB). |
 | Soulseek lama | `E:\SoulseekQt` dan `C:\Users\BAJAK-LAUT\Documents\Soulseek Downloads` | Saat ini masih memakai SoulseekQt manual, belum `slskd`. |
-| Profil VirtualDJ 2026 + FLX4 | `C:\08_VIBECODE_PROJECT\rekorbox to virtual dj` | Sudah lulus 3x regresi otomatis (`0 FAIL`), menunggu tes fisik FLX4. |
+| Profil VirtualDJ 2026 + FLX4 | `C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile` | Sudah lulus 3x regresi otomatis (`0 FAIL`), menunggu tes fisik FLX4. |
 | Kurasi SoundCloud di HP + PC | `djlibandro` (v1.6.4 di Poco X8 Pro) + `DJ Crate` (v0.1.0 di Windows) | Sudah aktif dipakai harian (1.770 lagu di Poco X8 Pro per 2026-12-16). |
 
 ---

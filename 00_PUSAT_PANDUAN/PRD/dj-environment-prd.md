@@ -223,30 +223,34 @@ Pekerjaan paralel aman: dokumentasi P0 dengan pengumpulan data baca-saja P1.
 8. **Aturan Penutup Sesi:** (1) perbarui `KONTEKS-AI.md` + tanggal; (2) 1 baris baru di `CATATAN-SESI.md`; (3) perbarui `02-APP-*.md` + `ACUAN.md`/`CHANGELOG.md` repo; (4) jalankan `cek-panduan.ps1` & lampirkan hasil; (5) catat path baru di `00-MULAI-DI-SINI.md`; (6) jalankan `build-konteks.py` dan salin hasil ke `_TOOLS\` di HDD.
 9. Salinan lama `C:\djlibandro` jangan dipakai; kerja hanya di `C:\08_VIBECODE_PROJECT\djlibandro`.
 
-## §15 Struktur Folder Target
+## §15 Struktur Folder Target (Diperbarui AMD-011 — Satu Repo Monorepo)
 
 ```
-C:\08_VIBECODE_PROJECT\                      (kode, SSD, git)
-  00_PUSAT_PANDUAN\    -> repo git privat "dj-environment-docs"
+C:\08_VIBECODE_PROJECT\djlibandro\           (SATU folder, SATU repo git)
+  AGENTS.md            <- aturan induk monorepo (<= 40 baris)
+  app\                 <- aplikasi Android djlibandro
+  desktop\             <- aplikasi desktop DJ Crate
+  hub\                 <- libcore-py + DJ Hub Lite (dulu dj-hub)         [AGENTS.md]
+  vdj-profile\         <- profil VirtualDJ & djay FLX4 (dulu rekorbox to virtual dj) [AGENTS.md]
+  00_PUSAT_PANDUAN\    <- panduan, PRD, kartu, spec, laporan
       KONTEKS-AI.md    <- FILE TUNGGAL (hasil build, jangan edit tangan)
-      kartu\           <- sumber: 1 kartu .md per aplikasi
+      kartu\           <- sumber: 1 kartu .md per komponen (dengan alias nama lama)
       spec\            <- Library Spec v1 + schema + fixtures
       PRD\dj-environment-prd.md
-      01..08, CATATAN-SESI.md, cek-panduan.ps1, build-konteks.py, sync-spec.py
-  djlibandro\          (HP app + desktop\ = DJ Crate)          [AGENTS.md]
-  dj-hub\              (BARU: libcore-py + Hub Lite)            [AGENTS.md]
-  rekorbox to virtual dj\  (nama TIDAK diubah)                  [AGENTS.md]
-  _ARSIP\              (tujuan pemindahan; tanpa penghapusan)
+      laporan\         <- laporan P1, P2, dst.
+      01..08, CATATAN-SESI.md, cek-panduan.ps1, build-konteks.py
 
-E:\LIBRARY DJ\                               (library, HDD portabel)
+C:\08_VIBECODE_PROJECT\_ARSIP\               (di luar repo; tujuan pemindahan aman, tanpa penghapusan)
+
+E:\MAIN\LIBRARY DJ\                          (library, HDD portabel, AMD-006)
   .djlib\library.json
-  FILE LAGU\ · ARTWORK\ · FILE BACKUP LIBRARY\ · HIPHOP SERATO\ · Recording\ · Sampler\   (milik Malik, tidak diubah)
+  FILE LAGU\ (_BARU\) · HIPHOP SERATO\ · ARTWORK\ · FILE BACKUP LIBRARY\ · Recording\ · Sampler\
   _MASUK\{soulseek,browser,manual}   _KARANTINA\{duplikat,rusak,dihapus}
-  _HUB\{events,permintaan,log}, devices.json     _TOOLS\   (Hub Lite, KONTEKS-AI.md)
+  _HUB\{events,permintaan,log,config\scope.json}, devices.json   _TOOLS\ (Hub Lite, fpcalc, KONTEKS-AI.md)
 
 HP: Music/DJLIB   (salinan penuh via Syncthing, dua arah)
 Lokal tiap PC: %LOCALAPPDATA%\djhub\<library_id>\catalog.db  (cache, tidak disinkron)
-C:\backup\dj-hub\ : salinan event log + spec (simpan 14)
+C:\backup\audio\ & C:\backup\konsolidasi\ : cadangan terverifikasi SHA-256
 ```
 
 Catatan: `E:` exFAT tanpa jurnal; cabut paksa bisa merusak. Wajib eject aman.
@@ -345,13 +349,14 @@ Tujuan: satu file ditempel/diunggah ke AI mana pun (Claude, Gemini, Antigravity)
 | AMD-006 | 2026-12-17 | Malik memindahkan library ke `E:\MAIN\LIBRARY DJ` (fakta teramati 2026-12-17). Akar library = folder itu. Aturan "folder buatan Malik tidak diubah" dan "folder tambahan berawalan `_` ditaruh di dalam akar library" tetap. | Tidak |
 | AMD-007 | 2026-12-17 | Menetapkan `_HUB\config\scope.json` (folder `_HUB\config\` ikut sinkron) untuk cakupan katalog: include `["FILE LAGU", "HIPHOP SERATO"]`, exclude `["Sampler", "Recording", "ARTWORK", "FILE BACKUP LIBRARY", "test bajakan terbaik"]`, `place_dir: "FILE LAGU/_BARU"`. Ditambahkan ke `spec.md` S2. | Tidak |
 | AMD-008 | 2026-12-17 | Malik membangun ulang isi `FILE LAGU` sendiri. Hub tidak pernah mengganti nama/memindah/merapikan file milik Malik. Hash sama di path baru = `track.moved`. File hilang dari scope = tandai `missing` di cache lokal saja tanpa event/aksi otomatis. Lagu baru dari aplikasi mendarat di `FILE LAGU\_BARU\` (`scope.json: place_dir`). Adopsi library asli ditunda sampai Malik menyatakan siap; di P2 adopsi hanya diuji di `C:\dj-test`. Ditambahkan perintah `hub backup-audio` (`robocopy /E`, dilarang `/MIR` & `/PURGE`, + verifikasi SHA-256). | Tidak |
+| AMD-011 | 2026-12-17 | Malik minta semua pengerjaan dirapikan dalam satu folder `C:\08_VIBECODE_PROJECT\djlibandro`, satu repo git (riwayat dibawa via `git subtree`, tanpa squash). Pusat Panduan -> `djlibandro\00_PUSAT_PANDUAN`; `dj-hub` -> `djlibandro\hub`; `rekorbox to virtual dj` -> `djlibandro\vdj-profile` (isi tidak diubah). `_ARSIP` di luar repo. **SUPERSEDED:** keputusan v2 #4 (repo Pusat Panduan terpisah) dan semua jalur lama. | **Ya** |
 
 ---
 
 ## Lampiran A — Prompt Peluncur Antigravity untuk P0 (salin-tempel)
 
 ```
-Baca C:\08_VIBECODE_PROJECT\00_PUSAT_PANDUAN\KONTEKS-AI.md lalu PRD\dj-environment-prd.md (v2.0).
+Baca C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\KONTEKS-AI.md lalu PRD\dj-environment-prd.md (v2.0).
 Kerjakan HANYA Fase P0 (§12). Jangan bangun fitur. Jangan hapus/pindah apa pun tanpa izin saya per item.
 Langkah: (1) git init Pusat Panduan + .gitignore; (2) buat kartu\*.md per aplikasi dari 02-APP-*.md;
 (3) tulis build-konteks.py -> KONTEKS-AI.md v2 sesuai §16; (4) perluas cek-panduan.ps1 sesuai §16;

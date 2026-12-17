@@ -3,7 +3,7 @@
 Terakhir dicek: 2026-12-17
 
 Ringkasan 3 baris:
-1. Repositori `C:\08_VIBECODE_PROJECT\dj-hub` (`libcore_py` v0.1.0 + CLI portabel `dj-hub-lite.exe`) selesai dibangun dan lulus **11/11** tes unit & kesesuaian `spec\fixtures\`.
+1. Repositori `C:\08_VIBECODE_PROJECT\djlibandro\hub` (`libcore_py` v0.1.0 + CLI portabel `dj-hub-lite.exe`) selesai dibangun dan lulus **11/11** tes unit & kesesuaian `spec\fixtures\`.
 2. Uji integrasi **200 file audio nyata** pada salinan `C:\dj-test` lulus penuh: **0 hilang, 0 tertimpa, duplikat 20/20 (100% >= 98%), adopsi 2x idempoten, 5 pindah bersarang -> `track.moved`, 3 hapus -> `missing` lokal saja (0 event), 2 file rusak -> `_KARANTINA\rusak`, rebuild SQLite identik 100%**.
 3. Kemasan portabel `dj-hub-lite.exe`, `fpcalc.exe` resmi (Chromaprint 1.6.2), dan salinan `KONTEKS-AI.md` terpasang di `E:\MAIN\LIBRARY DJ\_TOOLS\`; seluruh **426/426** file asli `E:\MAIN\LIBRARY DJ` terverifikasi SHA-256 **0 berubah**.
 

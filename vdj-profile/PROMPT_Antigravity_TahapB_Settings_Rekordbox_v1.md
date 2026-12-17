@@ -16,7 +16,7 @@ Rekordbox. Tugasmu: cocokkan **semua pengaturan di VirtualDJ > Settings > Option
 dengan pengaturan **Rekordbox 7 > Preferences**, lewat riset dari sumber resmi, lalu terapkan
 yang aman dan bisa diotomatisasi lewat repo profil kita.
 
-Folder proyek: `C:\08_VIBECODE_PROJECT\rekorbox to virtual dj` (path berspasi, selalu beri kutip).
+Folder proyek: `C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile` (path berspasi, selalu beri kutip).
 Controller: Pioneer DDJ-FLX4. Semua dokumen ditulis dalam Bahasa Indonesia.
 
 ## 2. Aturan (semua aturan dari prompt v2 tetap berlaku, ditambah ini)
