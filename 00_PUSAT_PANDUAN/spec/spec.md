@@ -91,6 +91,7 @@ Folder buatan Malik di akar library (`FILE LAGU`, `ARTWORK`, `FILE BACKUP LIBRAR
 
 ## S8. MyTag & Ekspor
 - Field MyTag: `GENRE`, `ENERGY`, `VOCAL`, `STATUS` (tanpa BPM/Key; tag BPM/Key bawaan file dibiarkan).
+- Penulisan tag hanya mengubah field MyTag (AMD-013). Sebelum spike V0, hanya `GENRE` ditulis ke file audio; `ENERGY`/`VOCAL`/`STATUS` dicatat di event log saja. Pada `.wav`, `GENRE` ditulis ke chunk `ID3 ` DAN `LIST/INFO` (`IGNR`), menggabungkan subchunk sambil mempertahankan seluruh subchunk/chunk lain utuh (AMD-014).
 - Ekspor crate ke `.m3u8` / `.vdjfolder` berpath relatif (pemetaan tag VirtualDJ final dikunci di spike V0).
 
 ## S9. Waktu (Hybrid Logical Clock / HLC)

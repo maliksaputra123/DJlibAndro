@@ -5,7 +5,7 @@ Terakhir dicek: 2026-12-17
 Ringkasan 3 baris:
 1. Aplikasi Android pribadi milik Malik untuk memilah ribuan SoundCloud likes/sumber menjadi library DJ dengan link download tervalidasi dan MyTag manual.
 2. Target HP aktif adalah Poco X8 Pro (120 Hz, Android 16); Samsung Galaxy J7 Prime sudah resmi pensiun.
-3. Versi sekarang `1.6.4` (build `29`), aktif dipakai harian (1.770 lagu tersimpan), tanpa server, dark mode only, dan tanpa BPM/Key.
+3. Versi sekarang `1.7.0` (build `30`), aktif dipakai harian (1.770 lagu tersimpan, Room v6 non-destruktif), `:libcore` + Local Library + Add Track (P3), tanpa server, dark mode only, dan tanpa BPM/Key.
 
 ---
 

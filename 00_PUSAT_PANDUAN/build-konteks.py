@@ -179,7 +179,7 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `00_PUSAT_PANDUAN\\build-kon
 | Peran | Path | Catatan |
 |---|---|---|
 | Monorepo Induk (AMD-011) | `C:\\08_VIBECODE_PROJECT\\djlibandro` | Satu repo git lokal `main` berisi `app\\`, `desktop\\`, `hub\\`, `vdj-profile\\`, `00_PUSAT_PANDUAN\\` |
-| Pusat Panduan & PRD v2.0 | `C:\\08_VIBECODE_PROJECT\\djlibandro\\00_PUSAT_PANDUAN\\PRD\\dj-environment-prd.md` | Sumber kebenaran §18 + AMD-006..013 |
+| Pusat Panduan & PRD v2.0 | `C:\\08_VIBECODE_PROJECT\\djlibandro\\00_PUSAT_PANDUAN\\PRD\\dj-environment-prd.md` | Sumber kebenaran §18 + AMD-006..014 |
 | Library Pusat DJ (HDD, AMD-006) | `E:\\MAIN\\LIBRARY DJ` | Penanda `E:\\MAIN\\LIBRARY DJ\\.djlib\\library.json`; `_TOOLS\\dj-hub-lite\\`, `_TOOLS\\bin\\fpcalc.exe`, `_TOOLS\\KONTEKS-AI.md` |
 | Backup Audio H0 (T3) | `C:\\backup\\audio` | Salinan penuh terverifikasi SHA-256 `425/425 MATCH` dari `E:\\MAIN\\LIBRARY DJ` |
 | Lokasi rahasia keystore `djlibandro` (TANPA nilai) | `C:\\08_VIBECODE_PROJECT\\djlibandro\\keystore.properties` (baris 1-3), `app\\release.jks`, backup `C:\\backup\\keystore\\` | Jangan pernah salin nilainya atau commit ke git |
@@ -196,18 +196,19 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `00_PUSAT_PANDUAN\\build-kon
 | Alat Dev | Antigravity, Git 2.55, Python 3.13.18 & `py -3.14` (PyInstaller 6.22.3, pytest 9.1.1), Node 24, OpenJDK 17, Rust 1.98, PowerShell 5.1, `ffprobe`, `fpcalc` 1.6.2. `slskd` & `Syncthing` dipasang di P4/P5. |
 | Jaringan (rencana P4/P5) | HTTP LAN + bearer token terenkripsi (IP privat saja) untuk `slskd`; Syncthing P2P 2 arah; Tailscale opsional untuk luar rumah. |
 
-## 8. Keputusan Terkunci (PRD §18 + AMD-006..013 - FINAL)
+## 8. Keputusan Terkunci (PRD §18 + AMD-006..014 - FINAL)
 - **18A (Dikunci Malik + AMD-006..011):** (1) Library = `E:\\MAIN\\LIBRARY DJ` portabel di HDD; (2) isi lama buatan Malik tidak diubah; (3) semua perangkat setara menulis langsung ke library; (4) semua sumber tercatat & terlihat 2 arah PC-HP; (5) pengembangan tanpa pindah-pindah file; (6) semua data lagu & zona kerja di HDD `E:`; (7) semua lagu disalin ke HP (§17-R5); (8) Soulseek dicari & diunduh dari `djlibandro`; (9) terintegrasi VirtualDJ; (10) P0-P2 + Fase K konsolidasi monorepo `djlibandro` (AMD-011).
 - **18B (Integrasi FINAL):** `U1` tanpa otak pusat (event log per perangkat + cache SQLite lokal); `U2` Library Spec v1 + `libcore` Python & Kotlin; `U3` DJ Hub Lite portabel di `_TOOLS\\`; `U4` file lama utuh, identitas pakai hash audio; `U5` HP ikut tulis tag (uji T0, fallback event); `U6` host Soulseek = `slskd` di PC; `U7` Syncthing 2 arah + versioning + huruf drive `E:`; `U8` tanpa hapus otomatis (hapus = `_KARANTINA`), duplikat hanya ditandai; `U9` nama `Artis - Judul (Mix).ext` (untuk file baru aplikasi di `FILE LAGU\\_BARU\\`, AMD-008); `U10` tanpa transcode; `U11` database VDJ tidak disentuh & tidak disinkron; `U12` `DJLib` & `SCDL Exporter` diarsipkan; `U13` Rekordbox/Serato/djay di luar MVP; `U14` HTTP LAN + bearer token (IP privat) + Tailscale opsional; `U15` `djlibandro` offline-first, SoundCloud = tautan resmi/gerbang gratis browser.
 - **18C (Aturan Lama Tetap):** Dark mode only (Apple Music), UI Inggris / dokumen Indonesia, tanpa BPM/Key di `djlibandro`/Hub, tanpa UI backup manual baru di `djlibandro`, Room migrasi non-destruktif + tes, `PlaybackService` `exported=false` (DR-001), Poco X8 Pro (janky < 1%, p95 <= 11 ms), `vdj-profile` & `.djcrate` v1 tidak dirusak, `C:\\djlibandro` arsip dilarang dipakai, dilarang force-push, backup terverifikasi sebelum P2 (lulus H0), GitHub Release `v1.6.4` tunggu izin Malik.
 
 ## 9. Pekerjaan Berjalan & Fase Aktif
-- **Status fase (diselaraskan sampai AMD-013):** **P0** selesai · **P1** selesai (H0 lulus, backup 425/425) · **P2 + AMD-009 (spec + fixtures + Python) + AMD-012 (`*.serato-stems`)** **SELESAI 100%** (`validate_spec.py` `61/61 PASS`, `hub` `12/12 OK`, uji 200 file `C:\\dj-test` lulus `200/200 p1:<hex>`, uji nyata `HIPHOP SERATO` 30/30 hash `p1` tetap 100%, `dj-hub-lite.exe` & `fpcalc` 1.6.2 di `_TOOLS\\`) · **Fase K** (konsolidasi monorepo `djlibandro`) selesai · **Spike T0 + T0b (AMD-013)** selesai di Poco X8 Pro (`TagLib 1.0.5` + awetkan chunk `LIST` WAV lulus **32/32 = 100%** pada semua 5 format MP3/WAV/FLAC/AIFF/M4A valid, 0 tag/cover/GEOB/chunk lain hilang/berubah, hash `p1` tetap 100%; 5 file uji VDJ di `C:\\dj-test\\t0\\cek-vdj\\`) · **P3-P8** belum mulai (sisi Kotlin `AMD-009` di awal P3; `AMD-010` `_STEMS` & spike `V1` di P6).
-- **Langkah berikutnya:** Malik cek 5 file di `C:\\dj-test\\t0\\cek-vdj\\` di VirtualDJ, lalu mulai **Fase P3** (`libcore-kt` + `djlibandro` Local Library + Add Track + uji kesesuaian Kotlin = Python terhadap `spec\\fixtures\\payload-hash\\expected.json`).
+- **Status fase (diselaraskan sampai AMD-014):** **P0** selesai · **P1** selesai (H0 lulus, backup 425/425) · **P2 + AMD-009 + AMD-012** selesai · **Fase K** (monorepo) selesai · **Spike T0 + T0b (AMD-013)** selesai (32/32 = 100%) · **P3 + AMD-014** selesai di kode & terpasang in-place di Poco X8 Pro (`djlibandro` v1.7.0 build 30: `:libcore` 7/7 = Python `expected.json` + `sample_valid_aac.m4a`, `validate_spec.py` 62/62 PASS, `hub` 12/12 OK, TagLib 1.0.5 + WAV `ID3 `+`LIST/INFO` merge `GENRE`-only pra-V0, Room v5->v6 non-destruktif + tes migrasi, Local Library + Add Track, 429/429 unit test Android PASS, 1.770 lagu utuh, cold start 247 ms, 0 crash; 2 salinan WAV di `C:\\dj-test\\t0\\cek-wav\\`) · **P4-P8** belum mulai.
+- **Langkah berikutnya:** Malik cek 2 WAV di `C:\\dj-test\\t0\\cek-wav\\` di VirtualDJ (genre tampil) dan uji fisik Local Library + Add Track di Poco X8 Pro (`Music/DJLIB`), lalu siap masuk **Fase P4** (Syncthing + Y0/Y1).
 
 ## 10. Pertanyaan Terbuka untuk Malik
-1. Apakah 5 file di `C:\\dj-test\\t0\\cek-vdj\\` terputar normal dan menampilkan tag `T0 Tech House` / `DJHUB_T0_TEST` di VirtualDJ?
-2. Kapan `E:\\MAIN\\LIBRARY DJ\\FILE LAGU` siap untuk adopsi nyata (AMD-008)?
+1. Apakah 2 WAV di `C:\\dj-test\\t0\\cek-wav\\` menampilkan genre `Tech House` dan terputar normal di VirtualDJ?
+2. Apakah uji fisik Local Library + Add Track + tulis tag di Poco X8 Pro (`Music/DJLIB`) sudah lulus?
+3. Kapan `E:\\MAIN\\LIBRARY DJ\\FILE LAGU` siap untuk adopsi nyata (AMD-008)?
 3. Apakah `vdj-profile` perlu diuji fisik 1x di DDJ-FLX4 sebelum masuk P6?
 
 ## 11. Riwayat 10 Sesi Terakhir (dari `CATATAN-SESI.md`)

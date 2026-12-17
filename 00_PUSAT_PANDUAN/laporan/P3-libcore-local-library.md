@@ -1,0 +1,30 @@
+# Laporan Fase P3: `libcore-kt` + `djlibandro` Local Library & Add Track
+
+Terakhir dicek: 2026-12-17
+
+Ringkasan 3 baris:
+1. `AMD-014` dicatat di PRD §19 & `spec.md` S8; 2 salinan WAV hasil tulis `ID3 ` (`TCON`) + `LIST/INFO` (`IGNR`) dengan subchunk lain utuh (`ISFT`, `smpl`, `JUNK`) siap di `C:\dj-test\t0\cek-wav\` untuk cek VirtualDJ oleh Malik.
+2. Modul Kotlin `:libcore` (`AudioPayloadHash` `p1`, `Hlc`, `Ulid`, `FilenameFormatter`, `EventStore`, `WavListInfoMerger`) lulus **7/7** uji kesesuaian identik Python terhadap `spec\fixtures\` (termasuk 1 M4A valid baru `sample_valid_aac.m4a`; `validate_spec.py` **62/62 PASS**, `hub` **12/12 OK**).
+3. `djlibandro` v1.7.0 (build 30) menambah `TagLib 1.0.5` + pengawetan/gabung `LIST/INFO` WAV (hanya `GENRE` ditulis ke file sebelum V0), Room v5->v6 non-destruktif (`MIGRATION_5_6`), dan layar **Local Library + Add Track** (`429/429` unit test lulus, APK rilis `5.576.331` byte valid `apksigner`, terpasang in-place di Poco X8 Pro dengan **1.770 lagu utuh**, cold start `247 ms`, `0` crash).
+
+---
+
+## 1. Paket Uji WAV VirtualDJ (AMD-014, `C:\dj-test\t0\cek-wav\`)
+
+| File | Kondisi Asli | ID3 `TCON` | `LIST/INFO` Sesudah Tulis | Chunk Lain | Hash `p1` |
+|---|---|---|---|---|---|
+| `AMD014_01_with_ISFT_MO_MAMBA.wav` | Punya `LIST/INFO` (`ISFT='FL Studio 20'`) + `smpl` | `Tech House` | `ISFT='FL Studio 20'`, `IGNR='Tech House'` | `fmt `, `data`, `smpl`, `id3 ` utuh | Tetap 100% |
+| `AMD014_02_no_LIST_HOLLABACK.wav` | Tanpa `LIST/INFO`, punya `JUNK` | `Tech House` | `IGNR='Tech House'` | `JUNK`, `fmt `, `data`, `id3 ` utuh | Tetap 100% |
+
+## 2. Hasil Tes Otomatis & Verifikasi Perangkat
+
+| Suite / Cek | Perintah | Hasil |
+|---|---|---|
+| Library Spec v1 (`+ sample_valid_aac.m4a`) | `python 00_PUSAT_PANDUAN\spec\validate_spec.py` | **62/62 PASS, 0 FAIL** |
+| Python `hub` (`libcore_py`) | `python -m unittest discover -s tests -v` | **12/12 OK** |
+| Kotlin `:libcore` conformance + WAV merger | `.\gradlew.bat :libcore:test` | **7/7 PASS** |
+| Android `djlibandro` unit + Room migrasi 1->6 | `.\gradlew.bat :app:testDebugUnitTest` | **429/429 PASS (64 suite, 0 gagal)** |
+| Desktop `DJ Crate` regresi | `py -3.14 -m unittest discover -s tests` | **63/63 OK (1 skipped)** |
+| `vdj-profile` cek rahasia | `.\scripts\Check-Secrets.ps1` | **0 temuan (122 file)** |
+| APK Rilis v1.7.0 build 30 | `.\gradlew.bat :app:assembleRelease` + `apksigner verify` | **5.576.331 byte, valid Scheme v2** |
+| Pasang in-place Poco X8 Pro (`9XOJCIHAQGNBT8VW`) | `adb install -r` (tanpa uninstall/clear data) | **Success (`versionCode=30`), cold start 247 ms, 1.770 lagu utuh, 0 crash** |

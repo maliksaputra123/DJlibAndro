@@ -16,7 +16,8 @@
     "sample_b_diff_audio.flac": "p1:70d008e86413ac23663de75258c32e3fdf5733e9e3e1855d097e3f39bb1857bc",
     "sample_b_diff_audio.m4a": "p1:25f811a028b74c4270fff7f6c8c66ebc67e2d6a6366802c86b62a66ba1e8879c",
     "sample_b_diff_audio.mp3": "p1:13a5acb6cd04932f62d129bb32220a9623b76618b8c7fe59419fa4d780f2a173",
-    "sample_b_diff_audio.wav": "p1:8b241e04bd2af035e2c2f67cdbfedd8093c0d8f7e0557029451243f107db8c98"
+    "sample_b_diff_audio.wav": "p1:8b241e04bd2af035e2c2f67cdbfedd8093c0d8f7e0557029451243f107db8c98",
+    "sample_valid_aac.m4a": "p1:e0eff1494a511ace53b6380ce222cd6b5aa8f8948df74dc353aeab0b48e723b8"
   },
   "same_hash_pairs": [
     [
