@@ -1,5 +1,10 @@
 # CHANGELOG - `dj-hub`
 
+## [0.2.1] - 2026-12-17 (FIX P6 / AMD-019: Path Relatif Backslash `.vdjfolder` & `.m3u8`)
+### Diperbaiki
+- `libcore_py/exporters/vdj.py`: ubah `_relative_entry_path` ke pemisah backslash Windows murni (`..\FILE LAGU\...`, tanpa slash campur) dan `_render_vdjfolder` menambahkan `noDuplicates="yes"` serta atribut `size="<bytes>"` per `<song>`, terverifikasi uji fisik Malik di VirtualDJ 2026 (5/5 varian lulus).
+- `tests/test_vdj_exporter.py`: tambah uji kedalaman bersarang (`_CRATES\sub` -> `..\..\FILE LAGU\...`), larangan slash campur `/`, dan validasi atribut `size` (`17/17` OK).
+
 ## [0.2.0] - 2026-12-17 (Fase P6: Plugin `exporters/vdj`, MyTag AMD-017, Stems AMD-010)
 ### Ditambahkan
 - `libcore_py/exporters/vdj.py`: penulisan MyTag atomik (`GENRE` -> Genre, `ENERGY`/`VOCAL`/`STATUS` -> Comment `[DJHUB: E=... | V=... | S=...]`, WAV `ID3` + `LIST/INFO` `IGNR`/`ICMT`, verifikasi `p1:<hex>` tetap, BPM/Key tidak disentuh), ekspor crate `.m3u8` + `.vdjfolder` berpath relatif ke `_CRATES/`, ekspor `Siapkan Stems.m3u8`, dan pemindai dasbor `"stems siap X/Y"` di `_STEMS/`.

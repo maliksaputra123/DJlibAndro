@@ -188,26 +188,47 @@ class TestVdjExporter(unittest.TestCase):
 
             m3u_lines = m3u_file.read_text(encoding="utf-8").splitlines()
             self.assertEqual(m3u_lines[0], "#EXTM3U")
-            self.assertIn("../FILE LAGU/Artist A - Track One.mp3", m3u_lines)
-            self.assertIn("../FILE LAGU/Artist B - Track Two.wav", m3u_lines)
-            # Pastikan TIDAK ada huruf drive absolut
+            self.assertIn("..\\FILE LAGU\\Artist A - Track One.mp3", m3u_lines)
+            self.assertIn("..\\FILE LAGU\\Artist B - Track Two.wav", m3u_lines)
+            # Pastikan relatif backslash murni (tanpa huruf drive absolut & tanpa slash campur)
             for ln in m3u_lines[1:]:
                 self.assertNotIn(":\\", ln)
-                self.assertTrue(ln.startswith("../"))
+                self.assertNotIn("/", ln)
+                self.assertTrue(ln.startswith("..\\"))
 
             vf_root = ET.fromstring(vdj_file.read_text(encoding="utf-8"))
             self.assertEqual(vf_root.tag, "VirtualFolder")
-            paths = [el.attrib["path"] for el in vf_root.findall("song")]
+            self.assertEqual(vf_root.attrib.get("noDuplicates"), "yes")
+            songs = vf_root.findall("song")
+            paths = [el.attrib["path"] for el in songs]
             self.assertEqual(
                 paths,
-                ["../FILE LAGU/Artist A - Track One.mp3", "../FILE LAGU/Artist B - Track Two.wav"],
+                ["..\\FILE LAGU\\Artist A - Track One.mp3", "..\\FILE LAGU\\Artist B - Track Two.wav"],
             )
+            for el in songs:
+                self.assertNotIn("/", el.attrib["path"])
+                self.assertNotIn(":\\", el.attrib["path"])
+                self.assertGreater(int(el.attrib["size"]), 0)
 
             prep = export_prepare_stems_m3u(root, dry_run=False)
             self.assertEqual(prep["tracks_to_prepare"], 1)
             self.assertEqual(prep["stems_label"], "stems siap 1/2")
             prep_lines = (root / "_CRATES" / "Siapkan Stems.m3u8").read_text(encoding="utf-8").splitlines()
-            self.assertEqual(prep_lines, ["#EXTM3U", "../FILE LAGU/Artist B - Track Two.wav"])
+            self.assertEqual(prep_lines, ["#EXTM3U", "..\\FILE LAGU\\Artist B - Track Two.wav"])
+
+            # Uji kedalaman bersarang (_CRATES\sub -> ..\..\FILE LAGU\...) tanpa slash campur
+            nested_out = root / "_CRATES" / "sub"
+            exp_nested = export_crates_vdj(root, out_dir=nested_out, dry_run=False)
+            self.assertEqual(exp_nested["crates_exported"], 1)
+            nested_vf = ET.fromstring((nested_out / "Peak Hour Club.vdjfolder").read_text(encoding="utf-8"))
+            nested_paths = [el.attrib["path"] for el in nested_vf.findall("song")]
+            self.assertEqual(
+                nested_paths,
+                ["..\\..\\FILE LAGU\\Artist A - Track One.mp3", "..\\..\\FILE LAGU\\Artist B - Track Two.wav"],
+            )
+            for np_str in nested_paths:
+                self.assertNotIn("/", np_str)
+                self.assertTrue((nested_out / np_str).resolve().is_file())
 
             # Uji CLI stems-status dan export-vdj (dry-run)
             rc1 = cli_main(["--root", str(root), "stems-status"])

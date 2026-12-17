@@ -320,8 +320,9 @@ def write_mytag(
 
 
 def _relative_entry_path(export_dir: Path, abs_track_path: Path) -> str:
+    """Path relatif bergaya Windows backslash tanpa pemisah campur (teruji di VDJ 2026, AMD-019)."""
     rel = os.path.relpath(abs_track_path, start=export_dir)
-    return rel.replace("\\", "/")
+    return rel.replace("/", "\\")
 
 
 def _render_m3u8(rel_paths: list[str]) -> str:
@@ -330,10 +331,10 @@ def _render_m3u8(rel_paths: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _render_vdjfolder(rel_paths: list[str]) -> str:
-    root = ET.Element("VirtualFolder")
-    for rp in rel_paths:
-        ET.SubElement(root, "song", {"path": rp})
+def _render_vdjfolder(entries: list[tuple[str, int]]) -> str:
+    root = ET.Element("VirtualFolder", {"noDuplicates": "yes"})
+    for rp, size_bytes in entries:
+        ET.SubElement(root, "song", {"path": rp, "size": str(size_bytes)})
     ET.indent(root, space="  ")
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
 
@@ -367,19 +368,22 @@ def export_crates_vdj(
         used_names.add(base.lower())
 
         rel_entries: list[str] = []
+        vdj_entries: list[tuple[str, int]] = []
         for tid in cr.get("tracks", []):
             tr = tracks.get(tid)
             if not tr or tr.get("status") != "active" or not tr.get("path"):
                 continue
             abs_p = resolve_rel_path(root, tr["path"])
             if abs_p.is_file():
-                rel_entries.append(_relative_entry_path(export_dir, abs_p))
+                rp = _relative_entry_path(export_dir, abs_p)
+                rel_entries.append(rp)
+                vdj_entries.append((rp, abs_p.stat().st_size))
 
         m3u_path = export_dir / f"{base}.m3u8"
         vdj_path = export_dir / f"{base}.vdjfolder"
         if not dry_run:
             _atomic_write_text(m3u_path, _render_m3u8(rel_entries))
-            _atomic_write_text(vdj_path, _render_vdjfolder(rel_entries))
+            _atomic_write_text(vdj_path, _render_vdjfolder(vdj_entries))
 
         exported.append(
             {
