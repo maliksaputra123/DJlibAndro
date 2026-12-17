@@ -202,13 +202,13 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `00_PUSAT_PANDUAN\\build-kon
 - **18C (Aturan Lama Tetap):** Dark mode only (Apple Music), UI Inggris / dokumen Indonesia, tanpa BPM/Key di `djlibandro`/Hub, tanpa UI backup manual baru di `djlibandro`, Room migrasi non-destruktif + tes, `PlaybackService` `exported=false` (DR-001), Poco X8 Pro (janky < 1%, p95 <= 11 ms), `vdj-profile` & `.djcrate` v1 tidak dirusak, `C:\\djlibandro` arsip dilarang dipakai, dilarang force-push, backup terverifikasi sebelum P2 (lulus H0), GitHub Release `v1.6.4` tunggu izin Malik.
 
 ## 9. Pekerjaan Berjalan & Fase Aktif
-- **Status fase (diselaraskan sampai AMD-014):** **P0** selesai · **P1** selesai (H0 lulus, backup 425/425) · **P2 + AMD-009 + AMD-012** selesai · **Fase K** (monorepo) selesai · **Spike T0 + T0b (AMD-013)** selesai (32/32 = 100%) · **P3 + AMD-014** selesai di kode & terpasang in-place di Poco X8 Pro (`djlibandro` v1.7.0 build 30: `:libcore` 7/7 = Python `expected.json` + `sample_valid_aac.m4a`, `validate_spec.py` 62/62 PASS, `hub` 12/12 OK, TagLib 1.0.5 + WAV `ID3 `+`LIST/INFO` merge `GENRE`-only pra-V0, Room v5->v6 non-destruktif + tes migrasi, Local Library + Add Track, 429/429 unit test Android PASS, 1.770 lagu utuh, cold start 247 ms, 0 crash; 2 salinan WAV di `C:\\dj-test\\t0\\cek-wav\\`) · **P4-P8** belum mulai.
-- **Langkah berikutnya:** Malik cek 2 WAV di `C:\\dj-test\\t0\\cek-wav\\` di VirtualDJ (genre tampil) dan uji fisik Local Library + Add Track di Poco X8 Pro (`Music/DJLIB`), lalu siap masuk **Fase P4** (Syncthing + Y0/Y1).
+- **Status fase (diselaraskan sampai AMD-014):** **P0** selesai · **P1** selesai (H0 lulus, backup 425/425) · **P2 + AMD-009 + AMD-012** selesai · **Fase K** (monorepo) selesai · **Spike T0 + T0b (AMD-013)** selesai (32/32 = 100%) · **P3 + AMD-014** selesai di kode & terverifikasi VirtualDJ (`AMD-014` ubah sebagian `AMD-013`: 2/2 WAV di `C:\\dj-test\\t0\\cek-wav\\` tampil genre `Tech House` & terputar normal di VDJ 2026; `:libcore` 7/7 = Python `expected.json` + `sample_valid_aac.m4a`, `validate_spec.py` 62/62 PASS, `hub` 12/12 OK, TagLib 1.0.5 + WAV `ID3 `+`LIST/INFO` merge `GENRE`-only pra-V0, izin **Opsi A**, Room v5->v6 non-destruktif + tes migrasi, Local Library + Add Track, 429/429 unit test Android PASS; `djlibandro-v1.7.0-build30-debug.apk` disalin ke `/sdcard/Download/` Poco karena prompt HyperOS `INSTALL_FAILED_USER_RESTRICTED`, `com.djlibandro` release utuh 1.770 lagu) · **P4-P8** belum mulai.
+- **Langkah berikutnya:** Malik selesaikan uji fisik Local Library + Add Track + tulis tag di `com.djlibandro.debug` (`Music/DJLIB`), lalu siap masuk **Fase P4** (Syncthing + Y0/Y1).
 
 ## 10. Pertanyaan Terbuka untuk Malik
-1. Apakah 2 WAV di `C:\\dj-test\\t0\\cek-wav\\` menampilkan genre `Tech House` dan terputar normal di VirtualDJ?
-2. Apakah uji fisik Local Library + Add Track + tulis tag di Poco X8 Pro (`Music/DJLIB`) sudah lulus?
-3. Kapan `E:\\MAIN\\LIBRARY DJ\\FILE LAGU` siap untuk adopsi nyata (AMD-008)?
+1. Apakah uji fisik Local Library + Add Track + tulis tag di `com.djlibandro.debug` (`Music/DJLIB`) sudah lulus?
+2. Kapan `E:\\MAIN\\LIBRARY DJ\\FILE LAGU` siap untuk adopsi nyata (AMD-008)?
+3. Apakah `vdj-profile` perlu diuji fisik 1x di DDJ-FLX4 sebelum masuk P6?
 3. Apakah `vdj-profile` perlu diuji fisik 1x di DDJ-FLX4 sebelum masuk P6?
 
 ## 11. Riwayat 10 Sesi Terakhir (dari `CATATAN-SESI.md`)

@@ -3,9 +3,9 @@
 Terakhir dicek: 2026-12-17
 
 Ringkasan 3 baris:
-1. `AMD-014` dicatat di PRD §19 & `spec.md` S8; 2 salinan WAV hasil tulis `ID3 ` (`TCON`) + `LIST/INFO` (`IGNR`) dengan subchunk lain utuh (`ISFT`, `smpl`, `JUNK`) siap di `C:\dj-test\t0\cek-wav\` untuk cek VirtualDJ oleh Malik.
+1. `AMD-014` (mengubah sebagian `AMD-013`) dicatat di PRD §19 & `spec.md` S8; 2 salinan WAV di `C:\dj-test\t0\cek-wav\` **terverifikasi fisik oleh Malik di VirtualDJ 2026** (genre `Tech House` tampil di 2/2 WAV dan keduanya terputar normal; `ISFT`/`smpl`/`JUNK` utuh per byte, hash `p1` tetap 100%).
 2. Modul Kotlin `:libcore` (`AudioPayloadHash` `p1`, `Hlc`, `Ulid`, `FilenameFormatter`, `EventStore`, `WavListInfoMerger`) lulus **7/7** uji kesesuaian identik Python terhadap `spec\fixtures\` (termasuk 1 M4A valid baru `sample_valid_aac.m4a`; `validate_spec.py` **62/62 PASS**, `hub` **12/12 OK**).
-3. `djlibandro` v1.7.0 (build 30) menambah `TagLib 1.0.5` + pengawetan/gabung `LIST/INFO` WAV (hanya `GENRE` ditulis ke file sebelum V0), Room v5->v6 non-destruktif (`MIGRATION_5_6`), dan layar **Local Library + Add Track** (`429/429` unit test lulus, APK rilis `5.576.331` byte valid `apksigner`, terpasang in-place di Poco X8 Pro dengan **1.770 lagu utuh**, cold start `247 ms`, `0` crash).
+3. `djlibandro` v1.7.0 (build 30) menambah `TagLib 1.0.5` + pengawetan/gabung `LIST/INFO` WAV (`GENRE`-only pra-V0), Room v5->v6 non-destruktif (`MIGRATION_5_6`), izin **Opsi A** (`READ_MEDIA_AUDIO` + `MANAGE_EXTERNAL_STORAGE`), dan layar **Local Library + Add Track** (`429/429` unit test lulus). Uji HP dilanjutkan khusus pada build debug **`com.djlibandro.debug`** (`com.djlibandro` release dibiarkan utuh dengan 1.770 lagu).
 
 ---
 
