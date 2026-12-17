@@ -1,7 +1,7 @@
 # Library Spec v1 (Kontrak Data & Interop DJ Environment)
 
 Terakhir dicek: 2026-12-17
-Status: v1.1 (Mengikuti PRD v2.0 §07 S1-S9, AMD-006, AMD-007, AMD-008; tanpa penyimpangan)
+Status: v1.2 (Mengikuti PRD v2.0 §07 S1-S9, AMD-006..011; payload-hash `p1:<hex>`)
 
 Ringkasan 3 baris:
 1. Dokumen ini adalah kontrak tunggal yang wajib dipatuhi oleh semua aplikasi (`libcore-py` / DJ Hub Lite di PC dan `libcore-kt` / `djlibandro` di HP).
@@ -35,9 +35,17 @@ Folder buatan Malik di akar library (`FILE LAGU`, `ARTWORK`, `FILE BACKUP LIBRAR
 | `_TOOLS/` | Hub Lite portabel, Syncthing portabel, salinan `KONTEKS-AI.md` | Tidak |
 | `VirtualDJ/` (bila ada) | Database milik VirtualDJ | **Tidak** (dikecualikan) |
 
-## S3. Identitas Lagu
-- **Lagu baru:** penulis menulis UUID v4 ke tag file (`TXXX:DJHUB_ID` untuk MP3/ID3, field Vorbis `DJHUB_ID` untuk FLAC/OGG).
-- **Lagu lama (sudah ada sebelum adopsi):** file tidak diubah; identitasnya adalah `audio_hash` (SHA-256 aliran data audio, bukan header tag) yang dicatat pada event `track.added`. Stempel tag pada file lama hanya dilakukan bila Malik menyetujui setelah backup terverifikasi.
+## S3. Identitas Lagu (Diperbarui AMD-009: Payload-Hash `p1:<hex>`)
+- **Lagu baru:** penulis menulis UUID v4 ke tag file (`TXXX:DJHUB_ID` untuk MP3/ID3, field Vorbis `DJHUB_ID` untuk FLAC).
+- **Lagu lama (sudah ada sebelum adopsi):** file tidak diubah; identitasnya adalah `audio_hash` berformat **`p1:<64-lowercase-hex>`** (`SHA-256` atas byte payload audio murni tanpa tag/cover, identik di Python dan Kotlin tanpa `ffmpeg`).
+- **Definisi rentang byte payload per format (v1 / `p1:`):**
+  - **MP3 (`.mp3`):** mulai tepat setelah header `ID3v2` (10 byte + ukuran synchsafe 28-bit + 10 byte footer bila bit flag `0x10` aktif; diulang bila ada multiple header ID3v2), berakhir tepat sebelum tag `ID3v1` (128 byte terakhir diawali `TAG`) dan/atau `APEv2` footer (`APETAGEX` pada 32 byte terakhir termasuk ukuran + optional 32-byte header).
+  - **WAV (`.wav`):** header `RIFF....WAVE`; telusuri chunk dari offset 12 (`id` 4B + `len` uint32 LE + padding genap); hash isi tepat milik chunk **`data`** (mengabaikan `LIST`/`INFO`/`ID3 `/`id3 ` dan chunk metadata lain).
+  - **FLAC (`.flac`):** diawali magic `fLaC`; lewati seluruh blok metadata (`1B` flag/type + `3B` panjang big-endian) sampai blok dengan bit `0x80` (`is_last = 1`) selesai (termasuk `VORBIS_COMMENT` dan `PICTURE`/cover); hash seluruh byte dari posisi tepat setelah blok metadata terakhir hingga EOF.
+  - **AIFF (`.aiff`, `.aif`):** header `FORM....AIFF` (atau `AIFC`); telusuri chunk dari offset 12 (`id` 4B + `len` uint32 BE + padding genap); pada chunk **`SSND`**, lewati 8 byte pertama (`offset` 4B + `blockSize` 4B) lalu hash sisa byte suara di dalam `SSND` (mengabaikan `NAME`, `AUTH`, `ID3 `, dll.).
+  - **M4A (`.m4a`):** telusuri top-level ISO BMFF atom (`size` uint32 BE + `type` 4B; dukung `size == 1` 64-bit extended size dan `size == 0` sampai EOF); hash seluruh isi byte di dalam atom **`mdat`** (mengabaikan `ftyp`, `moov`, `meta`, `covr`, `free`).
+- **Format tanpa definisi (misal `.ogg`, `.opus`, `.wma`, `.aac`):** **wajib mengembalikan error (`UnsupportedAudioFormatError`) dan melaporkannya; DILARANG fallback ke hash seluruh file.**
+- **Fixtures lintas bahasa:** `spec/fixtures/payload-hash/` berisi berkas biner sintetis + `expected.json` untuk diuji identik di Python (`hub`) dan Kotlin (`:libcore`).
 
 ## S4. Aturan Penamaan File
 - Pola baku: `Artis - Judul (Mix).ext` (bila tidak ada mix/remix: `Artis - Judul.ext`).
@@ -107,7 +115,7 @@ Folder buatan Malik di akar library (`FILE LAGU`, `ARTWORK`, `FILE BACKUP LIBRAR
 |---|---|---|---|
 | **S1** Akar & penanda (`.djlib/library.json`, UUID, `spec: 1`, path relatif `/`) | S1 + `schemas/library.schema.json` + `fixtures/valid-events.json` & `invalid-events.json` | **SESUAI 100%** | Akar di PC: `E:\MAIN\LIBRARY DJ` (AMD-006) |
 | **S2** Susunan folder (folder Malik utuh, tambahan `_`, pengecualian VDJ) | S2 (`_MASUK`, `_KARANTINA`, `_HUB`, `_HUB/config/scope.json`, `_TOOLS`, `FILE LAGU/_BARU`) | **SESUAI 100%** | Diperluas `AMD-007` (`_HUB/config/scope.json`) & `AMD-008` (`FILE LAGU/_BARU`) |
-| **S3** Identitas lagu (UUID baru di tag, lagu lama pakai `audio_hash` tanpa diubah) | S3 + `schemas/events.schema.json` (`audio_hash` SHA-256 64-hex) | **SESUAI 100%** | File lama tidak dimodifikasi |
+| **S3** Identitas lagu (UUID baru di tag, lagu lama pakai payload-hash `p1:<hex>` tanpa diubah) | S3 + `schemas/events.schema.json` (`^p1:[0-9a-f]{64}$`) + `fixtures/payload-hash/expected.json` | **SESUAI 100%** | Diperbarui `AMD-009` (MP3/WAV/FLAC/AIFF/M4A; tanpa fallback) |
 | **S4** Penamaan (`Artis - Judul (Mix).ext`, maks 150, karakter terlarang, `[6-hash]`, tanpa overwrite) | S4 + `fixtures/naming-cases.json` (5 kasus uji) | **SESUAI 100%** | Hanya untuk file baru dari aplikasi (AMD-008) |
 | **S5** Event log per perangkat (`_HUB/events/<device_id>.jsonl`, 12 tipe, aturan gabung) | S5 + `schemas/event-envelope.schema.json` + `schemas/events.schema.json` + `fixtures/merge-cases.json` | **SESUAI 100%** | Pembaca lama abaikan tipe tidak dikenal (§10) |
 | **S6** Cache katalog lokal (SQLite PC / Room HP, tidak disinkron, bisa dibangun ulang) | S6 | **SESUAI 100%** | Ditambah status `missing` lokal-saja (AMD-008) |

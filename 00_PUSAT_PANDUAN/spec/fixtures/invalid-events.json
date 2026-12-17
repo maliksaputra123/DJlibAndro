@@ -21,7 +21,7 @@
         "payload": {
           "id": "trk-bad",
           "path": "E:\\MAIN\\LIBRARY DJ\\FILE LAGU\\song.mp3",
-          "audio_hash": "a3f5c8d2e1b40987654321fedcba0123456789abcdef0123456789abcdef0123",
+          "audio_hash": "p1:a3f5c8d2e1b40987654321fedcba0123456789abcdef0123456789abcdef0123",
           "source": { "type": "manual" },
           "tags": {}
         }
@@ -60,7 +60,7 @@
         "payload": {
           "id": "trk-bad2",
           "path": "FILE LAGU/ok.mp3",
-          "audio_hash": "a3f5c8d2e1b40987654321fedcba0123456789abcdef0123456789abcdef0123",
+          "audio_hash": "p1:a3f5c8d2e1b40987654321fedcba0123456789abcdef0123456789abcdef0123",
           "source": { "type": "torrent" },
           "tags": {}
         }
@@ -75,6 +75,23 @@
         "dev": "pc_utama",
         "type": "dup.suspected",
         "payload": { "ids": ["trk-001"], "reason": "single_item_invalid" }
+      }
+    },
+    {
+      "case": "unversioned_audio_hash_rejected_amd009",
+      "data": {
+        "v": 1,
+        "id": "01JFA100000000000000000025",
+        "ts": "1797486325000-0000-pc_utama",
+        "dev": "pc_utama",
+        "type": "track.added",
+        "payload": {
+          "id": "trk-bad3",
+          "path": "FILE LAGU/ok.mp3",
+          "audio_hash": "a3f5c8d2e1b40987654321fedcba0123456789abcdef0123456789abcdef0123",
+          "source": { "type": "manual" },
+          "tags": {}
+        }
       }
     }
   ]

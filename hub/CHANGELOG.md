@@ -1,5 +1,11 @@
 # CHANGELOG - `dj-hub`
 
+## [0.1.1] - 2026-12-17 (AMD-009: Payload-Hash Bertanda Versi `p1:<hex>`)
+### Diubah
+- `libcore_py/audio_hash.py`: format payload-hash bertanda versi `p1:<64-hex>` untuk MP3, WAV, FLAC, AIFF, M4A tanpa ffmpeg; format tanpa definisi kini memicu `UnsupportedAudioFormatError` (tanpa fallback ke hash seluruh file).
+- `libcore_py/naming.py` & `ingest.py`: kompatibel dengan prefiks `p1:` pada sufiks `[6-hash]` dan karantina file rusak.
+- `tests/test_spec_conformance.py`: uji otomatis 15 fixture biner sintetis + 1 unsupported di `00_PUSAT_PANDUAN\spec\fixtures\payload-hash\`.
+
 ## [0.1.0] - 2026-12-17 (Fase P2: `libcore-py` + DJ Hub Lite)
 ### Ditambahkan
 - Paket `libcore_py` lengkap (S1-S9, AMD-006/007/008): `marker`, `scope`, `audio_hash`, `naming`, `hlc`, `events`, `reconciler`, `ingest`, `backup`, `cli`.

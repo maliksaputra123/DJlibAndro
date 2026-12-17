@@ -4,6 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
+from libcore_py.audio_hash import UnsupportedAudioFormatError, compute_audio_hash
 from libcore_py.hlc import HLC, parse_hlc
 from libcore_py.naming import format_filename_s4
 from libcore_py.reconciler import reconcile_events
@@ -12,6 +13,20 @@ FIXTURES_DIR = Path(__file__).resolve().parents[2] / "00_PUSAT_PANDUAN" / "spec"
 
 
 class TestSpecConformance(unittest.TestCase):
+    def test_payload_hash_amd009_fixtures(self):
+        ph_dir = FIXTURES_DIR / "payload-hash"
+        exp = json.loads((ph_dir / "expected.json").read_text(encoding="utf-8"))
+        for fn, expected_hash in exp["files"].items():
+            got = compute_audio_hash(ph_dir / fn)
+            self.assertEqual(got, expected_hash, msg=fn)
+            self.assertTrue(got.startswith("p1:"), msg=fn)
+        for a, b in exp["same_hash_pairs"]:
+            self.assertEqual(compute_audio_hash(ph_dir / a), compute_audio_hash(ph_dir / b), msg=f"{a}=={b}")
+        for a, b in exp["different_hash_pairs"]:
+            self.assertNotEqual(compute_audio_hash(ph_dir / a), compute_audio_hash(ph_dir / b), msg=f"{a}!={b}")
+        for ufn in exp["unsupported_files"]:
+            with self.assertRaises(UnsupportedAudioFormatError):
+                compute_audio_hash(ph_dir / ufn)
     def test_naming_s4_fixtures(self):
         data = json.loads((FIXTURES_DIR / "naming-cases.json").read_text(encoding="utf-8"))
         for c in data["cases"]:

@@ -1,4 +1,8 @@
-"""S3: Identitas audio berbasis payload hash SHA-256 (bebas tag), ffprobe, dan opsional fpcalc."""
+"""S3 / AMD-009: Payload-hash bertanda versi ('p1:<64-hex>') tanpa ffmpeg, ffprobe, dan opsional fpcalc.
+
+Format terdefinisi: .mp3, .wav, .flac, .aiff/.aif, .m4a.
+Format tanpa definisi (atau kontainer tidak valid): raise UnsupportedAudioFormatError (DILARANG fallback ke hash seluruh file).
+"""
 
 import hashlib
 import json
@@ -9,9 +13,13 @@ import subprocess
 from pathlib import Path
 from typing import Optional
 
-AUDIO_EXTENSIONS = {
-    ".mp3", ".flac", ".wav", ".aiff", ".aif", ".m4a", ".ogg", ".opus", ".aac", ".wma"
-}
+PAYLOAD_HASH_VERSION = "p1"
+SUPPORTED_PAYLOAD_EXTENSIONS = {".mp3", ".wav", ".flac", ".aiff", ".aif", ".m4a"}
+AUDIO_EXTENSIONS = SUPPORTED_PAYLOAD_EXTENSIONS | {".ogg", ".opus", ".aac", ".wma"}
+
+
+class UnsupportedAudioFormatError(ValueError):
+    """Format audio tidak memiliki definisi payload-hash S3 atau kontainer tidak valid."""
 
 
 def _hash_range(fp, start: int, end: int) -> str:
@@ -24,16 +32,18 @@ def _hash_range(fp, start: int, end: int) -> str:
             break
         h.update(chunk)
         remaining -= len(chunk)
-    return h.hexdigest()
+    return f"{PAYLOAD_HASH_VERSION}:{h.hexdigest()}"
 
 
 def _mp3_payload_bounds(fp, size: int) -> tuple[int, int]:
     start = 0
     end = size
-    fp.seek(0)
-    hdr = fp.read(10)
-    if len(hdr) == 10 and hdr[:3] == b"ID3":
-        # Synchsafe 28-bit integer
+    # Skip one or more leading ID3v2 headers
+    while start + 10 <= end:
+        fp.seek(start)
+        hdr = fp.read(10)
+        if len(hdr) < 10 or hdr[:3] != b"ID3":
+            break
         tag_size = (
             ((hdr[6] & 0x7F) << 21)
             | ((hdr[7] & 0x7F) << 14)
@@ -41,30 +51,41 @@ def _mp3_payload_bounds(fp, size: int) -> tuple[int, int]:
             | (hdr[9] & 0x7F)
         )
         footer = 10 if (hdr[5] & 0x10) else 0
-        start = min(size, 10 + tag_size + footer)
-    # Strip trailing ID3v1 (128 bytes)
-    if end - start >= 128:
-        fp.seek(end - 128)
-        if fp.read(3) == b"TAG":
-            end -= 128
-    # Strip trailing APEv2 tag if present
-    if end - start >= 32:
-        fp.seek(end - 32)
-        ape = fp.read(32)
-        if ape[:8] == b"APETAGEX":
-            ape_size = struct.unpack("<I", ape[12:16])[0]
-            ape_flags = struct.unpack("<I", ape[20:24])[0]
-            has_header = 32 if (ape_flags & (1 << 31)) else 0
-            total_ape = ape_size + has_header
-            if end - total_ape >= start:
-                end -= total_ape
+        nxt = start + 10 + tag_size + footer
+        if nxt > end:
+            raise UnsupportedAudioFormatError("Header ID3v2 MP3 melebihi ukuran file")
+        start = nxt
+
+    # Strip trailing ID3v1 (128 bytes) and/or APEv2 footer in any order
+    changed = True
+    while changed:
+        changed = False
+        if end - start >= 128:
+            fp.seek(end - 128)
+            if fp.read(3) == b"TAG":
+                end -= 128
+                changed = True
+        if end - start >= 32:
+            fp.seek(end - 32)
+            ape = fp.read(32)
+            if ape[:8] == b"APETAGEX":
+                ape_size = struct.unpack("<I", ape[12:16])[0]
+                ape_flags = struct.unpack("<I", ape[20:24])[0]
+                has_header = 32 if (ape_flags & (1 << 31)) else 0
+                total_ape = ape_size + has_header
+                if total_ape > 0 and end - total_ape >= start:
+                    end -= total_ape
+                    changed = True
+
+    if end <= start:
+        raise UnsupportedAudioFormatError("Payload audio MP3 kosong")
     return start, end
 
 
 def _flac_payload_bounds(fp, size: int) -> tuple[int, int]:
     fp.seek(0)
     if fp.read(4) != b"fLaC":
-        return 0, size
+        raise UnsupportedAudioFormatError("Header magic fLaC tidak valid")
     pos = 4
     while pos + 4 <= size:
         fp.seek(pos)
@@ -75,15 +96,17 @@ def _flac_payload_bounds(fp, size: int) -> tuple[int, int]:
         blen = (bh[1] << 16) | (bh[2] << 8) | bh[3]
         pos += 4 + blen
         if is_last:
-            return min(pos, size), size
-    return 0, size
+            if pos >= size:
+                raise UnsupportedAudioFormatError("Payload audio FLAC kosong")
+            return pos, size
+    raise UnsupportedAudioFormatError("Blok metadata terakhir FLAC tidak ditemukan")
 
 
 def _wav_payload_bounds(fp, size: int) -> tuple[int, int]:
     fp.seek(0)
     riff = fp.read(12)
     if len(riff) < 12 or riff[:4] != b"RIFF" or riff[8:12] != b"WAVE":
-        return 0, size
+        raise UnsupportedAudioFormatError("Header RIFF/WAVE tidak valid")
     pos = 12
     while pos + 8 <= size:
         fp.seek(pos)
@@ -94,9 +117,38 @@ def _wav_payload_bounds(fp, size: int) -> tuple[int, int]:
         clen = struct.unpack("<I", ch[4:8])[0]
         data_start = pos + 8
         if cid == b"data":
-            return data_start, min(data_start + clen, size)
+            data_end = min(data_start + clen, size)
+            if data_end <= data_start:
+                raise UnsupportedAudioFormatError("Chunk data WAV kosong")
+            return data_start, data_end
         pos = data_start + clen + (clen % 2)
-    return 0, size
+    raise UnsupportedAudioFormatError("Chunk 'data' WAV tidak ditemukan")
+
+
+def _aiff_payload_bounds(fp, size: int) -> tuple[int, int]:
+    fp.seek(0)
+    hdr = fp.read(12)
+    if len(hdr) < 12 or hdr[:4] != b"FORM" or hdr[8:12] not in (b"AIFF", b"AIFC"):
+        raise UnsupportedAudioFormatError("Header FORM/AIFF tidak valid")
+    pos = 12
+    while pos + 8 <= size:
+        fp.seek(pos)
+        ch = fp.read(8)
+        if len(ch) < 8:
+            break
+        cid = ch[:4]
+        clen = struct.unpack(">I", ch[4:8])[0]
+        chunk_start = pos + 8
+        if cid == b"SSND":
+            if clen <= 8:
+                raise UnsupportedAudioFormatError("Chunk SSND AIFF terlalu pendek")
+            data_start = chunk_start + 8  # skip offset (4B) + blockSize (4B)
+            data_end = min(chunk_start + clen, size)
+            if data_end <= data_start:
+                raise UnsupportedAudioFormatError("Payload audio SSND AIFF kosong")
+            return data_start, data_end
+        pos = chunk_start + clen + (clen % 2)
+    raise UnsupportedAudioFormatError("Chunk 'SSND' AIFF tidak ditemukan")
 
 
 def _m4a_payload_bounds(fp, size: int) -> tuple[int, int]:
@@ -115,18 +167,26 @@ def _m4a_payload_bounds(fp, size: int) -> tuple[int, int]:
         elif alen == 0:
             alen = size - pos
         if alen < hdr_len:
-            break
+            raise UnsupportedAudioFormatError("Ukuran atom M4A tidak valid")
         if atype == b"mdat":
-            return pos + hdr_len, min(pos + alen, size)
+            data_start = pos + hdr_len
+            data_end = min(pos + alen, size)
+            if data_end <= data_start:
+                raise UnsupportedAudioFormatError("Atom mdat M4A kosong")
+            return data_start, data_end
         pos += alen
-    return 0, size
+    raise UnsupportedAudioFormatError("Atom 'mdat' M4A tidak ditemukan")
 
 
 def compute_audio_hash(file_path: str | Path) -> str:
-    """Hitung SHA-256 (64-hex) atas byte payload audio tanpa terpengaruh perubahan tag."""
+    """Hitung payload-hash bertanda versi 'p1:<64-hex>' (AMD-009). DILARANG fallback ke hash seluruh file."""
     p = Path(file_path)
-    size = p.stat().st_size
     ext = p.suffix.lower()
+    if ext not in SUPPORTED_PAYLOAD_EXTENSIONS:
+        raise UnsupportedAudioFormatError(
+            f"Format '{ext or '(tanpa ekstensi)'}' belum memiliki definisi payload-hash S3 (didukung: {sorted(SUPPORTED_PAYLOAD_EXTENSIONS)})"
+        )
+    size = p.stat().st_size
     with p.open("rb") as fp:
         if ext == ".mp3":
             s, e = _mp3_payload_bounds(fp, size)
@@ -134,17 +194,17 @@ def compute_audio_hash(file_path: str | Path) -> str:
             s, e = _flac_payload_bounds(fp, size)
         elif ext == ".wav":
             s, e = _wav_payload_bounds(fp, size)
-        elif ext in (".m4a", ".mp4"):
+        elif ext in (".aiff", ".aif"):
+            s, e = _aiff_payload_bounds(fp, size)
+        elif ext == ".m4a":
             s, e = _m4a_payload_bounds(fp, size)
         else:
-            s, e = 0, size
-        if e <= s:
-            s, e = 0, size
+            raise UnsupportedAudioFormatError(f"Format tidak didukung: {ext}")
         return _hash_range(fp, s, e)
 
 
 def compute_file_sha256(file_path: str | Path) -> str:
-    """Hitung SHA-256 seluruh file (untuk verifikasi backup)."""
+    """Hitung SHA-256 seluruh file (khusus verifikasi backup & nama karantina file rusak)."""
     h = hashlib.sha256()
     with open(file_path, "rb") as fp:
         for chunk in iter(lambda: fp.read(1024 * 1024), b""):

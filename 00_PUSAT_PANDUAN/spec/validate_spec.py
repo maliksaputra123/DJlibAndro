@@ -207,6 +207,27 @@ def main():
         if "expected_crates" in c:
             check(f"Merge S5 ({c['name']})", c_out == c["expected_crates"], f"got {c_out}")
 
+    # 7. Payload-hash synthetic fixtures (AMD-009)
+    ph_dir = os.path.join(FIXTURES_DIR, "payload-hash")
+    ph_exp = load_json(os.path.join(ph_dir, "expected.json"))
+    import sys
+    sys.path.insert(0, os.path.abspath(os.path.join(SPEC_DIR, "..", "..", "hub")))
+    from libcore_py.audio_hash import compute_audio_hash, UnsupportedAudioFormatError
+    for fn, exp_h in ph_exp["files"].items():
+        got = compute_audio_hash(os.path.join(ph_dir, fn))
+        check(f"PayloadHash AMD-009 ({fn})", got == exp_h and got.startswith("p1:"), f"got {got} != {exp_h}")
+    for a, b in ph_exp["same_hash_pairs"]:
+        check(f"PayloadHash tag/cover invariant ({a} == {b})", ph_exp["files"][a] == ph_exp["files"][b])
+    for a, b in ph_exp["different_hash_pairs"]:
+        check(f"PayloadHash diff audio ({a} != {b})", ph_exp["files"][a] != ph_exp["files"][b])
+    for ufn in ph_exp["unsupported_files"]:
+        raised = False
+        try:
+            compute_audio_hash(os.path.join(ph_dir, ufn))
+        except UnsupportedAudioFormatError:
+            raised = True
+        check(f"PayloadHash unsupported rejected ({ufn})", raised, "did not raise UnsupportedAudioFormatError")
+
     print(f"\nSUMMARY: {passed}/{passed + failed} PASS, {failed} FAIL")
     if failed > 0:
         raise SystemExit(1)

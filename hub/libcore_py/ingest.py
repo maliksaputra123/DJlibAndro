@@ -6,7 +6,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Optional
 
-from .audio_hash import AUDIO_EXTENSIONS, compute_audio_hash, compute_chromaprint, probe_audio
+from .audio_hash import AUDIO_EXTENSIONS, compute_audio_hash, compute_chromaprint, compute_file_sha256, probe_audio
 from .events import EventStore
 from .marker import load_library_marker, to_rel_path
 from .naming import format_filename_s4
@@ -222,7 +222,7 @@ def process_masuk(
                 if not info.get("ok"):
                     q_name = format_filename_s4(
                         "Corrupt", src_p.stem, "", src_p.suffix.lower(),
-                        compute_audio_hash(src_p),
+                        compute_file_sha256(src_p),
                         [p.name for p in quarantine_rusak.iterdir()] if quarantine_rusak.is_dir() else [],
                     )
                     q_dst = quarantine_rusak / q_name

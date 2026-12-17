@@ -35,12 +35,13 @@ def format_filename_s4(
         candidate = base[: 150 - len(ext_norm)].rstrip(" .") + ext_norm
 
     if candidate.lower() in existing_set:
-        suffix = f" [{audio_hash[:6]}]"
+        hash_hex = audio_hash.split(":", 1)[1] if ":" in audio_hash else audio_hash
+        suffix = f" [{hash_hex[:6]}]"
         max_base = 150 - len(ext_norm) - len(suffix)
         candidate = base[:max_base].rstrip(" .") + suffix + ext_norm
         counter = 2
         while candidate.lower() in existing_set:
-            suffix_n = f" [{audio_hash[:6]}-{counter}]"
+            suffix_n = f" [{hash_hex[:6]}-{counter}]"
             max_b2 = 150 - len(ext_norm) - len(suffix_n)
             candidate = base[:max_b2].rstrip(" .") + suffix_n + ext_norm
             counter += 1

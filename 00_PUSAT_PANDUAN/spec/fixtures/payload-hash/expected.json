@@ -1,0 +1,68 @@
+{
+  "version": "p1",
+  "description": "Synthetic audio fixtures for AMD-009 payload-hash cross-language conformance (Python & Kotlin)",
+  "files": {
+    "sample_a.aiff": "p1:a73382d9fb130448a4769ab82b5d7d872ca3629818148f42819e5d3468d9ac07",
+    "sample_a.flac": "p1:f460776e7388d47a40ca18993cc36f1db396e75ca6347414528b3da9828f2ff1",
+    "sample_a.m4a": "p1:a7f7f2c634b06c1ab5046c3d798fe9ccf9731547424ef729078c4ad3747a1588",
+    "sample_a.mp3": "p1:9121a5e853c0c66f040388af0b78ead334adf325e194555af72919a8da87d819",
+    "sample_a.wav": "p1:43d19c99cfd2821b49c5e6abf036f7224314febebc9536412847489eb0df8c46",
+    "sample_a_retagged.aiff": "p1:a73382d9fb130448a4769ab82b5d7d872ca3629818148f42819e5d3468d9ac07",
+    "sample_a_retagged.wav": "p1:43d19c99cfd2821b49c5e6abf036f7224314febebc9536412847489eb0df8c46",
+    "sample_a_retagged_cover.flac": "p1:f460776e7388d47a40ca18993cc36f1db396e75ca6347414528b3da9828f2ff1",
+    "sample_a_retagged_cover.m4a": "p1:a7f7f2c634b06c1ab5046c3d798fe9ccf9731547424ef729078c4ad3747a1588",
+    "sample_a_retagged_cover.mp3": "p1:9121a5e853c0c66f040388af0b78ead334adf325e194555af72919a8da87d819",
+    "sample_b_diff_audio.aiff": "p1:da09622b78baeeb1fa8e6532f1eb23afc733a8449097d3a08d612286d4161492",
+    "sample_b_diff_audio.flac": "p1:70d008e86413ac23663de75258c32e3fdf5733e9e3e1855d097e3f39bb1857bc",
+    "sample_b_diff_audio.m4a": "p1:25f811a028b74c4270fff7f6c8c66ebc67e2d6a6366802c86b62a66ba1e8879c",
+    "sample_b_diff_audio.mp3": "p1:13a5acb6cd04932f62d129bb32220a9623b76618b8c7fe59419fa4d780f2a173",
+    "sample_b_diff_audio.wav": "p1:8b241e04bd2af035e2c2f67cdbfedd8093c0d8f7e0557029451243f107db8c98"
+  },
+  "same_hash_pairs": [
+    [
+      "sample_a.mp3",
+      "sample_a_retagged_cover.mp3"
+    ],
+    [
+      "sample_a.wav",
+      "sample_a_retagged.wav"
+    ],
+    [
+      "sample_a.flac",
+      "sample_a_retagged_cover.flac"
+    ],
+    [
+      "sample_a.aiff",
+      "sample_a_retagged.aiff"
+    ],
+    [
+      "sample_a.m4a",
+      "sample_a_retagged_cover.m4a"
+    ]
+  ],
+  "different_hash_pairs": [
+    [
+      "sample_a.mp3",
+      "sample_b_diff_audio.mp3"
+    ],
+    [
+      "sample_a.wav",
+      "sample_b_diff_audio.wav"
+    ],
+    [
+      "sample_a.flac",
+      "sample_b_diff_audio.flac"
+    ],
+    [
+      "sample_a.aiff",
+      "sample_b_diff_audio.aiff"
+    ],
+    [
+      "sample_a.m4a",
+      "sample_b_diff_audio.m4a"
+    ]
+  ],
+  "unsupported_files": [
+    "unsupported.ogg"
+  ]
+}

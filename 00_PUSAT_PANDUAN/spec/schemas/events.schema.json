@@ -10,7 +10,8 @@
     },
     "sha256Hex": {
       "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
+      "description": "Payload-hash bertanda versi (AMD-009): p1:<64-lowercase-hex>",
+      "pattern": "^p1:[0-9a-f]{64}$"
     },
     "track.added": {
       "type": "object",

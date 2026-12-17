@@ -34,7 +34,7 @@
       "payload": {
         "id": "trk-001",
         "path": "FILE LAGU/Prospa & Cloonee - Free Your Mind (LÉO DPL Remix).mp3",
-        "audio_hash": "a3f5c8d2e1b40987654321fedcba0123456789abcdef0123456789abcdef0123",
+        "audio_hash": "p1:a3f5c8d2e1b40987654321fedcba0123456789abcdef0123456789abcdef0123",
         "source": { "type": "soundcloud", "url": "https://soundcloud.com/example/free-your-mind" },
         "tags": { "artist": "Prospa & Cloonee", "title": "Free Your Mind", "GENRE": "Tech House", "ENERGY": "High" }
       }
