@@ -1,8 +1,8 @@
 ---
 schema: 2
-generated: 2026-12-17T14:19:09+07:00
+generated: 2026-12-17T14:19:32+07:00
 repo_heads:
-  djlibandro: ae88439
+  djlibandro: a34ba7d
 ---
 
 # KONTEKS-AI v2 (File Konteks Tunggal Monorepo Malik)
@@ -37,10 +37,10 @@ Terakhir dicek: 2026-12-17 (dibangun otomatis oleh `00_PUSAT_PANDUAN\build-konte
 ## 5. Tabel Komponen & Proyek (Monorepo `djlibandro` + Arsip)
 | Nama | Path | Repo | Versi | Status | Perintah build/test |
 |---|---|---|---|---|---|
-| `djlibandro` | `C:\08_VIBECODE_PROJECT\djlibandro` | `https://github.com/maliksaputra123/DJlibAndro` (`main`) (`ae88439`) | `1.6.4` (build 29) | Aktif (v1.6.4 terverifikasi di Poco X8 Pro 120 Hz; 425/425 unit test lulus) | `.\gradlew.bat testDebugUnitTest` / `.\gradlew.bat assembleRelease` |
-| `DJ Crate` (`desktop/`) | `C:\08_VIBECODE_PROJECT\djlibandro\desktop` | Satu repo dengan `djlibandro` (`maliksaputra123/DJlibAndro`, `main`) (`ae88439`) | `0.1.0` | Aktif / stabil (`py -3.14` 63 tes lulus, `DJCrate.exe` 40.24 MB) | `py -3.14 -m unittest discover -s tests -v` / `powershell -ExecutionPolicy Bypass -File build.ps1` |
-| `hub` (`libcore_py` + DJ Hub Lite; alias lama: `dj-hub`) | `C:\08_VIBECODE_PROJECT\djlibandro\hub` (jalur lama `dj-hub` diarsipkan di `_ARSIP\konsolidasi_20261217\`) | Satu monorepo `djlibandro` (`maliksaputra123/DJlibAndro`, `main`, AMD-011) (`ae88439`) | `0.1.0` | Aktif (Fase P2 LULUS: 11/11 unit+spec test, 200-file test `C:\dj-test` lulus, `dj-hub-lite.exe` & `fpcalc` 1.6.2 di `_TOOLS\`) | `python -m unittest discover -s tests -v` (dari `hub\`) |
-| `vdj-profile` (+ `djay/`; alias lama: `rekorbox to virtual dj`) | `C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile` (jalur lama diarsipkan di `_ARSIP\konsolidasi_20261217\`) | Satu monorepo `djlibandro` (`maliksaputra123/DJlibAndro`, `main`, AMD-011; repo lama `vdj-rekordbox7-flx4` arsip) (`ae88439`) | Profil `2026-12-12` (2026 b9644) | Selesai fase P0-P10 & Q0-Q10 (3x regresi 0 FAIL; menunggu 1x tes fisik FLX4) | `powershell -ExecutionPolicy Bypass -File .\scripts\Check-Secrets.ps1` / `python tests\run_all.py` (dari `vdj-profile\`) |
+| `djlibandro` | `C:\08_VIBECODE_PROJECT\djlibandro` | `https://github.com/maliksaputra123/DJlibAndro` (`main`) (`a34ba7d`) | `1.6.4` (build 29) | Aktif (v1.6.4 terverifikasi di Poco X8 Pro 120 Hz; 425/425 unit test lulus) | `.\gradlew.bat testDebugUnitTest` / `.\gradlew.bat assembleRelease` |
+| `DJ Crate` (`desktop/`) | `C:\08_VIBECODE_PROJECT\djlibandro\desktop` | Satu repo dengan `djlibandro` (`maliksaputra123/DJlibAndro`, `main`) (`a34ba7d`) | `0.1.0` | Aktif / stabil (`py -3.14` 63 tes lulus, `DJCrate.exe` 40.24 MB) | `py -3.14 -m unittest discover -s tests -v` / `powershell -ExecutionPolicy Bypass -File build.ps1` |
+| `hub` (`libcore_py` + DJ Hub Lite; alias lama: `dj-hub`) | `C:\08_VIBECODE_PROJECT\djlibandro\hub` (jalur lama `dj-hub` diarsipkan di `_ARSIP\konsolidasi_20261217\`) | Satu monorepo `djlibandro` (`maliksaputra123/DJlibAndro`, `main`, AMD-011) (`a34ba7d`) | `0.1.0` | Aktif (Fase P2 LULUS: 11/11 unit+spec test, 200-file test `C:\dj-test` lulus, `dj-hub-lite.exe` & `fpcalc` 1.6.2 di `_TOOLS\`) | `python -m unittest discover -s tests -v` (dari `hub\`) |
+| `vdj-profile` (+ `djay/`; alias lama: `rekorbox to virtual dj`) | `C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile` (jalur lama diarsipkan di `_ARSIP\konsolidasi_20261217\`) | Satu monorepo `djlibandro` (`maliksaputra123/DJlibAndro`, `main`, AMD-011; repo lama `vdj-rekordbox7-flx4` arsip) (`a34ba7d`) | Profil `2026-12-12` (2026 b9644) | Selesai fase P0-P10 & Q0-Q10 (3x regresi 0 FAIL; menunggu 1x tes fisik FLX4) | `powershell -ExecutionPolicy Bypass -File .\scripts\Check-Secrets.ps1` / `python tests\run_all.py` (dari `vdj-profile\`) |
 | `Library Spec v1` | `C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\spec` (`spec.md`, `schemas\`, `fixtures\`, `validate_spec.py`) | Satu monorepo `djlibandro` (`main`, AMD-011) | `v1.1` (P2, termasuk AMD-007/008) | Aktif & tervalidasi (`34/34 PASS`, tabel telusur S1-S9 9/9 sesuai) | `python 00_PUSAT_PANDUAN\spec\validate_spec.py` |
 | `DJLib` | Kode asli di `D:` hilang (SSD dijual) | Tidak ada di GitHub | BELUM DIKETAHUI | **Diarsipkan (kode hilang)**; hanya dokumen PRD/prompt di riwayat Antigravity | Tidak tersedia |
 | `SCDL Exporter` | Kode asli di `D:` hilang (sejarah: `D:\08_VIBECODE_PROJECT\scdl-app\main.py`) | Tidak ada di GitHub | BELUM DIKETAHUI | **Diarsipkan (kode hilang)**; hanya shortcut mati & folder kosong | Tidak tersedia |
