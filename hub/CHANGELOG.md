@@ -1,5 +1,10 @@
 # CHANGELOG - `dj-hub`
 
+## [0.2.2] - 2026-12-17 (AMD-020: Tata Letak Crate Opsi A)
+### Diubah
+- `libcore_py/exporters/vdj.py`: pisahkan ekspor crate ke `<out_dir>\<NamaCrate>.vdjfolder` (utama, `..\FILE LAGU\...`) dan `<out_dir>\m3u8\<NamaCrate>.m3u8` (subfolder `m3u8`, `..\..\FILE LAGU\...`); `Siapkan Stems.m3u8` tetap di `<out_dir>\`.
+- `tests/test_vdj_exporter.py`: verifikasi struktur Opsi A, kedalaman path `..\..` dan `..\..\..` tanpa slash campur, serta tidak ada `.m3u8` crate dobel di akar `_CRATES\` (`17/17` OK).
+
 ## [0.2.1] - 2026-12-17 (FIX P6 / AMD-019: Path Relatif Backslash `.vdjfolder` & `.m3u8`)
 ### Diperbaiki
 - `libcore_py/exporters/vdj.py`: ubah `_relative_entry_path` ke pemisah backslash Windows murni (`..\FILE LAGU\...`, tanpa slash campur) dan `_render_vdjfolder` menambahkan `noDuplicates="yes"` serta atribut `size="<bytes>"` per `<song>`, terverifikasi uji fisik Malik di VirtualDJ 2026 (5/5 varian lulus).

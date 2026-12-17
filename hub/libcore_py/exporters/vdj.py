@@ -351,9 +351,10 @@ def export_crates_vdj(
     out_dir: Optional[str | Path] = None,
     dry_run: bool = True,
 ) -> dict[str, Any]:
-    """Ekspor semua crate aktif ke .m3u8 dan .vdjfolder dengan path relatif."""
+    """Ekspor crate sesuai Opsi A (AMD-020): <out_dir>/<Nama>.vdjfolder & <out_dir>/m3u8/<Nama>.m3u8."""
     root = Path(library_root).resolve()
     export_dir = Path(out_dir).resolve() if out_dir else (root / DEFAULT_EXPORT_DIR).resolve()
+    m3u_dir = export_dir / "m3u8"
     state = _load_active_state(root, device_id)
     tracks = state["tracks"]
     crates = state["crates"]
@@ -367,7 +368,7 @@ def export_crates_vdj(
             base = f"{base}_{cid[:6]}"
         used_names.add(base.lower())
 
-        rel_entries: list[str] = []
+        m3u_entries: list[str] = []
         vdj_entries: list[tuple[str, int]] = []
         for tid in cr.get("tracks", []):
             tr = tracks.get(tid)
@@ -375,23 +376,22 @@ def export_crates_vdj(
                 continue
             abs_p = resolve_rel_path(root, tr["path"])
             if abs_p.is_file():
-                rp = _relative_entry_path(export_dir, abs_p)
-                rel_entries.append(rp)
-                vdj_entries.append((rp, abs_p.stat().st_size))
+                vdj_entries.append((_relative_entry_path(export_dir, abs_p), abs_p.stat().st_size))
+                m3u_entries.append(_relative_entry_path(m3u_dir, abs_p))
 
-        m3u_path = export_dir / f"{base}.m3u8"
+        m3u_path = m3u_dir / f"{base}.m3u8"
         vdj_path = export_dir / f"{base}.vdjfolder"
         if not dry_run:
-            _atomic_write_text(m3u_path, _render_m3u8(rel_entries))
             _atomic_write_text(vdj_path, _render_vdjfolder(vdj_entries))
+            _atomic_write_text(m3u_path, _render_m3u8(m3u_entries))
 
         exported.append(
             {
                 "crate_id": cid,
                 "name": cr.get("name", cid),
-                "track_count": len(rel_entries),
-                "m3u8": str(m3u_path),
+                "track_count": len(vdj_entries),
                 "vdjfolder": str(vdj_path),
+                "m3u8": str(m3u_path),
             }
         )
 
@@ -399,6 +399,7 @@ def export_crates_vdj(
         "ok": True,
         "dry_run": dry_run,
         "export_dir": str(export_dir),
+        "m3u8_dir": str(m3u_dir),
         "crates_exported": len(exported),
         "crates": exported,
     }
