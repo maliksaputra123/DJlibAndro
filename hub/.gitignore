@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+*.db
+*.db-wal
+*.db-shm
+.env
+*secret*
+*token*
