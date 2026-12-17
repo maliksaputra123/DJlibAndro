@@ -219,7 +219,7 @@ Pekerjaan paralel aman: dokumentasi P0 dengan pengumpulan data baca-saja P1.
 | **Y1** (HDD dicolok ke laptop kedua) | **Tertunda, `belum diuji`** (belum ada laptop kedua) | AMD-015 |
 | P6 V0 (tag + crate di VirtualDJ, PC utama) | Lulus | AMD-019/020/021 |
 | P6 V1 (stem + pindah lagu) | Lulus (PC utama, satu drive) | AMD-022 |
-| **P6 DDJ-FLX4** (tes fisik kontroler) | **`belum diuji`** | AMD-018, AMD-021 |
+| **P6 DDJ-FLX4** (tes fisik kontroler) | **Ditunda oleh Malik, `belum diuji`** (digabung dengan semua tes fisik di akhir proyek) | AMD-018, AMD-021 |
 | **P6 laptop kedua** | **`belum diuji`** | AMD-015, AMD-018 |
 | P7, P8 | Belum dimulai | — |
 
