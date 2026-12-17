@@ -1,5 +1,7 @@
 # RENCANA FITUR BARU — Bulk select, Crate download, MyTag, Aplikasi desktop
 
+> **Arsip spesifikasi awal:** Dokumen ini adalah arsip rancangan awal fitur bulk select, crate download, MyTag, dan DJ Crate (sebagian path lama masih menyebut `D:\`). Kondisi aktif merujuk ke `ACUAN.md` dan `00_PUSAT_PANDUAN\KONTEKS-AI.md`.
+
 > Dokumen induk untuk empat prompt: `FIX-15_PROMPT.md` (HP: bulk select), `FIX-16_PROMPT.md` (HP: MyTag), `FIX-17_PROMPT.md` (HP: crate download + export), `DESKTOP-1_PROMPT.md` (aplikasi desktop baru). Setiap prompt menyuruh agent membaca dokumen ini lebih dulu.
 >
 > **Dasar:** permintaan Malik, jawaban tanya-jawab, `Cheat_Sheet_My_Tag_rekordbox.md`, dan kode `djlibandro.zip` (build 17 (1.2.2, Room v3); nomor baris dari sana, agent wajib verifikasi). Gradle dan HP **tidak dijalankan** saat dokumen ini ditulis.

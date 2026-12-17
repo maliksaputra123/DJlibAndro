@@ -1,5 +1,7 @@
 # PRD — djlibandro
 
+> **Arsip spesifikasi awal:** Dokumen ini adalah spesifikasi awal proyek (saat target masih Samsung J7 Prime & analisis BPM/Key). Kondisi aktif terkini (Poco X8 Pro, tanpa BPM/Key, path `C:\08_VIBECODE_PROJECT\djlibandro`) merujuk ke `ACUAN.md` dan `00_PUSAT_PANDUAN\KONTEKS-AI.md`.
+
 > Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ.
 > Pemilik: Malik. Penggunaan pribadi, sideload APK, tidak dipublikasi.
 > Folder project: `C:\08_VIBECODE_PROJECT\djlibandro`

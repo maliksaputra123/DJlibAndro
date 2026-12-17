@@ -24,6 +24,6 @@ Canonical sources (authoritative; this file summarizes and links them):
 - **Touch Targets & Motion Ceiling**:
   - Every interactive element enforces `>= 48.dp x 48.dp` touch target (`Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)`).
   - Input-driven animation ceiling `<= 300ms` (`PlayerSpringStiffness = 438.65f`, `PlayerSpringDampingRatio = 1f`).
-- **J7 Prime Mali-T830 Performance Bans**:
+- **Android GPU Performance Bans (historis dari J7 Prime, tetap dipertahankan di Poco X8 Pro 120Hz)**:
   - Zero `Modifier.blur()`, zero glassmorphism, zero stacked drop shadows (`elevation = 0.dp` on list rows), zero purple/cyan/neon gradients, zero emoji icons in navigation/buttons.
 - **Anti-Slop Skill Mode**: `hybrid` per task (stated `during` for new UI, `after` for existing screens; never saved globally). Any skill recommendation requiring new colors, fonts, radii, dependencies, or motion >300ms closes as `REJECTED - TOKEN CONFLICT`.

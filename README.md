@@ -10,7 +10,7 @@ Sistem dirancang dengan pemisahan tanggung jawab yang tegas:
 
 ```mermaid
 flowchart LR
-    A["Samsung Galaxy J7 Prime\n(Android 8.1 / API 27)\nExynos 7870 · 3 GB RAM"] -- ".djcrate (SAF JSON UTF-8)" --> B["DJ Crate Desktop\n(Windows 10/11)\nPython + Edge WebView2"]
+    A["Poco X8 Pro\n(Android 16 / API 36)\n120 Hz · 12 GB RAM"] -- ".djcrate (SAF JSON UTF-8)" --> B["DJ Crate Desktop\n(Windows 10/11)\nPython + Edge WebView2"]
     B -- "Clipboard Text / File" --> C["Pioneer DJ Rekordbox\n(My Tag Windows)"]
 ```
 
@@ -65,10 +65,10 @@ djlibandro/
 ## 3. Prasyarat Sistem & Lingkungan
 
 ### 3.1 Perangkat Keras Uji Android
-- **Model:** Samsung Galaxy J7 Prime (`SM-G610F`).
-- **Sistem Operasi:** Android 8.1.0 (API Level 27).
-- **SoC:** Samsung Exynos 7870 Octa-Core (Cortex-A53 @ 1.6 GHz, 32-bit armeabi-v7a).
-- **RAM:** 3 GB LPDDR3.
+- **Model:** Poco X8 Pro (`2511FPC34G` / `klee`, serial ADB `9XOJCIHAQGNBT8VW`). *(Historis: Samsung Galaxy J7 Prime sudah pensiun).*
+- **Sistem Operasi:** Android 16 (API Level 36, HyperOS), minSdk tetap 27.
+- **Layar & Memori:** `390x848 dp`, `120 Hz`, RAM `12 GB`.
+- **Path Repo Lokal:** `C:\08_VIBECODE_PROJECT\djlibandro`.
 - **Koneksi:** USB Debugging aktif via Android Debug Bridge (ADB).
 
 ### 3.2 Lingkungan Desktop

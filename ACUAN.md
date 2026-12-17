@@ -1,7 +1,7 @@
 # ACUAN — djlibandro
 
 ## 1. Ringkasan
-Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan metadata BPM/key dan link download valid.
+Aplikasi Android pribadi untuk memilah ribuan SoundCloud likes menjadi library DJ dengan MyTag dan link download valid.
 - **Pemilik:** Malik (penggunaan pribadi, sideload APK, tidak dipublikasikan ke Play Store).
 - **Target Perangkat:** Poco X8 Pro (`2511FPC34G` / `klee`, serial `9XOJCIHAQGNBT8VW`, Android 16 / API 36, layar `390x848 dp`, `120 Hz`, RAM 12 GB). Samsung Galaxy J7 Prime sudah pensiun.
 - **Status Saat Ini:** Penyempurnaan & Verifikasi Animasi UI & Micro-Interaction (Rilis 1.6.4 build 29) khusus Poco X8 Pro 120Hz: target janky < 1%, missed vsync 0, p95 <= 11 ms. Sentralisasi token motion `DjMotion` di `Motion.kt`, penerapan `PlayerIconButton` di MiniPlayer & ExpandablePlayer, swipe horizontal Next/Previous pada MiniPlayer, Shuffle tint & dot animation, crossfade metadata player, transisi directional tab/drill-in Inbox/NavDisplay, animasi baris Queue/SelectionBar/LinkStatusInline/MyTagSheet/Crates, `Modifier.animateItem` + skeleton alpha-pulse 5 baris, haptik konsisten, serta micro-interaction Desktop `DJ Crate`. VersionCode = 29, VersionName = "1.6.4" (Build 29). Database Room v5 non-destruktif (tidak diubah).
@@ -358,7 +358,7 @@ Berkas JSON UTF-8, ekstensi `.djcrate`, nama `<nama-crate>_<yyyyMMdd-HHmm>.djcra
 
 ---
 
-## 14. Panduan Sideload Manual untuk Malik (Samsung Galaxy J7 Prime) — Versi 1.5.0 (Build 21)
+## 14. Panduan Sideload Manual untuk Malik (Historis: Samsung Galaxy J7 Prime) — Versi 1.5.0 (Build 21)
 
 File APK rilis **v1.5.0 (Build 21)** telah selesai dikompilasi, dioptimasi dengan R8, dipaketkan dengan Baseline Profile, dan ditandatangani mandiri menggunakan sertifikat rilis resmi yang sama. Versi 1.5.0 ini menghadirkan fitur Crate Download sementara dan ekspor berkas `.djcrate` (K2, K7, K9, I5-I9: tombol Add to crate di baris Queue, dialog pembuatan dan pemilihan crate, layar daftar dan detail Crate, ekspor SAF CreateDocument tanpa izin baru, persistensi Room v5 MIGRATION_4_5 tabel `download_crates` dan `download_crate_tracks`), serta memverifikasi kestabilan sistem di HP Samsung Galaxy J7 Prime dengan 0 data loss.
 
@@ -366,7 +366,7 @@ File APK rilis **v1.5.0 (Build 21)** telah selesai dikompilasi, dioptimasi denga
 > **Pembaruan Langsung (In-Place Update):** Jangan hapus (uninstall) aplikasi lama! Cukup pasang file APK baru ini langsung di atas versi sebelumnya. Database Room v5 akan mempertahankan seluruh ~1709 trek yang sudah tersimpan, tag MyTag, maupun crate Library secara utuh 100% via migrasi otomatis MIGRATION_4_5.
 
 ### 14.1 Lokasi File APK
-- **Path di Laptop:** `D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.5.0-build21-release.apk`
+- **Path di Laptop:** `C:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release\djlibandro-v1.5.0-build21-release.apk`
 - **Versi:** `1.5.0` (versionCode = `21`)
 - **Tanda Tangan:** APK Signature Scheme v2 (Valid hingga tahun 2054 dengan keystore resmi `app/release.jks`)
 
@@ -379,7 +379,7 @@ File APK rilis **v1.5.0 (Build 21)** telah selesai dikompilasi, dioptimasi denga
 2. **Alternatif Server Lokal (Wi-Fi Satu Jaringan):**
    - Di terminal laptop, jalankan:
      ```powershell
-     python -m http.server 8000 --directory "D:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release"
+     python -m http.server 8000 --directory "C:\08_VIBECODE_PROJECT\djlibandro\app\build\outputs\apk\release"
      ```
    - Buka Chrome di HP J7 Prime dan akses `http://<IP_LAPTOP>:8000/djlibandro-v1.5.0-build21-release.apk` untuk mengunduh seketika.
 
