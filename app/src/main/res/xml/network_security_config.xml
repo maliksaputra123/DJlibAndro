@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  slskd di PC hanya bicara HTTP polos di LAN/Tailscale (mis. http://192.168.0.103:5030).
+  Android 9+ memblokir HTTP polos secara default, sehingga pencarian Soulseek dari HP selalu gagal
+  ("PC Soulseek host is unreachable"). Rentang IP tidak bisa ditulis di sini (hanya domain/IP persis),
+  jadi HTTP polos diizinkan di tingkat app; SlskdClient tetap menolak host non-privat lewat
+  EncryptedSoulseekTokenStore.isAllowedPrivateHostUrl.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

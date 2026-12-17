@@ -298,7 +298,9 @@ private fun SoulseekResultRow(
         AppleMusicButton(
             text = if (requested) stringResource(R.string.soulseek_requested) else stringResource(R.string.soulseek_download),
             enabled = !requested,
-            onClick = onDownloadClick
+            onClick = onDownloadClick,
+            // AppleMusicButton mengisi lebar penuh; tanpa lebar tetap, judul & info lagu terdesak jadi 0 lebar
+            modifier = Modifier.width(128.dp)
         )
     }
 }

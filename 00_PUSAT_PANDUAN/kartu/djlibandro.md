@@ -11,6 +11,6 @@
 | Path | `C:\08_VIBECODE_PROJECT\djlibandro` |
 | Repo GitHub | `https://github.com/maliksaputra123/DJlibAndro` (`main`) |
 | Versi | `1.8.0` (build 31) |
-| Status | Aktif (Fase P5 **LULUS**: layar Soulseek + `EncryptedSoulseekTokenStore` AES-GCM + `download.requested`, 431/431 unit test Android + 7/7 `:libcore` lulus, E2E -> `FILE LAGU/_BARU` -> Poco SHA-256 2/2 MATCH, `com.djlibandro.debug` b31 terpasang & release utuh 1.770 lagu) |
+| Status | Aktif (Fase P5 **LULUS**: layar Soulseek + `EncryptedSoulseekTokenStore` AES-GCM + `download.requested`, 431/431 unit test Android + 7/7 `:libcore` lulus, E2E -> `FILE LAGU/_BARU` -> Poco SHA-256 2/2 MATCH, `com.djlibandro.debug` b31 terpasang & release utuh 1.770 lagu; 2026-12-17: pencarian Soulseek dari HP diperbaiki (izin HTTP LAN + baris hasil), E2E asli dari tombol app LULUS, SHA-256 PC = Poco) |
 | Perintah build/test | `.\gradlew.bat :libcore:test :app:testDebugUnitTest` / `.\gradlew.bat assembleRelease` |
 | Panduan detail | [02-APP-djlibandro.md](../02-APP-djlibandro.md) |

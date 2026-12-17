@@ -4,6 +4,13 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
+## [Belum dirilis] - 2026-12-17 (Perbaikan Soulseek dari HP, debug b31)
+
+### Diperbaiki
+- **Pencarian Soulseek dari HP selalu gagal "PC Soulseek host is unreachable":** Android 9+ memblokir HTTP polos, sedangkan `slskd` di PC hanya HTTP di LAN. Tambah `res/xml/network_security_config.xml` (`cleartextTrafficPermitted=true`) + `android:networkSecurityConfig` di manifest; batas host privat tetap dijaga `EncryptedSoulseekTokenStore.isAllowedPrivateHostUrl`. Bukti lama E2E P5 ternyata memakai event tulisan tangan, bukan tombol app.
+- **Baris hasil Soulseek hanya menampilkan tombol Download:** `AppleMusicButton` mengisi lebar penuh sehingga judul & info lagu terdesak jadi 0 lebar; tombol kini lebar tetap `128.dp`.
+- Terbukti di Poco X8 Pro (dikendalikan lewat adb): cari "daft punk one more time" -> 10 hasil berjudul -> Download -> event `download.requested` ULID baru `01MA29HT...` -> `slskd` -> `FILE LAGU\_BARU\Daft Punk - One More Time.mp3` (+ `track.added` & `download.done`) -> tersinkron balik ke Poco, SHA-256 PC = HP. Tes unit `:app` 431/431 lulus.
+
 ## [1.8.0] (versionCode 31) - 2026-12-17 (Fase P5: Layar Soulseek & `download.requested`)
 
 ### Ditambahkan
