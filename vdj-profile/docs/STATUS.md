@@ -1,6 +1,6 @@
 # Status Proyek: Profil Portable VirtualDJ "Rekordbox 7" + DDJ-FLX4 (`STATUS.md`)
 
-**Terakhir diperbarui:** 2026-12-12  
+**Terakhir diperbarui:** 2026-12-17  
 **Target VirtualDJ:** VirtualDJ 2026 (`build 9644`)  
 **Target Referensi:** Rekordbox `7.3.0` + Pioneer DJ / AlphaTheta `DDJ-FLX4` (`PIFLX4`)
 
@@ -26,3 +26,11 @@
 - **P5–P6 (Paritas Tombol, Settings, Shortcut, Skin):** Selesai. Mapper pabrik `PIFLX4` dipertahankan 100% utuh (0 override destruktif); `Keyboard - RB-Style.xml` (`93` mapping), `RB7 Performance.zip`, [MANUAL_STEPS.md](file:///C:/08_VIBECODE_PROJECT/rekorbox%20to%20virtual%20dj/docs/MANUAL_STEPS.md), dan [FLX4_PAD_MAP.md](file:///C:/08_VIBECODE_PROJECT/rekorbox%20to%20virtual%20dj/docs/FLX4_PAD_MAP.md) selaras.
 - **P7 (Riset Migrasi Library Rekordbox):** Selesai secara *read-only* di [LIBRARY_MIGRATION.md](file:///C:/08_VIBECODE_PROJECT/rekorbox%20to%20virtual%20dj/docs/LIBRARY_MIGRATION.md).
 - **P8–P10 (Regresi 3x, Pembersihan & Push, Serah Terima):** Lihat [TEST_REPORT.md](file:///C:/08_VIBECODE_PROJECT/rekorbox%20to%20virtual%20dj/docs/TEST_REPORT.md) dan [CHECKLIST_TES_AKHIR.md](file:///C:/08_VIBECODE_PROJECT/rekorbox%20to%20virtual%20dj/docs/CHECKLIST_TES_AKHIR.md).
+
+---
+
+## 3. Pembaruan 2026-12-17 (Fase P6 DJ Environment)
+
+- Gerbang V1 stem LULUS di PC utama (AMD-022): VDJ memindahkan `.vdjstems` sendiri saat lagu dipindah folder, tanpa hitung ulang.
+- Regresi `tests/run_all.py` (`run_20261217_223348`): 26 PASS, 4 FAIL, 18 UNVERIFIABLE, 2 DEVIATION_OK. 4 FAIL = drift `settings.xml` live vs `settings.keep.json` (`loopBackMode`, `eqMode`, `coloredWaveformsDynamicStems`, `stemsRealtimeSeparation`) yang sudah ada sebelum sesi ini (diubah Malik di VDJ). Profil tidak diubah; menunggu keputusan Malik.
+- Tes fisik DDJ-FLX4 (`CHECKLIST_TES_AKHIR.md`) masih menunggu Malik.

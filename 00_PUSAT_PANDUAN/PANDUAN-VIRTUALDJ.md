@@ -18,7 +18,7 @@ Panduan singkat ini untuk membuka library `E:\MAIN\LIBRARY DJ` di VirtualDJ 2026
 
 ## 2. Cara Mengatur `stemsSavedFolder` ke `_STEMS` (Langkah untuk Malik)
 
-Saat ini pengaturan `stemsSavedFolder` di VirtualDJ masih mengarah ke `C:\Users\BAJAK-LAUT\Documents`. Ubah sekali saja ke HDD:
+Per 2026-12-17 `stemsSavedFolder` di PC utama **sudah** mengarah ke `E:\MAIN\LIBRARY DJ\_STEMS`. Langkah di bawah hanya untuk PC/laptop lain:
 
 1. Di VirtualDJ, klik ikon **Settings** (roda gigi di kanan atas).
 2. Buka tab **Options** (di sisi kiri).
@@ -27,7 +27,9 @@ Saat ini pengaturan `stemsSavedFolder` di VirtualDJ masih mengarah ke `C:\Users\
    `E:\MAIN\LIBRARY DJ\_STEMS`
 5. Tutup jendela **Settings** (VirtualDJ menyimpan otomatis ke `settings.xml`).
 
-> **Catatan penting (AMD-010):** Folder `_STEMS` sudah dikecualikan di `.stignore` sehingga tidak ikut tersinkron ke HP. **Tahan pembuatan stem massal** sampai susunan folder `FILE LAGU` sudah final agar VirtualDJ tidak perlu menghitung ulang stem bila lagu dipindah folder.
+> **Catatan penting (AMD-010):** Folder `_STEMS` sudah dikecualikan di `.stignore` sehingga tidak ikut tersinkron ke HP. **Tahan pembuatan stem massal** sampai susunan folder `FILE LAGU` sudah final agar rapi.
+
+> **Hasil uji V1 (AMD-022):** VirtualDJ menyimpan stem sebagai `_STEMS\<kode folder>-<hash>\<namafile>.vdjstems`. Bila lagu dipindah ke folder lain (VirtualDJ sedang terbuka atau tertutup), VirtualDJ **memindahkan stemnya sendiri** ke subfolder baru tanpa menghitung ulang. Yang belum diuji: ganti nama file lagu, pindah ke drive lain, dan HDD di laptop lain.
 
 ---
 
