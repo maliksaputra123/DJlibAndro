@@ -1,5 +1,11 @@
 # CHANGELOG - `dj-hub`
 
+## [0.2.3] - 2026-12-17 (Pengamanan Langkah 1: Watcher Tunggu Salin Selesai, Backup Sesuai S2)
+### Diperbaiki
+- `libcore_py/ingest.py`: `process_masuk` kini hanya memindah file `_MASUK` yang sudah selesai disalin (ukuran > 0, ukuran & mtime stabil selama `settle_seconds` = 2 dtk, dan di Windows tidak sedang dibuka program lain). File yang belum siap dicatat `skip_incomplete` dan dicoba lagi di siklus watcher berikutnya; hasil punya kolom baru `skipped_incomplete`.
+- `libcore_py/backup.py`: `backup-audio` mengecualikan `_STEMS`, `_CRATES`, `_MASUK`, `VirtualDJ`, `.stfolder`, `.stversions` di akar library (spec S2: stem & crate tidak di-backup). Tetap `robocopy /E` tambah-saja + SHA-256.
+- `tests/test_libcore_unit.py`: 3 tes baru (file masih bertambah dilewati lalu dipindah setelah stabil, file dikunci proses lain dilewati, backup mengecualikan folder S2 & tidak menghapus file lama di tujuan). Suite `hub` **21/21 OK**.
+
 ## [0.2.2] - 2026-12-17 (AMD-020: Tata Letak Crate Opsi A)
 ### Diubah
 - `libcore_py/exporters/vdj.py`: pisahkan ekspor crate ke `<out_dir>\<NamaCrate>.vdjfolder` (utama, `..\FILE LAGU\...`) dan `<out_dir>\m3u8\<NamaCrate>.m3u8` (subfolder `m3u8`, `..\..\FILE LAGU\...`); `Siapkan Stems.m3u8` tetap di `<out_dir>\`.

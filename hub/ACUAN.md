@@ -11,7 +11,8 @@ Terakhir dicek: 2026-12-17
 - **Kontrak:** `C:\08_VIBECODE_PROJECT\djlibandro\00_PUSAT_PANDUAN\spec\spec.md` (S1-S9 + AMD-006/007/008).
 - **Cache SQLite:** Hanya lokal di `%LOCALAPPDATA%\djhub\<library_id>\catalog.db` (dilarang di folder sinkron; selalu bisa dibangun ulang).
 - **Keamanan File:** Default `dry-run=True`, tulis atomik `.tmp` -> rename, tanpa overwrite, tanpa hapus permanen, file milik Malik di `FILE LAGU` tidak pernah diubah/diganti nama.
-- **Backup:** `dj-hub backup-audio` memakai `robocopy /E` (dilarang `/MIR` & `/PURGE`) + verifikasi SHA-256 100%.
+- **Backup:** `dj-hub backup-audio` memakai `robocopy /E` (dilarang `/MIR` & `/PURGE`) + verifikasi SHA-256 100%; mengecualikan `_STEMS`, `_CRATES`, `_MASUK`, `VirtualDJ`, `.stfolder`, `.stversions` (spec S2).
+- **Watcher `_MASUK`:** file hanya dipindah bila sudah selesai disalin (ukuran stabil 2 dtk + tidak dikunci program lain); yang belum siap = `skip_incomplete`, dicoba siklus berikutnya.
 
 ## 3. Cara Menjalankan & Tes
 - Tes unit & kesesuaian spec: `python -m unittest discover -s tests -v` (saat ini: **18/18 OK**, termasuk `exporters/vdj.py` & fixture S8 Comment idempoten).

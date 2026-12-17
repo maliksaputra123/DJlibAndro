@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import time
 import uuid
 from pathlib import Path
 from typing import Any, Optional
@@ -28,6 +29,61 @@ def _atomic_copy_no_overwrite(src: Path, dst: Path) -> Path:
             tmp.unlink(missing_ok=True)
         raise
     return dst
+
+
+def _is_locked_by_other_process(path: Path) -> bool:
+    """Windows: True bila file masih dibuka program lain (mis. Explorer/browser masih menyalin).
+
+    Dicek dengan membuka file tanpa berbagi akses (share mode 0); gagal = masih dipakai.
+    Di OS lain selalu False (hanya andalkan cek ukuran stabil).
+    """
+    if os.name != "nt":
+        return False
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateFileW.restype = wintypes.HANDLE
+    kernel32.CreateFileW.argtypes = [
+        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+        wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE,
+    ]
+    GENERIC_READ = 0x80000000
+    OPEN_EXISTING = 3
+    INVALID_HANDLE_VALUE = wintypes.HANDLE(-1).value
+    h = kernel32.CreateFileW(str(path), GENERIC_READ, 0, None, OPEN_EXISTING, 0, None)
+    if h == INVALID_HANDLE_VALUE or h is None:
+        return True
+    kernel32.CloseHandle(h)
+    return False
+
+
+def _split_ready_files(paths: list[Path], settle_seconds: float) -> tuple[list[Path], list[Path]]:
+    """Pisahkan file yang sudah selesai disalin dari yang belum (watcher _MASUK).
+
+    Siap = ukuran > 0, ukuran & mtime tidak berubah selama `settle_seconds`,
+    dan tidak sedang dibuka program lain. Yang belum siap dilewati dan dicoba lagi
+    di siklus berikutnya (tidak pernah dipindah setengah jadi).
+    """
+    def _sig(p: Path):
+        try:
+            st = p.stat()
+            return (st.st_size, st.st_mtime_ns)
+        except OSError:
+            return None
+
+    before = {p: _sig(p) for p in paths}
+    if paths and settle_seconds > 0:
+        time.sleep(settle_seconds)
+    ready: list[Path] = []
+    pending: list[Path] = []
+    for p in paths:
+        sig = _sig(p)
+        if sig is None or sig != before[p] or sig[0] == 0 or _is_locked_by_other_process(p):
+            pending.append(p)
+        else:
+            ready.append(p)
+    return ready, pending
 
 
 def _parse_artist_title_from_filename(stem: str) -> tuple[str, str]:
@@ -180,6 +236,7 @@ def process_masuk(
     device_id: str,
     dry_run: bool = True,
     ffprobe_path: Optional[str] = None,
+    settle_seconds: float = 2.0,
 ) -> dict[str, Any]:
     """Proses file baru di _MASUK/{soulseek,browser,manual} -> place_dir (FILE LAGU/_BARU).
 
@@ -187,6 +244,8 @@ def process_masuk(
     - File rusak -> dipindah atomik ke _KARANTINA/rusak (tidak pernah dihapus).
     - Nama bentrok -> tambah [6-hash] (S4, tidak pernah menimpa).
     - Duplikat hash -> tetap ditempatkan aman + ditandai dup.suspected (tidak dihapus).
+    - File yang masih disalin (ukuran berubah / masih dibuka program lain) dilewati
+      sebagai `skip_incomplete` dan dicoba lagi di siklus berikutnya.
     """
     root = Path(library_root).resolve()
     load_library_marker(root)
@@ -208,6 +267,7 @@ def process_masuk(
     dups_flagged = 0
     actions: list[dict[str, str]] = []
 
+    candidates: list[tuple[str, Path]] = []
     for source_type in ("soulseek", "browser", "manual"):
         src_dir = root / "_MASUK" / source_type
         if not src_dir.is_dir():
@@ -216,70 +276,80 @@ def process_masuk(
             dirs.sort()
             for fn in sorted(files):
                 src_p = Path(cur) / fn
-                if src_p.suffix.lower() not in AUDIO_EXTENSIONS:
-                    continue
-                info = probe_audio(src_p, ffprobe_path=ffprobe_path)
-                if not info.get("ok"):
-                    q_name = format_filename_s4(
-                        "Corrupt", src_p.stem, "", src_p.suffix.lower(),
-                        compute_file_sha256(src_p),
-                        [p.name for p in quarantine_rusak.iterdir()] if quarantine_rusak.is_dir() else [],
-                    )
-                    q_dst = quarantine_rusak / q_name
-                    actions.append({"action": "quarantine_rusak", "src": str(src_p), "dst": str(q_dst), "reason": info.get("error", "")})
-                    if not dry_run:
-                        _atomic_copy_no_overwrite(src_p, q_dst)
-                        src_p.unlink()
-                    quarantined += 1
-                    continue
+                if src_p.suffix.lower() in AUDIO_EXTENSIONS:
+                    candidates.append((source_type, src_p))
 
-                ahash = compute_audio_hash(src_p)
-                artist = info.get("artist", "")
-                title = info.get("title", "")
-                if not artist or not title:
-                    fa, ft = _parse_artist_title_from_filename(src_p.stem)
-                    artist = artist or fa
-                    title = title or ft
+    ready, pending = _split_ready_files([p for _, p in candidates], settle_seconds)
+    ready_set = set(ready)
+    for p in pending:
+        actions.append({"action": "skip_incomplete", "src": str(p)})
 
-                new_name = format_filename_s4(artist, title, "", src_p.suffix.lower(), ahash, existing_in_place)
-                existing_in_place.append(new_name)
-                dst_p = place_dir / new_name
-                rel_dst = f"{scope.place_dir}/{new_name}"
-                actions.append({"action": "place", "src": str(src_p), "dst": rel_dst, "source": source_type})
+    for source_type, src_p in candidates:
+        if src_p not in ready_set:
+            continue
+        info = probe_audio(src_p, ffprobe_path=ffprobe_path)
+        if not info.get("ok"):
+            q_name = format_filename_s4(
+                "Corrupt", src_p.stem, "", src_p.suffix.lower(),
+                compute_file_sha256(src_p),
+                [p.name for p in quarantine_rusak.iterdir()] if quarantine_rusak.is_dir() else [],
+            )
+            q_dst = quarantine_rusak / q_name
+            actions.append({"action": "quarantine_rusak", "src": str(src_p), "dst": str(q_dst), "reason": info.get("error", "")})
+            if not dry_run:
+                _atomic_copy_no_overwrite(src_p, q_dst)
+                src_p.unlink()
+            quarantined += 1
+            continue
 
-                tid = str(uuid.uuid4())
-                if not dry_run:
-                    _atomic_copy_no_overwrite(src_p, dst_p)
-                    src_p.unlink()
-                tags = {"artist": artist, "title": title}
-                if info.get("genre"):
-                    tags["GENRE"] = info["genre"]
-                store.append(
-                    "track.added",
-                    {
-                        "id": tid,
-                        "path": rel_dst,
-                        "audio_hash": ahash,
-                        "source": {"type": source_type},
-                        "tags": tags,
-                    },
-                    dry_run=dry_run,
-                )
-                if ahash in known_by_hash:
-                    store.append(
-                        "dup.suspected",
-                        {"ids": [known_by_hash[ahash], tid], "reason": "exact_audio_hash_match"},
-                        dry_run=dry_run,
-                    )
-                    dups_flagged += 1
-                else:
-                    known_by_hash[ahash] = tid
-                placed += 1
+        ahash = compute_audio_hash(src_p)
+        artist = info.get("artist", "")
+        title = info.get("title", "")
+        if not artist or not title:
+            fa, ft = _parse_artist_title_from_filename(src_p.stem)
+            artist = artist or fa
+            title = title or ft
+
+        new_name = format_filename_s4(artist, title, "", src_p.suffix.lower(), ahash, existing_in_place)
+        existing_in_place.append(new_name)
+        dst_p = place_dir / new_name
+        rel_dst = f"{scope.place_dir}/{new_name}"
+        actions.append({"action": "place", "src": str(src_p), "dst": rel_dst, "source": source_type})
+
+        tid = str(uuid.uuid4())
+        if not dry_run:
+            _atomic_copy_no_overwrite(src_p, dst_p)
+            src_p.unlink()
+        tags = {"artist": artist, "title": title}
+        if info.get("genre"):
+            tags["GENRE"] = info["genre"]
+        store.append(
+            "track.added",
+            {
+                "id": tid,
+                "path": rel_dst,
+                "audio_hash": ahash,
+                "source": {"type": source_type},
+                "tags": tags,
+            },
+            dry_run=dry_run,
+        )
+        if ahash in known_by_hash:
+            store.append(
+                "dup.suspected",
+                {"ids": [known_by_hash[ahash], tid], "reason": "exact_audio_hash_match"},
+                dry_run=dry_run,
+            )
+            dups_flagged += 1
+        else:
+            known_by_hash[ahash] = tid
+        placed += 1
 
     return {
         "dry_run": dry_run,
         "placed": placed,
         "quarantined_rusak": quarantined,
         "duplicates_flagged": dups_flagged,
+        "skipped_incomplete": len(pending),
         "actions": actions,
     }

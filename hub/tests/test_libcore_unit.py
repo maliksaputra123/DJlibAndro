@@ -1,6 +1,7 @@
 """Unit test modul libcore_py (S1-S9 + AMD-006/007/008)."""
 
 import json
+import os
 import struct
 import tempfile
 import unittest
@@ -9,6 +10,7 @@ from pathlib import Path
 
 from libcore_py.audio_hash import compute_audio_hash
 from libcore_py.events import EventStore, new_ulid
+from libcore_py.backup import backup_audio
 from libcore_py.ingest import adopt_library, process_masuk
 from libcore_py.marker import MarkerError, load_library_marker, resolve_rel_path, to_rel_path
 from libcore_py.reconciler import CatalogDB, reconcile_to_db
@@ -148,19 +150,103 @@ class TestLibcoreUnit(unittest.TestCase):
             m_bad.write_bytes(b"NOT_AN_AUDIO_FILE_AT_ALL")
 
             # Dry-run must not move anything
-            d = process_masuk(root, "pc_utama", dry_run=True)
+            d = process_masuk(root, "pc_utama", dry_run=True, settle_seconds=0)
             self.assertEqual(d["placed"], 2)
             self.assertEqual(d["quarantined_rusak"], 1)
             self.assertTrue(m1.exists() and m2.exists() and m_bad.exists())
 
             # Real ingest: both placed with no overwrite ([6-hash] on second), broken quarantined
-            r = process_masuk(root, "pc_utama", dry_run=False)
+            r = process_masuk(root, "pc_utama", dry_run=False, settle_seconds=0)
             self.assertEqual(r["placed"], 2)
             self.assertEqual(r["quarantined_rusak"], 1)
             placed_files = sorted(p.name for p in (root / "FILE LAGU" / "_BARU").iterdir())
             self.assertEqual(len(placed_files), 2)
             self.assertTrue(any(" [" in name for name in placed_files))
             self.assertEqual(len(list((root / "_KARANTINA" / "rusak").iterdir())), 1)
+
+    def test_process_masuk_skips_file_still_being_copied(self):
+        """File yang ukurannya berubah selama jeda cek tidak boleh dipindah (dicoba lagi nanti)."""
+        import threading
+        with tempfile.TemporaryDirectory() as td_lib:
+            root = Path(td_lib)
+            _init_temp_library(root)
+            growing = root / "_MASUK" / "manual" / "Artist G - Growing.wav"
+            _make_wav(growing, b"\x01\x02" * 4410)
+            stop = threading.Event()
+
+            def _writer():
+                # Simulasi penyalinan yang masih berjalan: file terus bertambah
+                while not stop.is_set():
+                    with open(growing, "ab") as fh:
+                        fh.write(b"\x00" * 512)
+                    stop.wait(0.05)
+
+            t = threading.Thread(target=_writer)
+            t.start()
+            try:
+                r = process_masuk(root, "pc_utama", dry_run=False, settle_seconds=0.5)
+            finally:
+                stop.set()
+                t.join()
+            self.assertEqual(r["placed"], 0)
+            self.assertEqual(r["skipped_incomplete"], 1)
+            self.assertTrue(growing.exists())
+            self.assertEqual(list((root / "FILE LAGU" / "_BARU").iterdir()), [])
+
+            # Setelah salin selesai, siklus berikutnya memindahkannya
+            r2 = process_masuk(root, "pc_utama", dry_run=False, settle_seconds=0.2)
+            self.assertEqual(r2["skipped_incomplete"], 0)
+            self.assertEqual(r2["placed"] + r2["quarantined_rusak"], 1)
+            self.assertFalse(growing.exists())
+
+    @unittest.skipUnless(os.name == "nt", "cek kunci file khusus Windows")
+    def test_process_masuk_skips_file_open_by_other_writer(self):
+        """File yang masih dibuka untuk ditulis (mis. Explorer menyalin) tidak boleh dipindah."""
+        import subprocess, sys, time as _t
+        with tempfile.TemporaryDirectory() as td_lib:
+            root = Path(td_lib)
+            _init_temp_library(root)
+            f = root / "_MASUK" / "browser" / "Artist L - Locked.wav"
+            _make_wav(f, b"\x05\x06" * 4410)
+            # Proses lain memegang file terbuka untuk ditulis tanpa mengubah ukurannya
+            holder = subprocess.Popen(
+                [sys.executable, "-c", "import sys,time; fh=open(sys.argv[1],'r+b'); print('ok',flush=True); time.sleep(30)", str(f)],
+                stdout=subprocess.PIPE, text=True,
+            )
+            try:
+                self.assertEqual(holder.stdout.readline().strip(), "ok")
+                r = process_masuk(root, "pc_utama", dry_run=False, settle_seconds=0.2)
+                self.assertEqual(r["placed"], 0)
+                self.assertEqual(r["skipped_incomplete"], 1)
+                self.assertTrue(f.exists())
+            finally:
+                holder.kill()
+                holder.wait()
+            _t.sleep(0.2)
+            r2 = process_masuk(root, "pc_utama", dry_run=False, settle_seconds=0.2)
+            self.assertEqual(r2["placed"], 1)
+            self.assertFalse(f.exists())
+
+    @unittest.skipUnless(os.name == "nt", "backup-audio memakai robocopy (Windows)")
+    def test_backup_audio_excludes_stems_crates_masuk(self):
+        with tempfile.TemporaryDirectory() as td_src, tempfile.TemporaryDirectory() as td_dst:
+            src, dst = Path(td_src), Path(td_dst)
+            _make_wav(src / "FILE LAGU" / "A - One.wav", b"\x11\x22" * 100)
+            (src / "_HUB" / "events").mkdir(parents=True)
+            (src / "_HUB" / "events" / "pc_utama.jsonl").write_text("{}\n", encoding="utf-8")
+            for d in ("_STEMS", "_CRATES", "_MASUK/manual"):
+                (src / d).mkdir(parents=True)
+                (src / d / "x.bin").write_bytes(b"x")
+            old = dst / "lama.wav"
+            old.write_bytes(b"lama")  # file lama di backup tidak boleh terhapus (tanpa /MIR)
+            res = backup_audio(src, dst)
+            self.assertTrue(res["ok"], res)
+            self.assertEqual(res["total_files"], 2)
+            self.assertTrue((dst / "FILE LAGU" / "A - One.wav").is_file())
+            self.assertTrue((dst / "_HUB" / "events" / "pc_utama.jsonl").is_file())
+            for d in ("_STEMS", "_CRATES", "_MASUK"):
+                self.assertFalse((dst / d).exists(), d)
+            self.assertTrue(old.is_file())
 
     def test_ulid_length(self):
         self.assertEqual(len(new_ulid()), 26)

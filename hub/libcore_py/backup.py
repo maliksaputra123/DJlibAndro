@@ -7,6 +7,10 @@ from typing import Any
 
 from .audio_hash import compute_file_sha256
 
+# Folder akar yang TIDAK di-backup (spec S2): turunan/ekspor yang bisa dibuat ulang,
+# file setengah jadi di _MASUK, database VirtualDJ, dan metadata Syncthing.
+EXCLUDED_ROOT_DIRS = ("_STEMS", "_CRATES", "_MASUK", "VirtualDJ", ".stfolder", ".stversions")
+
 
 def backup_audio(src_root: str | Path, dst_dir: str | Path) -> dict[str, Any]:
     """Salin tambah-saja (robocopy /E, TANPA /MIR dan TANPA /PURGE) + verifikasi SHA-256."""
@@ -16,7 +20,8 @@ def backup_audio(src_root: str | Path, dst_dir: str | Path) -> dict[str, Any]:
         raise FileNotFoundError(f"Sumber backup tidak ditemukan: {src}")
     dst.mkdir(parents=True, exist_ok=True)
 
-    cmd = ["robocopy", str(src), str(dst), "/E", "/R:2", "/W:2", "/NP", "/NFL", "/NDL"]
+    cmd = ["robocopy", str(src), str(dst), "/E", "/R:2", "/W:2", "/NP", "/NFL", "/NDL",
+           "/XD", *[str(src / d) for d in EXCLUDED_ROOT_DIRS]]
     # Guard keras: dilarang keras /MIR atau /PURGE
     assert "/MIR" not in cmd and "/PURGE" not in cmd
     rc = subprocess.run(cmd, capture_output=True, text=True)
@@ -26,7 +31,9 @@ def backup_audio(src_root: str | Path, dst_dir: str | Path) -> dict[str, Any]:
     total = 0
     matched = 0
     mismatches: list[str] = []
-    for cur, _, files in os.walk(src):
+    for cur, dirs, files in os.walk(src):
+        if Path(cur) == src:
+            dirs[:] = [d for d in dirs if d not in EXCLUDED_ROOT_DIRS]
         for fn in files:
             sp = Path(cur) / fn
             rel = sp.relative_to(src)
