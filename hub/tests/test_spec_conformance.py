@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from libcore_py.audio_hash import UnsupportedAudioFormatError, compute_audio_hash
+from libcore_py.exporters.vdj import format_mytag_comment
 from libcore_py.hlc import HLC, parse_hlc
 from libcore_py.naming import format_filename_s4
 from libcore_py.reconciler import reconcile_events
@@ -64,6 +65,26 @@ class TestSpecConformance(unittest.TestCase):
             if "expected_crates" in c:
                 got_crates = {cid: cr["tracks"] for cid, cr in state["crates"].items()}
                 self.assertEqual(got_crates, c["expected_crates"], msg=c["name"])
+
+    def test_comment_mytag_s8_fixtures(self):
+        data = json.loads((FIXTURES_DIR / "comment-mytag-cases.json").read_text(encoding="utf-8"))
+        for c in data["cases"]:
+            inp = c["input"]
+            got1 = format_mytag_comment(
+                inp["existing_comment"],
+                energy=inp.get("energy"),
+                vocal=inp.get("vocal"),
+                status=inp.get("status"),
+            )
+            self.assertEqual(got1, c["expected"], msg=c["name"])
+            # Uji idempoten: jalankan ulang pada hasil pertama harus identik tanpa duplikat segmen
+            got2 = format_mytag_comment(
+                got1,
+                energy=inp.get("energy"),
+                vocal=inp.get("vocal"),
+                status=inp.get("status"),
+            )
+            self.assertEqual(got2, c["expected"], msg=f"{c['name']} (idempotent 2nd pass)")
 
     def test_unknown_event_type_ignored_forward_compat(self):
         events = [

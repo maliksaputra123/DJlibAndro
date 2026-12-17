@@ -14,7 +14,7 @@ Terakhir dicek: 2026-12-17
 - **Backup:** `dj-hub backup-audio` memakai `robocopy /E` (dilarang `/MIR` & `/PURGE`) + verifikasi SHA-256 100%.
 
 ## 3. Cara Menjalankan & Tes
-- Tes unit & kesesuaian spec: `python -m unittest discover -s tests -v` (saat ini: **17/17 OK**, termasuk `exporters/vdj.py`).
+- Tes unit & kesesuaian spec: `python -m unittest discover -s tests -v` (saat ini: **18/18 OK**, termasuk `exporters/vdj.py` & fixture S8 Comment idempoten).
 - Jalankan CLI:
   - Status library: `python -m libcore_py.cli status --root "E:\MAIN\LIBRARY DJ"`
   - Status stems (AMD-010): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" stems-status`
