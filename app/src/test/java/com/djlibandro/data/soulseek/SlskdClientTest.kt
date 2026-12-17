@@ -80,4 +80,30 @@ class SlskdClientTest {
         assertEquals("flac", list[0].extension)
         assertTrue(list[0].hasFreeUploadSlot)
     }
+
+    @Test
+    fun searchKeepsPollingUntilSlowAnswersArrive() = runBlocking {
+        // P8: a rarer song had 0 answers after 6 s but 34 after ~15 s.
+        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"id":"search-2"}"""))
+        repeat(4) {
+            server.enqueue(MockResponse().setResponseCode(200).setBody("""{"isComplete":false}"""))
+            server.enqueue(MockResponse().setResponseCode(200).setBody("[]"))
+        }
+        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"isComplete":true}"""))
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """[{"username":"peer","hasFreeUploadSlot":true,"uploadSpeed":1,
+                   "files":[{"filename":"cc\\Kevin MacLeod - Monkeys Spinning Monkeys.mp3","size":1}]}]"""
+            )
+        )
+
+        val res = SlskdClient().search(
+            hostUrl = "http://127.0.0.1:${server.port}",
+            apiKey = "secret-test-key",
+            query = "kevin macleod",
+            pollDelayMs = 0L
+        )
+        assertEquals(1, res.getOrThrow().size)
+        assertEquals(11, server.requestCount) // start + 5 x (state + answers), stops when complete
+    }
 }

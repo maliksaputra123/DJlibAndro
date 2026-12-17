@@ -38,12 +38,25 @@ def load_library_marker(root: str | Path) -> dict:
     return data
 
 
+# Salinan backup (backup-audio) ikut membawa .djlib/library.json. Penanda ini
+# membuat salinan backup tidak pernah dianggap library aktif saat --root kosong.
+BACKUP_MARKER_NAME = "backup-copy.json"
+
+
+def is_backup_copy(root: str | Path) -> bool:
+    return (Path(root) / ".djlib" / BACKUP_MARKER_NAME).is_file()
+
+
+def _is_live_library(root: Path) -> bool:
+    return (root / ".djlib" / "library.json").is_file() and not is_backup_copy(root)
+
+
 def find_library_root(start_path: str | Path) -> Optional[Path]:
     p = Path(start_path).resolve()
     if p.is_file():
         p = p.parent
     for cur in [p, *p.parents]:
-        if (cur / ".djlib" / "library.json").is_file():
+        if _is_live_library(cur):
             return cur
     return None
 
@@ -69,8 +82,12 @@ def scan_drives_for_library() -> list[Path]:
         except OSError:
             pass
         for cand in candidates:
-            if (cand / ".djlib" / "library.json").is_file():
+            if _is_live_library(cand):
                 found.append(cand)
+    # Library asli ada di HDD eksternal; salinan uji (mis. C:\dj-test) ada di drive
+    # sistem. Utamakan drive non-sistem agar --root kosong memilih HDD.
+    sys_drive = os.environ.get("SystemDrive", "C:").rstrip("\\").upper()
+    found.sort(key=lambda r: r.drive.upper() == sys_drive)
     return found
 
 

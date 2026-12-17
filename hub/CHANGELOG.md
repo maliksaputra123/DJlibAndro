@@ -1,5 +1,13 @@
 # CHANGELOG - `dj-hub`
 
+## [0.3.1] - 2026-12-17 (Fase P8 sebagian: audit & cek mingguan)
+### Ditambahkan
+- `libcore_py/audit.py` + CLI `audit [--backup DIR]` (hanya baca): lagu katalog aktif ada & payload-hash sama, semua file audio dalam cakupan terbaca, file hilang/beda ukuran di backup.
+- `scripts/cek-mingguan.ps1`: audit -> `backup-audio` -> ringkasan dasbor, laporan JSON ke `C:\backup\laporan-mingguan\`.
+- `tests/test_p8_audit.py` (2 tes) + tes penanda backup. Suite **29/29 OK**.
+### Diperbaiki
+- Tanpa `--root`, Hub bisa memilih `C:\backup\audio` (salinan backup ikut membawa `.djlib/library.json`) sebagai library. Kini `backup-audio` menulis `.djlib/backup-copy.json` dan auto-deteksi melewati salinan backup serta mengutamakan drive non-sistem (HDD) di atas salinan uji `C:\dj-test`.
+
 ## [0.3.0] - 2026-12-17 (Fase P7: Tautan SoundCloud & Dasbor, AMD-023)
 ### Ditambahkan
 - `libcore_py/sources.py` + CLI `link-sources` (default dry-run): tautkan `source.linked` tanpa `id` ke lagu katalog lewat slug judul URL SoundCloud; hanya bila tepat satu lagu aktif cocok. Ikut berjalan di `watch` (mode nyata bila `--apply`).

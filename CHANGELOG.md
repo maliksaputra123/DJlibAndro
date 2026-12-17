@@ -4,6 +4,14 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
+## [Belum dirilis] - 2026-12-17 (Fase P8 sebagian, debug b31)
+
+### Diperbaiki
+- Lagu yang pernah dikarantina (baris `missing`) tidak lagi ditolak sebagai duplikat saat ditambah lagi dari Download / Add Track; dicatat sebagai lagu baru, sama seperti Hub.
+- Tombol Scan di Local Library kini juga memeriksa folder Download (sebelumnya hanya saat layar dibuka).
+- Pencarian Soulseek berhenti setelah 6 detik sehingga lagu yang jarang tampil kosong; kini menunggu sampai slskd selesai (maks ±21 detik, berhenti lebih awal bila selesai/30 hasil).
+- Uji: `:app:testDebugUnitTest` **435 PASS** + `:libcore:test` 7 PASS; dipasang di Poco (`install -r`, data utuh).
+
 ## [Belum dirilis] - 2026-12-17 (Fase P7: Lagu dari folder Download, debug b31)
 
 ### Ditambahkan

@@ -74,6 +74,8 @@ class LocalLibraryViewModel(
             _uiState.value = _uiState.value.copy(isScanning = true, errorMessage = null, statusMessage = null)
             try {
                 val summary = localRepository.scanLibrary()
+                // Scan is the user's "refresh": also re-check the Download folder.
+                refreshDownloads()
                 val msg = buildString {
                     append("Scanned ${summary.scannedCount} audio files")
                     if (summary.addedCount > 0) append(" (${summary.addedCount} new)")

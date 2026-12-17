@@ -135,6 +135,42 @@ class LocalLibraryRepositoryTest {
     }
 
     @Test
+    fun songRemovedEarlierCanBeAddedAgainFromDownloads() = runBlocking {
+        // P8: a song that was quarantined (row marked missing) must not block a new import.
+        val fileLagu = File(libRoot, "FILE LAGU").apply { mkdirs() }
+        val old = File(fileLagu, "Bicep - Glue.mp3")
+        writeSyntheticMp3(old, 0x55)
+        val downloads = tempFolder.newFolder("Download")
+        val repo = LocalLibraryRepository(
+            localTrackDao = db.localTrackDao(),
+            tagWriter = fakeTagWriter(mutableListOf()),
+            libraryRootProvider = { libRoot },
+            deviceIdProvider = { "poco_x8_pro" },
+            downloadsDirProvider = { downloads },
+            downloadSeenStore = InMemoryDownloadSeenStore()
+        )
+        repo.scanLibrary()
+        val oldUuid = repo.observeAvailableTracks().first().single().trackUuid
+        assertTrue(old.delete()) // moved to _KARANTINA on another device
+        repo.scanLibrary()
+        assertEquals(0, repo.observeAvailableTracks().first().size)
+
+        writeSyntheticMp3(File(downloads, "Bicep - Glue.mp3"), 0x55)
+        val resolver = ApplicationProvider.getApplicationContext<android.content.Context>().contentResolver
+        val res = repo.importDownloads(resolver, repo.findNewDownloads())
+        assertEquals(1, res.added)
+        assertEquals(0, res.alreadyInLibrary)
+        val tracks = repo.observeAvailableTracks().first()
+        assertEquals(1, tracks.size)
+        assertTrue("new track id", tracks[0].trackUuid != oldUuid)
+        assertTrue(File(libRoot, tracks[0].relativePath).isFile)
+
+        // A song that is present is still a duplicate.
+        writeSyntheticMp3(File(downloads, "again.mp3"), 0x55)
+        assertEquals(1, repo.importDownloads(resolver, repo.findNewDownloads()).alreadyInLibrary)
+    }
+
+    @Test
     fun soundCloudLinkUsesSpecLinkStatus() = runBlocking {
         val repo = LocalLibraryRepository(
             localTrackDao = db.localTrackDao(),

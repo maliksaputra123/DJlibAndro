@@ -14,6 +14,7 @@ from .exporters.vdj import (
     export_prepare_stems_m3u,
     scan_stems_status,
 )
+from .audit import audit_library
 from .dashboard import build_dashboard
 from .ingest import adopt_library, process_masuk
 from .marker import find_library_root, load_library_marker, scan_drives_for_library
@@ -81,6 +82,9 @@ def main(argv: list[str] | None = None) -> int:
     p_dash = sub.add_parser("dashboard", help="Tampilkan data dasbor Hub (hanya baca, P7)")
     p_dash.add_argument("--no-sync", action="store_true", help="Lewati cek Syncthing")
 
+    p_audit = sub.add_parser("audit", help="Audit keutuhan library: katalog, file terbaca, backup (hanya baca, P8)")
+    p_audit.add_argument("--backup", default=None, help=r"Folder backup untuk dibandingkan (mis. C:\backup\audio)")
+
     p_link = sub.add_parser("link-sources", help="Tautkan link SoundCloud ke lagu katalog (default: dry-run)")
     p_link.add_argument("--apply", action="store_true", help="Tulis event source.linked nyata")
 
@@ -135,6 +139,10 @@ def main(argv: list[str] | None = None) -> int:
         res = build_dashboard(root, args.device_id, use_syncthing=not args.no_sync)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0
+    if args.cmd == "audit":
+        res = audit_library(root, args.backup, args.device_id)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res["ok"] else 1
     if args.cmd == "link-sources":
         res = link_sources(root, args.device_id, dry_run=not args.apply)
         print(json.dumps(res, indent=2, ensure_ascii=False))

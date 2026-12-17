@@ -257,7 +257,9 @@ class LocalLibraryRepository(
             }
 
             val existing = localTrackDao.getByAudioHash(hash)
-            if (existing != null) {
+            // A row marked missing is a song that was removed/quarantined: adding the same
+            // audio again is a new track (same as the Hub), not a duplicate.
+            if (existing != null && !existing.missing) {
                 tmpFile.delete()
                 return@withContext AddLocalTrackResult.Duplicate(existing.relativePath)
             }
@@ -308,7 +310,12 @@ class LocalLibraryRepository(
                 addedAt = now,
                 updatedAt = now
             )
-            val rowId = localTrackDao.insert(entity)
+            val rowId = if (existing != null) {
+                localTrackDao.update(entity.copy(id = existing.id, addedAt = existing.addedAt))
+                existing.id
+            } else {
+                localTrackDao.insert(entity)
+            }
 
             val eventStore = EventStore(root, deviceIdProvider())
             eventStore.append(

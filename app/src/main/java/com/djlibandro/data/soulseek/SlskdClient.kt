@@ -44,7 +44,8 @@ class SlskdClient(
         hostUrl: String,
         apiKey: String,
         query: String,
-        pollRounds: Int = 4,
+        // slskd keeps collecting answers for ~15 s; rarer songs only show up after 6+ s.
+        pollRounds: Int = 14,
         pollDelayMs: Long = 1500L
     ): Result<List<SoulseekResult>> = withContext(Dispatchers.IO) {
         val cleanHost = hostUrl.trim().trimEnd('/')
@@ -89,8 +90,23 @@ class SlskdClient(
             }
 
             var latest = emptyList<SoulseekResult>()
+            var searchDone = false
             for (round in 0 until pollRounds) {
                 if (pollDelayMs > 0L) delay(pollDelayMs)
+                // Read the state before the answers, so the last fetch after "complete" is full.
+                if (round < pollRounds - 1) {
+                    val stateReq = Request.Builder()
+                        .url("$cleanHost/api/v0/searches/$searchId")
+                        .header("X-API-Key", cleanKey)
+                        .get()
+                        .build()
+                    searchDone = httpClient.newCall(stateReq).execute().use { resp ->
+                        resp.isSuccessful && runCatching {
+                            json.parseToJsonElement(resp.body?.string().orEmpty())
+                                .jsonObject["isComplete"]?.jsonPrimitive?.booleanOrNull
+                        }.getOrNull() == true
+                    }
+                }
                 val pollReq = Request.Builder()
                     .url("$cleanHost/api/v0/searches/$searchId/responses")
                     .header("X-API-Key", cleanKey)
@@ -102,7 +118,7 @@ class SlskdClient(
                         latest = parseSearchResponses(raw)
                     }
                 }
-                if (latest.size >= 30) break
+                if (latest.size >= 30 || searchDone) break
             }
 
             Result.success(latest)

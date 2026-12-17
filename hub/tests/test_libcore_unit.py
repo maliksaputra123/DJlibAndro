@@ -248,6 +248,21 @@ class TestLibcoreUnit(unittest.TestCase):
                 self.assertFalse((dst / d).exists(), d)
             self.assertTrue(old.is_file())
 
+    @unittest.skipUnless(os.name == "nt", "backup-audio memakai robocopy (Windows)")
+    def test_backup_copy_is_never_detected_as_library_root(self):
+        from libcore_py.marker import find_library_root, is_backup_copy
+        with tempfile.TemporaryDirectory() as td_src, tempfile.TemporaryDirectory() as td_dst:
+            src, dst = Path(td_src), Path(td_dst)
+            (src / ".djlib").mkdir()
+            (src / ".djlib" / "library.json").write_text("{}", encoding="utf-8")
+            _make_wav(src / "FILE LAGU" / "A - One.wav", b"\x11\x22" * 100)
+            self.assertTrue(backup_audio(src, dst)["ok"])
+            self.assertTrue((dst / ".djlib" / "library.json").is_file())
+            self.assertTrue(is_backup_copy(dst))
+            self.assertFalse(is_backup_copy(src))
+            self.assertIsNone(find_library_root(dst / "FILE LAGU"))
+            self.assertEqual(find_library_root(src / "FILE LAGU"), src.resolve())
+
     def test_ulid_length(self):
         self.assertEqual(len(new_ulid()), 26)
 

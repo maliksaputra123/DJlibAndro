@@ -1,11 +1,14 @@
 """AMD-008: Perintah hub backup-audio (robocopy /E, dilarang /MIR & /PURGE, + SHA-256)."""
 
+import json
 import os
 import subprocess
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from .audio_hash import compute_file_sha256
+from .marker import BACKUP_MARKER_NAME
 
 # Folder akar yang TIDAK di-backup (spec S2): turunan/ekspor yang bisa dibuat ulang,
 # file setengah jadi di _MASUK, database VirtualDJ, dan metadata Syncthing.
@@ -45,6 +48,15 @@ def backup_audio(src_root: str | Path, dst_dir: str | Path) -> dict[str, Any]:
                 matched += 1
             else:
                 mismatches.append(f"HASH_DIFF:{rel.as_posix()}")
+
+    # Tandai tujuan sebagai salinan backup agar auto-deteksi --root tidak memilihnya.
+    bmark = dst / ".djlib" / BACKUP_MARKER_NAME
+    bmark.parent.mkdir(parents=True, exist_ok=True)
+    bmark.write_text(json.dumps({
+        "backup_of": str(src),
+        "last_backup": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "note": "Salinan backup, bukan library aktif. Jangan dipakai sebagai --root.",
+    }, indent=2), encoding="utf-8")
 
     return {
         "robocopy_exit_code": rc.returncode,
