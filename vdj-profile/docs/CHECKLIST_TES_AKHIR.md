@@ -20,7 +20,7 @@ Dokumen ini adalah **SATU checklist tes manual gabungan** (Fase P10) yang hanya 
    - Bilah atas **tidak** menampilkan `NOT LOGGED IN`.
    - Skin aktif = `RB7 Performance` (tema gelap, kolom Key format **Harmonic** seperti `12B`, `07A`, BPM 2 desimal).
    - `Settings > CONTROLLERS`: `Pioneer DDJ-FLX4` memakai **factory default** (bukan custom mapper) dan `Keyboard` memakai **`Keyboard - RB-Style`**.
-   - `Settings > OPTIONS` -> klik **Show modified**: pastikan `crossfaderCurve=Scratch`, `keyDisplay=Harmonic`, `pitchRange=12.0`, `historyDelay=60`, `equalizerFrequencySpread=Default`, `coloredWaveformsDynamicStems=no`, `useKeyFromTag=no`, `setTagsAuto=no`, `stemsRealtimeSeparation=Prepared`, `autoBPMMatch=smart`.
+   - `Settings > OPTIONS` -> klik **Show modified**: pastikan `crossfaderCurve=Scratch`, `keyDisplay=Harmonic`, `pitchRange=12.0`, `historyDelay=60`, `equalizerFrequencySpread=Default`, `coloredWaveformsDynamicStems=yes`, `useKeyFromTag=no`, `setTagsAuto=no`, `stemsRealtimeSeparation=Prepared`, `autoBPMMatch=smart`.
    - Muat 2 lagu ke Deck 1 dan Deck 2 sebelum mengisi tabel di bawah.
 
 ---

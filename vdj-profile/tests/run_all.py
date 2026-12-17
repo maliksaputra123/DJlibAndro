@@ -485,7 +485,7 @@ def run_suite(run_id: str | None = None) -> dict:
             evidence = checks
         elif ct == "l3_loop_bundle":
             checks = {
-                "loopBackMode": ("smart", smap.get(("controls", "loopBackMode"), ("", None))[0]),
+                "loopBackMode": ("no", smap.get(("controls", "loopBackMode"), ("", None))[0]),
                 "hotcueSavesLoop": ("yes", smap.get(("controls", "hotcueSavesLoop"), ("", None))[0]),
             }
             status = "PASS" if all(e == a for e, a in checks.values()) else "FAIL"
@@ -501,7 +501,7 @@ def run_suite(run_id: str | None = None) -> dict:
             evidence = checks
         elif ct == "l3_eq_bundle":
             checks = {
-                "eqMode": ("Frequency", smap.get(("controls", "eqMode"), ("", None))[0]),
+                "eqMode": ("EZRemix", smap.get(("controls", "eqMode"), ("", None))[0]),
                 "equalizerFrequencySpread": ("Default", smap.get(("audio", "equalizerFrequencySpread"), ("", None))[0]),
             }
             status = "PASS" if all(e == a for e, a in checks.values()) else "FAIL"
@@ -528,7 +528,7 @@ def run_suite(run_id: str | None = None) -> dict:
                 "historyDelay": ("60", smap.get(("browser", "historyDelay"), ("", None))[0]),
                 "rhythmZoom": ("0.218750", smap.get(("skins", "rhythmZoom"), ("", None))[0]),
                 "loadSecurity": ("silent", smap.get(("options", "loadSecurity"), ("", None))[0]),
-                "stemsRealtimeSeparation": ("Prepared", smap.get(("performance", "stemsRealtimeSeparation"), ("", None))[0]),
+                "stemsRealtimeSeparation": ("Always", smap.get(("performance", "stemsRealtimeSeparation"), ("", None))[0]),
             }
             status = "PASS" if all(e == a for e, a in checks.values()) else "FAIL"
             evidence = checks

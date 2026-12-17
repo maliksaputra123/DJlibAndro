@@ -572,7 +572,7 @@
         "data1_hex": "0x10..0x11",
         "source": "mixxx_secondary_only"
       },
-      "expected_rb7": "loopBackMode=smart, hotcueSavesLoop=yes.",
+      "expected_rb7": "loopBackMode=no (pilihan Malik 2026-12-17), hotcueSavesLoop=yes.",
       "oracle": "settings_readback",
       "check_type": "l3_loop_bundle",
       "deviation": null
@@ -620,7 +620,7 @@
         "data1_hex": "0x07/0x0B/0x0F",
         "source": "mixxx_secondary_only"
       },
-      "expected_rb7": "eqMode=Frequency, equalizerFrequencySpread=Default (standard EQ, not Isolator).",
+      "expected_rb7": "eqMode=EZRemix (pilihan Malik 2026-12-17), equalizerFrequencySpread=Default.",
       "oracle": "settings_readback",
       "check_type": "l3_eq_bundle",
       "deviation": null
@@ -721,7 +721,7 @@
       "control": "Browser & Display Parity (Key, BPM Digits, History, Columns)",
       "mode": "system",
       "midi_stimulus": null,
-      "expected_rb7": "keyDisplay=Harmonic, browserBPMDigits=2, historyDelay=60, rhythmZoom=0.218750, loadSecurity=silent, stemsRealtimeSeparation=Prepared.",
+      "expected_rb7": "keyDisplay=Harmonic, browserBPMDigits=2, historyDelay=60, rhythmZoom=0.218750, loadSecurity=silent, stemsRealtimeSeparation=Always (pilihan Malik 2026-12-17).",
       "oracle": "settings_readback",
       "check_type": "l3_browser_display_bundle",
       "deviation": null

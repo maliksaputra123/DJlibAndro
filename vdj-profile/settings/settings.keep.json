@@ -128,13 +128,13 @@
                      {
                          "group":  "controls",
                          "name":  "loopBackMode",
-                         "value":  "smart",
-                         "modified":  null
+                         "value":  "no",
+                         "modified":  "yes"
                      },
                      {
                          "group":  "controls",
                          "name":  "eqMode",
-                         "value":  "Frequency",
+                         "value":  "EZRemix",
                          "modified":  "yes"
                      },
                      {
@@ -242,7 +242,7 @@
                      {
                          "group":  "skins",
                          "name":  "coloredWaveformsDynamicStems",
-                         "value":  "no",
+                         "value":  "yes",
                          "modified":  "yes"
                      },
                      {
@@ -344,7 +344,7 @@
                      {
                          "group":  "performance",
                          "name":  "stemsRealtimeSeparation",
-                         "value":  "Prepared",
+                         "value":  "Always",
                          "modified":  "yes"
                      },
                      {

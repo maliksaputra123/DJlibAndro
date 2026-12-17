@@ -32,5 +32,5 @@
 ## 3. Pembaruan 2026-12-17 (Fase P6 DJ Environment)
 
 - Gerbang V1 stem LULUS di PC utama (AMD-022): VDJ memindahkan `.vdjstems` sendiri saat lagu dipindah folder, tanpa hitung ulang.
-- Regresi `tests/run_all.py` (`run_20261217_223348`): 26 PASS, 4 FAIL, 18 UNVERIFIABLE, 2 DEVIATION_OK. 4 FAIL = drift `settings.xml` live vs `settings.keep.json` (`loopBackMode`, `eqMode`, `coloredWaveformsDynamicStems`, `stemsRealtimeSeparation`) yang sudah ada sebelum sesi ini (diubah Malik di VDJ). Profil tidak diubah; menunggu keputusan Malik.
+- Regresi `tests/run_all.py` (`run_20261217_223348`): 26 PASS, 4 FAIL, 18 UNVERIFIABLE, 2 DEVIATION_OK. 4 FAIL = drift `settings.xml` live vs `settings.keep.json` (`loopBackMode`, `eqMode`, `coloredWaveformsDynamicStems`, `stemsRealtimeSeparation`) yang sudah ada sebelum sesi ini (diubah Malik di VDJ). Keputusan Malik (2026-12-17): keempat nilai itu memang pilihannya, jadi `settings.keep.json` dan ekspektasi `run_all.py`/`cases.json` diperbarui ke `loopBackMode=no`, `eqMode=EZRemix`, `coloredWaveformsDynamicStems=yes`, `stemsRealtimeSeparation=Always`.
 - Tes fisik DDJ-FLX4 (`CHECKLIST_TES_AKHIR.md`) masih menunggu Malik.
