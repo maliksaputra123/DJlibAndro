@@ -69,6 +69,12 @@ class DjViewModelFactory(
                     player = container.audioPreviewPlayer
                 ) as T
             }
+            modelClass.isAssignableFrom(com.djlibandro.ui.soulseek.SoulseekViewModel::class.java) -> {
+                com.djlibandro.ui.soulseek.SoulseekViewModel(
+                    slskdClient = container.slskdClient,
+                    configStore = container.soulseekConfigStore
+                ) as T
+            }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
     }

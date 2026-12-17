@@ -26,3 +26,6 @@ data object DiagnosticsNavKey : AppNavKey
 @Serializable
 data object LocalLibraryNavKey : AppNavKey
 
+@Serializable
+data class SoulseekNavKey(val initialQuery: String = "") : AppNavKey
+

@@ -11,6 +11,7 @@ from .backup import backup_audio
 from .ingest import adopt_library, process_masuk
 from .marker import find_library_root, load_library_marker, scan_drives_for_library
 from .reconciler import reconcile_to_db
+from .soulseek_worker import process_download_requests
 
 
 def _resolve_root(arg_root: str | None) -> Path:
@@ -48,10 +49,15 @@ def main(argv: list[str] | None = None) -> int:
     p_bak = sub.add_parser("backup-audio", help="Backup tambah-saja (robocopy /E) + verifikasi SHA-256")
     p_bak.add_argument("--dest", default=r"C:\backup\audio", help="Folder tujuan backup (default: C:\\backup\\audio)")
 
-    p_watch = sub.add_parser("watch", help="Pantau _MASUK berkala (default: dry-run)")
-    p_watch.add_argument("--apply", action="store_true", help="Aktifkan mode nyata untuk file baru di _MASUK")
+    p_watch = sub.add_parser("watch", help="Pantau _MASUK dan download.requested berkala (default: dry-run)")
+    p_watch.add_argument("--apply", action="store_true", help="Aktifkan mode nyata untuk file baru di _MASUK dan download.requested")
     p_watch.add_argument("--interval", type=int, default=5, help="Jeda cek dalam detik")
     p_watch.add_argument("--cycles", type=int, default=1, help="Jumlah siklus (0 = terus menerus)")
+    p_watch.add_argument("--slskd-url", default="http://127.0.0.1:5030", help="URL API slskd lokal")
+
+    p_req = sub.add_parser("process-requests", help="Proses event download.requested ke slskd lokal (default: dry-run)")
+    p_req.add_argument("--apply", action="store_true", help="Kirim permintaan nyata ke slskd (tanpa flag = dry-run)")
+    p_req.add_argument("--slskd-url", default="http://127.0.0.1:5030", help="URL API slskd lokal")
 
     args = parser.parse_args(argv)
 
@@ -80,11 +86,26 @@ def main(argv: list[str] | None = None) -> int:
         res = backup_audio(root, args.dest)
         print(json.dumps(res, indent=2))
         return 0 if res["ok"] else 1
+    if args.cmd == "process-requests":
+        res = process_download_requests(root, args.device_id, slskd_url=args.slskd_url, dry_run=not args.apply)
+        print(json.dumps(res, indent=2))
+        return 0
     if args.cmd == "watch":
         i = 0
         while args.cycles == 0 or i < args.cycles:
             res = process_masuk(root, args.device_id, dry_run=not args.apply)
-            print(json.dumps({"cycle": i + 1, **res}, ensure_ascii=False))
+            ingested_paths = [
+                a.get("dst") for a in res.get("actions", [])
+                if a.get("action") == "place" and a.get("dst")
+            ]
+            req_res = process_download_requests(
+                root,
+                args.device_id,
+                slskd_url=args.slskd_url,
+                dry_run=not args.apply,
+                ingested_paths=ingested_paths,
+            )
+            print(json.dumps({"cycle": i + 1, **res, "soulseek_requests": req_res}, ensure_ascii=False))
             i += 1
             if args.cycles == 0 or i < args.cycles:
                 time.sleep(args.interval)

@@ -7,6 +7,9 @@ import com.djlibandro.data.links.LinkExtractor
 import com.djlibandro.data.links.LinkValidator
 import com.djlibandro.data.local.LocalLibraryRepository
 import com.djlibandro.data.repo.DjRepository
+import com.djlibandro.data.soulseek.EncryptedSoulseekTokenStore
+import com.djlibandro.data.soulseek.SlskdClient
+import com.djlibandro.data.soulseek.SoulseekConfigStore
 import com.djlibandro.data.soundcloud.SoundCloudClient
 import com.djlibandro.data.soundcloud.SoundCloudScanner
 import com.djlibandro.data.soundcloud.StreamResolver
@@ -20,6 +23,8 @@ interface AppContainer {
     val database: AppDatabase
     val repository: DjRepository
     val localLibraryRepository: LocalLibraryRepository
+    val slskdClient: SlskdClient
+    val soulseekConfigStore: SoulseekConfigStore
     val soundCloudClient: SoundCloudClient
     val linkExtractor: LinkExtractor
     val linkValidator: LinkValidator
@@ -42,6 +47,14 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val localLibraryRepository: LocalLibraryRepository by lazy {
         LocalLibraryRepository(localTrackDao = database.localTrackDao())
+    }
+
+    override val slskdClient: SlskdClient by lazy {
+        SlskdClient()
+    }
+
+    override val soulseekConfigStore: SoulseekConfigStore by lazy {
+        EncryptedSoulseekTokenStore(appContext)
     }
 
     override val soundCloudClient: SoundCloudClient by lazy {

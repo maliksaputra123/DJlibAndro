@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.LocalOffer
@@ -98,6 +99,7 @@ import com.djlibandro.ui.theme.TextTertiary
 fun LocalLibraryScreen(
     viewModel: LocalLibraryViewModel,
     onNavigateBack: () -> Unit,
+    onNavigateToSoulseek: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -209,6 +211,17 @@ fun LocalLibraryScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                         }
+                    }
+                    IconButton(
+                        onClick = onNavigateToSoulseek,
+                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.CloudDownload,
+                            contentDescription = stringResource(R.string.soulseek_title),
+                            tint = MusicRed,
+                            modifier = Modifier.size(24.dp)
+                        )
                     }
                     IconButton(
                         onClick = { showAddSheet = true },

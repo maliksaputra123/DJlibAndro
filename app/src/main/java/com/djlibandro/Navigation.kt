@@ -419,6 +419,20 @@ fun MainNavigation(
                     viewModel = localViewModel,
                     onNavigateBack = {
                         popBackStackSafely(backStack)
+                    },
+                    onNavigateToSoulseek = {
+                        backStack.add(SoulseekNavKey())
+                    }
+                )
+            }
+
+            entry<SoulseekNavKey> { key ->
+                val soulseekViewModel: com.djlibandro.ui.soulseek.SoulseekViewModel = viewModel(factory = factory)
+                com.djlibandro.ui.soulseek.SoulseekScreen(
+                    viewModel = soulseekViewModel,
+                    initialQuery = key.initialQuery,
+                    onNavigateBack = {
+                        popBackStackSafely(backStack)
                     }
                 )
             }

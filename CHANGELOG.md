@@ -4,6 +4,15 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
+## [1.8.0] (versionCode 31) - 2026-12-17 (Fase P5: Layar Soulseek & `download.requested`)
+
+### Ditambahkan
+- **Layar Soulseek (`SoulseekScreen`, `SoulseekViewModel`, `SlskdClient`):** Cari lagu langsung ke host `slskd` LAN/Tailscale, urutkan peer free-slot/bitrate tertinggi, dan kirim permintaan unduh sebagai event `download.requested` ke `/sdcard/Music/DJLIB/_HUB/events/poco_x8_pro.jsonl`.
+- **Penyimpanan Token Terenkripsi (`EncryptedSoulseekTokenStore`):** Menyimpan URL host dan API key `slskd` dengan AndroidKeyStore AES-GCM di storage privat app; menolak host internet publik (hanya loopback, RFC1918 LAN, atau Tailscale `100.64.0.0/10`).
+- **Hub Soulseek Worker (`hub/libcore_py/soulseek_worker.py` + `cli.py`):** Perintah `process-requests` dan integrasi otomatis di loop `watch` untuk memproses `download.requested` -> `slskd` -> `_MASUK\soulseek` -> `FILE LAGU\_BARU` (S4 naming).
+
+---
+
 ## [1.7.0] (versionCode 30) - 2026-12-17 (Fase P3: `:libcore`, Local Library & Add Track)
 
 ### Ditambahkan
