@@ -21,3 +21,15 @@ Ringkasan 3 baris:
 | Tahap 2 (`Send & Receive` 2 arah, `verify_p4_2way.py`) | HP -> PC `p4_2way_probe_from_phone.txt` **14 dtk**; PC -> HP `p4_2way_probe_from_pc.txt` **12 dtk** | **LULUS** |
 | Bukti Staggered File Versioning | Timpa v2 di PC mengarsipkan v1 (`P4-2WAY-FROM-PC-v1`) ke `/sdcard/Music/DJLIB/.stversions/_HUB/log/p4_2way_probe_from_pc~20261217-161018.txt` | **LULUS** |
 | Gerbang Y0 (semalam) & Y1 (laptop kedua) | `AMD-016` & `AMD-015`: status **`belum diuji`** (bukan lulus) | **TERCATAT** |
+
+---
+
+## 2. Perapian P4 (Lokasi Tetap, Autostart Tanpa Jendela, Tombol Stop)
+
+| Item | Lokasi / Bukti | Status |
+|---|---|---|
+| Lokasi tetap Syncthing PC | `C:\Users\BAJAK-LAUT\AppData\Local\djhub\syncthing\bin\syncthing.exe` + `config\` (salinan portabel juga di `E:\MAIN\LIBRARY DJ\_TOOLS\syncthing\syncthing.exe`) | **LULUS** |
+| Device ID tetap (tanpa pairing ulang HP) | `MW4X2FH-I4XYQC3-MGQQU67-UYASUWV-HTXZDO7-Q7DQXI5-JLJJROF-CSO5EA5` -> `POCO_RECONNECTED: 192.168.0.107:22000` | **LULUS** |
+| Autostart Windows login tanpa jendela | `C:\Users\BAJAK-LAUT\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\DJHub-Syncthing.lnk` -> `wscript.exe //B start-syncthing-hidden.vbs` (`MainWindowHandle = 0`) | **LULUS** |
+| Uji pemicu otomatis + sinkron `_HUB/log` | Dimatikan (`0` proses) -> picu `DJHub-Syncthing.lnk` -> `_HUB/log/p4_autostart_probe.txt` sampai ke Poco dalam **10 dtk** (`sha256=096bffa9ff015902`) | **LULUS** |
+| Tombol cabut HDD aman | Desktop: `Stop Syncthing.lnk` (shutdown rapi via API `/rest/system/shutdown` + popup konfirmasi aman Eject `E:`) & `Start Syncthing.lnk` | **LULUS** |
