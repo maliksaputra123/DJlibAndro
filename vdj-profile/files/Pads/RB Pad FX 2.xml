@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<page name="RB Pad FX 2">
+	<!-- Bank 2 Pad FX bergaya DDJ-FLX4 (FLX4M hlm. 58 & 124): Pad 1-8 = Slip Loop 1/4, 1/2, 1/1, R.Echo 3/4, Trans (Cut) 1/8, 1/4, 1/2, R.Echo 1/2 (momentary while_pressed) -->
+	<!-- Seluruh nama efek & parameter diverifikasi terhadap VDJ 2026 FX Database (vdj_2026_fx_db.html) & VDJScript Verbs (vdj_verbs.html) -->
+	<pad1 name="Slip Loop 1/4" color="loop_roll 0.25 ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">loop_roll 0.25 while_pressed</pad1>
+	<pad2 name="Slip Loop 1/2" color="loop_roll 0.5 ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">loop_roll 0.5 while_pressed</pad2>
+	<pad3 name="Slip Loop 1/1" color="loop_roll 1 ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">loop_roll 1 while_pressed</pad3>
+	<pad4 name="R: Echo 3/4" color="padfx &apos;echo out&apos; 75% 0.75bt 50% 0% ? color &apos;blue&apos; : color &apos;off&apos;" autodim="false">padfx_single &apos;echo out&apos; 75% 0.75bt 50% 0% while_pressed</pad4>
+	<pad5 name="Trans 1/8" color="padfx &apos;cut&apos; 100% 0.125bt 50% ? color &apos;magenta&apos; : color &apos;off&apos;" autodim="false">padfx &apos;cut&apos; 100% 0.125bt 50% while_pressed</pad5>
+	<pad6 name="Trans 1/4" color="padfx &apos;cut&apos; 100% 0.25bt 50% ? color &apos;magenta&apos; : color &apos;off&apos;" autodim="false">padfx &apos;cut&apos; 100% 0.25bt 50% while_pressed</pad6>
+	<pad7 name="Trans 1/2" color="padfx &apos;cut&apos; 100% 0.5bt 50% ? color &apos;magenta&apos; : color &apos;off&apos;" autodim="false">padfx &apos;cut&apos; 100% 0.5bt 50% while_pressed</pad7>
+	<pad8 name="R: Echo 1/2" color="padfx &apos;echo out&apos; 75% 0.5bt 50% 0% ? color &apos;blue&apos; : color &apos;off&apos;" autodim="false">padfx_single &apos;echo out&apos; 75% 0.5bt 50% 0% while_pressed</pad8>
+	<!-- SHIFT+Pad 1-8 (Slot Y-AF di FLX4M hlm. 58): Efek kreatif RB7 (Helix, Mobius Saw/Tri, Enigma Jet, Choppa, Distortion, Release VinylBrake/Backspin) -->
+	<shift_pad1 name="Helix 1/2" color="padfx &apos;helix&apos; 80% 0.5bt ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">padfx &apos;helix&apos; 80% 0.5bt while_pressed</shift_pad1>
+	<shift_pad2 name="Mobius Saw" color="padfx &apos;mobius saw&apos; 70% 1bt 30% ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">padfx &apos;mobius saw&apos; 70% 1bt 30% while_pressed</shift_pad2>
+	<shift_pad3 name="Mobius Tri" color="padfx &apos;mobius tri&apos; 70% 1bt 30% ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">padfx &apos;mobius tri&apos; 70% 1bt 30% while_pressed</shift_pad3>
+	<shift_pad4 name="Enigma Jet" color="padfx &apos;enigma jet&apos; 75% 4bt ? color &apos;cyan&apos; : color &apos;off&apos;" autodim="false">padfx &apos;enigma jet&apos; 75% 4bt while_pressed</shift_pad4>
+	<shift_pad5 name="Choppa" color="padfx &apos;choppa&apos; 100% ? color &apos;magenta&apos; : color &apos;off&apos;" autodim="false">padfx &apos;choppa&apos; 100% while_pressed</shift_pad5>
+	<shift_pad6 name="Distortion" color="padfx &apos;distortion&apos; 60% ? color &apos;magenta&apos; : color &apos;off&apos;" autodim="false">padfx &apos;distortion&apos; 60% while_pressed</shift_pad6>
+	<shift_pad7 name="R: V.Brake 2bt" color="padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; ? color &apos;blue&apos; : color &apos;off&apos;" autodim="false">padfx_single &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; while_pressed</shift_pad7>
+	<shift_pad8 name="R: Backspin 2bt" color="padfx &apos;backspin&apos; 80% 2bt ? color &apos;blue&apos; : color &apos;off&apos;" autodim="false">padfx_single &apos;backspin&apos; 80% 2bt while_pressed</shift_pad8>
+</page>

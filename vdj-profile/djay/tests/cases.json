@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "source": "docs/FLX4_RB_CONTROLS.md & docs/djay/FLX4_PARITY_DJAY.md",
+  "cases": [
+    {"id": "L0-01", "level": "L0", "control": "LOAD Deck 1 & 2", "mode": "normal", "rb_expected": "Load track to Deck 1 and Deck 2", "method": "osc_live"},
+    {"id": "L0-02", "level": "L0", "control": "PLAY/PAUSE Deck 1", "mode": "normal", "rb_expected": "Play advances playback/time; Pause stops it", "method": "osc_live"},
+    {"id": "L0-03", "level": "L0", "control": "CUE / Jump Start Deck 1", "mode": "normal", "rb_expected": "Jump to start/cue resets playback/time", "method": "osc_live"},
+    {"id": "L0-04", "level": "L0", "control": "CROSSFADER", "mode": "normal", "rb_expected": "Moves between 0.0 (left), 0.5 (mid), 1.0 (right)", "method": "osc_live"},
+    {"id": "L0-05", "level": "L0", "control": "AUTO LOOP 4-Beat", "mode": "normal", "rb_expected": "Activates loop (loop/active=1, loop/beats>0) and exits", "method": "osc_live"},
+    {"id": "L0-06", "level": "L0", "control": "FX 1 ON/OFF", "mode": "normal", "rb_expected": "Toggles fx/1/active on Deck 1", "method": "osc_live"},
+    {"id": "L0-07", "level": "L0", "control": "JOG / EQ / LINE FADER / FILTER mapping", "mode": "normal", "rb_expected": "Static MIDI entries exist for jog, high/mid/low EQ, lineVolume, filter", "method": "static_mapping"},
+
+    {"id": "L1-01", "level": "L1", "control": "PAD MODE: HOT CUE", "mode": "normal", "rb_expected": "turntable1.padModeHotCue (0x1B)", "method": "static_mapping", "expect_keypath": "turntable1.padModeHotCue", "expect_ch": 0, "expect_d1": 27},
+    {"id": "L1-02", "level": "L1", "control": "PAD MODE: KEYBOARD (SHIFT+HOT CUE)", "mode": "shift", "rb_expected": "turntable1.padModePitchPlay (0x69)", "method": "static_mapping", "expect_keypath": "turntable1.padModePitchPlay", "expect_ch": 0, "expect_d1": 105},
+    {"id": "L1-03", "level": "L1", "control": "PAD MODE: PAD FX 1", "mode": "normal", "rb_expected": "turntable1.padModeInstantFX (0x1E)", "method": "static_mapping", "expect_keypath": "turntable1.padModeInstantFX", "expect_ch": 0, "expect_d1": 30},
+    {"id": "L1-04", "level": "L1", "control": "PAD MODE: PAD FX 2 (SHIFT+PAD FX 1)", "mode": "shift", "rb_expected": "turntable1.padModeBounceLoop (0x6B)", "method": "static_mapping", "expect_keypath": "turntable1.padModeBounceLoop", "expect_ch": 0, "expect_d1": 107},
+    {"id": "L1-05", "level": "L1", "control": "PAD MODE: BEAT JUMP (D1 -> Stems)", "mode": "normal", "rb_expected": "D1: GlobalPadModeToReplaceWithNeuralMix==10 -> padModeUnmixer (0x20)", "method": "d1_check"},
+    {"id": "L1-06", "level": "L1", "control": "PAD MODE: BEAT LOOP (SHIFT+BEAT JUMP)", "mode": "shift", "rb_expected": "turntable1.padModeAutoLoop (0x6D)", "method": "static_mapping", "expect_keypath": "turntable1.padModeAutoLoop", "expect_ch": 0, "expect_d1": 109},
+    {"id": "L1-07", "level": "L1", "control": "PAD MODE: SAMPLER", "mode": "normal", "rb_expected": "turntable1.padModeSampler (0x22)", "method": "static_mapping", "expect_keypath": "turntable1.padModeSampler", "expect_ch": 0, "expect_d1": 34},
+    {"id": "L1-08", "level": "L1", "control": "PAD MODE: KEY SHIFT (SHIFT+SAMPLER)", "mode": "shift", "rb_expected": "turntable1.padModePitchShift (0x6F)", "method": "static_mapping", "expect_keypath": "turntable1.padModePitchShift", "expect_ch": 0, "expect_d1": 111},
+
+    {"id": "L2-01", "level": "L2", "control": "HOT CUE Pads 1-8 (Normal & Shift)", "mode": "both", "rb_expected": "cueOrJumpIfAlreadySet1..8 & clearCuePoint1..8", "method": "static_pad_block", "normal_prefix": "turntable1.cueOrJumpIfAlreadySet", "shift_prefix": "turntable1.clearCuePoint", "base_d1": 0},
+    {"id": "L2-02", "level": "L2", "control": "KEYBOARD / Pitch Play Pads 1-8", "mode": "both", "rb_expected": "pitchPlayAction1..8 & pitchPlayCuePoint1..8", "method": "static_pad_block", "normal_prefix": "turntable1.pitchPlayAction", "shift_prefix": "turntable1.pitchPlayCuePoint", "base_d1": 64},
+    {"id": "L2-03", "level": "L2", "control": "PAD FX 1 Pads 1-8", "mode": "normal", "rb_expected": "instantFx1..8", "method": "static_pad_block", "normal_prefix": "turntable1.instantFx", "shift_prefix": null, "base_d1": 16},
+    {"id": "L2-04", "level": "L2", "control": "PAD FX 2 / Bounce Loop Pads 1-8", "mode": "normal", "rb_expected": "bounceLoop*BeatInterval (8 pads)", "method": "static_pad_block", "normal_prefix": "turntable1.bounceLoop", "shift_prefix": null, "base_d1": 80},
+    {"id": "L2-05", "level": "L2", "control": "BEAT JUMP / Neural Mix Stems D1 Pads 1-8 (stem_ultimate.csv)", "mode": "both", "rb_expected": "D1 stem_ultimate: Pad 1/5 instantFx4/8, Pad 2-4 Mute Vocal/Inst/Drums, Pad 6-8 padFxRouting Vocal/Inst/Drums (+Shift Bass)", "method": "d1_pads_check"},
+    {"id": "L2-06", "level": "L2", "control": "BEAT LOOP Pads 1-8 (Normal & Shift)", "mode": "both", "rb_expected": "autoLoop025..32BeatInterval & Scheduled", "method": "static_pad_block", "normal_prefix": "turntable1.autoLoop", "shift_prefix": "turntable1.autoLoop", "base_d1": 96},
+    {"id": "L2-07", "level": "L2", "control": "SAMPLER Pads 1-8 (Normal & Shift)", "mode": "both", "rb_expected": "sampler.turntable1.player1..8.playing*", "method": "static_pad_block", "normal_prefix": "sampler.turntable1.player", "shift_prefix": "sampler.turntable1.player", "base_d1": 48},
+    {"id": "L2-08", "level": "L2", "control": "KEY SHIFT Pads 1-8", "mode": "normal", "rb_expected": "turntable1 customAction pads 0x70..0x77", "method": "static_pad_block", "normal_prefix": "turntable1", "shift_prefix": null, "base_d1": 112},
+
+    {"id": "L3-01", "level": "L3", "control": "BEAT SYNC (Deck 1 & Deck 2 BPM match)", "mode": "normal", "rb_expected": "Sync aligns playback/bpm of Deck 1 and Deck 2", "method": "osc_live"},
+    {"id": "L3-02", "level": "L3", "control": "SKIP / BEAT JUMP keyboard trigger", "mode": "normal", "rb_expected": "Skip forward advances playback/time", "method": "osc_live"},
+    {"id": "L3-03", "level": "L3", "control": "TEMPO SLIDER direction & range", "mode": "normal", "rb_expected": "turntable1.speed mapped, Tempo range = 10% (0.1), Slider direction = Increase Down", "method": "tempo_slider_check", "expect_keypath": "turntable1.speed", "expect_ch": 0, "expect_d1": 0, "expect_range": 0.1},
+    {"id": "L3-04", "level": "L3", "control": "SHIFT + BEAT SYNC (Tempo Range Cycle)", "mode": "shift", "rb_expected": "application.tempoSliderRangeNext (0x60)", "method": "static_mapping", "expect_keypath": "application.tempoSliderRangeNext", "expect_ch": 0, "expect_d1": 96},
+    {"id": "L3-05", "level": "L3", "control": "SHIFT + CUE (Track Start)", "mode": "shift", "rb_expected": "turntable1.gotoZero (0x48)", "method": "static_mapping", "expect_keypath": "turntable1.gotoZero", "expect_ch": 0, "expect_d1": 72},
+    {"id": "L3-06", "level": "L3", "control": "LOOP IN / OUT / HALF / DOUBLE", "mode": "both", "rb_expected": "loopIn, loopOutOrDouble, autoLoopDurationHalf/Double", "method": "static_multi", "expect_keypaths": ["turntable1.loopIn", "turntable1.loopOutOrDouble", "turntable1.autoLoopDurationHalf", "turntable1.autoLoopDurationDouble"]},
+    {"id": "L3-07", "level": "L3", "control": "SMART CFX & SMART FADER", "mode": "both", "rb_expected": "mixer.toggleFilterEnabled/filterFXSelectNext & crossfadeFXToggle/Next", "method": "static_multi", "expect_keypaths": ["mixer.toggleFilterEnabled", "mixer.filterFXSelectNext", "mixer.crossfadeFXToggle", "mixer.crossfadeFXNext"]},
+    {"id": "L3-08", "level": "L3", "control": "BEAT FX controls (Select/Beat/WetDry/Tap)", "mode": "both", "rb_expected": "ddjFlx4BeatFXSelectNext/Prev, fx1WetDryValue, fx1ParameterValueMinus/Plus, fxBpmTap", "method": "static_multi", "expect_keypaths": ["customProcessor.ddjFlx4BeatFXSelectNext", "customProcessor.ddjFlx4BeatFXSelectPrev", "turntable1.fx1WetDryValue", "turntable1.fx1ParameterValueMinus", "turntable1.fx1ParameterValuePlus", "turntable1.fxBpmTap"]},
+    {"id": "L3-09", "level": "L3", "control": "BROWSE Rotary & LOAD 1/2", "mode": "both", "rb_expected": "libraryRotary, load1, load2, toggleLibraryVisible", "method": "static_multi", "expect_keypaths": ["musicLibrary.libraryRotary", "musicLibrary.load1", "musicLibrary.load2", "musicLibrary.toggleLibraryVisible"]},
+    {"id": "L3-10", "level": "L3", "control": "KEY LOCK (Preserve Pitch)", "mode": "normal", "rb_expected": "DJPreservesPitch=1 in djay preferences", "method": "plist_check", "plist_key": "DJPreservesPitch", "expect_val": 1},
+
+    {"id": "L3-11", "level": "L3", "control": "JOG WHEEL physical touch/scratch/bend/search feel", "mode": "both", "rb_expected": "Capacitive platter scratch, side bend, Shift fast search", "method": "hardware_only"},
+    {"id": "L3-12", "level": "L3", "control": "LED feedback (Pads, Play/Cue, Sync, VU Meter)", "mode": "normal", "rb_expected": "Hardware LEDs reflect djay state", "method": "hardware_only"},
+    {"id": "L3-13", "level": "L3", "control": "FLX4 Hardware Audio Output (Master RCA, Headphone Cue/Mix, Mic)", "mode": "normal", "rb_expected": "Clean low-latency audio via FLX4 audio interface", "method": "hardware_only"},
+    {"id": "L3-14", "level": "L3", "control": "PHYSICAL Fader Start (Shift+Crossfader/Line Fader) & Tempo Slider sweep", "mode": "both", "rb_expected": "Hardware fader movement triggers expected BPM/fader start", "method": "hardware_only"}
+  ]
+}

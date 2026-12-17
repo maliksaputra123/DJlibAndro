@@ -1,0 +1,357 @@
+{
+    "profileName":  "VDJ-Rekordbox7-FLX4",
+    "vdjTargetVersion":  "2026 b9644",
+    "generatedAt":  "2026-12-12T20:05:28+07:00",
+    "flx4PadIndices":  {
+                           "stemsS_page":  3,
+                           "stemsR_page":  7,
+                           "hotcues_page":  1,
+                           "sampler_page":  4,
+                           "padFx1_page":  2,
+                           "padFx2_page":  6,
+                           "keyboard_page":  5,
+                           "keyShift_page":  8
+                       },
+    "flx4PadAssignments":  {
+                               "stemsS_page":  "Stems S",
+                               "stemsR_page":  "Stems R",
+                               "hotcues_page":  "hotcues",
+                               "sampler_page":  "Sampler",
+                               "padFx1_page":  "RB Pad FX 1",
+                               "padFx2_page":  "RB Pad FX 2",
+                               "keyboard_page":  "keycue",
+                               "keyShift_page":  "RB Key Shift"
+                           },
+    "controllersCustomization":  [
+                                     {
+                                         "name":  "KEYBOARD",
+                                         "mapper":  "Keyboard - RB-Style"
+                                     }
+                                 ],
+    "settings":  [
+                     {
+                         "group":  "automation",
+                         "name":  "autoGain",
+                         "value":  "auto",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "automation",
+                         "name":  "autoCue",
+                         "value":  "skip silence",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "automation",
+                         "name":  "autoBPMMatch",
+                         "value":  "smart",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "automation",
+                         "name":  "autoHeadphones",
+                         "value":  "no",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "automation",
+                         "name":  "pflOnSelect",
+                         "value":  "no",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "automation",
+                         "name":  "quantizeLoop",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "automation",
+                         "name":  "quantizeSetCue",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "automation",
+                         "name":  "quantizeScratch",
+                         "value":  "no",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "automation",
+                         "name":  "globalQuantize",
+                         "value":  "1 beat",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "automation",
+                         "name":  "smartLoop",
+                         "value":  "yes",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "automation",
+                         "name":  "smartCue",
+                         "value":  "no",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "playMode",
+                         "value":  "play-pause",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "cueMode",
+                         "value":  "cue",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "hotcueMode",
+                         "value":  "play",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "updateHotCueOnCueCombo",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "hotcueSavesLoop",
+                         "value":  "yes",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "loopBackMode",
+                         "value":  "smart",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "eqMode",
+                         "value":  "Frequency",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "pitchRange",
+                         "value":  "12.0",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "vinylMode",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "masterTempo",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "faderStart",
+                         "value":  "no",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "faderStartStop",
+                         "value":  "no",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "crossfaderCurve",
+                         "value":  "Scratch",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "pluginBanks",
+                         "value":  "Echo,Flanger,Reverb|Delay,Choppa,Spiral",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "fxLists",
+                         "value":  "RB7 Beat FX=Echo,Delay,EchoOut,PingPong,Spiral,Reverb,Choppa,LfoFilter,Flanger,Phaser,Pitch,SlipRoll,Vinylbrake,Helix,Backspin,EnigmaJet,LowCutEcho|Default={default}|Full={all}|Legacy={legacy}|Video={allvideo}",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "controls",
+                         "name":  "fxListsCurrent",
+                         "value":  "RB7 Beat FX",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "audio",
+                         "name":  "fxProcessing",
+                         "value":  "Post-fader",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "audio",
+                         "name":  "equalizerFrequencySpread",
+                         "value":  "Default",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "audio",
+                         "name":  "faderCurve",
+                         "value":  "0.50",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "controllers",
+                         "name":  "PIFLX4-FaderStartStop",
+                         "value":  "no",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "skin",
+                         "value":  "RB7 Performance:skin",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "showGridLines",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "waveUseFrequency",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "coloredWaveforms",
+                         "value":  "neutral",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "coloredWaveformsDynamicStems",
+                         "value":  "no",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "skinWaveformType",
+                         "value":  "colors",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "keyDisplay",
+                         "value":  "Harmonic",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "rhythmZoom",
+                         "value":  "0.218750",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "beatCounterRange",
+                         "value":  "16",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "skins",
+                         "name":  "skinPanels",
+                         "value":  "!@hotcues_2row_deck1, @fxknobs_deck1, !@hotcues_deck1, @customs_custom_deck1, !@savedloops_savedloops_top_deck1, !!@timecode_tc_deck1, !@loopadjust_deck1, @loopdefault_deck1, !@savedloops_deck1, !!@looprec_deck1, !@loopadjust_deck2, @loopdefault_deck2, !@padparams_deck2, @padfavorite_deck2, !@padparams_deck1, @padfavorite_deck1, browser",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "browser",
+                         "name":  "browserPadding",
+                         "value":  "Small",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "browser",
+                         "name":  "browserBPMDigits",
+                         "value":  "2",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "browser",
+                         "name":  "browserColumns",
+                         "value":  "file=wave(7),alba(3),titl(21),arti(16),albu(11),genr(8),bpm(6.5),rati(6.5),leng(6),key(6),comm(9)|side=titl(40),arti(40),mix(20)|file(samp)=spla(4),spos(4),titl(88),sedi(4)|file(play)=wave(7),alba(3),titl(21),arti(16),albu(11),genr(8),bpm(6.5),rati(6.5),leng(6),key(6),comm(9)|file(virt)=wave(7),alba(3),titl(21),arti(16),albu(11),genr(8),bpm(6.5),rati(6.5),leng(6),key(6),comm(9)",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "browser",
+                         "name":  "historyDelay",
+                         "value":  "60",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "tags",
+                         "name":  "getRatingFromTags",
+                         "value":  "yes",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "tags",
+                         "name":  "useKeyFromTag",
+                         "value":  "no",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "tags",
+                         "name":  "setTagsAuto",
+                         "value":  "no",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "options",
+                         "name":  "loadSecurity",
+                         "value":  "silent",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "options",
+                         "name":  "showTipOfTheDay",
+                         "value":  "no",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "options",
+                         "name":  "VDJScriptGlobalVariables",
+                         "value":  "$colorscheme=0=0.00000, $4decks=0=0.00000, $waveformpos=0=0.00000, $4mixer=0=0.00000, $phrasecircle=0=0.00000, $4waveforms=0=0.00000, $spinner=2=0.00000, $cfassign=0=0.00000, $decklayout=0=1.00000, $jogtype=1818584692=0.00000, $jogcoverart=0=0.00000",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "performance",
+                         "name":  "skinFPS",
+                         "value":  "30",
+                         "modified":  null
+                     },
+                     {
+                         "group":  "performance",
+                         "name":  "stemsRealtimeSeparation",
+                         "value":  "Prepared",
+                         "modified":  "yes"
+                     },
+                     {
+                         "group":  "performance",
+                         "name":  "stemsSavedStems",
+                         "value":  "Automatic",
+                         "modified":  "yes"
+                     }
+                 ]
+}

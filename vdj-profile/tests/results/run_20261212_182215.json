@@ -1,0 +1,956 @@
+{
+  "run_id": "run_20261212_182215",
+  "timestamp": "2026-12-12T18:22:29",
+  "oracle_mode": "P2e_fallback_oracle",
+  "stop_triggered": "STOP #5: VirtualDJ license.dat not detected after relaunch",
+  "total_cases": 50,
+  "summary": {
+    "PASS": 28,
+    "FAIL": 2,
+    "UNVERIFIABLE": 18,
+    "DEVIATION_OK": 2
+  },
+  "results": [
+    {
+      "id": "L0-01",
+      "tier": "L0",
+      "control": "VDJ Launch & License",
+      "mode": "system",
+      "oracle": "vdj_window_visual",
+      "status": "FAIL",
+      "deviation": null,
+      "evidence": {
+        "screenshot_id": "run_20261212_182215_main.png",
+        "stats": {
+          "width": 1920,
+          "height": 1080,
+          "mean_rgb": [
+            24.52,
+            25.63,
+            29.28
+          ],
+          "mean_luma": 26.48,
+          "std_luma": 35.72
+        },
+        "license_dat_present": false,
+        "stop_triggered": "STOP #5: VirtualDJ license.dat not detected after relaunch",
+        "error": null
+      }
+    },
+    {
+      "id": "L0-02",
+      "tier": "L0",
+      "control": "RB7 Performance Skin Active",
+      "mode": "system",
+      "oracle": "vdj_window_visual",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "screenshot_id": "run_20261212_182215_main.png",
+        "stats": {
+          "width": 1920,
+          "height": 1080,
+          "mean_rgb": [
+            24.52,
+            25.63,
+            29.28
+          ],
+          "mean_luma": 26.48,
+          "std_luma": 35.72
+        }
+      }
+    },
+    {
+      "id": "L0-03",
+      "tier": "L0",
+      "control": "Live Keyboard Toggle (SPACE Enlarged Browse)",
+      "mode": "normal",
+      "oracle": "keyboard_sim_visual",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "screenshot_before": "run_20261212_182215_main.png",
+        "screenshot_after_space": "run_20261212_182215_space_on.png",
+        "screenshot_after_restore": "run_20261212_182215_space_off.png",
+        "diff_ratio_on": 0.2201,
+        "diff_ratio_restore_vs_before": 0.0349
+      }
+    },
+    {
+      "id": "L0-04",
+      "tier": "L0",
+      "control": "Graceful Close & settings.xml Valid XML",
+      "mode": "system",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "valid_xml": true,
+        "error": null
+      }
+    },
+    {
+      "id": "L0-05",
+      "tier": "L0",
+      "control": "Managed Settings Read-Back Parity",
+      "mode": "system",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "managed_keys_checked": 54,
+        "diff_count": 0,
+        "diffs": []
+      }
+    },
+    {
+      "id": "L0-06",
+      "tier": "L0",
+      "control": "Safety Guard: setTagsAuto=no",
+      "mode": "system",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "setTagsAuto": "no",
+        "modified": "yes"
+      }
+    },
+    {
+      "id": "L0-07",
+      "tier": "L0",
+      "control": "License File Integrity",
+      "mode": "system",
+      "oracle": "filesystem_check",
+      "status": "FAIL",
+      "deviation": null,
+      "evidence": {
+        "license_dat_present": false,
+        "stop_triggered": "STOP #5: VirtualDJ license.dat not detected after relaunch"
+      }
+    },
+    {
+      "id": "L0-08",
+      "tier": "L0",
+      "control": "Custom Pads & Keyboard Mapper XML Installed",
+      "mode": "system",
+      "oracle": "xml_verb_audit",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "missing": [],
+        "parse_errors": []
+      }
+    },
+    {
+      "id": "L1-01",
+      "tier": "L1",
+      "control": "PAD MODE: HOT CUE",
+      "mode": "normal",
+      "oracle": "pad_page_config",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "target_page": "hotcues",
+        "slot_key": "hotCue_page",
+        "slot_idx": null,
+        "keep_assigned": null,
+        "live_padsPagesChanged": null,
+        "pad_file_installed": true,
+        "static_config_ok": true,
+        "hardware_button_note": "Button->slot mapping UNVERIFIABLE without MIDI emulator or physical FLX4 press (P4/CHECKLIST_TES_AKHIR.md)"
+      }
+    },
+    {
+      "id": "L1-02",
+      "tier": "L1",
+      "control": "PAD MODE: SHIFT + HOT CUE (KEYBOARD)",
+      "mode": "shift",
+      "oracle": "pad_page_config",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "target_page": "keycue",
+        "slot_key": "keyboard_page",
+        "slot_idx": 5,
+        "keep_assigned": "keycue",
+        "live_padsPagesChanged": "keycue",
+        "pad_file_installed": true,
+        "static_config_ok": true,
+        "hardware_button_note": "Button->slot mapping UNVERIFIABLE without MIDI emulator or physical FLX4 press (P4/CHECKLIST_TES_AKHIR.md)"
+      }
+    },
+    {
+      "id": "L1-03",
+      "tier": "L1",
+      "control": "PAD MODE: PAD FX 1",
+      "mode": "normal",
+      "oracle": "pad_page_config",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "target_page": "RB Pad FX 1",
+        "slot_key": "padFx1_page",
+        "slot_idx": 2,
+        "keep_assigned": "RB Pad FX 1",
+        "live_padsPagesChanged": "RB Pad FX 1",
+        "pad_file_installed": true,
+        "static_config_ok": true,
+        "hardware_button_note": "Button->slot mapping UNVERIFIABLE without MIDI emulator or physical FLX4 press (P4/CHECKLIST_TES_AKHIR.md)"
+      }
+    },
+    {
+      "id": "L1-04",
+      "tier": "L1",
+      "control": "PAD MODE: SHIFT + PAD FX 1 (PAD FX 2)",
+      "mode": "shift",
+      "oracle": "pad_page_config",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "target_page": "RB Pad FX 2",
+        "slot_key": "padFx2_page",
+        "slot_idx": 3,
+        "keep_assigned": "RB Pad FX 2",
+        "live_padsPagesChanged": "RB Pad FX 2",
+        "pad_file_installed": true,
+        "static_config_ok": true,
+        "hardware_button_note": "Button->slot mapping UNVERIFIABLE without MIDI emulator or physical FLX4 press (P4/CHECKLIST_TES_AKHIR.md)"
+      }
+    },
+    {
+      "id": "L1-05",
+      "tier": "L1",
+      "control": "PAD MODE: BEAT JUMP (D1 -> Stems S)",
+      "mode": "normal",
+      "oracle": "pad_page_config",
+      "status": "UNVERIFIABLE",
+      "deviation": "D1",
+      "evidence": {
+        "target_page": "Stems S",
+        "slot_key": "stemsS_page",
+        "slot_idx": 0,
+        "keep_assigned": "Stems S",
+        "live_padsPagesChanged": "Stems S",
+        "pad_file_installed": true,
+        "static_config_ok": true,
+        "hardware_button_note": "Button->slot mapping UNVERIFIABLE without MIDI emulator or physical FLX4 press (P4/CHECKLIST_TES_AKHIR.md)"
+      }
+    },
+    {
+      "id": "L1-06",
+      "tier": "L1",
+      "control": "PAD MODE: SHIFT + BEAT JUMP (D1 -> Stems R)",
+      "mode": "shift",
+      "oracle": "pad_page_config",
+      "status": "UNVERIFIABLE",
+      "deviation": "D1",
+      "evidence": {
+        "target_page": "Stems R",
+        "slot_key": "stemsR_page",
+        "slot_idx": 1,
+        "keep_assigned": "Stems R",
+        "live_padsPagesChanged": "Stems R",
+        "pad_file_installed": true,
+        "static_config_ok": true,
+        "hardware_button_note": "Button->slot mapping UNVERIFIABLE without MIDI emulator or physical FLX4 press (P4/CHECKLIST_TES_AKHIR.md)"
+      }
+    },
+    {
+      "id": "L1-07",
+      "tier": "L1",
+      "control": "PAD MODE: SAMPLER",
+      "mode": "normal",
+      "oracle": "pad_page_config",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "target_page": "Sampler",
+        "slot_key": "sampler_page",
+        "slot_idx": null,
+        "keep_assigned": null,
+        "live_padsPagesChanged": null,
+        "pad_file_installed": true,
+        "static_config_ok": true,
+        "hardware_button_note": "Button->slot mapping UNVERIFIABLE without MIDI emulator or physical FLX4 press (P4/CHECKLIST_TES_AKHIR.md)"
+      }
+    },
+    {
+      "id": "L1-08",
+      "tier": "L1",
+      "control": "PAD MODE: SHIFT + SAMPLER (KEY SHIFT)",
+      "mode": "shift",
+      "oracle": "pad_page_config",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "target_page": "RB Key Shift",
+        "slot_key": "keyShift_page",
+        "slot_idx": 7,
+        "keep_assigned": "RB Key Shift",
+        "live_padsPagesChanged": "RB Key Shift",
+        "pad_file_installed": true,
+        "static_config_ok": true,
+        "hardware_button_note": "Button->slot mapping UNVERIFIABLE without MIDI emulator or physical FLX4 press (P4/CHECKLIST_TES_AKHIR.md)"
+      }
+    },
+    {
+      "id": "L2-01",
+      "tier": "L2",
+      "control": "HOT CUE Pads 1-8 (Normal & Shift)",
+      "mode": "normal+shift",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "hotcueMode": "play",
+        "hotcueSavesLoop": "yes"
+      }
+    },
+    {
+      "id": "L2-02",
+      "tier": "L2",
+      "control": "KEYBOARD Pads 1-8 (Normal & Shift)",
+      "mode": "normal+shift",
+      "oracle": "hardware_required",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 hardware input/output (P2e fallback oracle active)"
+      }
+    },
+    {
+      "id": "L2-03",
+      "tier": "L2",
+      "control": "RB Pad FX 1 Pads 1-8 (Normal)",
+      "mode": "normal",
+      "oracle": "xml_verb_audit",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "file": "RB Pad FX 1.xml",
+        "prefix": "pad",
+        "defined_pads": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "empty_pads": []
+      }
+    },
+    {
+      "id": "L2-04",
+      "tier": "L2",
+      "control": "RB Pad FX 1 Pads 1-8 (Shift Bank I-P)",
+      "mode": "shift",
+      "oracle": "xml_verb_audit",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "file": "RB Pad FX 1.xml",
+        "prefix": "shift_pad",
+        "defined_pads": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "empty_pads": []
+      }
+    },
+    {
+      "id": "L2-05",
+      "tier": "L2",
+      "control": "RB Pad FX 2 Pads 1-8 (Normal)",
+      "mode": "normal",
+      "oracle": "xml_verb_audit",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "file": "RB Pad FX 2.xml",
+        "prefix": "pad",
+        "defined_pads": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "empty_pads": []
+      }
+    },
+    {
+      "id": "L2-06",
+      "tier": "L2",
+      "control": "RB Pad FX 2 Pads 1-8 (Shift Bank Y-AF)",
+      "mode": "shift",
+      "oracle": "xml_verb_audit",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "file": "RB Pad FX 2.xml",
+        "prefix": "shift_pad",
+        "defined_pads": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "empty_pads": []
+      }
+    },
+    {
+      "id": "L2-07",
+      "tier": "L2",
+      "control": "Stems S Pads 1-8 (Normal & Shift \u2014 D1)",
+      "mode": "normal+shift",
+      "oracle": "xml_verb_audit",
+      "status": "DEVIATION_OK",
+      "deviation": "D1",
+      "evidence": {
+        "file": "Stems S.xml",
+        "prefix": "pad",
+        "defined_pads": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "empty_pads": [],
+        "defined_shift_pads": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "empty_shift_pads": [],
+        "min_shift_pads": 4
+      }
+    },
+    {
+      "id": "L2-08",
+      "tier": "L2",
+      "control": "Stems R Pads 1-8 (Normal & Shift \u2014 D1)",
+      "mode": "normal+shift",
+      "oracle": "xml_verb_audit",
+      "status": "DEVIATION_OK",
+      "deviation": "D1",
+      "evidence": {
+        "file": "Stems R.xml",
+        "prefix": "pad",
+        "defined_pads": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "empty_pads": [],
+        "defined_shift_pads": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "empty_shift_pads": [],
+        "min_shift_pads": 6
+      }
+    },
+    {
+      "id": "L2-09",
+      "tier": "L2",
+      "control": "SAMPLER Pads 1-8 (Normal & Shift)",
+      "mode": "normal+shift",
+      "oracle": "hardware_required",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 hardware input/output (P2e fallback oracle active)"
+      }
+    },
+    {
+      "id": "L2-10",
+      "tier": "L2",
+      "control": "RB Key Shift Pads 1-8 (Normal & Shift)",
+      "mode": "normal+shift",
+      "oracle": "xml_verb_audit",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "file": "RB Key Shift.xml",
+        "prefix": "pad",
+        "defined_pads": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "empty_pads": [],
+        "defined_shift_pads": [
+          1,
+          2,
+          4,
+          5,
+          7,
+          8
+        ],
+        "empty_shift_pads": [],
+        "min_shift_pads": 6
+      }
+    },
+    {
+      "id": "L2-11",
+      "tier": "L2",
+      "control": "RB Beat Jump (Fallback Page for D1)",
+      "mode": "normal+shift",
+      "oracle": "xml_verb_audit",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "file": "RB Beat Jump.xml",
+        "prefix": "pad",
+        "defined_pads": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "empty_pads": [],
+        "defined_shift_pads": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "empty_shift_pads": [],
+        "min_shift_pads": 8
+      }
+    },
+    {
+      "id": "L2-12",
+      "tier": "L2",
+      "control": "RB Loops (Fallback Page for D1)",
+      "mode": "normal+shift",
+      "oracle": "xml_verb_audit",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "file": "RB Loops.xml",
+        "prefix": "pad",
+        "defined_pads": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "empty_pads": [],
+        "defined_shift_pads": [],
+        "empty_shift_pads": [],
+        "min_shift_pads": 0
+      }
+    },
+    {
+      "id": "L3-01",
+      "tier": "L3",
+      "control": "PLAY/PAUSE (Normal)",
+      "mode": "normal",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "option": "controls/playMode",
+        "expected": "play-pause",
+        "actual": "play-pause"
+      }
+    },
+    {
+      "id": "L3-02",
+      "tier": "L3",
+      "control": "CUE (Normal & Shift)",
+      "mode": "normal+shift",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "option": "controls/cueMode",
+        "expected": "cue",
+        "actual": "cue"
+      }
+    },
+    {
+      "id": "L3-03",
+      "tier": "L3",
+      "control": "JOG Vinyl Mode Setting",
+      "mode": "normal",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "option": "controls/vinylMode",
+        "expected": "yes",
+        "actual": "yes"
+      }
+    },
+    {
+      "id": "L3-04",
+      "tier": "L3",
+      "control": "JOG Physical Feel (Touch, Scratch, Bend, Search, Backspin)",
+      "mode": "normal+shift",
+      "oracle": "hardware_required",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 hardware input/output (P2e fallback oracle active)"
+      }
+    },
+    {
+      "id": "L3-05",
+      "tier": "L3",
+      "control": "Master Tempo (Key Lock)",
+      "mode": "normal",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "option": "controls/masterTempo",
+        "expected": "yes",
+        "actual": "yes"
+      }
+    },
+    {
+      "id": "L3-06",
+      "tier": "L3",
+      "control": "Tempo Range Default (User Override 12%)",
+      "mode": "normal",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "option": "controls/pitchRange",
+        "expected": "12.0",
+        "actual": "12.0"
+      }
+    },
+    {
+      "id": "L3-07",
+      "tier": "L3",
+      "control": "SHIFT + BEAT SYNC (Tempo Range Cycle Order)",
+      "mode": "shift",
+      "oracle": "hardware_required",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 hardware input/output (P2e fallback oracle active)"
+      }
+    },
+    {
+      "id": "L3-08",
+      "tier": "L3",
+      "control": "TEMPO Slider Pickup After Sync",
+      "mode": "normal",
+      "oracle": "hardware_required",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 hardware input/output (P2e fallback oracle active)"
+      }
+    },
+    {
+      "id": "L3-09",
+      "tier": "L3",
+      "control": "Quantize Loop & Cue (Scratch Free)",
+      "mode": "normal",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "quantizeLoop": [
+          "yes",
+          "yes"
+        ],
+        "quantizeSetCue": [
+          "yes",
+          "yes"
+        ],
+        "quantizeScratch": [
+          "no",
+          "no"
+        ],
+        "smartLoop": [
+          "yes",
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "L3-10",
+      "tier": "L3",
+      "control": "Loop Back Mode & Hot Cue Saves Loop",
+      "mode": "normal",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "loopBackMode": [
+          "smart",
+          "smart"
+        ],
+        "hotcueSavesLoop": [
+          "yes",
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "L3-11",
+      "tier": "L3",
+      "control": "CROSSFADER Curve (User Override Scratch)",
+      "mode": "normal",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "option": "controls/crossfaderCurve",
+        "expected": "Scratch",
+        "actual": "Scratch"
+      }
+    },
+    {
+      "id": "L3-12",
+      "tier": "L3",
+      "control": "CHANNEL FADER Curve & Fader Start OFF",
+      "mode": "normal+shift",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "faderCurve": [
+          "0.50",
+          "0.50"
+        ],
+        "faderStart": [
+          "no",
+          "no"
+        ],
+        "faderStartStop": [
+          "no",
+          "no"
+        ],
+        "PIFLX4-FaderStartStop": [
+          "no",
+          "no"
+        ]
+      }
+    },
+    {
+      "id": "L3-13",
+      "tier": "L3",
+      "control": "EQ Mode & Frequency Spread (User Override EQ Default)",
+      "mode": "normal",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "eqMode": [
+          "Frequency",
+          "Frequency"
+        ],
+        "equalizerFrequencySpread": [
+          "Default",
+          "Default"
+        ]
+      }
+    },
+    {
+      "id": "L3-14",
+      "tier": "L3",
+      "control": "Auto Gain & Headphone Manual CUE",
+      "mode": "normal",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "autoGain": [
+          "auto",
+          "auto"
+        ],
+        "autoHeadphones": [
+          "no",
+          "no"
+        ],
+        "pflOnSelect": [
+          "no",
+          "no"
+        ]
+      }
+    },
+    {
+      "id": "L3-15",
+      "tier": "L3",
+      "control": "SHIFT + Channel CUE (BPM Tap)",
+      "mode": "shift",
+      "oracle": "hardware_required",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 hardware input/output (P2e fallback oracle active)"
+      }
+    },
+    {
+      "id": "L3-16",
+      "tier": "L3",
+      "control": "Beat FX Post-Fader & RB7 Beat FX List",
+      "mode": "normal",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "fxProcessing": [
+          "Post-fader",
+          "Post-fader"
+        ],
+        "fxListsCurrent": [
+          "RB7 Beat FX",
+          "RB7 Beat FX"
+        ]
+      }
+    },
+    {
+      "id": "L3-17",
+      "tier": "L3",
+      "control": "SHIFT + BEAT FX ON/OFF (Release FX)",
+      "mode": "shift",
+      "oracle": "hardware_required",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 hardware input/output (P2e fallback oracle active)"
+      }
+    },
+    {
+      "id": "L3-18",
+      "tier": "L3",
+      "control": "LOAD 2x Instant Doubles & SHIFT+LOAD 1/2",
+      "mode": "normal+shift",
+      "oracle": "hardware_required",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 hardware input/output (P2e fallback oracle active)"
+      }
+    },
+    {
+      "id": "L3-19",
+      "tier": "L3",
+      "control": "SHIFT + BROWSE Rotary Turn (Waveform Zoom)",
+      "mode": "shift",
+      "oracle": "hardware_required",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 hardware input/output (P2e fallback oracle active)"
+      }
+    },
+    {
+      "id": "L3-20",
+      "tier": "L3",
+      "control": "Browser & Display Parity (Key, BPM Digits, History, Columns)",
+      "mode": "system",
+      "oracle": "settings_readback",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "keyDisplay": [
+          "Harmonic",
+          "Harmonic"
+        ],
+        "browserBPMDigits": [
+          "2",
+          "2"
+        ],
+        "historyDelay": [
+          "60",
+          "60"
+        ],
+        "rhythmZoom": [
+          "0.218750",
+          "0.218750"
+        ],
+        "loadSecurity": [
+          "silent",
+          "silent"
+        ],
+        "stemsRealtimeSeparation": [
+          "Prepared",
+          "Prepared"
+        ]
+      }
+    },
+    {
+      "id": "L3-21",
+      "tier": "L3",
+      "control": "Keyboard Mapper (Keyboard - RB-Style.xml)",
+      "mode": "normal+shift",
+      "oracle": "xml_verb_audit",
+      "status": "PASS",
+      "deviation": null,
+      "evidence": {
+        "keyboard_mapper_active": true,
+        "map_count": 96
+      }
+    },
+    {
+      "id": "L3-22",
+      "tier": "L3",
+      "control": "Hardware LED Feedback & FLX4 Audio Output",
+      "mode": "system",
+      "oracle": "hardware_required",
+      "status": "UNVERIFIABLE",
+      "deviation": null,
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 hardware input/output (P2e fallback oracle active)"
+      }
+    }
+  ]
+}

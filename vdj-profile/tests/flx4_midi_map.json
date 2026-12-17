@@ -1,0 +1,4899 @@
+{
+  "controller": "Pioneer DDJ-FLX4",
+  "vdj_device_id": "PIFLX4",
+  "primary_pdf_status": "HTTP 403 Cloudflare on pioneerdj.com/alphatheta.com",
+  "secondary_source": "https://raw.githubusercontent.com/mixxxdj/mixxx/main/res/controllers/Pioneer-DDJ-FLX4.midi.xml",
+  "summary": {
+    "total_inputs": 281,
+    "total_outputs_led": 112
+  },
+  "inputs": [
+    {
+      "group": "[Library]",
+      "key": "MoveVertical",
+      "description": "BROWSE - rotate - Scroll tracklist/tree view",
+      "status_hex": "0xB6",
+      "msg_type_hex": "0xB0",
+      "channel": 7,
+      "data1_hex": "0x40",
+      "options": [
+        "SelectKnob"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.waveformZoom",
+      "description": "BROWSE +SHIFT - Zoom waveform",
+      "status_hex": "0xB6",
+      "msg_type_hex": "0xB0",
+      "channel": 7,
+      "data1_hex": "0x64",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Library]",
+      "key": "MoveFocusForward",
+      "description": "BROWSE - press - Move cursor between track list and tree view",
+      "status_hex": "0x96",
+      "msg_type_hex": "0x90",
+      "channel": 7,
+      "data1_hex": "0x41",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Library]",
+      "key": "MoveFocusBackward",
+      "description": "BROWSE +SHIFT - press - Move cursor between track list and tree view",
+      "status_hex": "0x96",
+      "msg_type_hex": "0x90",
+      "channel": 7,
+      "data1_hex": "0x42",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "LoadSelectedTrack",
+      "description": "LOAD (DECK1) - press - Load a Track into Deck 1",
+      "status_hex": "0x96",
+      "msg_type_hex": "0x90",
+      "channel": 7,
+      "data1_hex": "0x46",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "LoadSelectedTrack",
+      "description": "LOAD (DECK2) - press - Load a Track into Deck 2",
+      "status_hex": "0x96",
+      "msg_type_hex": "0x90",
+      "channel": 7,
+      "data1_hex": "0x47",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.shiftPressed",
+      "description": "Shift (DECK1)",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x3F",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.shiftPressed",
+      "description": "Shift (DECK2)",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x3F",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "play",
+      "description": "PLAY/PAUSE (DECK1) - press - Play/Pause",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x0B",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "reverseroll",
+      "description": "PLAY/PAUSE +SHIFT (DECK1) - press - Reverse playback in Slip Mode while held (Censor)",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x0E",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "play",
+      "description": "PLAY/PAUSE (DECK2) - press - Play/Pause",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x0B",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "reverseroll",
+      "description": "PLAY/PAUSE +SHIFT (DECK2) - press - Reverse playback in Slip Mode while held (Censor)",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x0E",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "cue_default",
+      "description": "CUE (DECK1) - press - Set/Call Cue, Back Cue",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x0C",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "start_stop",
+      "description": "CUE +SHIFT (DECK1) - press - Jump to track start",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x48",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "cue_default",
+      "description": "CUE (DECK2) - press - Set/Call Cue, Back Cue",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x0C",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "start_stop",
+      "description": "CUE +SHIFT (DECK2) - press - Jump to track start",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x48",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.jogTurn",
+      "description": "JOG DIAL PLATTER Vinyl mode On (DECK1) - rotate - Scratch",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x22",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.jogTurn",
+      "description": "JOG DIAL PLATTER Vinyl mode Off (DECK1) - rotate - Pitch bend",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x23",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.jogSearch",
+      "description": "JOG DIAL PLATTER +SHIFT (DECK1) - rotate - Search (Fast Pitch bend)",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x29",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.jogTouch",
+      "description": "JOG DIAL PLATTER (DECK1) - touch - enable (on touch) / disable (on release) Scratching/Pitch\n                    bend",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x36",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.jogTouch",
+      "description": "JOG DIAL PLATTER +SHIFT (DECK1) - touch - enable (on touch) / disable (on release) highspeed\n                    Pitch bend",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x67",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.jogTurn",
+      "description": "JOG DIAL SIDE (DECK1) - rotate - Pitch bend",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x21",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.jogTurn",
+      "description": "JOG DIAL PLATTER Vinyl mode On (DECK2) - rotate - Scratch",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x22",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.jogTurn",
+      "description": "JOG DIAL PLATTER Vinyl mode Off (DECK2) - rotate - Pitch bend",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x23",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.jogSearch",
+      "description": "JOG DIAL PLATTER +SHIFT (DECK2) - rotate - Search (Fast Pitch bend)",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x29",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.jogTouch",
+      "description": "JOG DIAL PLATTER (DECK2) - touch - enable (on touch) / disable (on release) Scratching/Pitch\n                    bend",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x36",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.jogTouch",
+      "description": "JOG DIAL PLATTER +SHIFT (DECK2) - touch - enable (on touch) / disable (on release) highspeed\n                    Pitch bend",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x67",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.jogTurn",
+      "description": "JOG DIAL SIDE (DECK2) - rotate - Pitch bend",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x21",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.tempoSliderLSB",
+      "description": "TEMPO (DECK1) - fader - Tempo control LSB",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x20",
+      "options": [
+        "script-binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.tempoSliderMSB",
+      "description": "TEMPO (DECK1) - fader - Tempo control MSB",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x00",
+      "options": [
+        "script-binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.tempoSliderLSB",
+      "description": "TEMPO (DECK2) - fader - Tempo control LSB",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x20",
+      "options": [
+        "script-binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.tempoSliderMSB",
+      "description": "TEMPO (DECK2) - fader - Tempo control MSB",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x00",
+      "options": [
+        "script-binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.syncPressed",
+      "description": "BEAT SYNC (DECK1) - press - Beat Sync to Master deck",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x58",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.syncLongPressed",
+      "description": "BEAT SYNC LONG PRESS (DECK1) - press - Set as Master deck",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x5C",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.cycleTempoRange",
+      "description": "BEAT SYNC +SHIFT (DECK1) - press - change Tempo range",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x60",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.syncPressed",
+      "description": "BEAT SYNC (DECK2) - press - Beat Sync to Master deck",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x58",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.syncLongPressed",
+      "description": "BEAT SYNC LONG PRESS (DECK2) - press - Set as Master deck",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x5C",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.cycleTempoRange",
+      "description": "BEAT SYNC +SHIFT (DECK2) - press - change Tempo range",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x60",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "loop_in",
+      "description": "LOOP IN/4 BEAT (DECK1) - press - Set loop in",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x10",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "loop_in",
+      "description": "LOOP IN/4 BEAT (DECK2) - press - Set loop in",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x10",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "loop_out",
+      "description": "LOOP OUT (DECK1) - press - Set loop out",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x11",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "loop_out",
+      "description": "LOOP OUT (DECK2) - press - Set loop out",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x11",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "reloop_toggle",
+      "description": "RELOOP/EXIT (DECK1) - press - (loop off) Reloop, (loop on) Loop exit",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x4D",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "reloop_toggle",
+      "description": "RELOOP/EXIT (DECK2) - press - (loop off) Reloop, (loop on) Loop exit",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x4D",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "reloop_andstop",
+      "description": "RELOOP/EXIT +SHIFT (DECK1) - press - Reloop and stop",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x50",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "reloop_andstop",
+      "description": "RELOOP/EXIT +SHIFT (DECK2) - press - Reloop and stop",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x50",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.toggleLoopAdjustIn",
+      "description": "SHIFT + LOOP IN (DECK1) - Loop in adjust (using jog wheel)",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x4C",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.toggleLoopAdjustIn",
+      "description": "SHIFT + LOOP IN (DECK2) - Loop in adjust (using jog wheel)",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x4C",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.toggleLoopAdjustOut",
+      "description": "SHIFT + LOOP OUT (DECK1) - Loop out adjust (using jog wheel)",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x4E",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.toggleLoopAdjustOut",
+      "description": "SHIFT + LOOP OUT (DECK2) - Loop out adjust (using jog wheel)",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x4E",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.cueLoopCallLeft",
+      "description": "CUE/LOOP CALL LEFT (DECK1) - press - half active loop",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x51",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.quickJumpBack",
+      "description": "CUE/LOOP CALL LEFT + SHIFT (DECK1) - press - quick jump back",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x3E",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.cueLoopCallLeft",
+      "description": "CUE/LOOP CALL LEFT (DECK2) - press - half active loop",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x51",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.quickJumpBack",
+      "description": "CUE/LOOP CALL LEFT + SHIFT (DECK2) - press - quick jump back",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x3E",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.cueLoopCallRight",
+      "description": "CUE/LOOP CALL LEFT (DECK1) - press - double active loop",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x53",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.quickJumpForward",
+      "description": "CUE/LOOP CALL RIGHT + SHIFT (DECK1) - press - quick jump forwards",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x3D",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.cueLoopCallRight",
+      "description": "CUE/LOOP CALL LEFT (DECK2) - press - double active loop",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x53",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.quickJumpForward",
+      "description": "CUE/LOOP CALL RIGHT + SHIFT (DECK2) - press - quick jump forwards",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x3D",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Master]",
+      "key": "crossfader",
+      "description": "CROSSFADER - slider",
+      "status_hex": "0xB6",
+      "msg_type_hex": "0xB0",
+      "channel": 7,
+      "data1_hex": "0x1F",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Master]",
+      "key": "crossfader",
+      "description": "CROSSFADER - slider",
+      "status_hex": "0xB6",
+      "msg_type_hex": "0xB0",
+      "channel": 7,
+      "data1_hex": "0x3F",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "volume",
+      "description": "CHANNELFADER - slider",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x33",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "volume",
+      "description": "CHANNELFADER - slider",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x13",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "volume",
+      "description": "CHANNELFADER - slider",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x33",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "volume",
+      "description": "CHANNELFADER - slider",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x13",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.toggleQuantize",
+      "description": "Shift + Left CUE - Toggle quantize on/off (Deck1)",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x68",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.toggleQuantize",
+      "description": "Shift + Right CUE - Toggle quantize on/off (Deck2)",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x68",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "pregain",
+      "description": "TRIM - rotate",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x24",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "pregain",
+      "description": "TRIM - rotate",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x04",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "pregain",
+      "description": "TRIM - rotate",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x24",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "pregain",
+      "description": "TRIM - rotate",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x04",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EqualizerRack1_[Channel1]_Effect1]",
+      "key": "parameter3",
+      "description": "EQ HI - rotate",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x27",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EqualizerRack1_[Channel1]_Effect1]",
+      "key": "parameter2",
+      "description": "EQ MID - rotate",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x2B",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EqualizerRack1_[Channel1]_Effect1]",
+      "key": "parameter1",
+      "description": "EQ LOW - rotate",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x2F",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EqualizerRack1_[Channel1]_Effect1]",
+      "key": "parameter3",
+      "description": "EQ HI - rotate",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x07",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EqualizerRack1_[Channel1]_Effect1]",
+      "key": "parameter2",
+      "description": "EQ MID - rotate",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x0B",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EqualizerRack1_[Channel1]_Effect1]",
+      "key": "parameter1",
+      "description": "EQ LOW - rotate",
+      "status_hex": "0xB0",
+      "msg_type_hex": "0xB0",
+      "channel": 1,
+      "data1_hex": "0x0F",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EqualizerRack1_[Channel2]_Effect1]",
+      "key": "parameter3",
+      "description": "EQ HI - rotate",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x27",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EqualizerRack1_[Channel2]_Effect1]",
+      "key": "parameter2",
+      "description": "EQ MID - rotate",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x2B",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EqualizerRack1_[Channel2]_Effect1]",
+      "key": "parameter1",
+      "description": "EQ LOW - rotate",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x2F",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EqualizerRack1_[Channel2]_Effect1]",
+      "key": "parameter3",
+      "description": "EQ HI - rotate",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x07",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EqualizerRack1_[Channel2]_Effect1]",
+      "key": "parameter2",
+      "description": "EQ MID - rotate",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x0B",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EqualizerRack1_[Channel2]_Effect1]",
+      "key": "parameter1",
+      "description": "EQ LOW - rotate",
+      "status_hex": "0xB1",
+      "msg_type_hex": "0xB0",
+      "channel": 2,
+      "data1_hex": "0x0F",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "pfl",
+      "description": "CUE Channel - press - toggle Headphone Cue",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x54",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "pfl",
+      "description": "CUE Channel - press - toggle Headphone Cue",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x54",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Master]",
+      "key": "headMix",
+      "description": "HEADPHONES MIXING - rotate - Monitor Balance",
+      "status_hex": "0xB6",
+      "msg_type_hex": "0xB0",
+      "channel": 7,
+      "data1_hex": "0x2C",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Master]",
+      "key": "headMix",
+      "description": "HEADPHONES MIXING - rotate - Monitor Balance",
+      "status_hex": "0xB6",
+      "msg_type_hex": "0xB0",
+      "channel": 7,
+      "data1_hex": "0x0C",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[QuickEffectRack1_[Channel1]]",
+      "key": "super1",
+      "description": "FILTER CH1 - rotate - Filter Effect Knob",
+      "status_hex": "0xB6",
+      "msg_type_hex": "0xB0",
+      "channel": 7,
+      "data1_hex": "0x17",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[QuickEffectRack1_[Channel1]]",
+      "key": "super1",
+      "description": "FILTER CH1 - rotate - Filter Effect Knob",
+      "status_hex": "0xB6",
+      "msg_type_hex": "0xB0",
+      "channel": 7,
+      "data1_hex": "0x37",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[QuickEffectRack1_[Channel2]]",
+      "key": "super1",
+      "description": "FILTER CH2 - rotate - Filter Effect Knob",
+      "status_hex": "0xB6",
+      "msg_type_hex": "0xB0",
+      "channel": 7,
+      "data1_hex": "0x18",
+      "options": [
+        "fourteen-bit-msb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[QuickEffectRack1_[Channel2]]",
+      "key": "super1",
+      "description": "FILTER CH2 - rotate - Filter Effect Knob",
+      "status_hex": "0xB6",
+      "msg_type_hex": "0xB0",
+      "channel": 7,
+      "data1_hex": "0x38",
+      "options": [
+        "fourteen-bit-lsb"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EffectRack1_EffectUnit1]",
+      "key": "PioneerDDJFLX4.beatFxSelectPressed",
+      "description": "BEAT FX SELECT - press once - select next effect",
+      "status_hex": "0x94",
+      "msg_type_hex": "0x90",
+      "channel": 5,
+      "data1_hex": "0x63",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EffectRack1_EffectUnit1]",
+      "key": "PioneerDDJFLX4.beatFxSelectShiftPressed",
+      "description": "BEAT FX SELECT + shift - press once - select previous effect",
+      "status_hex": "0x94",
+      "msg_type_hex": "0x90",
+      "channel": 5,
+      "data1_hex": "0x64",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EffectRack1_EffectUnit1]",
+      "key": "PioneerDDJFLX4.beatFxLeftPressed",
+      "description": "BEAT LEFT - press - select previous effect unit",
+      "status_hex": "0x94",
+      "msg_type_hex": "0x90",
+      "channel": 5,
+      "data1_hex": "0x4A",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EffectRack1_EffectUnit1]",
+      "key": "PioneerDDJFLX4.beatFxRightPressed",
+      "description": "BEAT RIGHT - press - select next effect unit",
+      "status_hex": "0x94",
+      "msg_type_hex": "0x90",
+      "channel": 5,
+      "data1_hex": "0x4B",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EffectRack1_EffectUnit1]",
+      "key": "PioneerDDJFLX4.beatFxChannel1",
+      "description": "BEAT FX CH SELECT CH1 - slide - Select FX on DECK 1",
+      "status_hex": "0x94",
+      "msg_type_hex": "0x90",
+      "channel": 5,
+      "data1_hex": "0x10",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EffectRack1_EffectUnit1]",
+      "key": "PioneerDDJFLX4.beatFxChannel2",
+      "description": "BEAT FX CH SELECT CH2 - slide - Select FX on DECK 2",
+      "status_hex": "0x95",
+      "msg_type_hex": "0x90",
+      "channel": 6,
+      "data1_hex": "0x11",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EffectRack1_EffectUnit1]",
+      "key": "PioneerDDJFLX4.beatFxLevelDepthRotate",
+      "description": "BEAT FX LEVEL/DEPTH - rotate (MSB) - Adjust FX Level (mix) and BEAT FX Depth (meta) in the\n                    selected slot",
+      "status_hex": "0xB4",
+      "msg_type_hex": "0xB0",
+      "channel": 5,
+      "data1_hex": "0x02",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EffectRack1_EffectUnit1]",
+      "key": "PioneerDDJFLX4.beatFxOnOffPressed",
+      "description": "BEAT FX ON/OFF - press - Toggle FX in the selected Slot (when on CHAN1/1+2)",
+      "status_hex": "0x94",
+      "msg_type_hex": "0x90",
+      "channel": 5,
+      "data1_hex": "0x47",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EffectRack1_EffectUnit1]",
+      "key": "PioneerDDJFLX4.beatFxOnOffPressed",
+      "description": "BEAT FX ON/OFF - press - Toggle FX in the selected Slot (when on CHAN2)",
+      "status_hex": "0x95",
+      "msg_type_hex": "0x90",
+      "channel": 6,
+      "data1_hex": "0x47",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EffectRack1_EffectUnit1]",
+      "key": "PioneerDDJFLX4.beatFxOnOffShiftPressed",
+      "description": "BEAT FX ON/OFF +SHIFT - press - Disable all enabled Beat FX Slots (when on CHAN1/1+2)",
+      "status_hex": "0x94",
+      "msg_type_hex": "0x90",
+      "channel": 5,
+      "data1_hex": "0x43",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[EffectRack1_EffectUnit1]",
+      "key": "PioneerDDJFLX4.beatFxOnOffShiftPressed",
+      "description": "BEAT FX ON/OFF +SHIFT - press - Disable all enabled Beat FX Slots (when on CHAN12)",
+      "status_hex": "0x95",
+      "msg_type_hex": "0x90",
+      "channel": 6,
+      "data1_hex": "0x43",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "HOT CUE MODE (DECK1) - press - set hotcue mode",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x1B",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "HOT CUE MODE (DECK2) - press - set hotcue mode",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x1B",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "KEYBOARD MODE (DECK1) - press - set keyboard mode",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x69",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "KEYBOARD MODE (DECK2) - press - set keyboard mode",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x69",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "PAD FX1 MODE (DECK1) - press - set pad fx1 mode",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x1E",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "PAD FX1 MODE (DECK2) - press - set pad fx1 mode",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x1E",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "PAD FX2 MODE (DECK1) - press - set pad fx2 mode",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x6B",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "PAD FX2 MODE (DECK2) - press - set pad fx2 mode",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x6B",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "BEAT JUMP MODE (DECK1) - press - set beat jump mode",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x20",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "BEAT JUMP MODE (DECK2) - press - set beat jump mode",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x20",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "BEAT LOOP MODE (DECK1) - press - set beat loop mode",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x6D",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "BEAT LOOP MODE (DECK2) - press - set beat loop mode",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x6D",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "SAMPLER MODE (DECK1) - press - set sampler mode",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x22",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "SAMPLER MODE (DECK2) - press - set sampler mode",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x22",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "KEY SHIFT MODE (DECK1) - press - set key shift mode",
+      "status_hex": "0x90",
+      "msg_type_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x6F",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[PadMode]",
+      "key": "PioneerDDJFLX4.padModeKeyPressed",
+      "description": "KEY SHIFT MODE (DECK2) - press - set key shift mode",
+      "status_hex": "0x91",
+      "msg_type_hex": "0x90",
+      "channel": 2,
+      "data1_hex": "0x6F",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_1_activate",
+      "description": "PAD 1 (DECK1) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x00",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_1_clear",
+      "description": "PAD 1 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x00",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_1_activate",
+      "description": "PAD 1 (DECK2) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x00",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_1_clear",
+      "description": "PAD 1 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x00",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_2_activate",
+      "description": "PAD 2 (DECK1) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x01",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_2_clear",
+      "description": "PAD 2 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x01",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_2_activate",
+      "description": "PAD 2 (DECK2) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x01",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_2_clear",
+      "description": "PAD 2 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x01",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_3_activate",
+      "description": "PAD 3 (DECK1) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x02",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_3_clear",
+      "description": "PAD 3 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x02",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_3_activate",
+      "description": "PAD 3 (DECK2) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x02",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_3_clear",
+      "description": "PAD 3 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x02",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_4_activate",
+      "description": "PAD 4 (DECK1) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x03",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_4_clear",
+      "description": "PAD 4 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x03",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_4_activate",
+      "description": "PAD 4 (DECK2) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x03",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_4_clear",
+      "description": "PAD 4 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x03",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_5_activate",
+      "description": "PAD 5(DECK1) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x04",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_5_clear",
+      "description": "PAD 5 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x04",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_5_activate",
+      "description": "PAD 5 (DECK2) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x04",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_5_clear",
+      "description": "PAD 5 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x04",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_6_activate",
+      "description": "PAD 6 (DECK1) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x05",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_6_clear",
+      "description": "PAD 6 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x05",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_6_activate",
+      "description": "PAD 6 (DECK2) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x05",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_6_clear",
+      "description": "PAD 6 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x05",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_7_activate",
+      "description": "PAD 7 (DECK1) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x06",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_7_clear",
+      "description": "PAD 7 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x06",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_7_activate",
+      "description": "PAD 7 (DECK2) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x06",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_7_clear",
+      "description": "PAD 7 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x06",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_8_activate",
+      "description": "PAD 8 (DECK1) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x07",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_8_clear",
+      "description": "PAD 8 +SHIFT (DECK1) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x07",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_8_activate",
+      "description": "PAD 8 (DECK2) HOT CUE MODE - press - set hotcue",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x07",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_8_clear",
+      "description": "PAD 8 +SHIFT (DECK2) HOT CUE MODE - press - delete hotcue",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x07",
+      "options": [
+        "normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemMutePadPressed",
+      "description": "PAD 1 (DECK1) KEYBOARD MODE - press - Toggle Stem 1",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x40",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemMutePadShiftPressed",
+      "description": "PAD 1 +SHIFT (DECK1) KEYBOARD MODE - press - Only Stem 1 active",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x40",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemMutePadPressed",
+      "description": "PAD 1 (DECK2) KEYBOARD MODE - press - Toggle Stem 1",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x40",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemMutePadShiftPressed",
+      "description": "PAD 1 +SHIFT (DECK2) KEYBOARD MODE - press - Only Stem 1 active",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x40",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemMutePadPressed",
+      "description": "PAD 2 (DECK1) KEYBOARD MODE - press - Toggle Stem 2",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x41",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemMutePadShiftPressed",
+      "description": "PAD 2 +SHIFT (DECK1) KEYBOARD MODE - press - Only Stem 2 active",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x41",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemMutePadPressed",
+      "description": "PAD 2 (DECK2) KEYBOARD MODE - press - Toggle Stem 2",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x41",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemMutePadShiftPressed",
+      "description": "PAD 2 +SHIFT (DECK2) KEYBOARD MODE - press - Only Stem 2 active",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x41",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemMutePadPressed",
+      "description": "PAD 3 (DECK1) KEYBOARD MODE - press - Toggle Stem 3",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x42",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemMutePadShiftPressed",
+      "description": "PAD 3 +SHIFT (DECK1) KEYBOARD MODE - press - Only Stem 3 active",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x42",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemMutePadPressed",
+      "description": "PAD 3 (DECK2) KEYBOARD MODE - press - Toggle Stem 3",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x42",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemMutePadShiftPressed",
+      "description": "PAD 3 +SHIFT (DECK2) KEYBOARD MODE - press - Only Stem 3 active",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x42",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemMutePadPressed",
+      "description": "PAD 4 (DECK1) KEYBOARD MODE - press - Toggle Stem 4",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x43",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemMutePadShiftPressed",
+      "description": "PAD 4 +SHIFT (DECK1) KEYBOARD MODE - press - Only Stem 4 active",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x43",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemMutePadPressed",
+      "description": "PAD 4 (DECK2) KEYBOARD MODE - press - Toggle Stem 4",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x43",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemMutePadShiftPressed",
+      "description": "PAD 4 +SHIFT (DECK2) KEYBOARD MODE - press - Only Stem 4 active",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x43",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemFxPadPressed",
+      "description": "PAD 5 (DECK1) KEYBOARD MODE - press - Toggle Stem 1 FX",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x44",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemFxPadShiftPressed",
+      "description": "PAD 5 +SHIFT (DECK1) KEYBOARD MODE - press - Only Stem 1 FX active",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x44",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemFxPadPressed",
+      "description": "PAD 5 (DECK2) KEYBOARD MODE - press - Toggle Stem 1 FX",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x44",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemFxPadShiftPressed",
+      "description": "PAD 5 +SHIFT (DECK2) KEYBOARD MODE - press - Only Stem 1 FX active",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x44",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemFxPadPressed",
+      "description": "PAD 6 (DECK1) KEYBOARD MODE - press - Toggle Stem 2 FX",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x45",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemFxPadShiftPressed",
+      "description": "PAD 6 +SHIFT (DECK1) KEYBOARD MODE - press - Only Stem 2 FX active",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x45",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemFxPadPressed",
+      "description": "PAD 6 (DECK2) KEYBOARD MODE - press - Toggle Stem 2 FX",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x45",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemFxPadShiftPressed",
+      "description": "PAD 6 +SHIFT (DECK2) KEYBOARD MODE - press - Only Stem 2 FX active",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x45",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemFxPadPressed",
+      "description": "PAD 7 (DECK1) KEYBOARD MODE - press - Toggle Stem 3 FX",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x46",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemFxPadShiftPressed",
+      "description": "PAD 7 +SHIFT (DECK1) KEYBOARD MODE - press - Only Stem 3 FX active",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x46",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemFxPadPressed",
+      "description": "PAD 7 (DECK2) KEYBOARD MODE - press - Toggle Stem 3 FX",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x46",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemFxPadShiftPressed",
+      "description": "PAD 7 +SHIFT (DECK2) KEYBOARD MODE - press - Only Stem 3 FX active",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x46",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemFxPadPressed",
+      "description": "PAD 8 (DECK1) KEYBOARD MODE - press - Toggle Stem 4 FX",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x47",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.stemFxPadShiftPressed",
+      "description": "PAD 8 +SHIFT (DECK1) KEYBOARD MODE - press - Only Stem 4 FX active",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x47",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemFxPadPressed",
+      "description": "PAD 8 (DECK2) KEYBOARD MODE - press - Toggle Stem 4 FX",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x47",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.stemFxPadShiftPressed",
+      "description": "PAD 8 +SHIFT (DECK2) KEYBOARD MODE - press - Only Stem 4 FX active",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x47",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_0.25_toggle",
+      "description": "PAD 1 (DECK1) BEAT LOOP MODE - press - 1/4 Beatloop",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x60",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_0.25_toggle",
+      "description": "PAD 1 (DECK2) BEAT LOOP MODE - press - 1/4 Beatloop",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x60",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_0.5_toggle",
+      "description": "PAD 2 (DECK1) BEAT LOOP MODE - press - 1/2 Beatloop",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x61",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_0.5_toggle",
+      "description": "PAD 2 (DECK2) BEAT LOOP MODE - press - 1/2 Beatloop",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x61",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_1_toggle",
+      "description": "PAD 3 (DECK1) BEAT LOOP MODE - press - 1/1 Beatloop",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x62",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_1_toggle",
+      "description": "PAD 3 (DECK2) BEAT LOOP MODE - press - 1/1 Beatloop",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x62",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_2_toggle",
+      "description": "PAD 4 (DECK1) BEAT LOOP MODE - press - 2 Beatloop",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x63",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_2_toggle",
+      "description": "PAD 4 (DECK2) BEAT LOOP MODE - press - 2 Beatloop",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x63",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_4_toggle",
+      "description": "PAD 5 (DECK1) BEAT LOOP MODE - press - 4 Beatloop",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x64",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_4_toggle",
+      "description": "PAD 5 (DECK2) BEAT LOOP MODE - press - 4 Beatloop",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x64",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_8_toggle",
+      "description": "PAD 6 (DECK1) BEAT LOOP MODE - press - 8 Beatloop",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x65",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_8_toggle",
+      "description": "PAD 6 (DECK2) BEAT LOOP MODE - press - 8 Beatloop",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x65",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_16_toggle",
+      "description": "PAD 7 (DECK1) BEAT LOOP MODE - press - 16 Beatloop",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x66",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_16_toggle",
+      "description": "PAD 7 (DECK2) BEAT LOOP MODE - press - 16 Beatloop",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x66",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_32_toggle",
+      "description": "PAD 8 (DECK1) BEAT LOOP MODE - press - 32 Beatloop",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x67",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_32_toggle",
+      "description": "PAD 8 (DECK2) BEAT LOOP MODE - press - 32 Beatloop",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x67",
+      "options": [
+        "Normal"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 1 (DECK1) BEAT JUMP MODE - press - Jump 1 Beat backwards",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x20",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 1 (DECK2) BEAT JUMP MODE - press - Jump 1 Beat backwards",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x20",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 2 (DECK1) BEAT JUMP MODE - press - Jump 1 Beat forwards",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x21",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 2 (DECK2) BEAT JUMP MODE - press - Jump 1 Beat forwards",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x21",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 3 (DECK1) BEAT JUMP MODE - press - Jump 2 Beats backwards",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x22",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 3 (DECK2) BEAT JUMP MODE - press - Jump 2 Beats backwards",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x22",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 4 (DECK1) BEAT JUMP MODE - press - Jump 2 Beats forwards",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x23",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 4 (DECK2) BEAT JUMP MODE - press - Jump 2 Beats forwards",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x23",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 5 (DECK1) BEAT JUMP MODE - press - Jump 4 Beats backwards",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x24",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 5 (DECK2) BEAT JUMP MODE - press - Jump 4 Beats backwards",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x24",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 6 (DECK1) BEAT JUMP MODE - press - Jump 4 Beats forwards",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x25",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 6 (DECK2) BEAT JUMP MODE - press - Jump 4 Beats forwards",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x25",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 7 (DECK1) BEAT JUMP MODE - press - Jump 8 Beats backwards",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x26",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 7 (DECK2) BEAT JUMP MODE - press - Jump 8 Beats backwards",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x26",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 8 (DECK1) BEAT JUMP MODE - press - Jump 8 Beats forwards",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x27",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.beatjumpPadPressed",
+      "description": "PAD 8 (DECK2) BEAT JUMP MODE - press - Jump 8 Beats forwards",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x27",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.decreaseBeatjumpSizes",
+      "description": "PAD 7 (DECK1) +SHift BEAT JUMP MODE - press - decrease Beatjump by a factor of 16",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x26",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.decreaseBeatjumpSizes",
+      "description": "PAD 7 (DECK2) +Shift BEAT JUMP MODE - press - decrease Beatjump by a factor of 16",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x26",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.increaseBeatjumpSizes",
+      "description": "PAD 8 (DECK1) +SHift BEAT JUMP MODE - press - increase Beatjump by a factor of 16",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x27",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.increaseBeatjumpSizes",
+      "description": "PAD 8 (DECK2) +Shift BEAT JUMP MODE - press - increase Beatjump by a factor of 16",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x27",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler1]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 1 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x30",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler1]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 1 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x30",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler2]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 2 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x31",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler2]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 2 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x31",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler3]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 3 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x32",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler3]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 3 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x32",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler4]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 4 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x33",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler4]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 4 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x33",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler9]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 5 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x34",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler9]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 5 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x34",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler10]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 6 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x35",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler10]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 6 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x35",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler11]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 7 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x36",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler11]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 7 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x36",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler12]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 8 (LEFT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x37",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler12]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 8 (LEFT)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x37",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler5]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 1 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x30",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler5]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 1 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x30",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler6]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 2 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x31",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler6]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 2 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x31",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler7]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 3 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x32",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler7]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 3 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x32",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler8]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 4 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x33",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler8]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 4 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x33",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler13]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 5 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x34",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler13]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 5 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x34",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler14]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 6 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x35",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler14]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 6 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x35",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler15]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 7 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x36",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler15]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 7 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x36",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler16]",
+      "key": "PioneerDDJFLX4.samplerPadPressed",
+      "description": "PAD 8 (RIGHT) SAMPLE MODE - press - Play Sample or Load Track",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x37",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler16]",
+      "key": "PioneerDDJFLX4.samplerPadShiftPressed",
+      "description": "PAD 8 (Right)+SHIFT SAMPLE MODE - press - Stop Playback or Eject Track",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x37",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 1 (DECK1) KEY SHIFT MODE - press - No pitch modification",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x70",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 1 +SHIFT (DECK1) KEY SHIFT MODE - press - Increase the pitch by 1 semitone",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x70",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 1 (DECK2) KEY SHIFT MODE - press - No pitch modification",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x70",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 1 +SHIFT (DECK2) KEY SHIFT MODE - press - Increase the pitch by 1 semitone",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x70",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 2 (DECK1) KEY SHIFT MODE - press - Set pitch to one semitone up",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x71",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 2 +SHIFT (DECK1) KEY SHIFT MODE - press - Increase the pitch by 2 semitones",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x71",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 2 (DECK2) KEY SHIFT MODE - press - Set pitch to one semitone up",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x71",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 2 +SHIFT (DECK2) KEY SHIFT MODE - press - Increase the pitch by 2 semitones",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x71",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 3 (DECK1) KEY SHIFT MODE - press - Set the pitch to 2 semitones up",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x72",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 3 +SHIFT (DECK1) KEY SHIFT MODE - press - Increase the pitch by 3 semitones",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x72",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 3 (DECK2) KEY SHIFT MODE - press - Set the pitch to 2 semitones up",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x72",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 3 +SHIFT (DECK2) KEY SHIFT MODE - press - Increase the pitch by 3 semitones",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x72",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 4 (DECK1) KEY SHIFT MODE - press - Set the pitch to 3 semitones up",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x73",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 4 +SHIFT (DECK1) KEY SHIFT MODE - press - Increase the pitch by 4 semitones",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x73",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 4 (DECK2) KEY SHIFT MODE - press - Set the pitch to 3 semitones up",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x73",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 4 +SHIFT (DECK2) KEY SHIFT MODE - press - Increase the pitch by 4 semitones",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x73",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 5 (DECK1) KEY SHIFT MODE - press - Set the pitch to 3 semitones down",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x74",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 5 +SHIFT (DECK1) KEY SHIFT MODE - press - Decrease the pitch by 1 semitons",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x74",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 5 (DECK2) KEY SHIFT MODE - press - Set the pitch to 3 semitones down",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x74",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 5 +SHIFT (DECK2) KEY SHIFT MODE - press - Decrease the pitch by 1 semitone",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x74",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 6 (DECK1) KEY SHIFT MODE - press - Set the pitch to 2 semitones down",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x75",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 6 +SHIFT (DECK1) KEY SHIFT MODE - press - Decrease the pitch by 2 semitones",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x75",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 6 (DECK2) KEY SHIFT MODE - press - Set the pitch to 2 semitones down",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x75",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 6 +SHIFT (DECK2) KEY SHIFT MODE - press - Decrease the pitch by 2 semitones",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x75",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 7 (DECK1) KEY SHIFT MODE - press - Set the pitch to 1 semitones down",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x76",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 7 +SHIFT (DECK1) KEY SHIFT MODE - press - Decrease the pitch by 3 semitones",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x76",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 7 (DECK2) KEY SHIFT MODE - press - Set the pitch to 1 semitones down",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x76",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 7 +SHIFT (DECK2) KEY SHIFT MODE - press - Decrease the pitch by 3 semitones",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x76",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 8 (DECK1) KEY SHIFT MODE - press - No pitch modification",
+      "status_hex": "0x97",
+      "msg_type_hex": "0x90",
+      "channel": 8,
+      "data1_hex": "0x77",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 8 +SHIFT (DECK1) KEY SHIFT MODE - press - Decrease the pitch by 4 semitones",
+      "status_hex": "0x98",
+      "msg_type_hex": "0x90",
+      "channel": 9,
+      "data1_hex": "0x77",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadPressed",
+      "description": "PAD 8 (DECK2) KEY SHIFT MODE - press - No pitch modification",
+      "status_hex": "0x99",
+      "msg_type_hex": "0x90",
+      "channel": 10,
+      "data1_hex": "0x77",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "PioneerDDJFLX4.pitchPadShiftPressed",
+      "description": "PAD 8 +SHIFT (DECK2) KEY SHIFT MODE - press - Decrease the pitch by 4 semitones",
+      "status_hex": "0x9A",
+      "msg_type_hex": "0x90",
+      "channel": 11,
+      "data1_hex": "0x77",
+      "options": [
+        "Script-Binding"
+      ],
+      "source": "mixxx_secondary_only"
+    }
+  ],
+  "outputs_led": [
+    {
+      "group": "[Channel1]",
+      "key": "play_indicator",
+      "description": "",
+      "status_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x0B",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "play_indicator",
+      "description": "",
+      "status_hex": "0x91",
+      "channel": 2,
+      "data1_hex": "0x0B",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "play_indicator",
+      "description": "",
+      "status_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x47",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "play_indicator",
+      "description": "",
+      "status_hex": "0x91",
+      "channel": 2,
+      "data1_hex": "0x47",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "cue_indicator",
+      "description": "",
+      "status_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x0C",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "cue_indicator",
+      "description": "",
+      "status_hex": "0x91",
+      "channel": 2,
+      "data1_hex": "0x0C",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "cue_indicator",
+      "description": "",
+      "status_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x47",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "cue_indicator",
+      "description": "",
+      "status_hex": "0x91",
+      "channel": 2,
+      "data1_hex": "0x47",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "sync_enabled",
+      "description": "",
+      "status_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x58",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "sync_enabled",
+      "description": "",
+      "status_hex": "0x91",
+      "channel": 2,
+      "data1_hex": "0x58",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "pfl",
+      "description": "",
+      "status_hex": "0x90",
+      "channel": 1,
+      "data1_hex": "0x54",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "pfl",
+      "description": "",
+      "status_hex": "0x91",
+      "channel": 2,
+      "data1_hex": "0x54",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_1_status",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x00",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_1_status",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x00",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_2_status",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x01",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_2_status",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x01",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_3_status",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x02",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_3_status",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x02",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_4_status",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x03",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_4_status",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x03",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_5_status",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x04",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_5_status",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x04",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_6_status",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x05",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_6_status",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x05",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_7_status",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x06",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_7_status",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x06",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_8_status",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x07",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_8_status",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x07",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_1_status",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x00",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_1_status",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x00",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_2_status",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x01",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_2_status",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x01",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_3_status",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x02",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_3_status",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x02",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_4_status",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x03",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_4_status",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x03",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_5_status",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x04",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_5_status",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x04",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_6_status",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x05",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_6_status",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x05",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_7_status",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x06",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_7_status",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x06",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "hotcue_8_status",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x07",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "hotcue_8_status",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x07",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_0.25_enabled",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x60",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_0.25_enabled",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x60",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_0.5_enabled",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x61",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_0.5_enabled",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x61",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_1_enabled",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x62",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_1_enabled",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x62",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_2_enabled",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x63",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_2_enabled",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x63",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_4_enabled",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x64",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_4_enabled",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x64",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_8_enabled",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x65",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_8_enabled",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x65",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_16_enabled",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x66",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_16_enabled",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x66",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_32_enabled",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x67",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_32_enabled",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x67",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_0.25_enabled",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x60",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_0.25_enabled",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x60",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_0.5_enabled",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x61",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_0.5_enabled",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x61",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_1_enabled",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x62",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_1_enabled",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x62",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_2_enabled",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x63",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_2_enabled",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x63",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_4_enabled",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x64",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_4_enabled",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x64",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_8_enabled",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x65",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_8_enabled",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x65",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_16_enabled",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x66",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_16_enabled",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x66",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "beatloop_32_enabled",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x67",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "beatloop_32_enabled",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x67",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x26",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel1]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x27",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x26",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Channel2]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x27",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler1]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x30",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler2]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x31",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler3]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x32",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler4]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x33",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler9]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x34",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler10]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x35",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler11]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x36",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler12]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x97",
+      "channel": 8,
+      "data1_hex": "0x37",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler5]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x30",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler6]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x31",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler7]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x32",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler8]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x33",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler13]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x34",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler14]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x35",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler15]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x36",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler16]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x99",
+      "channel": 10,
+      "data1_hex": "0x37",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler1]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x30",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler2]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x31",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler3]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x32",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler4]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x33",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler9]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x34",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler10]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x35",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler11]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x36",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler12]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x98",
+      "channel": 9,
+      "data1_hex": "0x37",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler5]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x30",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler6]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x31",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler7]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x32",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler8]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x33",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler13]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x34",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler14]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x35",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler15]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x36",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    },
+    {
+      "group": "[Sampler16]",
+      "key": "track_loaded",
+      "description": "",
+      "status_hex": "0x9A",
+      "channel": 11,
+      "data1_hex": "0x37",
+      "on_hex": "0x7F",
+      "off_hex": "",
+      "source": "mixxx_secondary_only"
+    }
+  ]
+}

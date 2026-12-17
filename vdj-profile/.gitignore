@@ -1,0 +1,41 @@
+# Database, cache, stems & history VirtualDJ (JANGAN PERNAH DI-COMMIT)
+database.xml
+extra.db
+Cache/
+History/
+MyLists/
+*.vdjstems
+
+# Folder backup bawaan VDJ & snapshot lokal (berisi database & sesi akun)
+Backup/
+backups/
+[Bb]ackup*/
+Automatic Database Backup*.zip
+settings_backup.xml
+
+# Settings mentah, lisensi, log, & sesi akun
+settings.xml
+license.dat
+Log Report.txt
+systemreport_session.txt
+TracklistingToUpload.vdjsend
+*.token
+*.key
+.env
+
+# Ekstrak / unduhan PDF manual resmi (hak cipta — JANGAN PERNAH DI-COMMIT)
+research/raw/
+
+# Artefak uji otonom (screenshot, trek uji, token sementara) & Python venv (JANGAN PERNAH DI-COMMIT)
+artifacts/
+.venv/
+djay/.venv/
+djay/snapshots/
+__pycache__/
+*.pyc
+
+# File sementara / OS
+*.tmp
+*.bak
+Thumbs.db
+.DS_Store

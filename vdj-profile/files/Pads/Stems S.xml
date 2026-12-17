@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<page name="Stems S">
+	<!-- Layout S (Serato Stems): Logika dari Stems Pad FX.xml + perbaikan bug LED/parameter Pad 7 (baris 49) -->
+	<pad1 name="• Vocal •" color="padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:vocal&apos; ? color &apos;off&apos; : 
+stem_pad &apos;vocal&apos; ? color &apos;#006aff&apos; : 
+color &apos;off&apos;" autodim="false">padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:vocal&apos; ? color &apos;off&apos; &amp; padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:vocal&apos; : 
+stem_pad &apos;vocal&apos; :
+color &apos;off&apos;</pad1>
+	<pad2 name="•  Melody  •" color="padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; ? color &apos;off&apos; :
+padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; ? color &apos;off&apos; :
+stem_pad &apos;instru&apos; ? color &apos;#006aff&apos; : 
+color &apos;off&apos;" autodim="false">(padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; ? padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos;) ? color &apos;off&apos; &amp; padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; &amp; padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; &amp; mute_stem &apos;bass&apos; &amp; mute_stem &apos;rhythm&apos; : 
+
+(padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; ? padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos;) ? color &apos;off&apos; &amp; padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; &amp; padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos; &amp; mute_stem &apos;bass&apos; &amp; mute_stem &apos;rhythm&apos; :
+
+padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; ? color &apos;off&apos; &amp; padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; &amp; mute_stem &apos;bass&apos; &amp; mute_stem &apos;rhythm&apos; :
+padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; ? color &apos;off&apos; &amp; padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; &amp; mute_stem &apos;bass&apos; &amp; mute_stem &apos;rhythm&apos; : 
+stem_pad &apos;instru&apos; :
+color &apos;off&apos;</pad2>
+	<pad3 name="•  Bass  •" color="padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; ? color &apos;off&apos; :
+padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; ? color &apos;off&apos; :
+stem_pad &apos;bass&apos; ? color &apos;#006aff&apos; : 
+color &apos;off&apos;" autodim="false">(padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; ? padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos;) ? color &apos;off&apos; &amp; padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; &amp; padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; &amp; mute_stem &apos;instru&apos; &amp; mute_stem &apos;rhythm&apos; : 
+
+(padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; ? padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos;) ? color &apos;off&apos; &amp; padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; &amp; padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos; &amp; mute_stem &apos;instru&apos; &amp; mute_stem &apos;rhythm&apos; : 
+
+padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; ? color &apos;off&apos; &amp; padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; &amp; mute_stem &apos;instru&apos; &amp; mute_stem &apos;rhythm&apos; :
+padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; ? color &apos;off&apos; &amp; padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; &amp; mute_stem &apos;instru&apos; &amp; mute_stem &apos;rhythm&apos; : 
+stem_pad &apos;bass&apos; :
+color &apos;off&apos;</pad3>
+	<pad4 name="•  Drums  •" color="padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos; ? color &apos;off&apos; :
+padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; ? color &apos;off&apos; :
+padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; ? color &apos;off&apos; :
+stem_pad &apos;rhythm&apos; ? color &apos;#006aff&apos; : 
+color &apos;off&apos;" autodim="false">(padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; ? padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; ? padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos;) ? color &apos;off&apos; &amp; padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; &amp; padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; &amp; padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos; &amp; mute_stem &apos;bass&apos; &amp; mute_stem &apos;instru&apos; : 
+
+(padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; ? padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos;) ? color &apos;off&apos; &amp; padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; &amp; padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos; &amp; mute_stem &apos;bass&apos; &amp; mute_stem &apos;instru&apos; : 
+
+(padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; ? padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos;) ? color &apos;off&apos; &amp; padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; &amp; padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos; &amp; mute_stem &apos;bass&apos; &amp; mute_stem &apos;instru&apos; : 
+
+
+(padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; ? padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos;) ? color &apos;off&apos; &amp; padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; &amp; padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; &amp; mute_stem &apos;bass&apos; &amp; mute_stem &apos;instru&apos; : 
+padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos; ? color &apos;off&apos; &amp; padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos; :
+padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; ? color &apos;off&apos; &amp; padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; &amp; mute_stem &apos;instru&apos; &amp; mute_stem &apos;bass&apos; :
+padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; ? color &apos;off&apos; &amp; padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; &amp; mute_stem &apos;instru&apos; &amp; mute_stem &apos;bass&apos; : 
+stem_pad &apos;rhythm&apos; :
+color &apos;off&apos;</pad4>
+	<pad5 name="`get_text &apos;Vocal Echo&apos;`" color="padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:vocal&apos; ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:vocal&apos;</pad5>
+	<pad6 name="`get_text &apos;Inst. Echo&apos;`" color="padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos; ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;echo out&apos; 72% 1bt 50% 0% &apos;stemfx:MeloRhythm&apos;</pad6>
+	<!-- Perbaikan bug baris 49 Stems Pad FX.xml: samakan 4 argumen slider (60% 2bt 50% 50%) dan 'BPF:off' -->
+	<pad7 name="`get_text &apos;Inst. Braker&apos;`" color="padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos; ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;vinylbrake&apos; 60% 2bt 50% 50% &apos;BPF:off&apos; &apos;stemfx:MeloRhythm&apos;</pad7>
+	<pad8 name="`get_text &apos;Drums Echo&apos;`" color="padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos; ? color &apos;orange&apos; : color &apos;off&apos;" autodim="false">padfx &apos;echo out&apos; 80% 1bt 50% 0% &apos;stemfx:rhythm&apos;</pad8>
+	<shift_pad1 name="Solo Vocal" color="stem_color &apos;vocal&apos;" autodim="query">stem_pad isolate &apos;vocal&apos;</shift_pad1>
+	<shift_pad2 name="Solo Melody" color="stem_color &apos;instru&apos;" autodim="query">stem_pad isolate &apos;instru&apos;</shift_pad2>
+	<shift_pad3 name="Solo Bass" color="stem_color &apos;bass&apos;" autodim="query">stem_pad isolate &apos;bass&apos;</shift_pad3>
+	<shift_pad4 name="Solo Drums" color="stem_color &apos;rhythm&apos;" autodim="query">stem_pad isolate &apos;rhythm&apos;</shift_pad4>
+	<param1 name="`has_stems &apos;1.0&apos; ? stems_bleed : has_stems &apos;ready&apos;`">has_stems &apos;1.0&apos; ? stems_bleed : param_bigger 0 ? stem_pad &apos;instrumental&apos; : stem_pad &apos;acapella&apos;</param1>
+</page>

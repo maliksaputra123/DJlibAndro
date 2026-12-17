@@ -1,0 +1,452 @@
+{
+  "run_id": "q9_reg_3",
+  "timestamp": "2026-12-12T19:09:21",
+  "l0_only": false,
+  "mapping_used": "FLX4 RB7-Style.djayMidiMapping",
+  "osc_messages_captured": 12559,
+  "screenshot": "test_q9_reg_3.png",
+  "summary": {
+    "PASS": 31,
+    "FAIL": 0,
+    "UNVERIFIABLE": 4,
+    "DEVIATION_OK": 2
+  },
+  "total_cases": 37,
+  "results": [
+    {
+      "id": "L0-01",
+      "level": "L0",
+      "control": "LOAD Deck 1 & 2",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "d1_loaded": 1.0,
+        "d2_loaded": 1.0,
+        "d1_title": null,
+        "d2_title": null,
+        "d1_bpm": 130.0,
+        "d2_bpm": 122.0999984741211
+      }
+    },
+    {
+      "id": "L0-02",
+      "level": "L0",
+      "control": "PLAY/PAUSE Deck 1",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "p_init": 1.0,
+        "t_paused1": 3.7119998931884766,
+        "t_paused2": 3.7119998931884766,
+        "t_playing": 4.690958499908447,
+        "playing_flag": 1.0
+      }
+    },
+    {
+      "id": "L0-03",
+      "level": "L0",
+      "control": "CUE / Jump Start Deck 1",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "t_pre_cue": 4.690958499908447,
+        "t_post_cue": 0.04806249961256981,
+        "p_post_cue": 0.0
+      }
+    },
+    {
+      "id": "L0-04",
+      "level": "L0",
+      "control": "CROSSFADER",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "cf_left": 0.0,
+        "cf_mid": 0.5,
+        "cf_right": 1.0
+      }
+    },
+    {
+      "id": "L0-05",
+      "level": "L0",
+      "control": "AUTO LOOP 4-Beat",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "loop_on": 1.0,
+        "loop_beats": null,
+        "loop_off": 0.0
+      }
+    },
+    {
+      "id": "L0-06",
+      "level": "L0",
+      "control": "FX 1 ON/OFF",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "fx_before": 0,
+        "fx_toggled": 1.0,
+        "fx_after": 0.0
+      }
+    },
+    {
+      "id": "L0-07",
+      "level": "L0",
+      "control": "JOG / EQ / LINE FADER / FILTER mapping",
+      "method": "static_mapping",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "checked": 7,
+        "missing": []
+      }
+    },
+    {
+      "id": "L1-01",
+      "level": "L1",
+      "control": "PAD MODE: HOT CUE",
+      "method": "static_mapping",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "matches": 1,
+        "expect": "turntable1.padModeHotCue"
+      }
+    },
+    {
+      "id": "L1-02",
+      "level": "L1",
+      "control": "PAD MODE: KEYBOARD (SHIFT+HOT CUE)",
+      "method": "static_mapping",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "matches": 1,
+        "expect": "turntable1.padModePitchPlay"
+      }
+    },
+    {
+      "id": "L1-03",
+      "level": "L1",
+      "control": "PAD MODE: PAD FX 1",
+      "method": "static_mapping",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "matches": 1,
+        "expect": "turntable1.padModeInstantFX"
+      }
+    },
+    {
+      "id": "L1-04",
+      "level": "L1",
+      "control": "PAD MODE: PAD FX 2 (SHIFT+PAD FX 1)",
+      "method": "static_mapping",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "matches": 1,
+        "expect": "turntable1.padModeBounceLoop"
+      }
+    },
+    {
+      "id": "L1-05",
+      "level": "L1",
+      "control": "PAD MODE: BEAT JUMP (D1 -> Stems)",
+      "method": "d1_check",
+      "status": "DEVIATION_OK",
+      "evidence": {
+        "GlobalPadModeToReplaceWithNeuralMix": 10,
+        "has_padModeUnmixer_0x20": true
+      }
+    },
+    {
+      "id": "L1-06",
+      "level": "L1",
+      "control": "PAD MODE: BEAT LOOP (SHIFT+BEAT JUMP)",
+      "method": "static_mapping",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "matches": 1,
+        "expect": "turntable1.padModeAutoLoop"
+      }
+    },
+    {
+      "id": "L1-07",
+      "level": "L1",
+      "control": "PAD MODE: SAMPLER",
+      "method": "static_mapping",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "matches": 1,
+        "expect": "turntable1.padModeSampler"
+      }
+    },
+    {
+      "id": "L1-08",
+      "level": "L1",
+      "control": "PAD MODE: KEY SHIFT (SHIFT+SAMPLER)",
+      "method": "static_mapping",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "matches": 1,
+        "expect": "turntable1.padModePitchShift"
+      }
+    },
+    {
+      "id": "L2-01",
+      "level": "L2",
+      "control": "HOT CUE Pads 1-8 (Normal & Shift)",
+      "method": "static_pad_block",
+      "status": "PASS",
+      "evidence": {
+        "normal_pads_found": 8,
+        "shift_pads_found": 8
+      }
+    },
+    {
+      "id": "L2-02",
+      "level": "L2",
+      "control": "KEYBOARD / Pitch Play Pads 1-8",
+      "method": "static_pad_block",
+      "status": "PASS",
+      "evidence": {
+        "normal_pads_found": 8,
+        "shift_pads_found": 8
+      }
+    },
+    {
+      "id": "L2-03",
+      "level": "L2",
+      "control": "PAD FX 1 Pads 1-8",
+      "method": "static_pad_block",
+      "status": "PASS",
+      "evidence": {
+        "normal_pads_found": 8,
+        "shift_pads_found": 0
+      }
+    },
+    {
+      "id": "L2-04",
+      "level": "L2",
+      "control": "PAD FX 2 / Bounce Loop Pads 1-8",
+      "method": "static_pad_block",
+      "status": "PASS",
+      "evidence": {
+        "normal_pads_found": 8,
+        "shift_pads_found": 0
+      }
+    },
+    {
+      "id": "L2-05",
+      "level": "L2",
+      "control": "BEAT JUMP / Neural Mix Stems D1 Pads 1-8",
+      "method": "d1_pads_check",
+      "status": "DEVIATION_OK",
+      "evidence": {
+        "GlobalPadModeToReplaceWithNeuralMix": 10,
+        "mute_pads": 4,
+        "solo_pads": 4
+      }
+    },
+    {
+      "id": "L2-06",
+      "level": "L2",
+      "control": "BEAT LOOP Pads 1-8 (Normal & Shift)",
+      "method": "static_pad_block",
+      "status": "PASS",
+      "evidence": {
+        "normal_pads_found": 8,
+        "shift_pads_found": 8
+      }
+    },
+    {
+      "id": "L2-07",
+      "level": "L2",
+      "control": "SAMPLER Pads 1-8 (Normal & Shift)",
+      "method": "static_pad_block",
+      "status": "PASS",
+      "evidence": {
+        "normal_pads_found": 8,
+        "shift_pads_found": 8
+      }
+    },
+    {
+      "id": "L2-08",
+      "level": "L2",
+      "control": "KEY SHIFT Pads 1-8",
+      "method": "static_pad_block",
+      "status": "PASS",
+      "evidence": {
+        "normal_pads_found": 8,
+        "shift_pads_found": 0
+      }
+    },
+    {
+      "id": "L3-01",
+      "level": "L3",
+      "control": "BEAT SYNC (Deck 1 & Deck 2 BPM match)",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "d1_bpm_before": 130.0,
+        "d2_bpm_before": 122.0999984741211,
+        "d1_bpm_after": 122.0999984741211,
+        "d2_bpm_after": 122.0999984741211,
+        "bpm_differed_before_sync": true
+      }
+    },
+    {
+      "id": "L3-02",
+      "level": "L3",
+      "control": "SKIP / BEAT JUMP keyboard trigger",
+      "method": "osc_live",
+      "status": "PASS",
+      "evidence": {
+        "t_before_skip": 0.6858124732971191,
+        "t_after_skip": 16.102458953857422
+      }
+    },
+    {
+      "id": "L3-03",
+      "level": "L3",
+      "control": "TEMPO SLIDER direction & range",
+      "method": "tempo_slider_check",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "midi_matches": 1,
+        "DJTempoSliderRange": 0.1,
+        "DJTempoSliderInverted": false
+      }
+    },
+    {
+      "id": "L3-04",
+      "level": "L3",
+      "control": "SHIFT + BEAT SYNC (Tempo Range Cycle)",
+      "method": "static_mapping",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "matches": 1,
+        "expect": "application.tempoSliderRangeNext"
+      }
+    },
+    {
+      "id": "L3-05",
+      "level": "L3",
+      "control": "SHIFT + CUE (Track Start)",
+      "method": "static_mapping",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "matches": 1,
+        "expect": "turntable1.gotoZero"
+      }
+    },
+    {
+      "id": "L3-06",
+      "level": "L3",
+      "control": "LOOP IN / OUT / HALF / DOUBLE",
+      "method": "static_multi",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "checked": 4,
+        "missing": []
+      }
+    },
+    {
+      "id": "L3-07",
+      "level": "L3",
+      "control": "SMART CFX & SMART FADER",
+      "method": "static_multi",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "checked": 4,
+        "missing": []
+      }
+    },
+    {
+      "id": "L3-08",
+      "level": "L3",
+      "control": "BEAT FX controls (Select/Beat/WetDry/Tap)",
+      "method": "static_multi",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "checked": 6,
+        "missing": []
+      }
+    },
+    {
+      "id": "L3-09",
+      "level": "L3",
+      "control": "BROWSE Rotary & LOAD 1/2",
+      "method": "static_multi",
+      "status": "PASS",
+      "evidence": {
+        "mapping": "FLX4 RB7-Style.djayMidiMapping",
+        "checked": 4,
+        "missing": []
+      }
+    },
+    {
+      "id": "L3-10",
+      "level": "L3",
+      "control": "KEY LOCK (Preserve Pitch)",
+      "method": "plist_check",
+      "status": "PASS",
+      "evidence": {
+        "key": "DJPreservesPitch",
+        "actual": 1,
+        "expected": 1
+      }
+    },
+    {
+      "id": "L3-11",
+      "level": "L3",
+      "control": "JOG WHEEL physical touch/scratch/bend/search feel",
+      "method": "hardware_only",
+      "status": "UNVERIFIABLE",
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 touch/audio/LED observation (checklist akhir)"
+      }
+    },
+    {
+      "id": "L3-12",
+      "level": "L3",
+      "control": "LED feedback (Pads, Play/Cue, Sync, VU Meter)",
+      "method": "hardware_only",
+      "status": "UNVERIFIABLE",
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 touch/audio/LED observation (checklist akhir)"
+      }
+    },
+    {
+      "id": "L3-13",
+      "level": "L3",
+      "control": "FLX4 Hardware Audio Output (Master RCA, Headphone Cue/Mix, Mic)",
+      "method": "hardware_only",
+      "status": "UNVERIFIABLE",
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 touch/audio/LED observation (checklist akhir)"
+      }
+    },
+    {
+      "id": "L3-14",
+      "level": "L3",
+      "control": "PHYSICAL Fader Start (Shift+Crossfader/Line Fader) & Tempo Slider sweep",
+      "method": "hardware_only",
+      "status": "UNVERIFIABLE",
+      "evidence": {
+        "reason": "Requires physical DDJ-FLX4 touch/audio/LED observation (checklist akhir)"
+      }
+    }
+  ]
+}
