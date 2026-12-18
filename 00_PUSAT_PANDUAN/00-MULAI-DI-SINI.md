@@ -77,4 +77,5 @@ Ringkasan 3 baris:
 | [laporan/P6-virtualdj.md](laporan/P6-virtualdj.md) | Laporan lengkap Fase P6 (backup DB VDJ, V0 22 lagu, V1 salinan, `exporters/vdj`, AMD-017/018, checklist tes fisik Malik) |
 | [PANDUAN-MULAI-DARI-NOL.md](PANDUAN-MULAI-DARI-NOL.md) | Pasang dari nol di PC & HP (urutan, Setup check di Library Hub, Save & Test di HP, arti warna) |
 | [laporan/A1-audit-integrasi-publik.md](laporan/A1-audit-integrasi-publik.md) | Audit "siap publik" seluruh integrasi + rencana prioritas + hasil gelombang 1 |
+| [laporan/R1-riset-saran-improvement.md](laporan/R1-riset-saran-improvement.md) | Riset saran improvement jangka panjang + kompatibilitas CDJ club (prioritas dampak vs usaha, dengan sumber) |
 | [PANDUAN-VIRTUALDJ.md](PANDUAN-VIRTUALDJ.md) | Panduan pengguna VirtualDJ 2026 (buka library, atur `stemsSavedFolder` ke `_STEMS`, pakai crate & MyTag, eject aman) |
