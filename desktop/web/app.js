@@ -1139,6 +1139,54 @@
     c.appendChild(box);
   }
 
+  // Club-ready check against CDJ limits (read only). Result kept between auto-refreshes.
+  let hubClub = null;
+  let hubClubBusy = false;
+  let hubClubTarget = 'cdj3000';
+  function renderClubCheck() {
+    const tone = hubClub ? (hubClub.ready ? 'ok' : 'bad') : null;
+    const c = card('Club ready (CDJ)', hubClub ? (hubClub.ready ? 'Ready' : 'Fix first') : null, tone, null, hubMain);
+    c.appendChild(el('div', 'hub-card-line', 'Checks your songs before you export them to a USB for club CDJs: file type, sample rate, bit depth, missing files.'));
+    if (hubClub) {
+      const bad = hubClub.problems.filter(function(p) { return p.bad; }).length;
+      line(c, hubClub.songs + ' songs checked for ' + hubClub.target + ' · ' + (bad ? bad + ' will not play' : 'all will play'));
+      const box = el('div', 'hub-dupes');
+      hubClub.problems.slice(0, 12).forEach(function(p) {
+        const row = el('div', 'hub-dupe-row');
+        const t = el('span', 'hub-dupe-name', baseName(p.path) + ' · ' + p.issues.join('; '));
+        t.title = p.path;
+        row.appendChild(t);
+        row.appendChild(button('Show', 'btn-secondary', function(e) { hubCall('hub_reveal_file', [p.path], e.currentTarget); }, 'Show ' + baseName(p.path) + ' in Explorer'));
+        box.appendChild(row);
+      });
+      if (hubClub.problems.length > 12 || hubClub.more) box.appendChild(el('div', 'hub-card-note', 'More in: dj-hub club-check --all-songs'));
+      if (hubClub.problems.length) box.appendChild(el('div', 'hub-card-note', 'Nothing was changed. Convert these songs to 16 or 24 bit WAV/AIFF, or MP3 320, before the gig.'));
+      c.appendChild(box);
+    }
+    const acts = el('div', 'hub-actions');
+    const sel = el('select', 'hub-select');
+    sel.setAttribute('aria-label', 'Club player');
+    [['cdj3000', 'CDJ-3000 / 3000X'], ['nxs2', 'CDJ-2000NXS2'], ['old', 'CDJ-2000NXS or older']].forEach(function(o) {
+      const op = el('option', null, o[1]);
+      op.value = o[0];
+      if (o[0] === hubClubTarget) op.selected = true;
+      sel.appendChild(op);
+    });
+    sel.addEventListener('change', function() { hubClubTarget = sel.value; });
+    acts.appendChild(sel);
+    const b = button(hubClubBusy ? 'Checking…' : (hubClub ? 'Check again' : 'Check for club'), 'btn-primary', async function() {
+      hubClubBusy = true;
+      b.textContent = 'Checking…';
+      const r = await hubCall('hub_club_check', [hubClubTarget], b);
+      hubClubBusy = false;
+      if (r && r.success) hubClub = r;
+      loadHub(true);
+    });
+    b.disabled = hubClubBusy;
+    acts.appendChild(b);
+    c.appendChild(acts);
+  }
+
   function renderHub(res) {
     while (hubGridEl.firstChild) hubGridEl.removeChild(hubGridEl.firstChild);
     const stats = el('div', 'hub-stats');
@@ -1202,6 +1250,7 @@
     }
 
     renderActions();
+    renderClubCheck();
     if (doc && doc.services) renderServices(doc.services);
     renderPhone(doc && doc.phone);
 

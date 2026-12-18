@@ -234,6 +234,8 @@ class TestLibcoreUnit(unittest.TestCase):
             _make_wav(src / "FILE LAGU" / "A - One.wav", b"\x11\x22" * 100)
             (src / "_HUB" / "events").mkdir(parents=True)
             (src / "_HUB" / "events" / "pc_utama.jsonl").write_text("{}\n", encoding="utf-8")
+            (src / "_HUB" / "log").mkdir(parents=True)
+            (src / "_HUB" / "log" / "pc-pc_utama.json").write_text("{}", encoding="utf-8")  # detak: tidak dinilai
             for d in ("_STEMS", "_CRATES", "_MASUK/manual"):
                 (src / d).mkdir(parents=True)
                 (src / d / "x.bin").write_bytes(b"x")

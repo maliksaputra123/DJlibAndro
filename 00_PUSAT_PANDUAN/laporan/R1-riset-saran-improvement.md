@@ -252,6 +252,19 @@ Pertanyaan Malik (2026-12-18): bisakah lagu baru dianalisis di djay Pro (struktu
 3. Hub menyimpan cue/beatgrid menyentuh aturan PRD (djay di luar MVP U13, tanpa BPM/Key di Hub, U11 untuk Lexicon). Bila mau, perlu amandemen PRD.
 4. Uji pertama yang disarankan (± 30 menit): 3 lagu > analisis djay > simpan cue > ekspor OneLibrary ke USB `J:` > buka di VDJ > catat cue/grid yang terbaca.
 
+### 9.5 Hasil uji nyata (R2, 2026-12-18)
+
+Diuji di PC Malik dengan djay Pro 6.0.2438, VirtualDJ 2026, flashdisk `J:` (exFAT, backup isi dulu ke `C:\backup\pre_r2_20261218`).
+
+| Langkah | Hasil |
+|---|---|
+| 3 lagu dianalisis, Magic Cue disimpan | Berhasil. Tiap lagu dapat 8 hot cue bernama (Intro, Verse, Chorus, Buildup, Drop, Breakdown, Outro). |
+| Lagu asli di `E:` setelah djay | Tidak berubah (SHA-256 7 lagu sama sebelum/sesudah). |
+| Ekspor playlist ke USB (Add to USB Library) | djay menulis OneLibrary (`exportLibrary.db`), berkas analisis `USBANLZ` (8 cue bernama + beatgrid, dicek langsung dari berkas), dan menyalin lagu ke `J:\Contents`. `export.pdb` (Device Library lama) **tidak** diubah. |
+| Buka USB di VirtualDJ | Tidak crash. Playlist `TES DJAY ONELIBRARY` tampil di OneLibrary > J:, judul/BPM/key terbaca, lagu bisa dimuat. **Hot cue djay tidak muncul** di VirtualDJ (pad dan POI Editor kosong). |
+
+Kesimpulan: cue djay sampai ke **CDJ pembaca OneLibrary** (CDJ-3000X dkk.), **belum** ke VirtualDJ dan tidak ke CDJ-3000 biasa. Untuk VirtualDJ tetap pakai cue VirtualDJ sendiri, atau Lexicon (perlu izin Malik karena menulis database VirtualDJ). Rincian di [PANDUAN-CDJ.md](../PANDUAN-CDJ.md).
+
 | Kode | Sumber tambahan |
 |---|---|
 | S28 | [DJ Mag: Algoriddim introduces TrackSense (djay Pro 6)](https://djmag.com/tech/algoriddim-introduces-tracksensetm-music-intelligence-djay-pro6) |

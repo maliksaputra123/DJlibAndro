@@ -277,6 +277,34 @@ class HubBridge:
         except Exception:
             return {"success": False, "error": "Could not scan for duplicates"}
 
+    def club_check(self, target: str = "cdj3000") -> Dict[str, Any]:
+        """Club-ready check against CDJ limits. Read only. Crates when the Hub has them, else every song."""
+        try:
+            root = self._resolve_root()
+            if root is None:
+                return {"success": False, "error": "Library drive not found"}
+            _ensure_hub_on_path()
+            from libcore_py.club_check import TARGETS, club_check
+
+            target = str(target) if str(target) in TARGETS else "cdj3000"
+            res = club_check(root, target=target)
+            if not any(c["tracks"] for c in res["crates"]):
+                res = club_check(root, target=target, all_songs=True)
+            problems = []
+            for c in res["crates"]:
+                for p in c["problems"]:
+                    problems.append({"crate": c["name"], "path": p["path"],
+                                     "issues": [i["text"] for i in p["issues"]],
+                                     "bad": any(i["level"] == "bad" for i in p["issues"])})
+            return {
+                "success": True, "target": res["target_label"], "ready": res["ready"],
+                "songs": sum(c["tracks"] for c in res["crates"]),
+                "groups": [{"name": c["name"], "tracks": c["tracks"], "bad": c["bad"], "warn": c["warn"]} for c in res["crates"]],
+                "problems": problems[:50], "more": max(0, len(problems) - 50),
+            }
+        except Exception:
+            return {"success": False, "error": "Could not run the club check"}
+
     def reveal_file(self, rel_path: str) -> Dict[str, Any]:
         """Show one library file in Explorer. Only paths inside the library are accepted."""
         root = self._resolve_root()

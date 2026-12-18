@@ -4,6 +4,13 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
+## [Belum dirilis] - 2026-12-18 (R2 saran riset; dipasang hanya ke app debug di Poco)
+
+### Ditambahkan
+- **Share ke djlibandro** (`share/ShareIntent.kt`, intent-filter `SEND` `text/plain` + `audio/*`, label "Save to djlibandro"): link SoundCloud dari app SoundCloud/peramban dicatat sebagai `source.linked` (PC mencocokkan ke lagu); file audio dari pengelola file masuk `FILE LAGU/_BARU` lewat jalur impor yang sama. Hasil tampil sebagai toast. `MainActivity` jadi `singleTask` agar share tidak membuka app kedua.
+- **Settings › Library & PC**: baris **Last synced with PC: N min ago** (hijau <= 30 menit, oranye <= 24 jam, merah lebih lama) dari detak PC `_HUB/log/pc-*.json` yang disinkron Syncthing.
+- Tes: `ShareIntentParserTest` (3), `PcHeartbeatTest` (3). Unit test app 456/456 lulus.
+
 ## [Belum dirilis] - 2026-12-18 (Poles UI U1; dipasang hanya ke app debug di Poco)
 
 ### Diubah

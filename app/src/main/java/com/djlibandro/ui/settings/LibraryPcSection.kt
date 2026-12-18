@@ -100,6 +100,24 @@ fun LibraryPcSection(viewModel: PcConnectionViewModel, canWriteFiles: Boolean) {
             status = libLine,
             statusColor = libColor
         )
+        if (lib != null && lib.exists) {
+            val now = System.currentTimeMillis()
+            val last = lib.pcLastSeenMs
+            val (syncLine, syncColor) = when (PcHeartbeat.freshness(last, now)) {
+                SyncFreshness.NEVER -> stringResource(R.string.pc_sync_never) to TextSecondary
+                SyncFreshness.FRESH -> stringResource(R.string.pc_sync_last, PcHeartbeat.age(last!!, now)) to LinkAlive
+                SyncFreshness.STALE -> stringResource(R.string.pc_sync_last, PcHeartbeat.age(last!!, now)) to WarnAmber
+                SyncFreshness.OLD -> stringResource(R.string.pc_sync_old, PcHeartbeat.age(last!!, now)) to MusicRed
+            }
+            Text(
+                text = syncLine,
+                color = syncColor,
+                fontSize = 12.sp,
+                modifier = Modifier
+                    .padding(start = 52.dp, end = 16.dp, bottom = 12.dp)
+                    .testTag("pc_last_synced")
+            )
+        }
         if (!canWriteFiles) {
             Text(
                 text = stringResource(R.string.pc_library_write_needed),

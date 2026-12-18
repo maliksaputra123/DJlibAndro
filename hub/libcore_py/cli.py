@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 from . import VERSION
+from .appdata_backup import backup_appdata
 from .backup import backup_audio
 from .exporters.vdj import (
     apply_mytags_from_events,
@@ -15,12 +16,20 @@ from .exporters.vdj import (
     scan_stems_status,
 )
 from .audit import audit_library
+from .club_check import TARGETS, club_check
 from .dashboard import build_dashboard
 from .doctor import run_doctor
 from .ingest import adopt_library, process_masuk
 from .marker import find_library_root, load_library_marker, scan_drives_for_library
 from .reconciler import reconcile_to_db
-from .services import SERVICES, phone_connection_info, service_status, start_service, write_watcher_heartbeat
+from .services import (
+    SERVICES,
+    phone_connection_info,
+    service_status,
+    start_service,
+    write_library_heartbeat,
+    write_watcher_heartbeat,
+)
 from .soulseek_worker import process_download_requests
 from .sources import link_sources
 
@@ -69,6 +78,9 @@ def main(argv: list[str] | None = None) -> int:
     p_bak = sub.add_parser("backup-audio", help="Backup tambah-saja (robocopy /E) + verifikasi SHA-256")
     p_bak.add_argument("--dest", default=r"C:\backup\audio", help="Folder tujuan backup (default: C:\\backup\\audio)")
 
+    p_app = sub.add_parser("backup-appdata", help="Salin database VirtualDJ & library djay ke folder bertanggal (tanpa timpa/hapus)")
+    p_app.add_argument("--dest", default=r"C:\backup\app-data", help="Folder tujuan (default: C:\\backup\\app-data)")
+
     p_watch = sub.add_parser("watch", help="Pantau _MASUK dan download.requested berkala (default: dry-run)")
     p_watch.add_argument("--apply", action="store_true", help="Aktifkan mode nyata untuk file baru di _MASUK dan download.requested")
     p_watch.add_argument("--interval", type=int, default=5, help="Jeda cek dalam detik")
@@ -96,6 +108,13 @@ def main(argv: list[str] | None = None) -> int:
     p_audit = sub.add_parser("audit", help="Audit keutuhan library: katalog, file terbaca, backup (hanya baca, P8)")
     p_audit.add_argument("--backup", default=None, help=r"Folder backup untuk dibandingkan (mis. C:\backup\audio)")
 
+    p_club = sub.add_parser("club-check", help="Cek crate siap dipakai di CDJ club: format, sample rate, ruang USB (hanya baca)")
+    p_club.add_argument("--target", choices=list(TARGETS), default="cdj3000", help="Jenis pemutar di club (default cdj3000)")
+    p_club.add_argument("--crate", help="Nama crate (default: semua crate)")
+    p_club.add_argument("--all-songs", action="store_true", help="Cek semua lagu di folder library (berbasis berkas)")
+    p_club.add_argument("--folder", help="Cek semua lagu di satu folder, mis. folder playlist")
+    p_club.add_argument("--usb", help="Path flashdisk tujuan, mis. J:\\ (cek ruang kosong & sistem berkas)")
+
     p_link = sub.add_parser("link-sources", help="Tautkan link SoundCloud ke lagu katalog (default: dry-run)")
     p_link.add_argument("--apply", action="store_true", help="Tulis event source.linked nyata")
 
@@ -119,6 +138,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "tray":
         from .tray import main as tray_main
         return tray_main()
+
+    if args.cmd == "backup-appdata":
+        res = backup_appdata(args.dest)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res["ok"] else 1
 
     if args.cmd == "doctor":
         try:
@@ -188,6 +212,11 @@ def main(argv: list[str] | None = None) -> int:
         res = audit_library(root, args.backup, args.device_id)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res["ok"] else 1
+    if args.cmd == "club-check":
+        res = club_check(root, args.device_id, target=args.target, crate=args.crate, usb=args.usb,
+                         all_songs=args.all_songs, folder=args.folder)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res["ready"] else 1
     if args.cmd == "link-sources":
         res = link_sources(root, args.device_id, dry_run=not args.apply)
         print(json.dumps(res, indent=2, ensure_ascii=False))
@@ -220,6 +249,11 @@ def main(argv: list[str] | None = None) -> int:
                 })
             except OSError:
                 pass  # detak hanya informasi; jangan hentikan watcher
+            if args.apply:
+                try:
+                    write_library_heartbeat(root, args.device_id)  # HP: "terakhir sinkron dengan PC"
+                except OSError:
+                    pass
             print(json.dumps(
                 {"cycle": i + 1, **res, "soulseek_requests": req_res, "soundcloud_links": link_res["linked"]},
                 ensure_ascii=False,

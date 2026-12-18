@@ -78,4 +78,6 @@ Ringkasan 3 baris:
 | [PANDUAN-MULAI-DARI-NOL.md](PANDUAN-MULAI-DARI-NOL.md) | Pasang dari nol di PC & HP (urutan, Setup check di Library Hub, Save & Test di HP, arti warna) |
 | [laporan/A1-audit-integrasi-publik.md](laporan/A1-audit-integrasi-publik.md) | Audit "siap publik" seluruh integrasi + rencana prioritas + hasil gelombang 1 |
 | [laporan/R1-riset-saran-improvement.md](laporan/R1-riset-saran-improvement.md) | Riset saran improvement jangka panjang + kompatibilitas CDJ club (prioritas dampak vs usaha, dengan sumber) |
+| [PANDUAN-CDJ.md](PANDUAN-CDJ.md) | Bawa lagu ke CDJ club: format USB per model CDJ, cek "siap club", ekspor VirtualDJ/djay, hasil uji djay OneLibrary |
+| [PANDUAN-BACKUP-KETIGA.md](PANDUAN-BACKUP-KETIGA.md) | Salinan ketiga di luar rumah (HDD kedua) + backup database VirtualDJ & djay mingguan |
 | [PANDUAN-VIRTUALDJ.md](PANDUAN-VIRTUALDJ.md) | Panduan pengguna VirtualDJ 2026 (buka library, atur `stemsSavedFolder` ke `_STEMS`, pakai crate & MyTag, eject aman) |

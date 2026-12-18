@@ -15,6 +15,12 @@ from .marker import BACKUP_MARKER_NAME
 EXCLUDED_ROOT_DIRS = ("_STEMS", "_CRATES", "_MASUK", "VirtualDJ", ".stfolder", ".stversions")
 
 
+def _is_transient(rel: Path) -> bool:
+    """Detak PC `_HUB/log/pc-*.json` berubah tiap 5 menit: ikut disalin, tidak dinilai SHA-256."""
+    parts = rel.parts
+    return len(parts) == 3 and parts[0] == "_HUB" and parts[1] == "log" and parts[2].startswith("pc-")
+
+
 def backup_audio(src_root: str | Path, dst_dir: str | Path) -> dict[str, Any]:
     """Salin tambah-saja (robocopy /E, TANPA /MIR dan TANPA /PURGE) + verifikasi SHA-256."""
     src = Path(src_root).resolve()
@@ -40,6 +46,8 @@ def backup_audio(src_root: str | Path, dst_dir: str | Path) -> dict[str, Any]:
         for fn in files:
             sp = Path(cur) / fn
             rel = sp.relative_to(src)
+            if _is_transient(rel):
+                continue
             dp = dst / rel
             total += 1
             if not dp.is_file():

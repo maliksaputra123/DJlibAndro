@@ -71,6 +71,9 @@ class Api:
     def hub_find_duplicates(self) -> Dict[str, Any]:
         return self.hub.find_duplicates()
 
+    def hub_club_check(self, target: str = "cdj3000") -> Dict[str, Any]:
+        return self.hub.club_check(str(target))
+
     def hub_reveal_file(self, rel_path: str) -> Dict[str, Any]:
         return self.hub.reveal_file(str(rel_path))
 

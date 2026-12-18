@@ -12,6 +12,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import java.io.File
 
 /** Library folder state shown in Settings > Library & PC. */
@@ -19,8 +23,44 @@ data class LibraryFolderStatus(
     val path: String,
     val exists: Boolean,
     val isSyncedLibrary: Boolean,
-    val audioFiles: Int
+    val audioFiles: Int,
+    /** When the PC last wrote its sync heartbeat (`_HUB/log/pc-*.json`), epoch ms. Null = never. */
+    val pcLastSeenMs: Long? = null
 )
+
+/** How fresh the sync with the PC is (R1 saran H3). */
+enum class SyncFreshness { FRESH, STALE, OLD, NEVER }
+
+object PcHeartbeat {
+    private const val MIN = 60_000L
+
+    fun read(root: File): Long? = File(root, "_HUB/log")
+        .listFiles { f -> f.isFile && f.name.startsWith("pc-") && f.name.endsWith(".json") }
+        ?.mapNotNull { f ->
+            runCatching {
+                Json.parseToJsonElement(f.readText()).jsonObject["unix_ms"]?.jsonPrimitive?.long
+            }.getOrNull()
+        }
+        ?.maxOrNull()
+
+    fun freshness(lastMs: Long?, nowMs: Long): SyncFreshness = when {
+        lastMs == null -> SyncFreshness.NEVER
+        nowMs - lastMs <= 30 * MIN -> SyncFreshness.FRESH
+        nowMs - lastMs <= 24 * 60 * MIN -> SyncFreshness.STALE
+        else -> SyncFreshness.OLD
+    }
+
+    /** "just now", "12 min ago", "3 h ago", "2 days ago". */
+    fun age(lastMs: Long, nowMs: Long): String {
+        val mins = ((nowMs - lastMs).coerceAtLeast(0)) / MIN
+        return when {
+            mins < 1 -> "just now"
+            mins < 60 -> "$mins min ago"
+            mins < 48 * 60 -> "${mins / 60} h ago"
+            else -> "${mins / (24 * 60)} days ago"
+        }
+    }
+}
 
 data class PcConnectionUiState(
     val hostUrl: String = "",
@@ -89,7 +129,8 @@ class PcConnectionViewModel(
             val exists = root.isDirectory
             val synced = exists && File(root, ".djlib/library.json").isFile
             val audio = if (exists) LocalLibraryRepository.collectAudioFiles(root).size else 0
-            return LibraryFolderStatus(root.absolutePath, exists, synced, audio)
+            val pc = if (exists) PcHeartbeat.read(root) else null
+            return LibraryFolderStatus(root.absolutePath, exists, synced, audio, pc)
         }
     }
 }

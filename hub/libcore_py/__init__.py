@@ -1,4 +1,4 @@
 """libcore_py - Implementasi Python Library Spec v1 untuk DJ Environment Malik."""
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 SPEC_VERSION = 1

@@ -9,6 +9,7 @@ Teks `detail`/`fix` tampil di UI DJ Crate, jadi berbahasa Inggris.
 from __future__ import annotations
 
 import json
+from datetime import datetime
 import os
 import socket
 import subprocess
@@ -58,6 +59,39 @@ def write_watcher_heartbeat(info: dict[str, Any], state_dir: Optional[Path] = No
     tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     os.replace(tmp, p)
     return p
+
+
+LIBRARY_HEARTBEAT_INTERVAL = 300  # detik; jarang agar Syncthing tidak sibuk
+
+
+def library_heartbeat_path(root: Path, device_id: str) -> Path:
+    """`_HUB/log/pc-<device_id>.json`: hanya perangkat pemilik yang menulis (seperti event log S5)."""
+    return Path(root) / "_HUB" / "log" / f"pc-{device_id}.json"
+
+
+def write_library_heartbeat(
+    root: Path, device_id: str, now: Optional[float] = None, min_interval: float = LIBRARY_HEARTBEAT_INTERVAL
+) -> bool:
+    """Detak PC di folder sinkron (R1 saran H3): HP menampilkan 'terakhir sinkron dengan PC'.
+    Ditulis paling sering tiap `min_interval` detik. True bila ditulis."""
+    now = time.time() if now is None else now
+    p = library_heartbeat_path(root, device_id)
+    try:
+        old = json.loads(p.read_text(encoding="utf-8"))
+        if now - float(old.get("unix_ms", 0)) / 1000 < min_interval:
+            return False
+    except (OSError, ValueError, TypeError):
+        pass
+    p.parent.mkdir(parents=True, exist_ok=True)
+    data = {
+        "device_id": device_id,
+        "time": datetime.fromtimestamp(now).astimezone().isoformat(timespec="seconds"),
+        "unix_ms": int(now * 1000),
+    }
+    tmp = p.with_name(f".{p.name}.tmp")
+    tmp.write_text(json.dumps(data), encoding="utf-8")
+    os.replace(tmp, p)
+    return True
 
 
 def read_watcher_heartbeat(state_dir: Optional[Path] = None) -> Optional[dict[str, Any]]:

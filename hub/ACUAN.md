@@ -1,6 +1,6 @@
 # ACUAN - `dj-hub` (`libcore-py` + DJ Hub Lite)
 
-Terakhir dicek: 2026-12-17
+Terakhir dicek: 2026-12-18
 
 ## 1. Ringkasan
 - Implementasi Python Library Spec v1 (`libcore_py`) dan CLI portabel **DJ Hub Lite** untuk ekosistem DJ Environment milik Malik.
@@ -21,6 +21,8 @@ Terakhir dicek: 2026-12-17
   - Status stems (AMD-010): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" stems-status`
   - Ekspor crate & `Siapkan Stems.m3u8` (default dry-run; tambah `--apply` untuk tulis nyata): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" export-vdj`
   - Dasbor Hub (hanya baca, P7): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" dashboard` (`--no-sync` untuk lewati Syncthing)
+  - Cek siap club CDJ (hanya baca, R2): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" club-check --all-songs --usb "J:\"` (`--target nxs2|old`, `--crate`, `--folder`)
+  - Backup database VirtualDJ & djay (R2): `python -m libcore_py.cli backup-appdata --dest "C:\backup\app-data"`
   - Tautkan link SoundCloud ke lagu (default dry-run; `--apply` nyata; otomatis di `watch --apply`): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" link-sources`
   - Terapkan MyTag dari event ke file audio (default dry-run; AMD-017): `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" apply-tags`
 - Build portabel: `py -3.14 -m PyInstaller --onedir --console --name dj-hub-lite libcore_py\cli.py`

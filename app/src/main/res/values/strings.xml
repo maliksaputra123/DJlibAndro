@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">djlibandro</string>
+    <string name="share_target_label">Save to djlibandro</string>
     <string name="tab_inbox">Inbox</string>
     <string name="tab_queue">Queue</string>
     <string name="tab_library">Library</string>
@@ -278,6 +279,9 @@
     <string name="pc_library_missing">Folder not found. Set up Syncthing to sync the library here.</string>
     <string name="pc_library_not_synced">%1$d songs, not linked to the PC library yet. Let Syncthing finish the first sync.</string>
     <string name="pc_library_ok">Synced with your PC library · %1$d songs</string>
+    <string name="pc_sync_last">Last synced with PC: %1$s</string>
+    <string name="pc_sync_old">Last synced with PC: %1$s. Turn on the PC and Syncthing.</string>
+    <string name="pc_sync_never">No sync from the PC yet. It shows up once the Hub Watcher runs.</string>
     <string name="pc_library_write_needed">Allow \"All files access\" so tags and requests reach the PC (Library › Local Library shows the prompt).</string>
     <string name="pc_connection_title">PC connection</string>
     <string name="pc_connection_desc">Used for Soulseek search and downloads</string>

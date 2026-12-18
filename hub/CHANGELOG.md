@@ -1,5 +1,15 @@
 # CHANGELOG - `dj-hub`
 
+## [0.6.0] - 2026-12-18 (R2: saran riset R1)
+### Ditambahkan
+- `libcore_py/club_check.py` + CLI `club-check [--target cdj3000|nxs2|old] [--crate] [--all-songs] [--folder] [--usb]` (hanya baca): format berkas per jenis CDJ, FLAC/ALAC di CDJ lama, sample rate, bit depth WAV/AIFF/FLAC (16/24 bit; float ditolak; float hasil dekode MP3/AAC diabaikan), nama berkas > 200 karakter, berkas hilang, ruang kosong + sistem berkas USB (NTFS ditolak). Teks masalah berbahasa Inggris untuk UI. Library asli 187 lagu: 5 WAV 32-bit float.
+- `libcore_py/appdata_backup.py` + CLI `backup-appdata [--dest]`: salin database VirtualDJ (`%LOCALAPPDATA%\VirtualDJ`, tanpa Cache/WebView2/Plugins64/Drivers/Skins/Languages, tanpa `license.dat`, tanpa .dll/.exe) dan library djay (`Music\djay`) ke `<dest>\<yyyymmdd_HHMM>\` baru (tidak pernah menimpa) + SHA-256 + `MANIFEST.json`. Nyata: 29 + 21 berkas cocok.
+- Detak PC di folder sinkron `_HUB/log/pc-<device_id>.json` (`write_library_heartbeat`, paling sering tiap 5 menit, hanya `watch --apply`): HP menampilkan "Last synced with PC".
+- `scripts/cek-mingguan.ps1` 5 langkah: tambah salin DB VirtualDJ & djay dan salinan ketiga opsional (`-Offsite` / env `DJHUB_OFFSITE`; drive tidak tercolok = dilewati, bukan gagal).
+### Diubah
+- `backup-audio`: detak `_HUB/log/pc-*.json` tetap disalin tetapi tidak dinilai SHA-256 (berubah tiap 5 menit).
+- Tes baru `test_r2_club_check.py` (5), `test_r2_appdata_backup.py` (1), `test_r2_library_heartbeat.py` (1). Suite **59/59 OK**.
+
 ## [Belum dirilis] - 2026-12-18 (Poles UI U1)
 ### Diubah
 - Ikon tray digambar ulang: ubin merah Apple Music + piringan vinyl putih + lencana status di pojok kanan bawah berbingkai gelap (hijau semua jalan, oranye perlu dilihat, merah ada layanan mati; ubin jadi abu-abu saat merah supaya lencana tetap menonjol). Digambar 4x lalu diperkecil, terbaca di taskbar gelap maupun terang pada 16-32 px. Tes `test_w2_tray` disesuaikan; suite 52/52 OK.
