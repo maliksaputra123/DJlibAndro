@@ -1,5 +1,16 @@
 # CHANGELOG - `dj-hub`
 
+## [0.4.0] - 2026-12-18 (Audit A1: pusat kendali & cek setup)
+### Ditambahkan
+- `libcore_py/doctor.py` + CLI `doctor` (hanya baca): cek library, kesehatan & ruang drive, `ffprobe`, tiga layanan (jalan + autostart), sinkron HP, HP terdaftar, API key slskd ada (nilai tidak pernah dikembalikan), cakupan katalog, umur & hasil cek mingguan. Tiap baris punya `level` (ok/warn/bad/info) dan saran perbaikan berbahasa Inggris untuk UI.
+- `libcore_py/services.py` + CLI `services`, `start <watcher|syncthing|slskd|all>`, `phone-info`: status layanan (detak Watcher, `/rest/noauth/health` Syncthing, `/health` slskd), menyalakan lewat skrip VBS Startup yang sudah ada (tidak pernah dua kali), alamat LAN privat PC untuk HP.
+- `watch` menulis detak `%LOCALAPPDATA%\djhub\watcher-status.json` tiap siklus (lokal, tidak disinkron).
+- Dasbor: `library.audio_files` (semua file audio dalam cakupan) agar UI tidak menulis "3 tracks" untuk library ±190 lagu; ringkasan event `track.removed`.
+### Diperbaiki
+- `ingest`: folder KOSONG berumur > 60 dtk di `_MASUK\<sumber>\` dihapus setelah ingest (saran P8 no 3); file tidak pernah disentuh.
+- Versi disamakan: `VERSION = "0.4.0"`.
+- `tests/test_a1_doctor_services.py` (10 tes). Suite **39/39 OK**.
+
 ## [0.3.1] - 2026-12-17 (Fase P8: audit & cek mingguan)
 ### Ditambahkan
 - `libcore_py/audit.py` + CLI `audit [--backup DIR]` (hanya baca): lagu katalog aktif ada & payload-hash sama, semua file audio dalam cakupan terbaca, file hilang/beda ukuran di backup.

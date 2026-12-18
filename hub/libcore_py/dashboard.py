@@ -18,6 +18,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Callable, Optional
 
+from .audit import _audio_files_in_scope
 from .events import EventStore
 from .exporters.vdj import scan_stems_status
 from .hlc import parse_hlc
@@ -62,6 +63,8 @@ def _event_summary(ev: dict[str, Any]) -> str:
         return p.get("path", "")
     if t == "track.tagged":
         return f"{p.get('field', '')} = {p.get('value', '')}"
+    if t == "track.removed":
+        return p.get("quarantine_path", "") or p.get("id", "")
     if t == "track.moved":
         return f"{p.get('from', '')} -> {p.get('to', '')}"
     if t == "source.linked":
@@ -283,12 +286,18 @@ def build_dashboard(
     else:
         sync = {"ok": False, "message": "Sync check skipped"}
     stems = scan_stems_status(root, device_id)
+    try:
+        audio_files = len(_audio_files_in_scope(root))
+    except OSError:
+        audio_files = None
     return {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "library": {
             "root": str(root),
             "library_id": marker.get("library_id", ""),
             "tracks_active": len(active),
+            # Semua file audio dalam cakupan (termasuk folder lama yang belum diadopsi, AMD-008).
+            "audio_files": audio_files,
             "soundcloud_links": len(linked_urls | unlinked_urls),
             "soundcloud_linked_to_track": len(linked_urls),
         },

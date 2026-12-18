@@ -31,6 +31,9 @@ data class SoulseekResult(
     val uploadSpeed: Long
 )
 
+/** Result of the Settings "Test connection" button, in the order a user should fix things. */
+enum class SlskdConnectionCheck { OK, INVALID_URL, NO_API_KEY, UNREACHABLE, BAD_API_KEY, HOST_ERROR }
+
 class SlskdClient(
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(6, TimeUnit.SECONDS)
@@ -40,10 +43,39 @@ class SlskdClient(
     private val json = Json { ignoreUnknownKeys = true }
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
 
+    /**
+     * Checks that the PC host answers and accepts the API key, without starting a search.
+     * `/health` needs no key (is slskd there?); `/api/v0/application` needs it (is the key right?).
+     */
+    suspend fun checkConnection(hostUrl: String, apiKey: String): SlskdConnectionCheck = withContext(Dispatchers.IO) {
+        val cleanHost = hostUrl.trim().trimEnd('/')
+        if (!EncryptedSoulseekTokenStore.isAllowedPrivateHostUrl(cleanHost)) return@withContext SlskdConnectionCheck.INVALID_URL
+        val cleanKey = apiKey.trim()
+        if (cleanKey.isEmpty()) return@withContext SlskdConnectionCheck.NO_API_KEY
+        try {
+            val health = Request.Builder().url("$cleanHost/health").get().build()
+            val alive = httpClient.newCall(health).execute().use { it.isSuccessful }
+            if (!alive) return@withContext SlskdConnectionCheck.HOST_ERROR
+            val app = Request.Builder().url("$cleanHost/api/v0/application").header("X-API-Key", cleanKey).get().build()
+            httpClient.newCall(app).execute().use { resp ->
+                when {
+                    resp.code == 401 || resp.code == 403 -> SlskdConnectionCheck.BAD_API_KEY
+                    resp.isSuccessful -> SlskdConnectionCheck.OK
+                    else -> SlskdConnectionCheck.HOST_ERROR
+                }
+            }
+        } catch (_: IOException) {
+            SlskdConnectionCheck.UNREACHABLE
+        } catch (_: IllegalArgumentException) {
+            SlskdConnectionCheck.INVALID_URL
+        }
+    }
+
     suspend fun search(
         hostUrl: String,
         apiKey: String,
         query: String,
+        onProgress: (answers: Int) -> Unit = {},
         // slskd keeps collecting answers for 15-25 s and may only return them once the
         // search is complete, so wait up to ~36 s (stops as soon as it is complete).
         pollRounds: Int = 24,
@@ -119,6 +151,7 @@ class SlskdClient(
                         latest = parseSearchResponses(raw)
                     }
                 }
+                onProgress(latest.size)
                 if (latest.size >= 30 || searchDone) break
             }
 

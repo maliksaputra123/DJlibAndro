@@ -73,11 +73,14 @@ fun SoulseekScreen(
     viewModel: SoulseekViewModel,
     initialQuery: String = "",
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onNavigateToSettings: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    var showHostSheet by remember { mutableStateOf(false) }
+
+    // Settings › Library & PC may have changed the PC address/key while this screen was away.
+    LaunchedEffect(Unit) { viewModel.reloadHostConfig() }
 
     LaunchedEffect(initialQuery) {
         if (initialQuery.isNotBlank()) {
@@ -127,7 +130,7 @@ fun SoulseekScreen(
                 },
                 actions = {
                     IconButton(
-                        onClick = { showHostSheet = true },
+                        onClick = onNavigateToSettings,
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
                         Icon(
@@ -195,8 +198,28 @@ fun SoulseekScreen(
 
             when {
                 uiState.isSearching && uiState.results.isEmpty() -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
                         CircularProgressIndicator(color = MusicRed)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(
+                                R.string.soulseek_searching_progress, uiState.searchSeconds, uiState.answersSoFar
+                            ),
+                            color = TextPrimary,
+                            fontSize = 14.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                        Text(
+                            text = stringResource(R.string.soulseek_searching_hint),
+                            color = TextTertiary,
+                            fontSize = 12.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
                     }
                 }
                 uiState.results.isEmpty() -> {
@@ -215,8 +238,8 @@ fun SoulseekScreen(
                         if (!uiState.hasApiKey) {
                             Spacer(modifier = Modifier.height(16.dp))
                             AppleMusicButton(
-                                text = stringResource(R.string.soulseek_host_settings),
-                                onClick = { showHostSheet = true }
+                                text = stringResource(R.string.soulseek_open_settings),
+                                onClick = onNavigateToSettings
                             )
                         }
                     }
@@ -245,17 +268,6 @@ fun SoulseekScreen(
                 }
             }
         }
-    }
-
-    if (showHostSheet) {
-        SoulseekHostSheet(
-            currentHost = uiState.hostUrl,
-            onDismiss = { showHostSheet = false },
-            onSave = { host, key ->
-                viewModel.saveHostConfig(host, key)
-                showHostSheet = false
-            }
-        )
     }
 }
 
@@ -309,59 +321,5 @@ private fun SoulseekResultRow(
             // AppleMusicButton mengisi lebar penuh; tanpa lebar tetap, judul & info lagu terdesak jadi 0 lebar
             modifier = Modifier.width(128.dp)
         )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SoulseekHostSheet(
-    currentHost: String,
-    onDismiss: () -> Unit,
-    onSave: (hostUrl: String, apiKey: String) -> Unit
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var host by remember { mutableStateOf(currentHost) }
-    var apiKey by remember { mutableStateOf("") }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = SurfaceRaised
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.soulseek_host_settings),
-                color = TextPrimary,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            OutlinedTextField(
-                value = host,
-                onValueChange = { host = it },
-                label = { Text(stringResource(R.string.soulseek_host_url_label)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            OutlinedTextField(
-                value = apiKey,
-                onValueChange = { apiKey = it },
-                label = { Text(stringResource(R.string.soulseek_api_key_label)) },
-                visualTransformation = PasswordVisualTransformation(),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            AppleMusicButton(
-                text = stringResource(R.string.action_save),
-                onClick = { onSave(host, apiKey) },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-        }
     }
 }

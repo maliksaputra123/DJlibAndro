@@ -231,6 +231,32 @@ def adopt_library(
     }
 
 
+def _remove_empty_masuk_dirs(root: Path, min_age_seconds: float = 60.0) -> int:
+    """Hapus subfolder KOSONG di _MASUK/<sumber>/ (sisa unduhan Soulseek). Tidak pernah menyentuh file.
+
+    os.rmdir hanya berhasil pada folder kosong, jadi folder yang masih berisi apa pun
+    (termasuk file yang sedang disalin) selalu tetap ada. Folder sumber itu sendiri tidak dihapus.
+    """
+    removed = 0
+    for source_type in ("soulseek", "browser", "manual"):
+        src_dir = root / "_MASUK" / source_type
+        if not src_dir.is_dir():
+            continue
+        for cur, dirs, files in os.walk(src_dir, topdown=False):
+            p = Path(cur)
+            if p == src_dir or files:
+                continue
+            try:
+                # Folder yang baru dibuat (slskd sedang memindah unduhan) dibiarkan dulu.
+                if time.time() - p.stat().st_mtime < min_age_seconds:
+                    continue
+                os.rmdir(p)
+                removed += 1
+            except OSError:
+                pass
+    return removed
+
+
 def process_masuk(
     library_root: str | Path,
     device_id: str,
@@ -345,9 +371,12 @@ def process_masuk(
             known_by_hash[ahash] = tid
         placed += 1
 
+    removed_dirs = 0 if dry_run else _remove_empty_masuk_dirs(root)
+
     return {
         "dry_run": dry_run,
         "placed": placed,
+        "empty_dirs_removed": removed_dirs,
         "quarantined_rusak": quarantined,
         "duplicates_flagged": dups_flagged,
         "skipped_incomplete": len(pending),

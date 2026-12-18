@@ -9,6 +9,11 @@ Program PC portabel untuk mengelola library DJ Malik sesuai **Library Spec v1** 
 - Reconciler event log per perangkat (`_HUB/events/<device_id>.jsonl`) ke cache SQLite lokal yang selalu bisa dibangun ulang.
 - Perintah `backup-audio` (`robocopy /E` + verifikasi SHA-256).
 
+## Pusat Kendali (v0.4.0, audit A1)
+- `doctor`: cek setup lengkap dengan saran perbaikan (dipakai kartu **Setup check** di DJ Crate).
+- `services` / `start <layanan|all>`: status & nyalakan Hub Watcher, Syncthing, slskd.
+- `phone-info`: alamat PC untuk diisi di HP (Settings › Library & PC).
+
 ## Menjalankan Tes
 ```powershell
 python -m unittest discover -s tests -v

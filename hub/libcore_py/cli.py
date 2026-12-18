@@ -16,9 +16,11 @@ from .exporters.vdj import (
 )
 from .audit import audit_library
 from .dashboard import build_dashboard
+from .doctor import run_doctor
 from .ingest import adopt_library, process_masuk
 from .marker import find_library_root, load_library_marker, scan_drives_for_library
 from .reconciler import reconcile_to_db
+from .services import SERVICES, phone_connection_info, service_status, start_service, write_watcher_heartbeat
 from .soulseek_worker import process_download_requests
 from .sources import link_sources
 
@@ -44,6 +46,11 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("version", help="Tampilkan versi DJ Hub Lite")
     sub.add_parser("status", help="Tampilkan status penanda library & cache")
+    sub.add_parser("doctor", help="Cek setup lengkap: library, layanan, HP, cek mingguan (hanya baca)")
+    sub.add_parser("services", help="Status layanan PC: Hub Watcher, Syncthing, slskd (hanya baca)")
+    p_start = sub.add_parser("start", help="Nyalakan layanan PC yang mati (lewat skrip Startup)")
+    p_start.add_argument("service", choices=list(SERVICES) + ["all"])
+    sub.add_parser("phone-info", help="Alamat PC untuk diisi di HP (Settings > Library & PC)")
 
     p_adopt = sub.add_parser("adopt", help="Adopsi file audio dalam scope (default: dry-run)")
     p_adopt.add_argument("--apply", action="store_true", help="Tulis event nyata (tanpa flag = dry-run)")
@@ -93,6 +100,26 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "version":
         print(f"dj-hub {VERSION}")
         return 0
+
+    if args.cmd == "services":
+        print(json.dumps(service_status(), indent=2, ensure_ascii=False))
+        return 0
+    if args.cmd == "start":
+        names = list(SERVICES) if args.service == "all" else [args.service]
+        res = {n: start_service(n) for n in names}
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if all(r.get("ok") for r in res.values()) else 1
+    if args.cmd == "phone-info":
+        print(json.dumps(phone_connection_info(), indent=2, ensure_ascii=False))
+        return 0
+    if args.cmd == "doctor":
+        try:
+            droot = _resolve_root(args.root)
+        except SystemExit:
+            droot = None
+        res = run_doctor(droot, args.device_id)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res["overall"] != "bad" else 1
 
     root = _resolve_root(args.root)
     if args.cmd == "status":
@@ -163,6 +190,18 @@ def main(argv: list[str] | None = None) -> int:
                 ingested_paths=ingested_paths,
             )
             link_res = link_sources(root, args.device_id, dry_run=not args.apply)
+            try:
+                write_watcher_heartbeat({
+                    "root": str(root),
+                    "apply": bool(args.apply),
+                    "cycle": i + 1,
+                    "interval": args.interval,
+                    "last_placed": res.get("placed", 0),
+                    "last_quarantined": res.get("quarantined_rusak", 0),
+                    "waiting": res.get("skipped_incomplete", 0),
+                })
+            except OSError:
+                pass  # detak hanya informasi; jangan hentikan watcher
             print(json.dumps(
                 {"cycle": i + 1, **res, "soulseek_requests": req_res, "soundcloud_links": link_res["linked"]},
                 ensure_ascii=False,

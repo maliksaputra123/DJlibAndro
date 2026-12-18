@@ -306,6 +306,9 @@ fun MainNavigation(
                                             listState = libraryListState,
                                             onNavigateToLocalLibrary = {
                                                 backStack.add(LocalLibraryNavKey)
+                                            },
+                                            onNavigateToSettings = {
+                                                backStack.add(SettingsNavKey)
                                             }
                                         )
                                     }
@@ -372,8 +375,10 @@ fun MainNavigation(
             }
 
             entry<SettingsNavKey> {
+                val pcViewModel: com.djlibandro.ui.settings.PcConnectionViewModel = viewModel(factory = factory)
                 SettingsScreen(
                     repository = container.repository,
+                    pcViewModel = pcViewModel,
                     onNavigateBack = {
                         popBackStackSafely(backStack)
                     },
@@ -433,6 +438,9 @@ fun MainNavigation(
                     initialQuery = key.initialQuery,
                     onNavigateBack = {
                         popBackStackSafely(backStack)
+                    },
+                    onNavigateToSettings = {
+                        backStack.add(SettingsNavKey)
                     }
                 )
             }

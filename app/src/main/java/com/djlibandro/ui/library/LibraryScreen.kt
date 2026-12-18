@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -87,7 +88,8 @@ fun LibraryScreen(
     viewModel: LibraryViewModel,
     listState: LazyListState = rememberLazyListState(),
     onNavigateToLocalLibrary: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onNavigateToSettings: () -> Unit = {}
 ) {
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -152,6 +154,19 @@ fun LibraryScreen(
                         Icon(
                             imageVector = Icons.Outlined.FolderOpen,
                             contentDescription = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.local_library_title),
+                            tint = MusicRed,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+
+                    // A1: Settings (Library & PC) is one tap away from the library tab.
+                    IconButton(
+                        onClick = onNavigateToSettings,
+                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Settings,
+                            contentDescription = androidx.compose.ui.res.stringResource(com.djlibandro.R.string.settings_open_desc),
                             tint = MusicRed,
                             modifier = Modifier.size(24.dp)
                         )

@@ -68,7 +68,8 @@ fun SettingsScreen(
     repository: DjRepository,
     onNavigateBack: () -> Unit,
     onNavigateToDiagnostics: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    pcViewModel: PcConnectionViewModel? = null
 ) {
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -108,6 +109,14 @@ fun SettingsScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             ) {
+                // A1: everything the phone needs to work with the PC, in one place.
+                if (pcViewModel != null) {
+                    val canWriteFiles = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R ||
+                        android.os.Environment.isExternalStorageManager()
+                    LibraryPcSection(viewModel = pcViewModel, canWriteFiles = canWriteFiles)
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
+
                 // Haptic feedback preference
                 Text(
                     text = stringResource(R.string.settings_section_feedback),

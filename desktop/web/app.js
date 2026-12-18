@@ -29,6 +29,7 @@
   const hubGridEl = document.getElementById('hub-grid');
   const btnHubRefresh = document.getElementById('btn-hub-refresh');
   let hubLoading = false;
+  let startupDone = false;
 
   function init() {
     hubNavEl.addEventListener('click', showHub);
@@ -165,6 +166,10 @@
         selectCrate(targetCrateId);
       } else if (currentCrateId && cratesList.some(c => c.id === currentCrateId)) {
         selectCrate(currentCrateId);
+      } else if (!startupDone || !hubContentEl.classList.contains('hidden')) {
+        // A1: the app opens on the Library Hub; crates stay one click away in the sidebar.
+        startupDone = true;
+        showHub();
       } else if (cratesList.length > 0) {
         selectCrate(cratesList[0].id);
       } else {
@@ -765,10 +770,28 @@
     }
   };
 
-  // ---- Library Hub tab (P7, read-only) ----
+  // ---- Library Hub control center (P7 dashboard + A1 setup check, services, actions) ----
+  const HUB_REFRESH_MS = 30000;
+  let hubTimer = null;
+  let hubDeviceNames = {};
+
+  const EVENT_LABELS = {
+    'track.added': 'Song added',
+    'track.moved': 'Song moved',
+    'track.tagged': 'Tag set',
+    'track.removed': 'Song removed',
+    'source.linked': 'SoundCloud link',
+    'download.requested': 'Soulseek request',
+    'download.done': 'Download finished',
+    'download.failed': 'Download failed',
+    'crate.set': 'Crate updated',
+    'dup.suspected': 'Possible duplicate'
+  };
+
   function hideHub() {
     hubContentEl.classList.add('hidden');
     hubNavEl.classList.remove('active');
+    if (hubTimer) { clearInterval(hubTimer); hubTimer = null; }
   }
 
   function showHub() {
@@ -780,6 +803,11 @@
     hubContentEl.classList.remove('hidden');
     hubNavEl.classList.add('active');
     loadHub();
+    if (!hubTimer) {
+      hubTimer = setInterval(function() {
+        if (!hubContentEl.classList.contains('hidden') && !document.hidden) loadHub(true);
+      }, HUB_REFRESH_MS);
+    }
   }
 
   function el(tag, cls, text) {
@@ -789,19 +817,27 @@
     return node;
   }
 
-  function card(title, value, tone) {
-    const c = el('div', 'hub-card');
+  function card(title, value, tone, extraCls) {
+    const c = el('div', 'hub-card' + (extraCls ? ' ' + extraCls : ''));
     const head = el('div', 'hub-card-head');
-    head.appendChild(el('span', 'status-dot hub-dot hub-dot-' + (tone || 'ok')));
+    if (tone) head.appendChild(el('span', 'status-dot hub-dot hub-dot-' + tone));
     head.appendChild(el('span', 'hub-card-title', title));
     c.appendChild(head);
-    c.appendChild(el('div', 'hub-card-value', value));
+    if (value !== null && value !== undefined) c.appendChild(el('div', 'hub-card-value', value));
     hubGridEl.appendChild(c);
     return c;
   }
 
   function line(parent, text) {
     parent.appendChild(el('div', 'hub-card-line', text));
+  }
+
+  function button(label, cls, onClick, aria) {
+    const b = el('button', 'btn btn-sm ' + (cls || 'btn-secondary'), label);
+    b.type = 'button';
+    if (aria) b.setAttribute('aria-label', aria);
+    b.addEventListener('click', onClick);
+    return b;
   }
 
   function shortTime(iso) {
@@ -815,56 +851,262 @@
     return formatDate(iso);
   }
 
-  async function loadHub() {
+  function baseName(p) {
+    if (!p) return '';
+    const parts = String(p).split(/[\\/]/);
+    return parts[parts.length - 1];
+  }
+
+  let hubToastTimer = null;
+  function hubToast(msg, tone) {
+    let t = document.getElementById('hub-toast');
+    if (!t) {
+      t = el('div', 'hub-toast');
+      t.id = 'hub-toast';
+      t.setAttribute('role', 'status');
+      t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.className = 'hub-toast show' + (tone === 'bad' ? ' hub-toast-bad' : '');
+    if (hubToastTimer) clearTimeout(hubToastTimer);
+    hubToastTimer = setTimeout(function() { t.className = 'hub-toast'; }, 3500);
+  }
+
+  async function hubCall(fnName, args, busyBtn, okMsg) {
     const api = getApi();
-    if (!api || !api.get_hub_dashboard || hubLoading) return;
-    hubLoading = true;
-    hubSummaryEl.textContent = 'Loading…';
+    if (!api || !api[fnName]) return null;
+    if (busyBtn) busyBtn.disabled = true;
     try {
-      const res = await api.get_hub_dashboard();
+      const res = await api[fnName].apply(api, args || []);
+      if (res && res.success) {
+        if (okMsg) hubToast(typeof okMsg === 'function' ? okMsg(res) : okMsg);
+      } else if (res && !res.cancelled) {
+        hubToast((res && res.error) || 'Something went wrong', 'bad');
+      }
+      return res;
+    } catch (e) {
+      hubToast('Something went wrong', 'bad');
+      return null;
+    } finally {
+      if (busyBtn) busyBtn.disabled = false;
+    }
+  }
+
+  async function loadHub(silent) {
+    const api = getApi();
+    if (!api || hubLoading) return;
+    const fn = api.get_hub_overview ? 'get_hub_overview' : 'get_hub_dashboard';
+    hubLoading = true;
+    if (!silent) hubSummaryEl.textContent = 'Checking your setup…';
+    btnHubRefresh.disabled = true;
+    try {
+      const res = await api[fn]();
       renderHub(res);
     } catch (err) {
       renderHub({ success: false, error: 'Could not read the library status.' });
     } finally {
       hubLoading = false;
+      btnHubRefresh.disabled = false;
     }
+  }
+
+  function setPill(level, text) {
+    const pill = document.getElementById('hub-pill');
+    if (!pill) return;
+    pill.className = 'hub-pill hub-pill-' + (level || 'ok');
+    pill.textContent = text;
+    pill.classList.remove('hidden');
+  }
+
+  let setupShowAll = false;
+  function renderSetupCheck(doc) {
+    const c = card('Setup check', doc.summary, doc.overall, 'hub-card-wide hub-card-setup');
+    const list = el('div', 'hub-checks');
+    // Problems first, then things to look at, then info. Passed checks stay folded unless asked.
+    const order = { bad: 0, warn: 1, info: 2, ok: 3 };
+    const all = (doc.checks || []).slice().sort(function(a, b) { return order[a.level] - order[b.level]; });
+    const passed = all.filter(function(x) { return x.level === 'ok'; }).length;
+    all.filter(function(x) { return setupShowAll || x.level !== 'ok'; }).forEach(function(chk) {
+      const row = el('div', 'hub-check hub-check-' + chk.level);
+      row.appendChild(el('span', 'status-dot hub-dot hub-dot-' + chk.level));
+      const txt = el('div', 'hub-check-text');
+      const head = el('div', 'hub-check-head');
+      head.appendChild(el('span', 'hub-check-label', chk.label));
+      const det = el('span', 'hub-check-detail', chk.detail);
+      det.title = chk.detail || '';
+      head.appendChild(det);
+      txt.appendChild(head);
+      if (chk.fix && chk.level !== 'ok') txt.appendChild(el('div', 'hub-check-fix', chk.fix));
+      row.appendChild(txt);
+      list.appendChild(row);
+    });
+    c.appendChild(list);
+    if (passed) {
+      const t = button(setupShowAll ? 'Hide passed checks' : passed + ' checks passed · show', 'btn-secondary', function() {
+        setupShowAll = !setupShowAll;
+        loadHub(true);
+      });
+      t.classList.add('hub-check-toggle');
+      c.appendChild(t);
+    }
+  }
+
+  function renderServices(services) {
+    const down = services.filter(function(s) { return !s.running; }).length;
+    const c = card('Background services', down ? down + ' stopped' : 'All running', down ? 'bad' : 'ok');
+    services.forEach(function(s) {
+      const row = el('div', 'hub-svc');
+      row.appendChild(el('span', 'status-dot hub-dot hub-dot-' + (s.running ? 'ok' : 'bad')));
+      const txt = el('div', 'hub-svc-text');
+      txt.appendChild(el('div', 'hub-svc-name', s.label));
+      txt.appendChild(el('div', 'hub-card-line', s.detail));
+      row.appendChild(txt);
+      if (!s.running && s.can_start) {
+        const b = button('Start', 'btn-accent', async function() {
+          const res = await hubCall('hub_start_service', [s.id], b, function(r) {
+            return r.already_running ? s.label + ' is already running' : 'Starting ' + s.label + '…';
+          });
+          if (res && res.success) setTimeout(function() { loadHub(true); }, 6000);
+        }, 'Start ' + s.label);
+        row.appendChild(b);
+      }
+      c.appendChild(row);
+    });
+    line(c, 'These start by themselves when you sign in to Windows.');
+  }
+
+  function renderActions() {
+    const c = card('Quick actions', null, null);
+    const grid = el('div', 'hub-actions');
+    grid.appendChild(button('Open library', 'btn-primary', function(e) { hubCall('hub_open', ['library'], e.currentTarget); }));
+    grid.appendChild(button('Open drop folder', 'btn-primary', function(e) { hubCall('hub_open', ['drop'], e.currentTarget); }));
+    grid.appendChild(button('Open new songs', 'btn-primary', function(e) { hubCall('hub_open', ['new'], e.currentTarget); }));
+    grid.appendChild(button('Export crates for VirtualDJ', 'btn-primary', function(e) {
+      hubCall('hub_export_crates', [], e.currentTarget, function(r) {
+        return r.crates + ' crate(s) written to _CRATES' + (r.stems_to_prepare ? ' · ' + r.stems_to_prepare + ' song(s) need stems' : '');
+      });
+    }));
+    grid.appendChild(button('Run weekly check', 'btn-primary', function(e) {
+      hubCall('hub_run_weekly_check', [], e.currentTarget, 'Weekly check started in a new window (5–15 min)');
+    }));
+    grid.appendChild(button('Open last report', 'btn-primary', function(e) { hubCall('hub_open', ['report'], e.currentTarget); }));
+    c.appendChild(grid);
+    c.appendChild(el('div', 'hub-card-note', 'Drop folder: songs you copy there are named and filed into FILE LAGU\\_BARU within 30 seconds, then sync to the phone.'));
+  }
+
+  function renderPhone(phone) {
+    const urls = (phone && phone.host_urls) || [];
+    const c = card('Connect your phone', urls.length ? urls[0] : 'No network address found', urls.length ? 'ok' : 'warn');
+    if (urls.length) {
+      const row = el('div', 'hub-actions');
+      row.appendChild(button('Copy address', 'btn-primary', async function(e) {
+        const btn = e.currentTarget;
+        const res = await hubCall('copy_text', [urls[0]], btn);
+        if (res && res.success) {
+          btn.textContent = 'Copied';
+          btn.classList.add('btn-copied');
+          setTimeout(function() { btn.textContent = 'Copy address'; btn.classList.remove('btn-copied'); }, 1500);
+        }
+      }));
+      const keyBox = el('div', 'hub-key hidden');
+      row.appendChild(button('Show API key', 'btn-primary', async function(e) {
+        const btn = e.currentTarget;
+        if (!keyBox.classList.contains('hidden')) {
+          keyBox.textContent = '';
+          keyBox.classList.add('hidden');
+          btn.textContent = 'Show API key';
+          return;
+        }
+        const res = await hubCall('hub_reveal_slskd_key', [], btn);
+        if (res && res.success) {
+          keyBox.textContent = res.key;
+          keyBox.classList.remove('hidden');
+          btn.textContent = 'Hide API key';
+          // Hide again after a minute so it does not stay on screen.
+          setTimeout(function() { keyBox.textContent = ''; keyBox.classList.add('hidden'); btn.textContent = 'Show API key'; }, 60000);
+        }
+      }));
+      c.appendChild(row);
+      c.appendChild(keyBox);
+    }
+    c.appendChild(el('div', 'hub-card-note', (phone && phone.hint) || ''));
+    line(c, 'Phone and PC must be on the same Wi-Fi.');
+  }
+
+  function renderSettings() {
+    const c = card('Settings', null, null);
+    const body = el('div', 'hub-settings');
+    c.appendChild(body);
+    const api = getApi();
+    if (!api || !api.get_hub_settings) return;
+    api.get_hub_settings().then(function(res) {
+      if (!res || !res.success) return;
+      const s = res.data;
+      [['Library', s.library_root || 'Not found'], ['Backup', s.backup_dir], ['Weekly reports', s.report_dir]].forEach(function(kv) {
+        const row = el('div', 'hub-setting');
+        row.appendChild(el('span', 'hub-setting-key', kv[0]));
+        const v = el('span', 'hub-setting-val', kv[1]);
+        v.title = kv[1];
+        row.appendChild(v);
+        body.appendChild(row);
+      });
+      const acts = el('div', 'hub-actions');
+      acts.appendChild(button('Change library folder…', 'btn-primary', async function(e) {
+        const r = await hubCall('hub_choose_library', [], e.currentTarget, function(x) { return 'Library set to ' + x.library_root; });
+        if (r && r.success) loadHub();
+      }));
+      body.appendChild(acts);
+    }).catch(function() {});
   }
 
   function renderHub(res) {
     while (hubGridEl.firstChild) hubGridEl.removeChild(hubGridEl.firstChild);
+    const doc = res && res.doctor;
+    if (doc) {
+      setPill(doc.overall, doc.overall === 'ok' ? 'All good' : (doc.overall === 'warn' ? 'Check' : 'Needs fixing'));
+      renderSetupCheck(doc);
+    }
     if (!res || !res.success) {
       hubSummaryEl.textContent = (res && res.error) || 'Library not available';
       hubNavMetaEl.textContent = 'Library not found';
+      if (!doc) setPill('bad', 'Offline');
+      if (doc && doc.services) renderServices(doc.services);
+      renderSettings();
       return;
     }
     const d = res.data;
     const lib = d.library || {};
-    hubSummaryEl.textContent = lib.tracks_active + ' tracks · updated ' + (d.generated_at || '').replace('T', ' ');
+    hubDeviceNames = {};
+    (d.devices || []).forEach(function(x) { hubDeviceNames[x.device_id] = x.name; });
+
+    const files = typeof lib.audio_files === 'number' ? lib.audio_files : null;
+    const songsText = files !== null && files > lib.tracks_active
+      ? files + ' songs · ' + lib.tracks_active + ' tracked by the Hub'
+      : lib.tracks_active + ' songs';
+    hubSummaryEl.textContent = songsText + ' · checked ' + shortTime(d.generated_at);
+
+    if (doc && doc.services) renderServices(doc.services);
+    renderActions();
 
     const q = d.queue || {};
     const qBusy = (q.masuk_files || 0) + (q.soulseek_pending || 0);
-    const qc = card('Incoming', qBusy ? qBusy + ' waiting' : 'Empty', qBusy ? 'warn' : 'ok');
+    const qc = card('Incoming', qBusy ? qBusy + ' waiting' : 'Nothing waiting', qBusy ? 'warn' : 'ok');
     const bs = q.by_source || {};
-    line(qc, 'Browser ' + (bs.browser || 0) + ' · Soulseek ' + (bs.soulseek || 0) + ' · Manual ' + (bs.manual || 0));
-    line(qc, 'Soulseek requests pending: ' + (q.soulseek_pending || 0));
+    line(qc, 'Browser ' + (bs.browser || 0) + ' · Soulseek ' + (bs.soulseek || 0) + ' · Drop folder ' + (bs.manual || 0));
+    line(qc, 'Soulseek requests from the phone: ' + (q.soulseek_pending || 0));
     (q.soulseek_pending_queries || []).slice(0, 3).forEach(function(t) { line(qc, '· ' + t); });
-
-    const k = d.quarantine || {};
-    const dups = k.duplicates || [];
-    const kc = card('Quarantine & duplicates', (k.karantina_total || 0) + ' quarantined · ' + dups.length + ' duplicates',
-      (k.karantina_total || dups.length) ? 'warn' : 'ok');
-    dups.slice(0, 3).forEach(function(x) { line(kc, (x.paths || []).join('  ↔  ')); });
 
     const s = d.sync || {};
     let sc;
     if (!s.ok) {
-      sc = card('Sync', s.message || 'Unavailable', 'bad');
+      sc = card('Phone sync', s.message || 'Unavailable', 'bad');
     } else {
-      sc = card('Sync', s.in_sync ? 'Up to date' : (s.state + ' · ' + s.need_files + ' files left'), s.in_sync ? 'ok' : 'warn');
-      line(sc, 'Last scan ' + shortTime(s.last_scan));
+      sc = card('Phone sync', s.in_sync ? 'Up to date' : (s.need_files + ' files left (' + s.state + ')'), s.in_sync ? 'ok' : 'warn');
       (s.peers || []).forEach(function(p) {
         line(sc, p.name + ': ' + (p.connected ? 'connected' : 'offline, last seen ' + shortTime(p.last_seen)));
       });
+      line(sc, 'Last scan ' + shortTime(s.last_scan));
     }
 
     const dk = d.disk || {};
@@ -872,37 +1114,54 @@
     if (!dk.ok) {
       dc = card('Library drive', dk.message || 'Not reachable', 'bad');
     } else {
-      dc = card('Library drive', dk.drive + ' · ' + dk.free_gb + ' GB free (' + dk.free_pct + '%)', dk.warning ? 'warn' : 'ok');
-      line(dc, (dk.filesystem || '') + ' · Windows health: ' + (dk.health || 'unknown') + (dk.operational ? ' (' + dk.operational + ')' : ''));
+      dc = card('Library drive', dk.drive + ' · ' + dk.free_gb + ' GB free', dk.warning ? 'warn' : 'ok');
+      line(dc, (dk.filesystem || '') + ' · ' + (dk.health || 'unknown') + (dk.operational && dk.operational !== 'OK' ? ' (' + dk.operational + ')' : '') + ' · ' + dk.free_pct + '% free');
       if (dk.advice) dc.appendChild(el('div', 'hub-card-note', dk.advice));
+      line(dc, 'Always eject safely before unplugging.');
     }
 
+    const k = d.quarantine || {};
+    const dups = k.duplicates || [];
+    const kc = card('Quarantine & duplicates', (k.karantina_total || 0) + ' set aside · ' + dups.length + ' possible duplicates',
+      dups.length ? 'warn' : 'ok');
+    line(kc, 'Nothing is ever deleted. Set-aside songs wait in _KARANTINA.');
+    dups.slice(0, 3).forEach(function(x) { line(kc, (x.paths || []).map(baseName).join('  ↔  ')); });
+
     const st = d.stems || {};
-    card('Stems ready', st.ready + ' / ' + st.total, st.total && st.ready < st.total ? 'warn' : 'ok');
+    const stc = card('Stems ready', st.ready + ' / ' + st.total, st.total && st.ready < st.total ? 'warn' : 'ok');
+    line(stc, st.total && st.ready < st.total ? 'Export crates, then load "Siapkan Stems" in VirtualDJ.' : 'All crate songs have stems.');
+
+    const lc = card('SoundCloud links', (lib.soundcloud_linked_to_track || 0) + ' of ' + (lib.soundcloud_links || 0) + ' matched', 'ok');
+    line(lc, 'Links saved on the phone match up when the song arrives.');
+
+    renderPhone(doc && doc.phone);
 
     const dv = card('Devices', (d.devices || []).length + ' devices', 'ok');
     (d.devices || []).forEach(function(x) {
-      line(dv, x.name + ' · ' + x.events + ' events · last ' + (x.last_event ? x.last_event.replace('T', ' ') : 'never'));
+      line(dv, x.name + ' · last activity ' + (x.last_event ? shortTime(x.last_event) : 'never'));
     });
 
-    const lc = card('SoundCloud links', (lib.soundcloud_linked_to_track || 0) + ' of ' + (lib.soundcloud_links || 0) + ' matched to a song', 'ok');
-    line(lc, 'Links saved on the phone are matched when the song arrives.');
+    renderSettings();
 
     const ev = el('div', 'hub-card hub-card-wide');
     const evHead = el('div', 'hub-card-head');
-    evHead.appendChild(el('span', 'hub-card-title', 'Last 20 events'));
+    evHead.appendChild(el('span', 'hub-card-title', 'Recent activity'));
     ev.appendChild(evHead);
+    if (!(d.recent_events || []).length) ev.appendChild(el('div', 'hub-card-line', 'No activity yet.'));
     (d.recent_events || []).forEach(function(x) {
       const row = el('div', 'hub-event');
-      row.appendChild(el('span', 'hub-event-time', x.time.replace('T', ' ')));
-      row.appendChild(el('span', 'hub-event-type', x.type));
-      row.appendChild(el('span', 'hub-event-dev', x.dev));
-      row.appendChild(el('span', 'hub-event-summary', x.summary));
+      row.appendChild(el('span', 'hub-event-time', shortTime(x.time)));
+      row.appendChild(el('span', 'hub-event-type', EVENT_LABELS[x.type] || x.type));
+      row.appendChild(el('span', 'hub-event-dev', hubDeviceNames[x.dev] || x.dev));
+      const sum = el('span', 'hub-event-summary', /^(track\.|download\.done)/.test(x.type) ? baseName(x.summary) : x.summary);
+      sum.title = x.summary || '';
+      row.appendChild(sum);
       ev.appendChild(row);
     });
     hubGridEl.appendChild(ev);
 
-    hubNavMetaEl.textContent = s.ok && s.in_sync && !dk.warning ? 'In sync · ' + lib.tracks_active + ' tracks' : 'Needs attention';
+    const healthy = doc ? doc.overall !== 'bad' : (s.ok && s.in_sync && !dk.warning);
+    hubNavMetaEl.textContent = (healthy ? 'All good' : 'Needs attention') + ' · ' + (files !== null ? files : lib.tracks_active) + ' songs';
   }
 
   document.addEventListener('DOMContentLoaded', init);

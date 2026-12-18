@@ -46,6 +46,44 @@ class Api:
         """Read-only DJ Hub status for the Hub tab (P7)."""
         return self.hub.dashboard()
 
+    def get_hub_overview(self) -> Dict[str, Any]:
+        """Dashboard + setup check for the Library Hub control center (A1)."""
+        return self.hub.overview()
+
+    def get_hub_settings(self) -> Dict[str, Any]:
+        try:
+            return {"success": True, "data": self.hub.settings()}
+        except Exception:
+            return {"success": False, "error": "Could not read settings"}
+
+    def hub_start_service(self, name: str) -> Dict[str, Any]:
+        return self.hub.start_service(str(name))
+
+    def hub_open(self, kind: str) -> Dict[str, Any]:
+        return self.hub.open_place(str(kind))
+
+    def hub_export_crates(self) -> Dict[str, Any]:
+        return self.hub.export_crates()
+
+    def hub_reveal_slskd_key(self) -> Dict[str, Any]:
+        return self.hub.reveal_slskd_key()
+
+    def hub_run_weekly_check(self) -> Dict[str, Any]:
+        return self.hub.run_weekly_check()
+
+    def hub_choose_library(self) -> Dict[str, Any]:
+        """Folder picker for the library location; only a folder with .djlib is accepted."""
+        if not self._window:
+            return {"success": False, "error": "Window not ready"}
+        try:
+            result = self._window.create_file_dialog(webview.FOLDER_DIALOG)
+        except Exception as e:
+            logger.error("Error creating folder dialog: %s", e)
+            return {"success": False, "error": "Could not open the folder picker"}
+        if not result:
+            return {"success": False, "cancelled": True}
+        return self.hub.set_library_root(result[0])
+
     def set_window(self, window):
         self._window = window
 

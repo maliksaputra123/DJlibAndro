@@ -75,6 +75,12 @@ class DjViewModelFactory(
                     configStore = container.soulseekConfigStore
                 ) as T
             }
+            modelClass.isAssignableFrom(com.djlibandro.ui.settings.PcConnectionViewModel::class.java) -> {
+                com.djlibandro.ui.settings.PcConnectionViewModel(
+                    slskdClient = container.slskdClient,
+                    configStore = container.soulseekConfigStore
+                ) as T
+            }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
     }

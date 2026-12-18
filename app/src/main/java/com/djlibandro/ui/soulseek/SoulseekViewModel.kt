@@ -58,6 +58,9 @@ data class SoulseekUiState(
     val hostUrl: String = "",
     val hasApiKey: Boolean = false,
     val isSearching: Boolean = false,
+    /** Seconds since the search started and answers collected so far (A1: show progress, not a bare spinner). */
+    val searchSeconds: Int = 0,
+    val answersSoFar: Int = 0,
     val results: List<SoulseekResult> = emptyList(),
     val requestedKeys: Set<String> = emptySet(),
     val downloadStates: Map<String, SoulseekDownloadState> = emptyMap(),
@@ -117,6 +120,13 @@ class SoulseekViewModel(
         _uiState.value = _uiState.value.copy(statusMessage = null, errorMessage = null)
     }
 
+    fun reloadHostConfig() {
+        _uiState.value = _uiState.value.copy(
+            hostUrl = configStore.getHostUrl(),
+            hasApiKey = configStore.getApiKey().isNotBlank()
+        )
+    }
+
     fun saveHostConfig(hostUrl: String, apiKey: String) {
         try {
             configStore.saveConfig(hostUrl, apiKey)
@@ -135,17 +145,27 @@ class SoulseekViewModel(
         val q = _uiState.value.query.trim()
         if (q.isEmpty() || _uiState.value.isSearching) return
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isSearching = true, errorMessage = null, statusMessage = null)
+            _uiState.value = _uiState.value.copy(
+                isSearching = true, searchSeconds = 0, answersSoFar = 0, errorMessage = null, statusMessage = null
+            )
+            val ticker = launch {
+                while (isActive) {
+                    delay(1_000)
+                    _uiState.value = _uiState.value.copy(searchSeconds = _uiState.value.searchSeconds + 1)
+                }
+            }
             val res = slskdClient.search(
                 hostUrl = configStore.getHostUrl(),
                 apiKey = configStore.getApiKey(),
-                query = q
+                query = q,
+                onProgress = { n -> _uiState.value = _uiState.value.copy(answersSoFar = n) }
             )
+            ticker.cancel()
             res.onSuccess { list ->
                 _uiState.value = _uiState.value.copy(
                     isSearching = false,
                     results = list,
-                    statusMessage = if (list.isEmpty()) "No matching audio files found" else null
+                    statusMessage = if (list.isEmpty()) "No matching audio files found. Try fewer words." else null
                 )
             }.onFailure { err ->
                 _uiState.value = _uiState.value.copy(

@@ -4,6 +4,19 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
+## [Belum dirilis] - 2026-12-18 (Audit A1: integrasi lebih jelas; diuji di emulator, belum dipasang ke Poco)
+
+### Ditambahkan
+- **Settings › Library & PC**: status folder `Music/DJLIB` (ada / tertaut library PC / jumlah lagu), peringatan izin tulis, alamat PC + API key slskd (terenkripsi, tidak ditampilkan ulang) dengan **Save & Test** yang menjelaskan apa yang harus diperbaiki (`SlskdClient.checkConnection`: alamat tidak valid, kunci kosong, PC tak terjangkau, kunci salah, error host).
+- Ikon **⚙ Settings** di tab Library (sebelumnya Settings hanya dari Inbox › Sources).
+- Pencarian Soulseek menampilkan detik berjalan + jumlah jawaban sementara.
+### Diubah
+- Ikon pengaturan di layar Soulseek membuka Settings (satu tempat pengaturan); sheet lama dihapus.
+- Istilah: "Save Link Event" → "Save Link", "Copy to FILE LAGU/_BARU" → "Add to library (New songs)", teks kosong Soulseek tanpa istilah event log.
+### Diperbaiki
+- Judul kecil `NavBar` tidak lagi tertimpa ikon (Local Library): judul tetap di tengah bila muat, bergeser/terpotong bila tidak (`navTitleSlot`).
+- Uji: `:app:testDebugUnitTest` + `:libcore:test` **457 PASS** (1 tes waktu `PlaybackControllerTest` sempat gagal sekali di suite penuh, lulus 2x saat diulang; kode player tidak disentuh).
+
 ## [1.8.0] build 31 - 2026-12-18 (Rilis P8: terpasang di Poco di atas 1.7.0, 1.770 lagu utuh)
 
 ### Diperbaiki

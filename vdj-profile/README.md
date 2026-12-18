@@ -4,6 +4,16 @@ Profil konfigurasi portable untuk membuat **VirtualDJ v2026 (build 9644)** di Wi
 
 ---
 
+## Mulai Cepat (3 langkah)
+
+| No | Langkah |
+|---|---|
+| 1 | Tutup VirtualDJ. |
+| 2 | Dari folder ini: `powershell -ExecutionPolicy Bypass -File ".\scripts\Import-VDJProfile.ps1"` (backup VirtualDJ dibuat otomatis; tambah `-WhatIf` untuk pratinjau). |
+| 3 | Buka VirtualDJ, lalu 4 klik manual: **Licenses** (login), **Controllers** (Keyboard `RB-Style`, FLX4 bawaan pabrik), **Interface** (skin `RB7 Performance`), **Audio** (lihat `docs\AUDIO_SETUP.md`). |
+
+Batal? `.\scripts\Rollback-VDJProfile.ps1` mengembalikan dari backup. Crate & stem dari library diatur DJ Hub (`_CRATES`, `_STEMS`), bukan dari sini.
+
 ## Struktur Folder
 
 - `files/Mappers/` — [Keyboard - RB-Style.xml](files/Mappers/Keyboard%20-%20RB-Style.xml) (`93` shortcut RB7; `DDJ-FLX4` memakai mapping bawaan pabrik VirtualDJ)
