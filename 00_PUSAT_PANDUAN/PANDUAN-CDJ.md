@@ -89,6 +89,8 @@ Hasil uji pada **salinan** di `C:\dj-test\r2` (file asli tidak disentuh):
 - *Ale - Heroes*: 8 hot cue bernama muncul di pad VirtualDJ (Intro, Verse, Chorus, Verse, Chorus, Drop, Chorus, Outro). Posisi **sama persis** dengan djay (Drop 02:19.183 = 139.183 ms, tepat di beat 320).
 - *Party Funk*: VirtualDJ sudah mengenal lagu ini sejak 2026-12-12, jadi ia memakai data lamanya (1 cue) dan tidak membaca tag baru. Lagu yang sudah ada di database VirtualDJ butuh `getCuesFromTags = always` (setelan VirtualDJ) agar tag dibaca ulang.
 - Dry-run di library asli: 1 lagu siap ditulis (Heroes), 2 lagu dilewati karena sudah punya tag Serato (Party Funk, Rock That Body).
+- **Diterapkan ke library asli (izin Malik, 2026-12-18):** cue djay ditulis ke `FILE LAGU\Ale - Heroes (We Could Be) @JJTBEATZ (HOUSE REMIX).mp3` (isi audio sama, dicek). Setelan VirtualDJ `getCuesFromTags` diubah dari "for new files" ke "always". Backup file + `settings.xml` lama: `C:\backup\pre_r2b_cues_20261218`. Dicek di VirtualDJ: 8 pad cue djay tampil untuk file asli di E:.
+- Catatan: lagu yang **sudah punya cue VirtualDJ sendiri** (contoh Party Funk, 1 cue) tetap memakai cue VirtualDJ walau setelan "always". Untuk lagu seperti itu cue VirtualDJ lama harus dihapus dulu di VirtualDJ (keputusan Malik per lagu).
 
 ### Jalur C: rekordbox (cadangan)
 Malik punya rekordbox 7.2.19. Hindari 7.2.12 (bug ekspor USB). rekordbox bisa menulis Device Library dan OneLibrary sekaligus ke satu USB.
