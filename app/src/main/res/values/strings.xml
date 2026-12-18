@@ -234,6 +234,12 @@
         <item quantity="other">%d new songs in Downloads · Tap to add to library</item>
     </plurals>
     <string name="local_downloads_importing">Adding songs from Downloads…</string>
+    <plurals name="local_library_summary">
+        <item quantity="one">%1$d song · %2$s</item>
+        <item quantity="other">%1$d songs · %2$s</item>
+    </plurals>
+    <string name="local_soulseek_entry_title">Find songs on Soulseek</string>
+    <string name="local_soulseek_entry_desc">Your PC downloads them into the library</string>
     <string name="local_library_manage_storage_cta">Tap to allow file writes for GENRE tags &amp; events</string>
     <string name="soulseek_title">Soulseek</string>
     <string name="soulseek_host_settings">PC Connection</string>
@@ -276,8 +282,9 @@
     <string name="pc_connection_title">PC connection</string>
     <string name="pc_connection_desc">Used for Soulseek search and downloads</string>
     <string name="pc_connection_address_label">PC address</string>
-    <string name="pc_connection_key_label">slskd API key</string>
-    <string name="pc_connection_key_saved_label">slskd API key (saved, leave empty to keep)</string>
+    <string name="pc_connection_key_label">API key</string>
+    <string name="pc_connection_key_saved_label">API key (saved)</string>
+    <string name="pc_connection_key_keep_hint">Leave empty to keep the saved key.</string>
     <string name="pc_connection_where_hint">Both are shown on the PC in DJ Crate › Library Hub › Connect your phone.</string>
     <string name="pc_connection_save_test">Save &amp; Test</string>
     <string name="pc_check_ok">Connected. Soulseek search is ready.</string>

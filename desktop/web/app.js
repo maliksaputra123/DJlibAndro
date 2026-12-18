@@ -817,15 +817,58 @@
     return node;
   }
 
-  function card(title, value, tone, extraCls) {
-    const c = el('div', 'hub-card' + (extraCls ? ' ' + extraCls : ''));
+  // Two-column layout (main + side), rebuilt on every render.
+  let hubMain = null;
+  let hubSide = null;
+
+  function card(title, value, tone, extraCls, parent) {
+    const c = el('section', 'hub-card' + (extraCls ? ' ' + extraCls : ''));
     const head = el('div', 'hub-card-head');
-    if (tone) head.appendChild(el('span', 'status-dot hub-dot hub-dot-' + tone));
-    head.appendChild(el('span', 'hub-card-title', title));
+    head.appendChild(el('h3', 'hub-card-title', title));
+    if (value !== null && value !== undefined) {
+      const st = el('span', 'hub-card-status' + (tone ? ' hub-tone-' + tone : ''));
+      if (tone) st.appendChild(el('span', 'status-dot hub-dot hub-dot-' + tone));
+      st.appendChild(el('span', null, value));
+      head.appendChild(st);
+    }
     c.appendChild(head);
-    if (value !== null && value !== undefined) c.appendChild(el('div', 'hub-card-value', value));
-    hubGridEl.appendChild(c);
+    (parent || hubGridEl).appendChild(c);
     return c;
+  }
+
+  function stat(parent, label, value, sub, tone) {
+    const t = el('div', 'hub-stat');
+    const top = el('div', 'hub-stat-label');
+    if (tone) top.appendChild(el('span', 'status-dot hub-dot hub-dot-' + tone));
+    top.appendChild(el('span', null, label));
+    t.appendChild(top);
+    t.appendChild(el('div', 'hub-stat-value', value));
+    if (sub) {
+      const sb = el('div', 'hub-stat-sub', sub);
+      sb.title = sub;
+      t.appendChild(sb);
+    }
+    parent.appendChild(t);
+  }
+
+  function kv(parent, key, value, title) {
+    const row = el('div', 'hub-setting');
+    row.appendChild(el('span', 'hub-setting-key', key));
+    const v = el('span', 'hub-setting-val', value);
+    v.title = title || value;
+    row.appendChild(v);
+    parent.appendChild(row);
+    return row;
+  }
+
+  function actionTile(parent, title, desc, onClick) {
+    const b = el('button', 'hub-action');
+    b.type = 'button';
+    b.appendChild(el('span', 'hub-action-title', title));
+    b.appendChild(el('span', 'hub-action-desc', desc));
+    b.addEventListener('click', onClick);
+    parent.appendChild(b);
+    return b;
   }
 
   function line(parent, text) {
@@ -921,7 +964,7 @@
 
   let setupShowAll = false;
   function renderSetupCheck(doc) {
-    const c = card('Setup check', doc.summary, doc.overall, 'hub-card-wide hub-card-setup');
+    const c = card('Setup check', doc.summary, doc.overall, 'hub-card-setup', hubMain);
     const list = el('div', 'hub-checks');
     // Problems first, then things to look at, then info. Passed checks stay folded unless asked.
     const order = { bad: 0, warn: 1, info: 2, ok: 3 };
@@ -943,7 +986,7 @@
     });
     c.appendChild(list);
     if (passed) {
-      const t = button(setupShowAll ? 'Hide passed checks' : passed + ' checks passed · show', 'btn-secondary', function() {
+      const t = button(setupShowAll ? 'Hide passed checks' : 'Show ' + passed + ' passed checks', 'btn-secondary', function() {
         setupShowAll = !setupShowAll;
         loadHub(true);
       });
@@ -954,7 +997,7 @@
 
   function renderServices(services) {
     const down = services.filter(function(s) { return !s.running; }).length;
-    const c = card('Background services', down ? down + ' stopped' : 'All running', down ? 'bad' : 'ok');
+    const c = card('Background services', down ? down + ' stopped' : 'All running', down ? 'bad' : 'ok', null, hubSide);
     services.forEach(function(s) {
       const row = el('div', 'hub-svc');
       row.appendChild(el('span', 'status-dot hub-dot hub-dot-' + (s.running ? 'ok' : 'bad')));
@@ -977,27 +1020,28 @@
   }
 
   function renderActions() {
-    const c = card('Quick actions', null, null);
-    const grid = el('div', 'hub-actions');
-    grid.appendChild(button('Open library', 'btn-primary', function(e) { hubCall('hub_open', ['library'], e.currentTarget); }));
-    grid.appendChild(button('Open drop folder', 'btn-primary', function(e) { hubCall('hub_open', ['drop'], e.currentTarget); }));
-    grid.appendChild(button('Open new songs', 'btn-primary', function(e) { hubCall('hub_open', ['new'], e.currentTarget); }));
-    grid.appendChild(button('Export crates for VirtualDJ', 'btn-primary', function(e) {
+    const c = card('Quick actions', null, null, null, hubMain);
+    const grid = el('div', 'hub-action-grid');
+    actionTile(grid, 'Open library', 'All songs in Explorer', function(e) { hubCall('hub_open', ['library'], e.currentTarget); });
+    actionTile(grid, 'Open drop folder', 'Copy songs here to add them', function(e) { hubCall('hub_open', ['drop'], e.currentTarget); });
+    actionTile(grid, 'Open new songs', 'Songs added lately (_BARU)', function(e) { hubCall('hub_open', ['new'], e.currentTarget); });
+    actionTile(grid, 'Export crates for VirtualDJ', 'Writes crate lists to _CRATES', function(e) {
       hubCall('hub_export_crates', [], e.currentTarget, function(r) {
         return r.crates + ' crate(s) written to _CRATES' + (r.stems_to_prepare ? ' · ' + r.stems_to_prepare + ' song(s) need stems' : '');
       });
-    }));
-    grid.appendChild(button('Run weekly check', 'btn-primary', function(e) {
+    });
+    actionTile(grid, 'Run weekly check', 'Opens a new window, 5–15 min', function(e) {
       hubCall('hub_run_weekly_check', [], e.currentTarget, 'Weekly check started in a new window (5–15 min)');
-    }));
-    grid.appendChild(button('Open last report', 'btn-primary', function(e) { hubCall('hub_open', ['report'], e.currentTarget); }));
+    });
+    actionTile(grid, 'Open last report', 'Result of the last weekly check', function(e) { hubCall('hub_open', ['report'], e.currentTarget); });
     c.appendChild(grid);
-    c.appendChild(el('div', 'hub-card-note', 'Drop folder: songs you copy there are named and filed into FILE LAGU\\_BARU within 30 seconds, then sync to the phone.'));
+    c.appendChild(el('div', 'hub-card-note', 'Songs you copy into the drop folder are named and filed into FILE LAGU\\_BARU within 30 seconds, then sync to the phone.'));
   }
 
   function renderPhone(phone) {
     const urls = (phone && phone.host_urls) || [];
-    const c = card('Connect your phone', urls.length ? urls[0] : 'No network address found', urls.length ? 'ok' : 'warn');
+    const c = card('Connect your phone', urls.length ? 'Ready' : 'No network address', urls.length ? 'ok' : 'warn', null, hubSide);
+    if (urls.length) c.appendChild(el('div', 'hub-address', urls[0]));
     if (urls.length) {
       const row = el('div', 'hub-actions');
       row.appendChild(button('Copy address', 'btn-primary', async function(e) {
@@ -1035,7 +1079,7 @@
   }
 
   function renderSettings() {
-    const c = card('Settings', null, null);
+    const c = card('Settings', null, null, null, hubSide);
     const body = el('div', 'hub-settings');
     c.appendChild(body);
     const api = getApi();
@@ -1043,13 +1087,8 @@
     api.get_hub_settings().then(function(res) {
       if (!res || !res.success) return;
       const s = res.data;
-      [['Library', s.library_root || 'Not found'], ['Backup', s.backup_dir], ['Weekly reports', s.report_dir]].forEach(function(kv) {
-        const row = el('div', 'hub-setting');
-        row.appendChild(el('span', 'hub-setting-key', kv[0]));
-        const v = el('span', 'hub-setting-val', kv[1]);
-        v.title = kv[1];
-        row.appendChild(v);
-        body.appendChild(row);
+      [['Library', s.library_root || 'Not found'], ['Backup', s.backup_dir], ['Weekly reports', s.report_dir]].forEach(function(pair) {
+        kv(body, pair[0], pair[1] || '-');
       });
       const acts = el('div', 'hub-actions');
       acts.appendChild(button('Change library folder…', 'btn-primary', async function(e) {
@@ -1102,6 +1141,15 @@
 
   function renderHub(res) {
     while (hubGridEl.firstChild) hubGridEl.removeChild(hubGridEl.firstChild);
+    const stats = el('div', 'hub-stats');
+    const cols = el('div', 'hub-cols');
+    hubMain = el('div', 'hub-col hub-col-main');
+    hubSide = el('div', 'hub-col hub-col-side');
+    cols.appendChild(hubMain);
+    cols.appendChild(hubSide);
+    hubGridEl.appendChild(stats);
+    hubGridEl.appendChild(cols);
+
     const doc = res && res.doctor;
     if (doc) {
       setPill(doc.overall, doc.overall === 'ok' ? 'All good' : (doc.overall === 'warn' ? 'Check' : 'Needs fixing'));
@@ -1111,6 +1159,7 @@
       hubSummaryEl.textContent = (res && res.error) || 'Library not available';
       hubNavMetaEl.textContent = 'Library not found';
       if (!doc) setPill('bad', 'Offline');
+      stat(stats, 'Library', 'Not found', 'Connect the library drive, then Refresh', 'bad');
       if (doc && doc.services) renderServices(doc.services);
       renderSettings();
       return;
@@ -1121,73 +1170,62 @@
     (d.devices || []).forEach(function(x) { hubDeviceNames[x.device_id] = x.name; });
 
     const files = typeof lib.audio_files === 'number' ? lib.audio_files : null;
-    const songsText = files !== null && lib.tracks_active > 0 && files > lib.tracks_active
-      ? files + ' songs · ' + lib.tracks_active + ' tracked by the Hub'
-      : (files !== null ? files : lib.tracks_active) + ' songs';
-    hubSummaryEl.textContent = songsText + ' · checked ' + shortTime(d.generated_at);
+    const songCount = files !== null ? files : lib.tracks_active;
+    hubSummaryEl.textContent = songCount + ' songs · checked ' + shortTime(d.generated_at);
 
-    if (doc && doc.services) renderServices(doc.services);
-    renderActions();
+    // At-a-glance strip: the four things checked every day.
+    stat(stats, 'Songs', String(songCount),
+      files !== null && lib.tracks_active > 0 && files > lib.tracks_active ? lib.tracks_active + ' tracked by the Hub' : 'In your library');
+
+    const s = d.sync || {};
+    if (!s.ok) {
+      stat(stats, 'Phone sync', 'Unavailable', s.message || '', 'bad');
+    } else {
+      const peer = (s.peers || [])[0];
+      stat(stats, 'Phone sync', s.in_sync ? 'Up to date' : s.need_files + ' files left',
+        peer ? peer.name + (peer.connected ? ' · connected' : ' · offline, seen ' + shortTime(peer.last_seen)) : 'No phone paired',
+        s.in_sync ? 'ok' : 'warn');
+    }
 
     const q = d.queue || {};
     const qBusy = (q.masuk_files || 0) + (q.soulseek_pending || 0);
-    const qc = card('Incoming', qBusy ? qBusy + ' waiting' : 'Nothing waiting', qBusy ? 'warn' : 'ok');
     const bs = q.by_source || {};
-    line(qc, 'Browser ' + (bs.browser || 0) + ' · Soulseek ' + (bs.soulseek || 0) + ' · Drop folder ' + (bs.manual || 0));
-    line(qc, 'Soulseek requests from the phone: ' + (q.soulseek_pending || 0));
-    (q.soulseek_pending_queries || []).slice(0, 3).forEach(function(t) { line(qc, '· ' + t); });
-
-    const s = d.sync || {};
-    let sc;
-    if (!s.ok) {
-      sc = card('Phone sync', s.message || 'Unavailable', 'bad');
-    } else {
-      sc = card('Phone sync', s.in_sync ? 'Up to date' : (s.need_files + ' files left (' + s.state + ')'), s.in_sync ? 'ok' : 'warn');
-      (s.peers || []).forEach(function(p) {
-        line(sc, p.name + ': ' + (p.connected ? 'connected' : 'offline, last seen ' + shortTime(p.last_seen)));
-      });
-      line(sc, 'Last scan ' + shortTime(s.last_scan));
-    }
+    stat(stats, 'Incoming', qBusy ? qBusy + ' waiting' : 'Nothing waiting',
+      'Browser ' + (bs.browser || 0) + ' · Soulseek ' + (bs.soulseek || 0) + ' · Drop ' + (bs.manual || 0), qBusy ? 'warn' : 'ok');
 
     const dk = d.disk || {};
-    let dc;
     if (!dk.ok) {
-      dc = card('Library drive', dk.message || 'Not reachable', 'bad');
+      stat(stats, 'Library drive', 'Not reachable', dk.message || '', 'bad');
     } else {
-      dc = card('Library drive', dk.drive + ' · ' + dk.free_gb + ' GB free', dk.warning ? 'warn' : 'ok');
-      line(dc, (dk.filesystem || '') + ' · ' + (dk.health || 'unknown') + (dk.operational && dk.operational !== 'OK' ? ' (' + dk.operational + ')' : '') + ' · ' + dk.free_pct + '% free');
-      if (dk.advice) dc.appendChild(el('div', 'hub-card-note', dk.advice));
-      line(dc, 'Always eject safely before unplugging.');
+      stat(stats, 'Library drive', dk.free_gb + ' GB free',
+        dk.drive + ' · ' + (dk.health || 'unknown') + ' · ' + dk.free_pct + '% free', dk.warning ? 'warn' : 'ok');
     }
 
-    const k = d.quarantine || {};
-    const dups = k.duplicates || [];
-    const kc = card('Quarantine & duplicates', (k.karantina_total || 0) + ' set aside · ' + dups.length + ' exact duplicates',
-      dups.length ? 'warn' : 'ok');
-    line(kc, 'Nothing is ever deleted. Set-aside songs wait in _KARANTINA.');
-    dups.slice(0, 3).forEach(function(x) { line(kc, (x.paths || []).map(baseName).join('  ↔  ')); });
-    renderSoundDupes(kc);
-
-    const st = d.stems || {};
-    const stc = card('Stems ready', st.ready + ' / ' + st.total, st.total && st.ready < st.total ? 'warn' : 'ok');
-    line(stc, st.total && st.ready < st.total ? 'Export crates, then load "Siapkan Stems" in VirtualDJ.' : 'All crate songs have stems.');
-
-    const lc = card('SoundCloud links', (lib.soundcloud_linked_to_track || 0) + ' of ' + (lib.soundcloud_links || 0) + ' matched', 'ok');
-    line(lc, 'Links saved on the phone match up when the song arrives.');
-
+    renderActions();
+    if (doc && doc.services) renderServices(doc.services);
     renderPhone(doc && doc.phone);
 
-    const dv = card('Devices', (d.devices || []).length + ' devices', 'ok');
+    // Details that matter now and then, grouped in one card instead of five.
+    const k = d.quarantine || {};
+    const dups = k.duplicates || [];
+    const st = d.stems || {};
+    const det = card('Library details', null, null, null, hubSide);
+    kv(det, 'Set aside', (k.karantina_total || 0) + ' in _KARANTINA');
+    kv(det, 'Exact duplicates', String(dups.length));
+    dups.slice(0, 3).forEach(function(x) { line(det, (x.paths || []).map(baseName).join('  ↔  ')); });
+    kv(det, 'Stems ready', st.total ? st.ready + ' of ' + st.total : 'No crate songs yet');
+    if (st.total && st.ready < st.total) line(det, 'Export crates, then load "Siapkan Stems" in VirtualDJ.');
+    kv(det, 'SoundCloud links', (lib.soundcloud_linked_to_track || 0) + ' of ' + (lib.soundcloud_links || 0) + ' matched');
     (d.devices || []).forEach(function(x) {
-      line(dv, x.name + ' · last activity ' + (x.last_event ? shortTime(x.last_event) : 'never'));
+      kv(det, x.name, x.last_event ? 'active ' + shortTime(x.last_event) : 'no activity yet');
     });
+    det.appendChild(el('div', 'hub-card-note', 'Nothing is ever deleted. Set-aside songs wait in _KARANTINA.'));
+    renderSoundDupes(det);
+    if (dk.ok && dk.advice) det.appendChild(el('div', 'hub-card-note', dk.advice));
 
     renderSettings();
 
-    const ev = el('div', 'hub-card hub-card-wide');
-    const evHead = el('div', 'hub-card-head');
-    evHead.appendChild(el('span', 'hub-card-title', 'Recent activity'));
-    ev.appendChild(evHead);
+    const ev = card('Recent activity', null, null, 'hub-card-activity', hubMain);
     if (!(d.recent_events || []).length) ev.appendChild(el('div', 'hub-card-line', 'No activity yet.'));
     (d.recent_events || []).forEach(function(x) {
       const row = el('div', 'hub-event');
@@ -1199,10 +1237,9 @@
       row.appendChild(sum);
       ev.appendChild(row);
     });
-    hubGridEl.appendChild(ev);
 
     const healthy = doc ? doc.overall !== 'bad' : (s.ok && s.in_sync && !dk.warning);
-    hubNavMetaEl.textContent = (healthy ? 'All good' : 'Needs attention') + ' · ' + (files !== null ? files : lib.tracks_active) + ' songs';
+    hubNavMetaEl.textContent = (healthy ? 'All good' : 'Needs attention') + ' · ' + songCount + ' songs';
   }
 
   document.addEventListener('DOMContentLoaded', init);

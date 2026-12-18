@@ -24,9 +24,12 @@ class TrayTest(unittest.TestCase):
         self.assertLessEqual(len(tray.tooltip(_down("watcher"))), 127)
 
     def test_icon_colors(self):
-        img = tray.make_icon("bad")
-        self.assertEqual(img.getpixel((32, 32))[:3], tray.COLORS["bad"])
-        self.assertEqual(tray.make_icon("ok").getpixel((32, 32))[:3], tray.COLORS["ok"])
+        # Status badge sits bottom-right; the tile turns grey when a service is down.
+        bad, ok = tray.make_icon("bad"), tray.make_icon("ok")
+        self.assertEqual(bad.getpixel((47, 47))[:3], tray.COLORS["bad"])
+        self.assertEqual(ok.getpixel((47, 47))[:3], tray.COLORS["ok"])
+        self.assertEqual(ok.getpixel((6, 32))[:3], (250, 36, 60))
+        self.assertEqual(bad.getpixel((6, 32))[:3], (72, 72, 74))
 
     def test_start_only_stopped(self):
         calls = []

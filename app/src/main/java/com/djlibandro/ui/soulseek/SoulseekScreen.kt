@@ -185,7 +185,7 @@ fun SoulseekScreen(
 
             Text(
                 text = if (uiState.hasApiKey) {
-                    stringResource(R.string.soulseek_host_ready, uiState.hostUrl)
+                    stringResource(R.string.soulseek_host_ready, uiState.hostUrl.substringAfter("://").substringBefore("/"))
                 } else {
                     stringResource(R.string.soulseek_host_not_configured)
                 },

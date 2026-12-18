@@ -4,6 +4,14 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
+## [Belum dirilis] - 2026-12-18 (Poles UI U1; dipasang hanya ke app debug di Poco)
+
+### Diubah
+- **Local Library**: bar atas tinggal Search + Add, jadi judul "Local Library" tidak terpotong lagi. Baris ringkasan baru "N songs · Music/DJLIB" (tanpa `/storage/emulated/0`) dengan tombol Scan di kanan. Soulseek dibuka dari baris berlabel **Find songs on Soulseek** (bukan ikon awan saja).
+- Ringkasan tag di Local Library berwarna abu-abu seperti di tab Library; ikon tag terisi putih bila lagu sudah ditag (warna merah hanya untuk aksi).
+- Layar Soulseek menulis alamat PC tanpa `http://`.
+- Settings › Library & PC: label kolom "API key" / "API key (saved)" dengan petunjuk di bawah kolom, tidak lagi dua baris di dalam kolom; istilah "slskd" hilang dari UI.
+
 ## [Belum dirilis] - 2026-12-18 (Audit A1: integrasi lebih jelas; diuji di emulator, belum dipasang ke Poco)
 
 ### Ditambahkan

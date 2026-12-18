@@ -1,5 +1,9 @@
 # CHANGELOG - `dj-hub`
 
+## [Belum dirilis] - 2026-12-18 (Poles UI U1)
+### Diubah
+- Ikon tray digambar ulang: ubin merah Apple Music + piringan vinyl putih + lencana status di pojok kanan bawah berbingkai gelap (hijau semua jalan, oranye perlu dilihat, merah ada layanan mati; ubin jadi abu-abu saat merah supaya lencana tetap menonjol). Digambar 4x lalu diperkecil, terbaca di taskbar gelap maupun terang pada 16-32 px. Tes `test_w2_tray` disesuaikan; suite 52/52 OK.
+
 ## [0.5.0] - 2026-12-18 (Gelombang 2 A1: lagu dobel, ikon tray, pemasang)
 ### Ditambahkan
 - `libcore_py/dupes.py` + CLI `dupes [--threshold] [--fpcalc]` (hanya laporan): sidik audio `fpcalc -raw` (120 dtk pertama), kemiripan bit dengan geser +-8 frame, hanya membandingkan lagu yang durasinya beda <= 3 dtk, ambang 0,85; saran simpan = lossless lalu bitrate tertinggi. Cache sidik `%LOCALAPPDATA%\djhub\fingerprints.json` (lokal, bukan folder sinkron). Tidak pernah memindah/menghapus file.

@@ -35,7 +35,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.filled.LocalOffer as FilledLocalOffer
 import androidx.compose.material.icons.outlined.AudioFile
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -69,6 +71,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -84,6 +87,7 @@ import com.djlibandro.ui.components.LocalListBottomInset
 import com.djlibandro.ui.components.NavBar
 import com.djlibandro.ui.mytag.MyTagSheet
 import com.djlibandro.ui.theme.ArtworkBackground
+import com.djlibandro.ui.theme.ChevronMuted
 import com.djlibandro.ui.theme.BgBlack
 import com.djlibandro.ui.theme.Hairline
 import com.djlibandro.ui.theme.HairlineThickness
@@ -195,40 +199,6 @@ fun LocalLibraryScreen(
                         )
                     }
                     IconButton(
-                        onClick = {
-                            if (hasAudioPermission) viewModel.scanLocalLibrary()
-                            else permissionLauncher.launch(audioPermission)
-                        },
-                        enabled = !uiState.isScanning,
-                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                    ) {
-                        if (uiState.isScanning) {
-                            CircularProgressIndicator(
-                                color = MusicRed,
-                                strokeWidth = 2.dp,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Outlined.Refresh,
-                                contentDescription = stringResource(R.string.local_library_scan_desc),
-                                tint = MusicRed,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                    }
-                    IconButton(
-                        onClick = onNavigateToSoulseek,
-                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.CloudDownload,
-                            contentDescription = stringResource(R.string.soulseek_title),
-                            tint = MusicRed,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    IconButton(
                         onClick = { showAddSheet = true },
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
@@ -262,15 +232,91 @@ fun LocalLibraryScreen(
                 )
             }
 
-            // Library folder subtitle
-            Text(
-                text = uiState.libraryPathLabel,
-                color = TextTertiary,
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
-            )
+            // Library summary: friendly folder name + song count, rescan beside it.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.local_library_summary,
+                        tracks.size,
+                        tracks.size,
+                        friendlyFolder(uiState.libraryPathLabel)
+                    ),
+                    color = TextSecondary,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                if (uiState.isScanning) {
+                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(
+                            color = MusicRed,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                } else {
+                    IconButton(
+                        onClick = {
+                            if (hasAudioPermission) viewModel.scanLocalLibrary()
+                            else permissionLauncher.launch(audioPermission)
+                        },
+                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Refresh,
+                            contentDescription = stringResource(R.string.local_library_scan_desc),
+                            tint = MusicRed,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+            }
+
+            // Soulseek gets a labeled entry instead of a bare cloud icon (audit A6).
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(SurfaceDark)
+                    .clickable(role = Role.Button, onClick = onNavigateToSoulseek)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.CloudDownload,
+                    contentDescription = null,
+                    tint = MusicRed,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.local_soulseek_entry_title),
+                        color = TextPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = stringResource(R.string.local_soulseek_entry_desc),
+                        color = TextSecondary,
+                        fontSize = 12.sp
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Outlined.ChevronRight,
+                    contentDescription = null,
+                    tint = ChevronMuted,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Spacer(Modifier.height(4.dp))
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
                 Text(
@@ -484,7 +530,7 @@ private fun LocalTrackRow(
             if (tagSummary.isNotEmpty()) {
                 Text(
                     text = tagSummary,
-                    color = MusicRed,
+                    color = TextSecondary,
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -498,9 +544,9 @@ private fun LocalTrackRow(
             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
         ) {
             Icon(
-                imageVector = Icons.Outlined.LocalOffer,
+                imageVector = if (track.tagGenre.isNullOrBlank()) Icons.Outlined.LocalOffer else Icons.Filled.FilledLocalOffer,
                 contentDescription = stringResource(R.string.mytag_add_tags),
-                tint = if (!track.tagGenre.isNullOrBlank()) MusicRed else TextSecondary,
+                tint = if (track.tagGenre.isNullOrBlank()) TextSecondary else TextPrimary,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -653,3 +699,8 @@ private fun queryDisplayName(resolver: android.content.ContentResolver, uri: Uri
         cursor?.close()
     }
 }
+
+/** "/storage/emulated/0/Music/DJLIB" -> "Music/DJLIB": storage roots mean nothing to the user. */
+internal fun friendlyFolder(path: String): String =
+    path.replace('\\', '/').substringAfter("/storage/emulated/0/").substringAfter("/sdcard/").trim('/')
+        .ifBlank { path }

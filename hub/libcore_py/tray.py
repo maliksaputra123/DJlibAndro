@@ -70,14 +70,27 @@ def library_root() -> Optional[Path]:
 def make_icon(level: str, size: int = 64):
     from PIL import Image, ImageDraw
 
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    # Digambar 4x lalu diperkecil supaya tepi tetap halus di ukuran tray 16-32 px.
+    k = 4
+    n = size * k
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    # piringan gelap + titik warna status (dark mode, gaya Apple Music)
-    d.ellipse((2, 2, size - 2, size - 2), fill=(28, 28, 30, 255), outline=(250, 45, 72, 255), width=4)
-    r = size // 5
-    c = size // 2
-    d.ellipse((c - r, c - r, c + r, c + r), fill=COLORS[level] + (255,))
-    return img
+    # Ubin merah Apple Music + piringan vinyl putih: terbaca di taskbar gelap maupun terang.
+    # Saat ada layanan mati ubin jadi abu-abu, sehingga lencana merah tetap menonjol.
+    tile = (72, 72, 74, 255) if level == "bad" else (250, 36, 60, 255)
+    d.rounded_rectangle((0, 0, n - 1, n - 1), radius=n // 4, fill=tile)
+    c = n // 2
+    r = int(n * 0.30)
+    d.ellipse((c - r, c - r, c + r, c + r), fill=(255, 255, 255, 255))
+    h = int(n * 0.09)
+    d.ellipse((c - h, c - h, c + h, c + h), fill=tile)
+    # Lencana status di pojok kanan bawah, berbingkai gelap agar lepas dari ubin merah.
+    b = int(n * 0.21)
+    ring = int(n * 0.06)
+    bx = by = n - b - ring - 1
+    d.ellipse((bx - b - ring, by - b - ring, bx + b + ring, by + b + ring), fill=(28, 28, 30, 255))
+    d.ellipse((bx - b, by - b, bx + b, by + b), fill=COLORS[level] + (255,))
+    return img.resize((size, size), Image.LANCZOS)
 
 
 class HubTray:

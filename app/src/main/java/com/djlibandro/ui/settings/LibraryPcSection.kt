@@ -142,6 +142,9 @@ fun LibraryPcSection(viewModel: PcConnectionViewModel, canWriteFiles: Boolean) {
                     )
                 },
                 singleLine = true,
+                supportingText = if (state.hasApiKey) {
+                    { Text(stringResource(R.string.pc_connection_key_keep_hint), color = TextTertiary) }
+                } else null,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = fieldColors(),
