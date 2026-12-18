@@ -211,3 +211,54 @@ H7 (widget).
 | S25 | [rekordbox: Cloud Library Sync FAQ](https://rekordbox.com/en/support/faq/library-sync-7/) |
 | S26 | [EDM.com: SoundCloud cuts Hypeddit API access](https://edm.com/news/soundcloud-cuts-hypeddit-api-access-free-download-campaigns/) |
 | S27 | [Navidrome: Smart playlists](https://navidrome.org/docs/usage/features/smart-playlists/) |
+
+---
+
+## 9. Tambahan: analisis djay Pro (TrackSense) masuk ke alur sistem
+
+Pertanyaan Malik (2026-12-18): bisakah lagu baru dianalisis di djay Pro (struktur drop/verse, beatgrid, cue), lalu hasilnya tersimpan di library dan dipakai di VirtualDJ dan CDJ?
+
+### 9.1 Jawaban singkat
+
+**Bisa sebagian.** Cue dan beatgrid buatan djay bisa sampai ke **CDJ** lewat jalur resmi (OneLibrary). Ke **VirtualDJ** belum pasti (perlu satu uji). **Peta struktur** (warna drop/verse di waveform) tidak bisa keluar dari djay; yang bisa dibawa hanya hot cue yang diberi nama (Intro, Verse, Drop, dst.).
+
+### 9.2 Fakta
+
+| Fakta | Sumber |
+|---|---|
+| djay Pro 6 (rilis 2026-12-01, Mac + Windows) punya **TrackSense**: membaca struktur lagu (intro, verse, chorus, buildup, drop, outro, total 14 jenis), beatgrid "Flawless Beat Grids" yang mengikuti perubahan tempo. Fitur penuh butuh langganan ($6,99/bulan atau $49,99/tahun). | [S28], [S29], [S30] |
+| **Magic Cue Points**: djay memasang sampai 8 hot cue bernama di awal tiap bagian penting. Cue ini baru jadi milik lagu setelah **disimpan sebagai cue sendiri**; cue buatan Malik tidak dihapus. | [S29], [S31] |
+| Bagian (sections) adalah peta terpisah, **bukan hot cue**; tidak ada sumber yang menyebut bagian ikut diekspor ke aplikasi lain. | [S29] |
+| djay Pro Windows bisa **ekspor OneLibrary ke USB** (FAT32/exFAT): playlist, cue, loop, beatgrid. Pemain: CDJ-3000X, CDJ-3000, XDJ-AZ, Opus Quad, Omnis Duo. CDJ lama tidak membaca OneLibrary. | [S32], [S33] |
+| VirtualDJ 2026 mendukung OneLibrary (resmi untuk ekspor). Membaca USB OneLibrary buatan djay: satu pengguna Windows melaporkan VDJ **crash saat memuat playlist** (2026-10-25); staf VDJ bilang "works fine here", tanpa nomor build. Belum terbukti. | [S3], [S34] |
+| **Lexicon** (tier gratis) bisa membaca library djay (playlist, cue, beatgrid) lalu menyinkron ke VirtualDJ/rekordbox; beatgrid "fluid" djay tidak didukung Lexicon. Lexicon menulis ke database VDJ. | [S34], [S35] |
+| PC Malik: djay Pro **6.0.2438** terpasang (Microsoft Store). Data analisis di `C:\Users\BAJAK-LAUT\Music\djay\djay Media Library\MediaLibrary.db` (SQLite, format tertutup tanpa dokumentasi) + backup otomatis djay di `Music\djay\Backups\`. Dicek hanya dengan daftar file, DB tidak dibuka. | Cek lokal 2026-12-18 |
+
+### 9.3 Rancangan alur
+
+| Langkah | Siapa | Catatan |
+|---|---|---|
+| 1. Lagu masuk `FILE LAGU\_BARU` | Hub (sudah ada) | - |
+| 2. Tambah `E:\MAIN\LIBRARY DJ\FILE LAGU` sebagai sumber folder di djay | Malik, sekali | djay membaca file di tempat. Apakah djay menulis tag ke file **BELUM DIKETAHUI**; Hub `audit` (SHA-256) akan menunjukkan bila file berubah. |
+| 3. Analisis + cek cue | Malik di djay | Muat/analisis lagu, periksa Magic Cue Points, lalu **simpan sebagai cue sendiri**. Lagu dengan tempo tetap (house, club) paling aman untuk dibawa ke aplikasi lain. |
+| 4a. Ke CDJ | Malik di djay | Playlist club > ekspor OneLibrary ke USB khusus. Cocok untuk CDJ-3000/3000X. CDJ lama: tidak bisa dari djay; perlu jalur VDJ CDJ Export (§2.3). |
+| 4b. Ke VirtualDJ | Malik | Opsi 1: colok USB OneLibrary itu ke VDJ dan uji (risiko crash). Opsi 2: Lexicon gratis djay > VirtualDJ (butuh keputusan Malik karena Lexicon menulis DB VDJ, sedangkan alat kita dilarang U11). |
+| 5. Simpan di library | Hub (saran) | **D1:** cek mingguan menyalin folder `djay Media Library` (baca-saja, saat djay tertutup) ke `C:\backup\djay\<tanggal>`. **D2 (nanti):** Hub membaca cue dari USB OneLibrary dan mencatatnya sebagai event, supaya cue terlihat di HP. Kelayakan membaca format OneLibrary **BELUM DIKETAHUI**. |
+
+### 9.4 Batasan dan keputusan untuk Malik
+
+1. Peta drop/verse berwarna hanya ada di djay. Yang ikut keluar: hot cue bernama + beatgrid.
+2. Beatgrid tempo berubah dari djay bisa bergeser di aplikasi lain; cek beberapa lagu.
+3. Hub menyimpan cue/beatgrid menyentuh aturan PRD (djay di luar MVP U13, tanpa BPM/Key di Hub, U11 untuk Lexicon). Bila mau, perlu amandemen PRD.
+4. Uji pertama yang disarankan (± 30 menit): 3 lagu > analisis djay > simpan cue > ekspor OneLibrary ke USB `J:` > buka di VDJ > catat cue/grid yang terbaca.
+
+| Kode | Sumber tambahan |
+|---|---|
+| S28 | [DJ Mag: Algoriddim introduces TrackSense (djay Pro 6)](https://djmag.com/tech/algoriddim-introduces-tracksensetm-music-intelligence-djay-pro6) |
+| S29 | [We Are Crossfader: djay Pro 6 review](https://wearecrossfader.co.uk/blog/djay-pro-6-review/) |
+| S30 | [iClarified: djay Pro 6 on Mac and Windows](https://www.iclarified.com/103986/djay-pro-6-adds-ai-song-analysis-and-smarter-mixing-on-mac-and-windows) |
+| S31 | [djing.com: djay Pro 6 review, Magic Cue Points](https://djing.com/blog/algoriddim-djay-pro-6-review-2026) |
+| S32 | [Algoriddim: djay Pro Windows release notes](https://www.algoriddim.com/djay-pro-windows/releasenotes) · [djay help: OneLibrary](https://help.algoriddim.com/user-manual/djay-pro-mac/music-library/advanced/onelibrary) |
+| S33 | [Algoriddim: OneLibrary](https://www.algoriddim.com/onelibrary) |
+| S34 | [VirtualDJ forum: Migrating from DJAY](https://virtualdj.com/forums/270571/VirtualDJ_Technical_Support/Migrating_from_DJAY.html) |
+| S35 | [Algoriddim forum: Lexicon with djay Pro support](https://community.algoriddim.com/t/interest-check-for-lexicon-dj-with-djay-pro-support/32129?page=5) |
