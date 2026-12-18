@@ -138,3 +138,5 @@ Malik meminta sisa file tes dibersihkan karena library akan dibangun dari awal, 
 Uji otomatis: `hub` 52/52 OK · DJ Crate 76 OK (1 skip).
 
 Catatan: Syncthing akan ikut menghapus file tes yang diarsip dari salinan library di HP saat HP tersambung lagi (memang diinginkan untuk library bersih). Data app rilis `com.djlibandro` di HP tidak disentuh.
+
+Tambahan 2026-12-18 sore: atas jawaban Malik ("hapus saja"), folder `test bajakan terbaik` (4 file: 1 lagu Ella Mai + sampul, installer Node) dipindah ke `_ARSIP\sisa_tes_20261218\LIBRARY DJ\` (hash cocok, asal dihapus), bukan dihapus permanen.
