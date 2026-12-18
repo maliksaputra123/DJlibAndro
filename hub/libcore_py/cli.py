@@ -115,6 +115,12 @@ def main(argv: list[str] | None = None) -> int:
     p_club.add_argument("--folder", help="Cek semua lagu di satu folder, mis. folder playlist")
     p_club.add_argument("--usb", help="Path flashdisk tujuan, mis. J:\\ (cek ruang kosong & sistem berkas)")
 
+    p_cue = sub.add_parser("djay-cues", help="Bawa hot cue djay (USB OneLibrary) ke VirtualDJ lewat tag Serato di MP3 (default: dry-run)")
+    p_cue.add_argument("--usb", required=True, help="Akar USB hasil ekspor djay, mis. J:\\")
+    p_cue.add_argument("--folder", help="Folder MP3 tujuan (default: FILE LAGU di library)")
+    p_cue.add_argument("--apply", action="store_true", help="Tulis tag nyata (tanpa flag = dry-run)")
+    p_cue.add_argument("--overwrite", action="store_true", help="Ganti tag Serato Markers2 yang sudah ada (cue Serato lama hilang)")
+
     p_link = sub.add_parser("link-sources", help="Tautkan link SoundCloud ke lagu katalog (default: dry-run)")
     p_link.add_argument("--apply", action="store_true", help="Tulis event source.linked nyata")
 
@@ -217,6 +223,13 @@ def main(argv: list[str] | None = None) -> int:
                          all_songs=args.all_songs, folder=args.folder)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res["ready"] else 1
+    if args.cmd == "djay-cues":
+        from .cue_bridge import bridge_cues
+        folder = Path(args.folder) if args.folder else root / "FILE LAGU"
+        targets = sorted(folder.rglob("*.mp3"))
+        res = bridge_cues(args.usb, targets, dry_run=not args.apply, overwrite=args.overwrite)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
     if args.cmd == "link-sources":
         res = link_sources(root, args.device_id, dry_run=not args.apply)
         print(json.dumps(res, indent=2, ensure_ascii=False))

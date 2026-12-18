@@ -8,7 +8,8 @@
 - `scripts/cek-mingguan.ps1` 5 langkah: tambah salin DB VirtualDJ & djay dan salinan ketiga opsional (`-Offsite` / env `DJHUB_OFFSITE`; drive tidak tercolok = dilewati, bukan gagal).
 ### Diubah
 - `backup-audio`: detak `_HUB/log/pc-*.json` tetap disalin tetapi tidak dinilai SHA-256 (berubah tiap 5 menit).
-- Tes baru `test_r2_club_check.py` (5), `test_r2_appdata_backup.py` (1), `test_r2_library_heartbeat.py` (1). Suite **59/59 OK**.
+- `libcore_py/cue_bridge.py` + CLI `djay-cues --usb [--folder] [--apply] [--overwrite]` (default dry-run): baca hot cue bernama dari `PIONEER/USBANLZ/**/ANLZ0000.EXT` (PCO2) hasil ekspor djay, cocokkan ke MP3 library lewat payload-hash, tulis GEOB `Serato Markers2` (tulis ke salinan sementara, payload-hash dicek, ganti atomik; tag yang sudah ada dilewati). Diuji di salinan: VirtualDJ menampilkan 8 cue djay tepat ke milidetik.
+- Tes baru `test_r2_cue_bridge.py` (2), `test_r2_club_check.py` (5), `test_r2_appdata_backup.py` (1), `test_r2_library_heartbeat.py` (1). Suite **61/61 OK**.
 
 ## [Belum dirilis] - 2026-12-18 (Poles UI U1)
 ### Diubah

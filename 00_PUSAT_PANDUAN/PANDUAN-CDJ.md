@@ -73,6 +73,23 @@ Hasil cek pertama (2026-12-18, 187 lagu, target CDJ-3000): **5 WAV 32-bit float*
 - djay menyalin lagu ke `J:\Contents\...` (tambah ±20 MB untuk 3 lagu).
 - VirtualDJ 2026 **membaca** USB itu tanpa crash: playlist `TES DJAY ONELIBRARY` tampil di **OneLibrary > J: (DJ)**, lengkap dengan judul, BPM, dan key. **Hot cue djay tidak ikut** ke deck VirtualDJ (pad kosong, POI Editor kosong). Jadi cue djay saat ini hanya sampai ke CDJ, belum ke VirtualDJ.
 
+#### Membawa cue djay ke VirtualDJ (R2b, 2026-12-18)
+VirtualDJ tidak mengambil cue dari OneLibrary, tetapi **membaca cue dari tag Serato** di berkas MP3 (opsi VirtualDJ `getCuesFromTags`, bawaan "for new files"). Hub punya perintah yang memindahkan cue djay dari USB ke tag itu:
+
+```powershell
+python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" djay-cues --usb "J:\"
+```
+
+- Bawaan **dry-run** (hanya laporan). `--apply` baru menulis. `--folder` untuk folder lain.
+- Lagu USB dicocokkan ke lagu library lewat sidik isi audio (bukan nama), jadi salinan djay `-259sv.mp3` tetap ketemu.
+- Hanya tag ID3 `Serato Markers2` yang ditambah; isi audio dicek sama sebelum/sesudah. Lagu yang **sudah punya** tag Serato Markers2 dilewati (cue Serato lama aman), kecuali `--overwrite`.
+- Saat ini hanya MP3.
+
+Hasil uji pada **salinan** di `C:\dj-test\r2` (file asli tidak disentuh):
+- *Ale - Heroes*: 8 hot cue bernama muncul di pad VirtualDJ (Intro, Verse, Chorus, Verse, Chorus, Drop, Chorus, Outro). Posisi **sama persis** dengan djay (Drop 02:19.183 = 139.183 ms, tepat di beat 320).
+- *Party Funk*: VirtualDJ sudah mengenal lagu ini sejak 2026-12-12, jadi ia memakai data lamanya (1 cue) dan tidak membaca tag baru. Lagu yang sudah ada di database VirtualDJ butuh `getCuesFromTags = always` (setelan VirtualDJ) agar tag dibaca ulang.
+- Dry-run di library asli: 1 lagu siap ditulis (Heroes), 2 lagu dilewati karena sudah punya tag Serato (Party Funk, Rock That Body).
+
 ### Jalur C: rekordbox (cadangan)
 Malik punya rekordbox 7.2.19. Hindari 7.2.12 (bug ekspor USB). rekordbox bisa menulis Device Library dan OneLibrary sekaligus ke satu USB.
 
