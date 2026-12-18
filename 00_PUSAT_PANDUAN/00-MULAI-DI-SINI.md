@@ -13,7 +13,7 @@ Ringkasan 3 baris:
 
 | Nama | Jenis | Path Lengkap | Versi | Status | Terakhir Diubah | Kondisi Git | Panduan |
 |---|---|---|---|---|---|---|---|
-| `djlibandro` | Android (Kotlin/Compose + `:libcore`) | `C:\08_VIBECODE_PROJECT\djlibandro` | `1.8.0` (build 31) | Aktif (P5 selesai) | 2026-12-17 | `main` lokal (belum push), 13 item untracked (bukti uji Poco) | [02-APP-djlibandro.md](02-APP-djlibandro.md) |
+| `djlibandro` | Android (Kotlin/Compose + `:libcore`) | `C:\08_VIBECODE_PROJECT\djlibandro` | `1.9.0` (build 32) | Aktif (siap pakai) | 2026-12-18 | `main` sudah di-push ke GitHub | [02-APP-djlibandro.md](02-APP-djlibandro.md) |
 | `DJ Crate` | Desktop Windows (Python/pywebview) | `C:\08_VIBECODE_PROJECT\djlibandro\desktop` | `0.1.0` | Aktif / stabil | 2026-12-16 | Satu repo dengan `djlibandro` | [02-APP-dj-crate.md](02-APP-dj-crate.md) |
 | `rekorbox to virtual dj` | Profil & skrip VDJ 2026 + djay Pro (FLX4) | `C:\08_VIBECODE_PROJECT\djlibandro\vdj-profile` | Profil `2026-12-12` | Selesai fase P0-P10 & Q0-Q10 (tunggu tes fisik) | 2026-12-12 | `main` sinkron `origin/main`, 1 file untracked (`tests/results/run_20261212_195944.json`) | [02-APP-rekorbox-to-vdj.md](02-APP-rekorbox-to-vdj.md) |
 | `arm` | Firmware FreeRTOS ESP32-S3 + 3D print (kuliah) | `C:\08_VIBECODE_PROJECT\arm` | Paket A (Core 3.3.12) | Selesai simulasi Wokwi (belum hardware) | BELUM DIKETAHUI (bukan repo git) | Bukan repo git | [02-APP-arm.md](02-APP-arm.md) |

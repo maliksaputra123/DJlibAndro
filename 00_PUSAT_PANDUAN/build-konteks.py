@@ -192,7 +192,7 @@ Terakhir dicek: {today_str} (dibangun otomatis oleh `00_PUSAT_PANDUAN\\build-kon
 | Kategori | Detail Terverifikasi |
 |---|---|
 | PC Utama | Windows 11 IoT Enterprise LTSC (build 26100), RTX 3050 6 GB, RAM 12 GB. |
-| Drive PC | `C:` SSD 512 GB (NTFS, sisa ~150 GB) · `E:` HDD Seagate 500 GB (`USB`, `exFAT`, `Healthy`, sisa ~348 GB, Library DJ, wajib eject aman) · `J:` USB 124 GB (`PIONEER`, `VirtualDJ`) · `D:` SSD lama dijual. |
+| Drive PC | `C:` SSD 512 GB (NTFS, sisa ~150 GB) · `E:` HDD Seagate 500 GB (`USB`, `exFAT`, `Healthy`, sisa ~348 GB, Library DJ, wajib eject aman) · `J:` USB 124 GB (label `DJ`, **FAT32**, kosong sejak 2026-12-18 untuk membangun ulang library club) · `D:` SSD lama dijual. |
 | HP Utama | Poco X8 Pro (`2511FPC34G` / `klee`, serial ADB `9XOJCIHAQGNBT8VW`, Android 16 / API 36, `390x848 dp`, 120 Hz, RAM 12 GB, sisa ruang `386 GB`/`478 GB`, HyperOS). Samsung Galaxy J7 Prime resmi pensiun. |
 | Perangkat & Software DJ | Pioneer DDJ-FLX4 (`PIFLX4`), Novation Launchpad Mini MK1, VirtualDJ 2026 (b9644), Rekordbox 7.2.19, djay Pro, Serato 4.0.8. |
 | Alat Dev | Antigravity, Git 2.55, Python 3.13.18 & `py -3.14` (PyInstaller 6.22.3, pytest 9.1.1), Node 24, OpenJDK 17, Rust 1.98, PowerShell 5.1, `ffprobe`, `fpcalc` 1.6.2. `slskd` & `Syncthing` dipasang di P4/P5. |

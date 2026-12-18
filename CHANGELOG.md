@@ -4,14 +4,18 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 
 ---
 
-## [Belum dirilis] - 2026-12-18 (R2 saran riset; dipasang hanya ke app debug di Poco)
+## [1.9.0] build 32 - 2026-12-18 (rilis: satu app di Poco)
+
+Menggabungkan semua perubahan "Belum dirilis" di bawah (A1, U1, R2) ke app rilis `com.djlibandro`. Dipasang in-place (`adb install -r`) di atas 1.8.0 b31: Inbox 1.770/1.164/697 sama, 0 crash. App `com.djlibandro.debug` dan `com.djlibandro.t0` dihapus dari Poco. Tes: `:libcore:test` + `:app:testDebugUnitTest` 463/463 lulus.
+
+## [Masuk 1.9.0] - 2026-12-18 (R2 saran riset)
 
 ### Ditambahkan
 - **Share ke djlibandro** (`share/ShareIntent.kt`, intent-filter `SEND` `text/plain` + `audio/*`, label "Save to djlibandro"): link SoundCloud dari app SoundCloud/peramban dicatat sebagai `source.linked` (PC mencocokkan ke lagu); file audio dari pengelola file masuk `FILE LAGU/_BARU` lewat jalur impor yang sama. Hasil tampil sebagai toast. `MainActivity` jadi `singleTask` agar share tidak membuka app kedua.
 - **Settings › Library & PC**: baris **Last synced with PC: N min ago** (hijau <= 30 menit, oranye <= 24 jam, merah lebih lama) dari detak PC `_HUB/log/pc-*.json` yang disinkron Syncthing.
 - Tes: `ShareIntentParserTest` (3), `PcHeartbeatTest` (3). Unit test app 456/456 lulus.
 
-## [Belum dirilis] - 2026-12-18 (Poles UI U1; dipasang hanya ke app debug di Poco)
+## [Masuk 1.9.0] - 2026-12-18 (Poles UI U1)
 
 ### Diubah
 - **Local Library**: bar atas tinggal Search + Add, jadi judul "Local Library" tidak terpotong lagi. Baris ringkasan baru "N songs · Music/DJLIB" (tanpa `/storage/emulated/0`) dengan tombol Scan di kanan. Soulseek dibuka dari baris berlabel **Find songs on Soulseek** (bukan ikon awan saja).
@@ -19,7 +23,7 @@ Format rilis mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.0.0
 - Layar Soulseek menulis alamat PC tanpa `http://`.
 - Settings › Library & PC: label kolom "API key" / "API key (saved)" dengan petunjuk di bawah kolom, tidak lagi dua baris di dalam kolom; istilah "slskd" hilang dari UI.
 
-## [Belum dirilis] - 2026-12-18 (Audit A1: integrasi lebih jelas; diuji di emulator, belum dipasang ke Poco)
+## [Masuk 1.9.0] - 2026-12-18 (Audit A1: integrasi lebih jelas)
 
 ### Ditambahkan
 - **Settings › Library & PC**: status folder `Music/DJLIB` (ada / tertaut library PC / jumlah lagu), peringatan izin tulis, alamat PC + API key slskd (terenkripsi, tidak ditampilkan ulang) dengan **Save & Test** yang menjelaskan apa yang harus diperbaiki (`SlskdClient.checkConnection`: alamat tidak valid, kunci kosong, PC tak terjangkau, kunci salah, error host).

@@ -1,6 +1,6 @@
 # Panduan CDJ Club (AlphaTheta / Pioneer)
 
-Terakhir dicek: 2026-12-18 (R2, saran C1/C2 dari laporan R1)
+Terakhir dicek: 2026-12-18 (tugas penutup: J: diformat FAT32 dan kosong)
 
 Panduan ini untuk membawa lagu dari library `E:\MAIN\LIBRARY DJ` ke CDJ di club. Prinsipnya: **yang menulis USB untuk CDJ adalah VirtualDJ, djay, atau rekordbox**, bukan alat buatan kita. Hub hanya mengecek lagu sebelum diekspor.
 
@@ -22,7 +22,7 @@ Aturan umum:
 - Tidak tahu CDJ-nya apa? Pakai **USB FAT32 + MP3 320 / WAV 16-24 bit + Device Library lama**. Ini terbaca di hampir semua club.
 - Bawa **dua USB** berisi sama (cadangan bila satu rusak).
 
-Flashdisk `J:` (label `DJ`) saat ini **exFAT**: aman untuk CDJ-3000/3000X/NXS2, belum tentu untuk CDJ lama.
+Flashdisk `J:` (label `DJ`) diformat ulang **FAT32** (124 GB, 2026-12-18, kosong untuk membangun ulang library): terbaca di CDJ-3000/3000X, CDJ-2000NXS2, dan CDJ lama. Catatan: CDJ-2000NXS2 **tidak** membaca exFAT (hanya FAT16/FAT32/HFS+).
 
 ---
 
