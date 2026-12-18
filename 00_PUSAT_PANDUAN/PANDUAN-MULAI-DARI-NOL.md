@@ -24,6 +24,7 @@ Ringkasan 3 baris:
 | 1 | Colok HDD library. | Folder library terbuka di Explorer. |
 | 2 | Pasang FFmpeg: `winget install Gyan.FFmpeg`. | `ffprobe -version` jalan. |
 | 3 | Pasang Syncthing & slskd di `%LOCALAPPDATA%\djhub\` dan buat 3 shortcut Startup (`DJHub-Watcher`, `DJHub-Syncthing`, `DJHub-Slskd`). Di PC Malik ini sudah ada; untuk PC lain lihat `kartu\dj-hub.md`. | Setelah masuk Windows, tiga layanan jalan. |
+| 3b | Jalankan pemasang: `powershell -ExecutionPolicy Bypass -File hub\scripts\pasang-dj-hub.ps1` (lihat rencana), lalu ulangi dengan `-Apply`. Ikon tray butuh `python -m pip install --user pystray Pillow`. | Semua baris `[ok]`/`[sama]`; ikon **DJ Hub** muncul di tray (titik hijau) dan shortcut **DJ Crate** ada di Desktop. |
 | 4 | Buka **DJ Crate**. Aplikasi langsung membuka **Library Hub**. | Kartu **Setup check** berwarna hijau ("Everything is set up"), atau daftar yang perlu diperbaiki beserta caranya. |
 | 5 | Bila library tidak ketemu: **Settings › Change library folder…** lalu pilih folder teratas library. | Library Hub menampilkan jumlah lagu. |
 | 6 | Bila ada layanan mati: kartu **Background services › Start**. | Titik berubah hijau dalam ±10 detik. |

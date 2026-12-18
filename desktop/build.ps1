@@ -14,14 +14,9 @@ if (Test-Path "build\DJCrate") {
     Remove-Item -Recurse -Force "build\DJCrate"
 }
 
-# Run PyInstaller
-python -m PyInstaller `
-    --onedir `
-    --windowed `
-    --name DJCrate `
-    --add-data "web;web" `
-    --clean `
-    app/main.py
+# Run PyInstaller from the spec (bundles web/ and every libcore_py module from ..\hub)
+python -m PyInstaller --noconfirm --clean DJCrate.spec
+if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 
 # Ensure web assets exist in output folder
 if (-not (Test-Path "dist\DJCrate\web")) {

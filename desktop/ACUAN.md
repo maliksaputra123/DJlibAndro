@@ -24,6 +24,7 @@
 
 10. **Tab Library Hub (0.2.0, P7):** item "Library Hub" di sidebar menampilkan dasbor Hub hanya-baca (antrean masuk, karantina/duplikat, sinkron, kesehatan HDD, perangkat, stems siap X/Y, link SoundCloud tertaut, 20 event terakhir). Data dari `hub\libcore_py\dashboard.py` lewat `app/core/hub_bridge.py`; library dicari di `E:\MAIN\LIBRARY DJ`, env `DJLIB_ROOT`, lalu pindai drive. Error ditampilkan ramah tanpa stack trace.
 
+12. **Lagu dobel lewat suara (0.4.0, gelombang 2):** kartu *Quarantine & duplicates* punya tombol **Find duplicates by sound** (`hub_find_duplicates` -> `libcore_py.dupes`, hanya laporan, hasil tetap tampil saat auto-refresh) dan **Show** per file (`hub_reveal_file`, hanya path di dalam library, `explorer /select`). `build.ps1` kini membangun dari `DJCrate.spec`.
 11. **Library Hub = pusat kendali (0.3.0, audit A1):** aplikasi langsung membuka Library Hub. Kartu **Setup check** (`libcore_py.doctor`, masalah di atas, yang lulus dilipat), **Background services** (tombol Start), **Quick actions** (Open library / drop folder / new songs, Export crates for VirtualDJ, Run weekly check, Open last report), **Connect your phone** (alamat LAN + Copy, **Show API key** hanya saat diklik, sembunyi lagi setelah 60 dtk), **Settings** (Change library folder… divalidasi `.djlib`, disimpan di `%APPDATA%\djcrate\settings.json`), aktivitas dengan label manusia, muat ulang otomatis 30 dtk. Jalur folder selalu ditentukan Python (`hub_bridge.PLACES`), tidak pernah dari halaman.
 
 ## 3. Lokasi Fungsi & Struktur Berkas

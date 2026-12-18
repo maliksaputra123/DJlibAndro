@@ -68,6 +68,12 @@ class Api:
     def hub_reveal_slskd_key(self) -> Dict[str, Any]:
         return self.hub.reveal_slskd_key()
 
+    def hub_find_duplicates(self) -> Dict[str, Any]:
+        return self.hub.find_duplicates()
+
+    def hub_reveal_file(self, rel_path: str) -> Dict[str, Any]:
+        return self.hub.reveal_file(str(rel_path))
+
     def hub_run_weekly_check(self) -> Dict[str, Any]:
         return self.hub.run_weekly_check()
 

@@ -250,6 +250,51 @@ class HubBridge:
         except Exception:
             return {"success": False, "error": "Could not read the slskd settings"}
 
+    def find_duplicates(self) -> Dict[str, Any]:
+        """Sound-based duplicate scan (fpcalc). Report only: nothing is moved or deleted."""
+        try:
+            root = self._resolve_root()
+            if root is None:
+                return {"success": False, "error": "Library drive not found"}
+            _ensure_hub_on_path()
+            from libcore_py.dupes import find_duplicates
+
+            res = find_duplicates(root)
+            if not res.get("ok"):
+                return {"success": False, "error": "Audio fingerprint tool (fpcalc) not found in _TOOLS\\bin"}
+            groups = []
+            for g in res.get("groups", []):
+                groups.append({
+                    "similarity": g.get("similarity"),
+                    "keep": g.get("keep_suggestion"),
+                    "files": [
+                        {"path": f["path"], "ext": f.get("ext", ""), "kbps": f.get("bitrate_kbps"),
+                         "duration": f.get("duration"), "size": f.get("size")}
+                        for f in g.get("files", [])
+                    ],
+                })
+            return {"success": True, "scanned": res.get("scanned", 0), "groups": groups}
+        except Exception:
+            return {"success": False, "error": "Could not scan for duplicates"}
+
+    def reveal_file(self, rel_path: str) -> Dict[str, Any]:
+        """Show one library file in Explorer. Only paths inside the library are accepted."""
+        root = self._resolve_root()
+        if root is None:
+            return {"success": False, "error": "Library drive not found"}
+        try:
+            target = (root / str(rel_path)).resolve()
+            target.relative_to(root.resolve())
+        except (ValueError, OSError):
+            return {"success": False, "error": "File is outside the library"}
+        if not target.is_file():
+            return {"success": False, "error": "File not found"}
+        try:
+            self._launcher(["explorer.exe", "/select,", str(target)])
+            return {"success": True}
+        except Exception:
+            return {"success": False, "error": "Could not open Explorer"}
+
     def run_weekly_check(self) -> Dict[str, Any]:
         script = weekly_script_path()
         if script is None:

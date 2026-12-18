@@ -1,4 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
+import sys
+sys.path.insert(0, '../hub')
+from PyInstaller.utils.hooks import collect_submodules
 
 
 a = Analysis(
@@ -6,7 +9,7 @@ a = Analysis(
     pathex=['../hub'],
     binaries=[],
     datas=[('web', 'web')],
-    hiddenimports=['libcore_py.dashboard', 'libcore_py.marker'],
+    hiddenimports=collect_submodules('libcore_py'),
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

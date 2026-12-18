@@ -1,6 +1,6 @@
-[project]
+﻿[project]
 name = "dj-hub"
-version = "0.1.0"
+version = "0.5.0"
 description = "libcore-py dan DJ Hub Lite (portabel di HDD) untuk DJ Environment Malik"
 requires-python = ">=3.11"
 

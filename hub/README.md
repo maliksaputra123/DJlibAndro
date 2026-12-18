@@ -14,6 +14,11 @@ Program PC portabel untuk mengelola library DJ Malik sesuai **Library Spec v1** 
 - `services` / `start <layanan|all>`: status & nyalakan Hub Watcher, Syncthing, slskd.
 - `phone-info`: alamat PC untuk diisi di HP (Settings › Library & PC).
 
+## Gelombang 2 (v0.5.0)
+- `dupes`: cari lagu yang sama beda encode/nama lewat sidik audio (`_TOOLS\bin\fpcalc.exe`). Hanya laporan.
+- `tray`: ikon tray DJ Hub (`pythonw -m libcore_py.tray`), butuh `pip install pystray Pillow`.
+- `scripts\pasang-dj-hub.ps1 [-Apply]`: pasang/perbaiki layanan Startup + shortcut DJ Crate dari lokasi nyata (default dry-run).
+
 ## Menjalankan Tes
 ```powershell
 python -m unittest discover -s tests -v

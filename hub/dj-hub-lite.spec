@@ -1,12 +1,13 @@
 # -*- mode: python ; coding: utf-8 -*-
+from PyInstaller.utils.hooks import collect_submodules
 
 
 a = Analysis(
-    ['C:/08_VIBECODE_PROJECT/dj-hub/dj_hub_entry.py'],
-    pathex=['C:/08_VIBECODE_PROJECT/dj-hub'],
+    ['dj_hub_entry.py'],
+    pathex=['.'],
     binaries=[],
     datas=[],
-    hiddenimports=[],
+    hiddenimports=collect_submodules('libcore_py'),
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

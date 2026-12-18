@@ -794,3 +794,12 @@ body {
   user-select: text;
   word-break: break-all;
 }
+
+/* Sound-based duplicates (wave 2) */
+.hub-dupes { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.hub-dupes > .btn-primary { align-self: flex-start; }
+.hub-dupe { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.hub-dupe-row { display: flex; align-items: center; gap: 8px; }
+.hub-dupe-name { flex: 1; min-width: 0; font-size: 12px; color: rgba(235,235,245,0.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hub-dupe-keep { color: #fff; }
+.hub-dupe-row .btn-secondary { padding: 2px 10px; font-size: 12px; }

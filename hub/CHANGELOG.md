@@ -1,5 +1,14 @@
 # CHANGELOG - `dj-hub`
 
+## [0.5.0] - 2026-12-18 (Gelombang 2 A1: lagu dobel, ikon tray, pemasang)
+### Ditambahkan
+- `libcore_py/dupes.py` + CLI `dupes [--threshold] [--fpcalc]` (hanya laporan): sidik audio `fpcalc -raw` (120 dtk pertama), kemiripan bit dengan geser +-8 frame, hanya membandingkan lagu yang durasinya beda <= 3 dtk, ambang 0,85; saran simpan = lossless lalu bitrate tertinggi. Cache sidik `%LOCALAPPDATA%\djhub\fingerprints.json` (lokal, bukan folder sinkron). Tidak pernah memindah/menghapus file.
+- `libcore_py/tray.py` + CLI `tray` (`pythonw -m libcore_py.tray`): ikon tray "DJ Hub" (titik hijau/merah), menu status 3 layanan, Start stopped services, Open DJ Crate, Open library, Open drop folder, Syncthing/Soulseek (web), Refresh, Hide. Satu ikon saja (mutex `Local\DJHubTray`). Butuh `pystray` + `Pillow`.
+- `scripts/pasang-dj-hub.ps1` (default dry-run, `-Apply`): membuat ulang VBS start Watcher & tray dari lokasi Python/hub/library yang nyata, shortcut Startup `DJHub-Watcher`/`DJHub-Tray`/`DJHub-Syncthing`/`DJHub-Slskd` dan shortcut Desktop **DJ Crate**; idempoten (`[sama]` bila tidak berubah), VBS lama disimpan `.bak`, tidak mengunduh apa pun dan tidak menulis kunci.
+### Diubah
+- `dj-hub-lite.spec` memakai path relatif + semua modul `libcore_py`; `_TOOLS\dj-hub-lite` dibangun ulang 0.5.0 (salinan 0.1.0 lama di `_ARSIP\dj-hub-lite_lama_20261218`). `pyproject.toml` 0.5.0.
+- Tes: `tests/test_w2_dupes.py` (7), `tests/test_w2_tray.py` (6). Suite **52/52 OK**.
+
 ## [0.4.0] - 2026-12-18 (Audit A1: pusat kendali & cek setup)
 ### Ditambahkan
 - `libcore_py/doctor.py` + CLI `doctor` (hanya baca): cek library, kesehatan & ruang drive, `ffprobe`, tiga layanan (jalan + autostart), sinkron HP, HP terdaftar, API key slskd ada (nilai tidak pernah dikembalikan), cakupan katalog, umur & hasil cek mingguan. Tiap baris punya `level` (ok/warn/bad/info) dan saran perbaikan berbahasa Inggris untuk UI.

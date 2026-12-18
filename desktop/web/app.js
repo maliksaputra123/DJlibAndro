@@ -1060,6 +1060,46 @@
     }).catch(function() {});
   }
 
+  // Sound-based duplicate scan (fpcalc). Kept between auto-refreshes; report only.
+  let hubDupes = null;
+  let hubDupesBusy = false;
+  function renderSoundDupes(c) {
+    const box = el('div', 'hub-dupes');
+    if (hubDupes) {
+      const g = hubDupes.groups || [];
+      box.appendChild(el('div', 'hub-card-line', g.length
+        ? g.length + ' song(s) found more than once by sound (of ' + hubDupes.scanned + ')'
+        : 'No duplicates by sound in ' + hubDupes.scanned + ' songs'));
+      g.slice(0, 8).forEach(function(grp) {
+        const item = el('div', 'hub-dupe');
+        grp.files.forEach(function(f) {
+          const row = el('div', 'hub-dupe-row');
+          const keep = f.path === grp.keep;
+          const label = baseName(f.path) + ' · ' + (f.ext || '').replace('.', '').toUpperCase() + (f.kbps ? ' ' + f.kbps + ' kbps' : '');
+          const t = el('span', 'hub-dupe-name' + (keep ? ' hub-dupe-keep' : ''), (keep ? 'Best: ' : '') + label);
+          t.title = f.path;
+          row.appendChild(t);
+          row.appendChild(button('Show', 'btn-secondary', function(e) { hubCall('hub_reveal_file', [f.path], e.currentTarget); }, 'Show ' + baseName(f.path) + ' in Explorer'));
+          item.appendChild(row);
+        });
+        box.appendChild(item);
+      });
+      if (g.length) box.appendChild(el('div', 'hub-card-note', 'Nothing was moved. Delete the extra copy yourself if you want, or keep both.'));
+    }
+    const b = button(hubDupesBusy ? 'Listening to your songs…' : (hubDupes ? 'Scan again' : 'Find duplicates by sound'), 'btn-primary', async function() {
+      hubDupesBusy = true;
+      b.textContent = 'Listening to your songs…';
+      hubToast('Scanning by sound. The first scan takes a minute or two.');
+      const r = await hubCall('hub_find_duplicates', [], b);
+      hubDupesBusy = false;
+      if (r && r.success) hubDupes = r;
+      loadHub(true);
+    });
+    b.disabled = hubDupesBusy;
+    box.appendChild(b);
+    c.appendChild(box);
+  }
+
   function renderHub(res) {
     while (hubGridEl.firstChild) hubGridEl.removeChild(hubGridEl.firstChild);
     const doc = res && res.doctor;
@@ -1081,9 +1121,9 @@
     (d.devices || []).forEach(function(x) { hubDeviceNames[x.device_id] = x.name; });
 
     const files = typeof lib.audio_files === 'number' ? lib.audio_files : null;
-    const songsText = files !== null && files > lib.tracks_active
+    const songsText = files !== null && lib.tracks_active > 0 && files > lib.tracks_active
       ? files + ' songs · ' + lib.tracks_active + ' tracked by the Hub'
-      : lib.tracks_active + ' songs';
+      : (files !== null ? files : lib.tracks_active) + ' songs';
     hubSummaryEl.textContent = songsText + ' · checked ' + shortTime(d.generated_at);
 
     if (doc && doc.services) renderServices(doc.services);
@@ -1122,10 +1162,11 @@
 
     const k = d.quarantine || {};
     const dups = k.duplicates || [];
-    const kc = card('Quarantine & duplicates', (k.karantina_total || 0) + ' set aside · ' + dups.length + ' possible duplicates',
+    const kc = card('Quarantine & duplicates', (k.karantina_total || 0) + ' set aside · ' + dups.length + ' exact duplicates',
       dups.length ? 'warn' : 'ok');
     line(kc, 'Nothing is ever deleted. Set-aside songs wait in _KARANTINA.');
     dups.slice(0, 3).forEach(function(x) { line(kc, (x.paths || []).map(baseName).join('  ↔  ')); });
+    renderSoundDupes(kc);
 
     const st = d.stems || {};
     const stc = card('Stems ready', st.ready + ' / ' + st.total, st.total && st.ready < st.total ? 'warn' : 'ok');

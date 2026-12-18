@@ -148,8 +148,8 @@ class TestApi(unittest.TestCase):
 
     def test_get_version(self):
         from app import VERSION
-        self.assertEqual(VERSION, "0.3.0")
-        self.assertEqual(self.api.get_version(), "0.3.0")
+        self.assertEqual(VERSION, "0.4.0")
+        self.assertEqual(self.api.get_version(), "0.4.0")
 
     def test_open_all_40_links_sequential_and_callbacks(self):
         local_path = os.path.join(self.fixtures_dir, 'local_links.djcrate')

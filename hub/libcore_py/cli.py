@@ -51,6 +51,10 @@ def main(argv: list[str] | None = None) -> int:
     p_start = sub.add_parser("start", help="Nyalakan layanan PC yang mati (lewat skrip Startup)")
     p_start.add_argument("service", choices=list(SERVICES) + ["all"])
     sub.add_parser("phone-info", help="Alamat PC untuk diisi di HP (Settings > Library & PC)")
+    sub.add_parser("tray", help="Ikon tray DJ Hub: status layanan, Start, buka DJ Crate (butuh pystray)")
+    p_dupes = sub.add_parser("dupes", help="Cari lagu dobel beda encode lewat sidik audio fpcalc (hanya laporan)")
+    p_dupes.add_argument("--threshold", type=float, default=None, help="Ambang kemiripan 0..1 (default 0.85)")
+    p_dupes.add_argument("--fpcalc", help="Path fpcalc.exe (default: _TOOLS/bin atau PATH)")
 
     p_adopt = sub.add_parser("adopt", help="Adopsi file audio dalam scope (default: dry-run)")
     p_adopt.add_argument("--apply", action="store_true", help="Tulis event nyata (tanpa flag = dry-run)")
@@ -112,6 +116,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "phone-info":
         print(json.dumps(phone_connection_info(), indent=2, ensure_ascii=False))
         return 0
+    if args.cmd == "tray":
+        from .tray import main as tray_main
+        return tray_main()
+
     if args.cmd == "doctor":
         try:
             droot = _resolve_root(args.root)
@@ -122,6 +130,16 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if res["overall"] != "bad" else 1
 
     root = _resolve_root(args.root)
+    if args.cmd == "dupes":
+        from .dupes import DEFAULT_THRESHOLD, find_duplicates
+        res = find_duplicates(
+            root,
+            threshold=args.threshold if args.threshold is not None else DEFAULT_THRESHOLD,
+            fpcalc=args.fpcalc,
+            progress=lambda d, t: print(f"fingerprint {d}/{t}", file=sys.stderr) if d % 20 == 0 or d == t else None,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res.get("ok") else 1
     if args.cmd == "status":
         marker = load_library_marker(root)
         print(json.dumps({"root": str(root), "marker": marker}, indent=2))

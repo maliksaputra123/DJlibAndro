@@ -122,3 +122,19 @@ Uji otomatis: `hub` 39/39 OK · DJ Crate 74 OK (1 skip) · Android + `libcore` 4
 Catatan jujur:
 - Tombol **Start**, **Open …**, **Export crates**, **Run weekly check** diuji lewat tes unit (perintah yang dijalankan dicek), belum diklik di jendela DJ Crate asli (izin kendali layar tidak sempat disetujui).
 - Hitungan "Library on this phone" di emulator menunjukkan "Folder not found" karena emulator tidak punya library; di Poco akan terbaca `Music/DJLIB`.
+
+## 5. Bersih-bersih & gelombang 2 (2026-12-18)
+
+Malik meminta sisa file tes dibersihkan karena library akan dibangun dari awal, lalu meminta pekerjaan yang tidak butuh HP (sedang remote).
+
+| No | Pekerjaan | Status | Bukti |
+|---|---|---|---|
+| 1 | Arsip sisa file tes | Selesai | 26 butir dipindah (salin + cek SHA-256 + hapus asal) ke `C:\08_VIBECODE_PROJECT\_ARSIP\sisa_tes_20261218\` dengan `MANIFEST.csv`: 9 file `_KARANTINA\dihapus`, 3 lagu unduhan tes `FILE LAGU\_BARU` (Daft Punk x2, FISHER), event log `_HUB\events` (PC + Poco), 4 log probe `_HUB\log`, 2 versi lama `.stversions`, 6 folder kosong unduhan slskd. Folder milik Malik (`test bajakan terbaik`, 187 lagu lain) tidak disentuh. `doctor` sesudahnya: 10 OK, 2 info, 0 tercatat Hub, karantina 0. |
+| 2 | Lagu dobel lewat suara (`dupes`) | Selesai | Library asli 187 lagu: 0 dobel (skor tertinggi dua lagu berbeda 0,673, ambang 0,85). Kontrol positif: salinan WAV yang digeser 0,4 dtk + mono 16 kHz = 0,965, FLAC = 1,0; lagu lain tidak ikut. Pindai pertama 79 dtk, berikutnya dari cache. |
+| 3 | Ikon tray DJ Hub | Selesai | Proses jalan; contoh kedua langsung keluar (mutex). Tampilan ikon belum dilihat di layar (tanpa izin kendali layar); warna ikon dites unit. |
+| 4 | Pemasang `pasang-dj-hub.ps1` | Selesai, dipasang | Dry-run lalu `-Apply` di PC Malik; jalankan ulang = semua `[sama]`. Watcher dinyalakan dari VBS baru, satu instans. |
+| 5 | Kemas ulang exe | Selesai | `DJCrate.exe` 0.4.0 (85 MB, modul `libcore_py.dupes/doctor/services` ada di arsip exe) jalan & jendela "DJ Crate" responsif; `_TOOLS\dj-hub-lite` 0.5.0 (`version`, `services`, `phone-info` jalan). |
+
+Uji otomatis: `hub` 52/52 OK · DJ Crate 76 OK (1 skip).
+
+Catatan: Syncthing akan ikut menghapus file tes yang diarsip dari salinan library di HP saat HP tersambung lagi (memang diinginkan untuk library bersih). Data app rilis `com.djlibandro` di HP tidak disentuh.
