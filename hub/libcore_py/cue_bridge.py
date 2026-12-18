@@ -97,29 +97,258 @@ def serato_markers2(cues: list[dict[str, Any]]) -> bytes:
     return data.ljust(470, b"\x00")
 
 
-def write_cues_mp3(path: str | Path, cues: list[dict[str, Any]]) -> None:
-    """Tambah/ganti hanya frame GEOB 'Serato Markers2'. Tulis ke salinan .tmp lalu ganti atomik."""
-    from mutagen.id3 import GEOB, ID3, ID3NoHeaderError
+def _open_tags(path: Path):
+    """Tag ID3 untuk MP3 atau chunk ID3 di WAV/AIFF (tempat Serato menyimpan cue)."""
+    from mutagen.id3 import ID3, ID3NoHeaderError
+
+    ext = path.suffix.lower()
+    if ext == ".mp3":
+        try:
+            return ID3(path), lambda t: t.save(path, v2_version=4)
+        except ID3NoHeaderError:
+            return ID3(), lambda t: t.save(path, v2_version=4)
+    if ext in (".wav", ".aif", ".aiff"):
+        from mutagen import File
+
+        f = File(path)
+        if f.tags is None:
+            f.add_tags()
+        return f.tags, lambda t: f.save()
+    raise ValueError(f"format {ext} belum didukung")
+
+
+def read_markers2(path: str | Path) -> Optional[bytes]:
+    try:
+        tags, _ = _open_tags(Path(path))
+    except Exception:
+        return None
+    frames = tags.getall("GEOB:Serato Markers2")
+    return frames[0].data if frames else None
+
+
+def write_cues(path: str | Path, cues: list[dict[str, Any]]) -> bytes:
+    """Tambah/ganti hanya frame GEOB 'Serato Markers2'. Tulis ke salinan sementara, cek audio, ganti atomik."""
+    from mutagen.id3 import GEOB
 
     p = Path(path)
+    data = serato_markers2(cues)
     before = compute_audio_hash(p)
     tmp = p.with_name(f".{p.stem}.cuetmp{p.suffix}")
     shutil.copy2(p, tmp)
     try:
-        try:
-            tags = ID3(tmp)
-        except ID3NoHeaderError:
-            tags = ID3()
+        tags, save = _open_tags(tmp)
         tags.delall("GEOB:Serato Markers2")
-        tags.add(GEOB(encoding=0, mime="application/octet-stream", desc="Serato Markers2",
-                      data=serato_markers2(cues)))
-        tags.save(tmp, v2_version=4)
+        tags.add(GEOB(encoding=0, mime="application/octet-stream", desc="Serato Markers2", data=data))
+        save(tags)
         if compute_audio_hash(tmp) != before:
             raise RuntimeError("Isi audio berubah saat menulis tag; dibatalkan")
         os.replace(tmp, p)
     finally:
         if tmp.exists():
             tmp.unlink()
+    return data
+
+
+write_cues_mp3 = write_cues  # nama lama
+
+
+# ------------------------------------------------------------------ baca database djay (hanya baca, dari salinan)
+
+class _Tsaf:
+    """Pembaca minimal format serialisasi TSAF djay (YapDatabase blob). Hanya yang dibutuhkan untuk cue."""
+
+    def __init__(self, b: bytes):
+        self.b, self.i, self.strs = b, 20, []
+
+    def _al(self, n: int) -> None:
+        self.i += (-self.i) % n
+
+    def _num(self, fmt: str, n: int):
+        self._al(n)
+        v = struct.unpack(fmt, self.b[self.i:self.i + n])[0]
+        self.i += n
+        return v
+
+    def _cstr(self) -> str:
+        j = self.b.index(b"\x00", self.i)
+        v = self.b[self.i:j].decode("utf-8", "replace")
+        self.i = j + 1
+        self.strs.append(v)
+        return v
+
+    def val(self):
+        t = self.b[self.i]
+        self.i += 1
+        if t == 0x08:
+            return self._cstr()
+        if t == 0x21:  # URL: teks + basis (nil)
+            v = self.val()
+            self.val()
+            return v
+        if t == 0x05:
+            k = self.b[self.i]
+            self.i += 1
+            return self.strs[k] if k < len(self.strs) else None
+        if t == 0x02:  # rujukan objek; tidak dibutuhkan
+            self.i += 1
+            return None
+        if t == 0x00:
+            return None
+        if 0x2C <= t <= 0x3F:
+            return t - 0x2C
+        if t == 0x0F:
+            v = self.b[self.i]
+            self.i += 1
+            return v
+        if t == 0x10:
+            return self._num("<h", 2)
+        if t == 0x11:
+            return self._num("<i", 4)
+        if t == 0x12:
+            return self._num("<q", 8)
+        if t == 0x13:
+            return self._num("<f", 4)
+        if t == 0x14:
+            return self._num("<d", 8)
+        if t == 0x15:
+            n = self._num("<I", 4)
+            v = self.b[self.i:self.i + n]
+            self.i += n
+            return v
+        if t in (0x0A, 0x0B):
+            return [self.val() for _ in range(self._num("<I", 4))]
+        if t == 0x2B:
+            o = {"_class": self.val()}
+            while self.b[self.i] != 0:
+                v = self.val()
+                o[self.val()] = v
+            self.i += 1
+            return o
+        raise ValueError(f"TSAF tipe {t:#x} di {self.i - 1}")
+
+
+def djay_db_path() -> Path:
+    return Path.home() / "Music" / "djay" / "djay Media Library" / "MediaLibrary.db"
+
+
+def read_djay_cues(db: str | Path | None = None) -> list[dict[str, Any]]:
+    """Hot cue tiap lagu lokal di library djay. Database disalin dulu ke folder sementara; aslinya tidak dibuka."""
+    import sqlite3
+    import tempfile
+    from urllib.parse import unquote, urlparse
+
+    src = Path(db) if db else djay_db_path()
+    if not src.is_file():
+        return []
+    with tempfile.TemporaryDirectory() as td:
+        for suf in ("", "-wal", "-shm"):
+            f = Path(str(src) + suf)
+            if f.is_file():
+                shutil.copy2(f, Path(td) / (src.name + suf))
+        con = sqlite3.connect(Path(td) / src.name)
+        try:
+            rows = {}
+            for col in ("mediaItemUserData", "localMediaItemLocations"):
+                for key, data in con.execute("select key, data from database2 where collection=?", (col,)):
+                    try:
+                        rows.setdefault(key, {})[col] = _Tsaf(data).val()
+                    except Exception:
+                        continue
+        finally:
+            con.close()
+    out = []
+    for key, r in rows.items():
+        loc, ud = r.get("localMediaItemLocations") or {}, r.get("mediaItemUserData") or {}
+        files = []
+        for uri in loc.get("sourceURIs") or []:
+            if isinstance(uri, str) and uri.startswith("file:"):
+                path = unquote(urlparse(uri).path if "%5C" not in uri else uri[len("file:///"):])
+                files.append(path.lstrip("/") if len(path) > 2 and path[2] == ":" else path)
+        cues = []
+        for c in ud.get("cuePoints") or []:
+            if isinstance(c, dict) and isinstance(c.get("time"), float) and isinstance(c.get("number"), int):
+                if 1 <= c["number"] <= 8:
+                    name = c.get("comment") if isinstance(c.get("comment"), str) else ""
+                    cues.append({"index": c["number"] - 1, "ms": max(0, round(c["time"] * 1000)), "name": name})
+        if files and cues:
+            out.append({"uuid": key, "files": files, "cues": sorted(cues, key=lambda c: c["index"])})
+    return out
+
+
+def sync_djay_cues(
+    root: str | Path,
+    dry_run: bool = True,
+    db: str | Path | None = None,
+    state_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Pasang cue djay ke file lagu di library (MP3/WAV/AIFF) sebagai tag Serato Markers2.
+    Tag milik pihak lain (Serato/rekordbox lama) tidak pernah ditimpa; tag yang dulu ditulis Hub diperbarui
+    bila cue di djay berubah. Catatan tag Hub: `%LOCALAPPDATA%\\djhub\\djay-cues.json`."""
+    import hashlib
+    import json
+
+    from .services import local_state_dir
+
+    root = Path(root).resolve()
+    state_file = Path(state_dir or local_state_dir()) / "djay-cues.json"
+    try:
+        state = json.loads(state_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        state = {}
+    sha = lambda b: hashlib.sha256(b).hexdigest()
+    actions = []
+    for item in read_djay_cues(db):
+        for f in item["files"]:
+            p = Path(f)
+            try:
+                rel = p.resolve().relative_to(root).as_posix()
+            except (ValueError, OSError):
+                continue  # di luar library (mis. flashdisk lama)
+            row: dict[str, Any] = {"file": rel, "cues": len(item["cues"])}
+            if not p.is_file():
+                row["action"] = "missing"
+            elif p.suffix.lower() not in (".mp3", ".wav", ".aif", ".aiff"):
+                row["action"] = "skip_format"  # ponytail: FLAC/M4A pakai wadah tag lain; tambah bila dibutuhkan
+            else:
+                want = serato_markers2(item["cues"])
+                have = read_markers2(p)
+                if have == want:
+                    row["action"] = "up_to_date"
+                    state.setdefault(rel, sha(have))  # isinya sama dengan versi Hub: boleh diperbarui nanti
+                elif have is not None and state.get(rel) != sha(have):
+                    row["action"] = "skip_foreign_cues"
+                elif dry_run:
+                    row["action"] = "would_write"
+                else:
+                    try:
+                        state[rel] = sha(write_cues(p, item["cues"]))
+                        row["action"] = "written"
+                    except Exception as e:  # file sedang dipakai, dll.: coba lagi siklus berikutnya
+                        row["action"] = "error"
+                        row["error"] = str(e)[:200]
+            actions.append(row)
+    if not dry_run and any(a["action"] in ("written", "up_to_date") for a in actions):
+        state_file.parent.mkdir(parents=True, exist_ok=True)
+        tmp = state_file.with_name(state_file.name + ".tmp")
+        tmp.write_text(json.dumps(state, indent=1, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, state_file)
+    count = lambda k: sum(1 for a in actions if a["action"] == k)
+    return {"ok": True, "dry_run": dry_run, "tracks": len(actions), "written": count("written"),
+            "would_write": count("would_write"), "up_to_date": count("up_to_date"),
+            "skip_foreign_cues": count("skip_foreign_cues"), "errors": count("error"), "actions": actions}
+
+
+def djay_db_stamp(db: str | Path | None = None) -> tuple:
+    """Penanda perubahan database djay (mtime+ukuran db dan wal) untuk watcher."""
+    src = Path(db) if db else djay_db_path()
+    out = []
+    for suf in ("", "-wal"):
+        try:
+            st = Path(str(src) + suf).stat()
+            out.append((st.st_mtime_ns, st.st_size))
+        except OSError:
+            out.append(None)
+    return tuple(out)
 
 
 def bridge_cues(
@@ -165,7 +394,7 @@ def bridge_cues(
                 elif dry_run:
                     row["action"] = "would_write"
                 else:
-                    write_cues_mp3(tp, src["cues"])
+                    write_cues(tp, src["cues"])
                     row["action"] = "written"
         actions.append(row)
     return {"ok": True, "dry_run": dry_run, "usb_tracks_with_cues": len(usb), "matched_usb": len(by_hash),

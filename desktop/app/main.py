@@ -74,6 +74,9 @@ class Api:
     def hub_club_check(self, target: str = "cdj3000") -> Dict[str, Any]:
         return self.hub.club_check(str(target))
 
+    def hub_djay_cues(self) -> Dict[str, Any]:
+        return self.hub.djay_cues()
+
     def hub_reveal_file(self, rel_path: str) -> Dict[str, Any]:
         return self.hub.reveal_file(str(rel_path))
 

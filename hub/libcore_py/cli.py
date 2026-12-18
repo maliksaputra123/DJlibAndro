@@ -115,8 +115,8 @@ def main(argv: list[str] | None = None) -> int:
     p_club.add_argument("--folder", help="Cek semua lagu di satu folder, mis. folder playlist")
     p_club.add_argument("--usb", help="Path flashdisk tujuan, mis. J:\\ (cek ruang kosong & sistem berkas)")
 
-    p_cue = sub.add_parser("djay-cues", help="Bawa hot cue djay (USB OneLibrary) ke VirtualDJ lewat tag Serato di MP3 (default: dry-run)")
-    p_cue.add_argument("--usb", required=True, help="Akar USB hasil ekspor djay, mis. J:\\")
+    p_cue = sub.add_parser("djay-cues", help="Pasang hot cue djay ke file lagu (tag Serato, terbaca VirtualDJ) (default: dry-run)")
+    p_cue.add_argument("--usb", help="Ambil cue dari USB hasil ekspor djay (tanpa ini: dari database djay di PC)")
     p_cue.add_argument("--folder", help="Folder MP3 tujuan (default: FILE LAGU di library)")
     p_cue.add_argument("--apply", action="store_true", help="Tulis tag nyata (tanpa flag = dry-run)")
     p_cue.add_argument("--overwrite", action="store_true", help="Ganti tag Serato Markers2 yang sudah ada (cue Serato lama hilang)")
@@ -224,7 +224,11 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res["ready"] else 1
     if args.cmd == "djay-cues":
-        from .cue_bridge import bridge_cues
+        from .cue_bridge import bridge_cues, sync_djay_cues
+        if not args.usb:
+            res = sync_djay_cues(root, dry_run=not args.apply)
+            print(json.dumps(res, indent=2, ensure_ascii=False))
+            return 0 if res["errors"] == 0 else 1
         folder = Path(args.folder) if args.folder else root / "FILE LAGU"
         targets = sorted(folder.rglob("*.mp3"))
         res = bridge_cues(args.usb, targets, dry_run=not args.apply, overwrite=args.overwrite)
@@ -235,7 +239,9 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0
     if args.cmd == "watch":
+        from .cue_bridge import djay_db_stamp, sync_djay_cues
         i = 0
+        djay_stamp, djay_last = None, 0.0
         while args.cycles == 0 or i < args.cycles:
             res = process_masuk(root, args.device_id, dry_run=not args.apply)
             ingested_paths = [
@@ -250,6 +256,17 @@ def main(argv: list[str] | None = None) -> int:
                 ingested_paths=ingested_paths,
             )
             link_res = link_sources(root, args.device_id, dry_run=not args.apply)
+            cue_written = 0
+            # djay selesai analisis/edit cue -> pasang ke file (paling sering tiap 60 detik saat djay terbuka)
+            if args.apply and time.time() - djay_last >= 60 and djay_db_stamp() != djay_stamp:
+                djay_last = time.time()
+                try:
+                    cue_res = sync_djay_cues(root, dry_run=False)
+                    cue_written = cue_res["written"]
+                    if cue_res["errors"] == 0:
+                        djay_stamp = djay_db_stamp()
+                except Exception:
+                    pass  # coba lagi siklus berikutnya
             try:
                 write_watcher_heartbeat({
                     "root": str(root),
@@ -268,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
                 except OSError:
                     pass
             print(json.dumps(
-                {"cycle": i + 1, **res, "soulseek_requests": req_res, "soundcloud_links": link_res["linked"]},
+                {"cycle": i + 1, **res, "soulseek_requests": req_res, "soundcloud_links": link_res["linked"], "djay_cues_written": cue_written},
                 ensure_ascii=False,
             ))
             i += 1

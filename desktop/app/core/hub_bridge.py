@@ -305,6 +305,24 @@ class HubBridge:
         except Exception:
             return {"success": False, "error": "Could not run the club check"}
 
+    def djay_cues(self) -> Dict[str, Any]:
+        """Put djay hot cues into the song files (Serato tag that VirtualDJ reads). Old Serato cues are kept."""
+        try:
+            root = self._resolve_root()
+            if root is None:
+                return {"success": False, "error": "Library drive not found"}
+            _ensure_hub_on_path()
+            from libcore_py.cue_bridge import sync_djay_cues
+
+            res = sync_djay_cues(root, dry_run=False)
+            return {
+                "success": True, "written": res["written"], "up_to_date": res["up_to_date"],
+                "kept": res["skip_foreign_cues"], "errors": res["errors"], "tracks": res["tracks"],
+                "skipped_format": sum(1 for a in res["actions"] if a["action"] == "skip_format"),
+            }
+        except Exception:
+            return {"success": False, "error": "Could not read the djay library"}
+
     def reveal_file(self, rel_path: str) -> Dict[str, Any]:
         """Show one library file in Explorer. Only paths inside the library are accepted."""
         root = self._resolve_root()

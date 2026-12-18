@@ -75,5 +75,87 @@ class TestCueBridge(unittest.TestCase):
         self.assertEqual(len(serato_markers2([{"index": 0, "ms": 0, "name": "A"}])), 470)
 
 
+class _Enc:
+    """Penyusun blob TSAF minimal (format database djay) untuk fixture."""
+
+    def __init__(self):
+        self.b = bytearray(b"TSAF\x03\x00\x03\x00" + b"\x00" * 12)
+
+    def s(self, v):
+        self.b += b"\x08" + v.encode() + b"\x00"
+
+    def d(self, v):
+        self.b += b"\x14"
+        self.b += b"\x00" * ((-len(self.b)) % 8) + struct.pack("<d", v)
+
+    def arr(self, n):
+        self.b += b"\x0a"
+        self.b += b"\x00" * ((-len(self.b)) % 4) + struct.pack("<I", n)
+
+
+def _djay_db(path: Path, song: Path, cues):
+    import sqlite3
+    from urllib.parse import quote
+
+    ud = _Enc()
+    ud.b += b"+"; ud.s("ADCMediaItemUserData"); ud.s("u1"); ud.s("uuid")
+    ud.arr(len(cues))
+    for num, t, name in cues:
+        ud.b += b"+"; ud.s("ADCCuePoint"); ud.d(t); ud.s("time"); ud.s(name); ud.s("comment")
+        ud.b += bytes([0x2C + num]); ud.s("number"); ud.b += b"\x00"
+    ud.s("cuePoints"); ud.b += b"\x00"
+    loc = _Enc()
+    loc.b += b"+"; loc.s("ADCMediaItemLocation"); loc.s("u1"); loc.s("uuid"); loc.arr(1)
+    loc.b += b"!"; loc.s("file:///" + quote(str(song))); loc.b += b"\x00"
+    loc.s("sourceURIs"); loc.b += b"\x00"
+    con = sqlite3.connect(path)
+    con.execute("create table database2 (rowid integer primary key, collection char, key char, data blob, metadata blob)")
+    con.execute("insert into database2 (collection,key,data) values ('mediaItemUserData','u1',?)", (bytes(ud.b),))
+    con.execute("insert into database2 (collection,key,data) values ('localMediaItemLocations','u1',?)", (bytes(loc.b),))
+    con.commit()
+    con.close()
+
+
+class TestDjayDbSync(unittest.TestCase):
+    def test_reads_djay_db_and_syncs_without_touching_foreign_tags(self):
+        from mutagen.id3 import GEOB, ID3
+
+        from libcore_py.cue_bridge import read_djay_cues, read_markers2, sync_djay_cues
+
+        with tempfile.TemporaryDirectory() as td:
+            t = Path(td)
+            root = t / "lib"
+            song = root / "FILE LAGU" / "Song.mp3"
+            _mp3(song)
+            foreign = root / "FILE LAGU" / "Old.mp3"
+            _mp3(foreign, b"\x66")
+            tags = ID3()
+            tags.add(GEOB(encoding=0, mime="application/octet-stream", desc="Serato Markers2", data=b"serato"))
+            tags.save(foreign)
+            db = t / "MediaLibrary.db"
+            _djay_db(db, song, [(1, 0.056, "Intro"), (6, 139.183, "Drop")])
+            self.assertEqual(read_djay_cues(db)[0]["cues"],
+                             [{"index": 0, "ms": 56, "name": "Intro"}, {"index": 5, "ms": 139183, "name": "Drop"}])
+
+            before = compute_audio_hash(song)
+            st = t / "state"
+            r = sync_djay_cues(root, dry_run=False, db=db, state_dir=st)
+            self.assertEqual(r["written"], 1)
+            self.assertEqual(compute_audio_hash(song), before)
+            self.assertEqual(sync_djay_cues(root, dry_run=False, db=db, state_dir=st)["up_to_date"], 1)
+
+            # cue diubah di djay -> tag milik Hub diperbarui
+            db.unlink()
+            _djay_db(db, song, [(1, 0.056, "Intro"), (2, 10.0, "Verse")])
+            self.assertEqual(sync_djay_cues(root, dry_run=False, db=db, state_dir=st)["written"], 1)
+
+            # tag Serato milik pihak lain tidak pernah ditimpa
+            db.unlink()
+            _djay_db(db, foreign, [(1, 1.0, "X")])
+            r = sync_djay_cues(root, dry_run=False, db=db, state_dir=st)
+            self.assertEqual(r["skip_foreign_cues"], 1)
+            self.assertEqual(read_markers2(foreign), b"serato")
+
+
 if __name__ == "__main__":
     unittest.main()

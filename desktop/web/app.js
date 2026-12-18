@@ -1187,6 +1187,33 @@
     c.appendChild(acts);
   }
 
+  // djay hot cues -> song files (VirtualDJ reads them). The Hub watcher does this on its own; the button runs it now.
+  let hubCues = null;
+  let hubCuesBusy = false;
+  function renderDjayCues() {
+    const tone = hubCues ? (hubCues.errors ? 'warn' : 'ok') : null;
+    const c = card('djay hot cues', hubCues ? (hubCues.errors ? 'Try again' : 'Done') : null, tone, null, hubMain);
+    c.appendChild(el('div', 'hub-card-line', 'Analyze songs in djay Pro. Their hot cues are added to the song files so VirtualDJ shows them. This runs on its own while the Hub watcher is on.'));
+    if (hubCues) {
+      line(c, hubCues.written + ' songs got cues · ' + hubCues.up_to_date + ' already had them'
+        + (hubCues.kept ? ' · ' + hubCues.kept + ' kept their old Serato cues' : '')
+        + (hubCues.skipped_format ? ' · ' + hubCues.skipped_format + ' FLAC/M4A skipped' : '')
+        + (hubCues.errors ? ' · ' + hubCues.errors + ' in use, try again later' : ''));
+    }
+    const acts = el('div', 'hub-actions');
+    const b = button(hubCuesBusy ? 'Adding…' : 'Add djay cues now', 'btn-primary', async function() {
+      hubCuesBusy = true;
+      b.textContent = 'Adding…';
+      const r = await hubCall('hub_djay_cues', [], b);
+      hubCuesBusy = false;
+      if (r && r.success) hubCues = r;
+      loadHub(true);
+    });
+    b.disabled = hubCuesBusy;
+    acts.appendChild(b);
+    c.appendChild(acts);
+  }
+
   function renderHub(res) {
     while (hubGridEl.firstChild) hubGridEl.removeChild(hubGridEl.firstChild);
     const stats = el('div', 'hub-stats');
@@ -1251,6 +1278,7 @@
 
     renderActions();
     renderClubCheck();
+    renderDjayCues();
     if (doc && doc.services) renderServices(doc.services);
     renderPhone(doc && doc.phone);
 

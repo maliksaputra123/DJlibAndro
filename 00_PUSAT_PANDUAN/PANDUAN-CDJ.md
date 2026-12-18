@@ -73,6 +73,16 @@ Hasil cek pertama (2026-12-18, 187 lagu, target CDJ-3000): **5 WAV 32-bit float*
 - djay menyalin lagu ke `J:\Contents\...` (tambah ±20 MB untuk 3 lagu).
 - VirtualDJ 2026 **membaca** USB itu tanpa crash: playlist `TES DJAY ONELIBRARY` tampil di **OneLibrary > J: (DJ)**, lengkap dengan judul, BPM, dan key. **Hot cue djay tidak ikut** ke deck VirtualDJ (pad kosong, POI Editor kosong). Jadi cue djay saat ini hanya sampai ke CDJ, belum ke VirtualDJ.
 
+#### Cue djay otomatis ke VirtualDJ (R2c, 2026-12-18)
+Alurnya: analisis lagu di **djay Pro** (cue AI Intro/Verse/Drop, beatgrid). djay menyimpan cue di databasenya sendiri (`Music\djay\djay Media Library\MediaLibrary.db`). **Hub watcher** membaca salinan database itu setiap kali djay menyimpan sesuatu (paling sering tiap 60 detik), lalu memasang cue ke file lagu di library sebagai tag Serato. VirtualDJ membacanya saat lagu dimuat (`getCuesFromTags = always`). Tidak perlu ekspor USB dan tidak perlu satu per satu.
+
+- Manual sekali jalan: tombol **Add djay cues now** di DJ Crate (Library Hub), atau `python -m libcore_py.cli --root "E:\MAIN\LIBRARY DJ" djay-cues --apply`.
+- Format: MP3, WAV, AIFF. FLAC/M4A dilewati.
+- Aman: isi audio dicek sama sebelum/sesudah. Tag Serato lama milik pihak lain tidak ditimpa. Tag yang dulu dipasang Hub diperbarui bila cue di djay diubah.
+- Lagu yang sudah punya cue VirtualDJ sendiri tetap memakai cue VirtualDJ (lihat catatan di bawah).
+- Ke CDJ: ekspor dari VirtualDJ (cue ikut, `cdjExportAutoSyncCues = Full`) atau langsung dari djay ke USB.
+- Uji nyata: WAV *RUNAWAY* dengan cue djay, 8 pad tampil di VirtualDJ, Cue 2 di 00:14.545 sama dengan djay. Database djay hanya disalin, tidak pernah ditulis.
+
 #### Membawa cue djay ke VirtualDJ (R2b, 2026-12-18)
 VirtualDJ tidak mengambil cue dari OneLibrary, tetapi **membaca cue dari tag Serato** di berkas MP3 (opsi VirtualDJ `getCuesFromTags`, bawaan "for new files"). Hub punya perintah yang memindahkan cue djay dari USB ke tag itu:
 

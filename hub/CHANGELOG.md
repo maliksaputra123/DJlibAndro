@@ -1,5 +1,12 @@
 # CHANGELOG - `dj-hub`
 
+## [Belum rilis] - 2026-12-18 (R2c: cue djay otomatis)
+### Ditambahkan
+- `cue_bridge.read_djay_cues`: baca hot cue (`ADCCuePoint`: nomor, waktu, nama) dan lokasi file langsung dari database djay `Music\djay\djay Media Library\MediaLibrary.db` (format TSAF; database + WAL disalin dulu ke folder sementara, aslinya tidak dibuka). Tidak perlu ekspor USB lagi.
+- `cue_bridge.sync_djay_cues` + CLI `djay-cues` tanpa `--usb` (default dry-run, `--apply` nyata): pasang cue djay ke file library MP3/WAV/AIFF sebagai GEOB `Serato Markers2` (audio dicek sama). Tag Serato milik pihak lain tidak pernah ditimpa; tag tulisan Hub (catatan `%LOCALAPPDATA%\djhub\djay-cues.json`) diperbarui bila cue di djay berubah. FLAC/M4A dilewati.
+- `watch --apply`: jalankan `sync_djay_cues` saat database djay berubah (paling sering tiap 60 detik); keluaran siklus punya `djay_cues_written`.
+- Tes `test_r2_cue_bridge.py` +1 (fixture database djay). Suite **62/62 OK**. Uji VirtualDJ nyata: WAV dengan cue djay, 8 pad tampil, Cue 2 di 00:14.545 = djay.
+
 ## [0.6.0] - 2026-12-18 (R2: saran riset R1)
 ### Ditambahkan
 - `libcore_py/club_check.py` + CLI `club-check [--target cdj3000|nxs2|old] [--crate] [--all-songs] [--folder] [--usb]` (hanya baca): format berkas per jenis CDJ, FLAC/ALAC di CDJ lama, sample rate, bit depth WAV/AIFF/FLAC (16/24 bit; float ditolak; float hasil dekode MP3/AAC diabaikan), nama berkas > 200 karakter, berkas hilang, ruang kosong + sistem berkas USB (NTFS ditolak). Teks masalah berbahasa Inggris untuk UI. Library asli 187 lagu: 5 WAV 32-bit float.
